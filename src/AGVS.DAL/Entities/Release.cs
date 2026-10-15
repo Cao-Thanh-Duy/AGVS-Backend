@@ -1,0 +1,16 @@
+namespace AGVS.DAL.Entities;
+
+/// <summary>Bản phát hành (Launcher / bản build Unity). File nằm ở kho file (MinIO/S3), bảng này chỉ giữ thông tin.</summary>
+public class Release : BaseEntity
+{
+    public ReleaseApp App { get; set; }
+    public required string Version { get; set; }
+    public required string FileName { get; set; }
+    public required string DownloadUrl { get; set; }
+    public long SizeBytes { get; set; }
+    /// <summary>Hex 64 ký tự, để người dùng / Launcher đối chiếu file tải về.</summary>
+    public required string Sha256 { get; set; }
+    public string Platform { get; set; } = "windows-x64";
+    public DateTimeOffset ReleasedAt { get; set; }
+    public List<string> Notes { get; set; } = [];
+}

@@ -1,0 +1,48 @@
+# Hạ tầng cho máy dev: docker compose up -d
+# Mật khẩu ở đây CHỈ dùng cho máy dev (khớp appsettings.Development.json).
+name: agvs
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agvs
+      POSTGRES_USER: agvs
+      POSTGRES_PASSWORD: agvs_dev
+    # Cổng ngoài 5433 để không đụng Postgres của dự án khác trên máy (5432 hay bị chiếm)
+    ports: ['5433:5432']
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agvs -d agvs']
+      interval: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:8
+    ports: ['27017:27017']
+    volumes: [mongo-data:/data/db]
+
+  # Kho file (bản build Unity, bộ cài Launcher) — S3-compatible. Chưa dùng ở CB-1.1, để sẵn cho task phát hành.
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: agvs
+      MINIO_ROOT_PASSWORD: agvs_dev_minio
+    ports: ['9000:9000', '9001:9001']
+    volumes: [minio-data:/data]
+
+  # Xem log có cấu trúc: http://localhost:8081
+  seq:
+    image: datalust/seq:latest
+    environment:
+      ACCEPT_EULA: 'Y'
+      SEQ_FIRSTRUN_NOAUTHENTICATION: 'true'
+    ports: ['5341:5341', '8081:80']
+    volumes: [seq-data:/data]
+
+volumes:
+  postgres-data:
+  mongo-data:
+  minio-data:
+  seq-data:

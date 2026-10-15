@@ -1,0 +1,10 @@
+#!/bin/sh
+# Chặn push lên main: main chỉ thay đổi qua PR do Cao Thành Duy merge (AGENTS.md §9)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "✖ Không được push lên main. Push nhánh feature/<TASK-ID>-... rồi mở PR — Cao Thành Duy sẽ merge."
+    exit 1
+  fi
+done
+
+dotnet build AGVS.slnx --nologo -v q && dotnet test AGVS.slnx --nologo --no-build -v q

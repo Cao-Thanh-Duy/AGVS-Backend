@@ -1,0 +1,36 @@
+using AGVS.BLL.Modules.Auth;
+using AGVS.BLL.Modules.Releases;
+using AGVS.BLL.Modules.Seed;
+using AGVS.DAL;
+
+using FluentValidation;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AGVS.BLL;
+
+public static class BllServiceCollection
+{
+    /// <summary>Đăng ký toàn bộ BLL (và DAL bên dưới). API chỉ gọi hàm này.</summary>
+    public static IServiceCollection AddBll(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDal(configuration);
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.Section))
+            .Validate(o => o.SigningKey.Length >= 32, "Jwt:SigningKey phải dài ít nhất 32 ký tự")
+            .ValidateOnStart();
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddValidatorsFromAssembly(typeof(BllServiceCollection).Assembly, includeInternalTypes: true);
+
+        services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+        services.AddSingleton<ITokenService, TokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IReleaseService, ReleaseService>();
+        services.AddScoped<DevSeedService>();
+        return services;
+    }
+}
