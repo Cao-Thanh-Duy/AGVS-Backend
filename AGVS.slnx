@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AGVS.API/AGVS.API.csproj" />
+    <Project Path="src/AGVS.BLL/AGVS.BLL.csproj" />
+    <Project Path="src/AGVS.DAL/AGVS.DAL.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AGVS.BLL.Tests/AGVS.BLL.Tests.csproj" />
+  </Folder>
+</Solution>
