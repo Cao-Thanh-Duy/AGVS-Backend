@@ -27,5 +27,5 @@ Postgres của AGVS chạy cổng **5433** (tránh trùng Postgres khác trên m
 
 ## Trước khi code
 
-Đọc [`AGENTS.md`](./AGENTS.md) (kiến trúc 3 lớp, quy ước, mã lỗi, Git) và [`PROGRESS.md`](./PROGRESS.md) (tiến
-độ). Xong task thì cập nhật `PROGRESS.md`.
+Đọc hết thư mục [`Agent-Rules/`](./Agent-Rules/00_READ_FIRST.md) (kiến trúc 3 lớp, quy ước, mã lỗi, Git, Git, tiến độ). Nhánh làm việc tách từ
+`develop`; `main` là bản demo. Xong task thì cập nhật `Agent-Rules/03_PROGRESS.md`.
