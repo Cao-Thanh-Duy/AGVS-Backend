@@ -44,6 +44,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-10-25 · 0.3 · Hợp đồng contract.4 — khớp Conceptual ERD v2 (SRS v6.5)
+
+**Đã làm**: `ExerciseVersionInput` bỏ `vehicleId`, `weatherPresetId`; `ExerciseStageInput.startWeatherPresetId` bắt buộc;
+`ExercisePurpose` (LEARN · PRACTICE · CUSTOM), `EnrollmentType` thêm LEARN; `StartSessionRequest` / `SessionRecord` bỏ
+`scenarioId`, `exerciseVersionId` bắt buộc; `ClientExerciseDelivery.learn`.
+**Quyết định** (Duy chốt, giữ nguyên Conceptual ERD v2): xe của bài suy từ kịch bản các stage; thời tiết chọn ở từng stage;
+lượt học là bài tập (19 bài học seed, mỗi kịch bản một bài, một stage), vẫn chấm điểm.
+**Kiểm tra**: openapi-typescript parse OK.
+**Thay đổi hợp đồng API**: có — README.
+**Ảnh hưởng Agent-Rules**: không.
+
 ### 2026-10-25 · 1.21 · Xác thực: vé mở Unity, khoá tài khoản, phiên 8h, một phiên Launcher, đổi mật khẩu
 
 **Đã làm**: `POST /auth/launch-ticket`, `POST /auth/exchange-ticket` (bảng `launch_tickets`), `PUT /me/password`;
