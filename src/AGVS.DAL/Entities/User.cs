@@ -13,6 +13,20 @@ public class User : BaseEntity
     /// <summary>Tài khoản mới / mật khẩu tạm → phải đổi mật khẩu trước khi làm việc khác (BR-05).</summary>
     public bool MustChangePassword { get; set; }
 
+    /// <summary>BR-01: số lần sai mật khẩu trong cửa sổ 15 phút tính từ FailedLoginWindowStart (đếm chung Portal + Launcher).</summary>
+    public int FailedLoginCount { get; set; }
+    public DateTimeOffset? FailedLoginWindowStart { get; set; }
+    public DateTimeOffset? LockedUntil { get; set; }
+
+    /// <summary>JWT phát hành trước mốc này bị từ chối (đổi mật khẩu, đổi vai trò, vô hiệu hoá).</summary>
+    public DateTimeOffset? TokenValidAfter { get; set; }
+
+    /// <summary>BR-43: phiên Launcher duy nhất còn hiệu lực; token Launcher/Unity mang sid khác → AUTH_SESSION_REPLACED.</summary>
+    public Guid? LauncherSessionId { get; set; }
+    public DateTimeOffset? LauncherSessionStartedAt { get; set; }
+
+    public DateTimeOffset? LastLoginAt { get; set; }
+
     /// <summary>Lớp của học viên (chỉ Trainee có).</summary>
     public Guid? ClassId { get; set; }
     public TrainingClass? Class { get; set; }

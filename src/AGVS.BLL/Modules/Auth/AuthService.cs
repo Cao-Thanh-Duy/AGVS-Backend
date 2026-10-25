@@ -12,35 +12,66 @@ namespace AGVS.BLL.Modules.Auth;
 
 public interface IAuthService
 {
-    Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);
-    Task<TokenResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default);
+    Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken ct = default);
+    Task<AuthResult> RefreshAsync(RefreshRequest request, CancellationToken ct = default);
     Task LogoutAsync(LogoutRequest request, CancellationToken ct = default);
     Task<UserProfileDto> GetProfileAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Đổi mật khẩu: thu hồi mọi phiên khác, trả token mới cho chính phiên đang gọi (BR-05).</summary>
+    Task<AuthResult> ChangePasswordAsync(CallerIdentity caller, ChangePasswordRequest request, CancellationToken ct = default);
+
+    /// <summary>Launcher xin vé mở Unity (SRS 3.8.2) — chỉ phiên Launcher còn hiệu lực.</summary>
+    Task<LaunchTicketResponse> CreateLaunchTicketAsync(CallerIdentity caller, CancellationToken ct = default);
+
+    /// <summary>Unity đổi vé lấy token riêng (client = simulator, cùng phiên với Launcher).</summary>
+    Task<AuthResult> ExchangeTicketAsync(ExchangeTicketRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Kiểm tra access token còn dùng được ở mỗi request (sau khi chữ ký + hạn đã hợp lệ). Trả mã lỗi, null = hợp lệ:
+    /// tài khoản bị vô hiệu / token phát hành trước TokenValidAfter → AUTH_REQUIRED; phiên Launcher đã bị thay → AUTH_SESSION_REPLACED.
+    /// </summary>
+    Task<string?> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default);
 }
 
 public sealed class AuthService(
     IUserRepository users,
     IRefreshTokenRepository refreshTokens,
+    ILaunchTicketRepository tickets,
     IUnitOfWork uow,
     ITokenService tokens,
     IPasswordHasher hasher,
     IValidator<LoginRequest> loginValidator,
     IValidator<RefreshRequest> refreshValidator,
+    IValidator<ExchangeTicketRequest> ticketValidator,
+    IValidator<ChangePasswordRequest> passwordValidator,
     IOptions<JwtOptions> jwt,
     TimeProvider clock,
     ILogger<AuthService> logger) : IAuthService
 {
+    // BR-01 — giá trị cố định trong cấu hình máy chủ
+    private const int MaxFailedLogins = 5;
+    private static readonly TimeSpan FailedLoginWindow = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(15);
+
     // Hash giả để khi sai tên đăng nhập vẫn tốn thời gian như khi sai mật khẩu → không dò được tên nào tồn tại
     private static readonly string DummyHash = BCrypt.Net.BCrypt.EnhancedHashPassword("agvs-dummy-password", 11);
 
-    public async Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
+    private TimeSpan SessionLength => TimeSpan.FromHours(jwt.Value.SessionHours);
+
+    public async Task<AuthResult> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         await loginValidator.EnsureValidAsync(request, ct);
+        var now = clock.GetUtcNow();
 
         var user = await users.GetByUsernameAsync(request.Username, ct);
+        if (user?.LockedUntil > now) throw AccountLocked(user.LockedUntil.Value);
+
         var passwordOk = hasher.Verify(request.Password, user?.PasswordHash ?? DummyHash);
         if (user is null || !passwordOk)
+        {
+            if (user is not null) await RegisterFailedLoginAsync(user, now, ct);
             throw new AppException(ErrorCodes.AuthInvalid, "Sai tên đăng nhập hoặc mật khẩu", AppErrorKind.Unauthorized);
+        }
 
         if (!user.IsActive)
             throw new AppException(ErrorCodes.AuthAccountDisabled, "Tài khoản đã bị khoá", AppErrorKind.Forbidden);
@@ -57,13 +88,30 @@ public sealed class AuthService(
                 AppErrorKind.Forbidden);
         }
 
-        var response = IssueTokens(user, request.Client);
+        user.FailedLoginCount = 0;
+        user.FailedLoginWindowStart = null;
+        user.LockedUntil = null;
+        user.LastLoginAt = now;
+
+        var sessionId = Guid.CreateVersion7();
+        if (request.Client == AuthClients.Launcher)
+        {
+            // BR-43: một phiên Launcher / tài khoản — phiên cũ (Launcher + Unity của nó) bị thay ngay
+            if (user.LauncherSessionId is not null)
+                await refreshTokens.RevokeForClientsAsync(user.Id, AuthClients.LauncherSession, now, ct);
+            user.LauncherSessionId = sessionId;
+            user.LauncherSessionStartedAt = now;
+        }
+
+        var result = IssueTokens(user, request.Client, sessionId, now);
         await uow.SaveChangesAsync(ct);
-        logger.LogInformation("Đăng nhập: {Username} ({Role}) qua {Client}", user.Username, user.Role, request.Client);
-        return response;
+        logger.LogInformation(
+            "Đăng nhập: {Username} ({Role}) qua {Client}, ghi nhớ = {RememberMe}",
+            user.Username, user.Role, request.Client, request.RememberMe);
+        return result;
     }
 
-    public async Task<TokenResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default)
+    public async Task<AuthResult> RefreshAsync(RefreshRequest request, CancellationToken ct = default)
     {
         await refreshValidator.EnsureValidAsync(request, ct);
         var now = clock.GetUtcNow();
@@ -79,15 +127,18 @@ public sealed class AuthService(
             throw RefreshInvalid();
         }
 
+        var user = stored.User;
+        if (IsLauncherSession(stored.Client) && user.LauncherSessionId != stored.SessionId) throw SessionReplaced();
         if (!stored.IsActive(now)) throw RefreshInvalid();
-        if (!stored.User.IsActive)
+        if (!user.IsActive)
             throw new AppException(ErrorCodes.AuthAccountDisabled, "Tài khoản đã bị khoá", AppErrorKind.Forbidden);
+        if (user.TokenValidAfter > stored.CreatedAt) throw RefreshInvalid();
 
-        var response = IssueTokens(stored.User, stored.Client);
+        var result = IssueTokens(user, stored.Client, stored.SessionId, stored.SessionStartedAt);
         stored.RevokedAt = now;
-        stored.ReplacedByHash = tokens.Hash(response.RefreshToken);
+        stored.ReplacedByHash = tokens.Hash(result.Tokens.RefreshToken!);
         await uow.SaveChangesAsync(ct);
-        return response;
+        return result;
     }
 
     public async Task LogoutAsync(LogoutRequest request, CancellationToken ct = default)
@@ -95,7 +146,16 @@ public sealed class AuthService(
         if (string.IsNullOrWhiteSpace(request.RefreshToken)) return;
         var stored = await refreshTokens.GetByHashAsync(tokens.Hash(request.RefreshToken), ct);
         if (stored is null || stored.RevokedAt is not null) return; // đăng xuất lặp lại vẫn coi là thành công
-        stored.RevokedAt = clock.GetUtcNow();
+        var now = clock.GetUtcNow();
+        stored.RevokedAt = now;
+
+        // Đăng xuất Launcher kết thúc cả phiên Unity đi kèm (Unity bị đóng bởi Launcher, token của nó hết dùng được)
+        if (stored.Client == AuthClients.Launcher && stored.User.LauncherSessionId == stored.SessionId)
+        {
+            await refreshTokens.RevokeForClientsAsync(stored.UserId, AuthClients.LauncherSession, now, ct);
+            stored.User.LauncherSessionId = null;
+            stored.User.LauncherSessionStartedAt = null;
+        }
         await uow.SaveChangesAsync(ct);
     }
 
@@ -106,23 +166,141 @@ public sealed class AuthService(
         return ToProfile(user);
     }
 
-    private TokenResponse IssueTokens(User user, string client)
+    public async Task<AuthResult> ChangePasswordAsync(CallerIdentity caller, ChangePasswordRequest request, CancellationToken ct = default)
     {
-        var (access, expiresIn) = tokens.CreateAccessToken(user, client);
+        await passwordValidator.EnsureValidAsync(request, ct);
+        var user = await users.GetByIdAsync(caller.UserId, ct)
+            ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+        if (!hasher.Verify(request.CurrentPassword, user.PasswordHash))
+            throw new AppException(ErrorCodes.AuthInvalid, "Mật khẩu hiện tại không đúng", AppErrorKind.Unauthorized);
+
+        var now = clock.GetUtcNow();
+        user.PasswordHash = hasher.Hash(request.NewPassword);
+        user.MustChangePassword = false;
+        // Mọi token khác hết hiệu lực: JWT cũ bị chặn qua TokenValidAfter, refresh token bị thu hồi.
+        // Làm tròn xuống giây vì claim iat của JWT tính theo giây — token mới phát ngay dưới đây vẫn hợp lệ.
+        user.TokenValidAfter = new DateTimeOffset(now.Ticks - now.Ticks % TimeSpan.TicksPerSecond, TimeSpan.Zero);
+        await refreshTokens.RevokeAllForUserAsync(user.Id, now, ct);
+
+        // Giữ mốc 8 giờ của phiên Launcher; Portal tính lại từ lúc đổi
+        var started = IsLauncherSession(caller.Client) ? user.LauncherSessionStartedAt ?? now : now;
+        var result = IssueTokens(user, caller.Client, caller.SessionId, started);
+        await uow.SaveChangesAsync(ct);
+        logger.LogInformation("Đổi mật khẩu: {Username}", user.Username);
+        return result;
+    }
+
+    public async Task<LaunchTicketResponse> CreateLaunchTicketAsync(CallerIdentity caller, CancellationToken ct = default)
+    {
+        if (caller.Client != AuthClients.Launcher)
+            throw new AppException(ErrorCodes.Forbidden, "Chỉ Launcher được xin vé mở mô phỏng", AppErrorKind.Forbidden);
+        var user = await users.GetByIdAsync(caller.UserId, ct)
+            ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+        if (user.LauncherSessionId != caller.SessionId) throw SessionReplaced();
+
+        var now = clock.GetUtcNow();
+        var raw = "lt_" + tokens.CreateRefreshToken();
+        var ticket = new LaunchTicket
+        {
+            UserId = user.Id,
+            TicketHash = tokens.Hash(raw),
+            SessionId = caller.SessionId,
+            // Phiên Unity không dài hơn phiên Launcher đã xin vé (BR-02)
+            SessionStartedAt = user.LauncherSessionStartedAt ?? now,
+            ExpiresAt = now.AddSeconds(jwt.Value.LaunchTicketSeconds),
+        };
+        tickets.Add(ticket);
+        await uow.SaveChangesAsync(ct);
+        return new LaunchTicketResponse(raw, ticket.ExpiresAt);
+    }
+
+    public async Task<AuthResult> ExchangeTicketAsync(ExchangeTicketRequest request, CancellationToken ct = default)
+    {
+        await ticketValidator.EnsureValidAsync(request, ct);
+        var now = clock.GetUtcNow();
+        var ticket = await tickets.GetByHashAsync(tokens.Hash(request.Ticket), ct);
+        if (ticket is null || ticket.UsedAt is not null || ticket.ExpiresAt <= now)
+        {
+            throw new AppException(
+                ErrorCodes.AuthTicketInvalid, "Vé mở mô phỏng không hợp lệ hoặc đã hết hạn", AppErrorKind.Unauthorized);
+        }
+
+        ticket.UsedAt = now; // dùng đúng một lần
+        var user = ticket.User;
+        if (!user.IsActive)
+            throw new AppException(ErrorCodes.AuthAccountDisabled, "Tài khoản đã bị khoá", AppErrorKind.Forbidden);
+        if (user.LauncherSessionId != ticket.SessionId)
+        {
+            await uow.SaveChangesAsync(ct);
+            throw SessionReplaced();
+        }
+
+        var result = IssueTokens(user, AuthClients.Simulator, ticket.SessionId, ticket.SessionStartedAt);
+        await uow.SaveChangesAsync(ct);
+        logger.LogInformation("Mở Simulation Client: {Username}", user.Username);
+        return result;
+    }
+
+    public async Task<string?> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default)
+    {
+        var user = await users.GetByIdAsync(caller.UserId, ct);
+        if (user is null || !user.IsActive) return ErrorCodes.AuthRequired;
+        if (user.TokenValidAfter > issuedAt) return ErrorCodes.AuthRequired;
+        if (IsLauncherSession(caller.Client) && user.LauncherSessionId != caller.SessionId) return ErrorCodes.AuthSessionReplaced;
+        return null;
+    }
+
+    private async Task RegisterFailedLoginAsync(User user, DateTimeOffset now, CancellationToken ct)
+    {
+        // Cửa sổ 15 phút tính từ lần sai đầu tiên; quá cửa sổ thì đếm lại từ đầu
+        if (user.FailedLoginWindowStart is null || now - user.FailedLoginWindowStart > FailedLoginWindow)
+        {
+            user.FailedLoginWindowStart = now;
+            user.FailedLoginCount = 0;
+        }
+        user.FailedLoginCount++;
+        if (user.FailedLoginCount >= MaxFailedLogins)
+        {
+            user.LockedUntil = now + LockDuration;
+            user.FailedLoginCount = 0;
+            user.FailedLoginWindowStart = null;
+            logger.LogWarning("Khoá tài khoản {Username} tới {LockedUntil} do sai mật khẩu nhiều lần", user.Username, user.LockedUntil);
+        }
+        await uow.SaveChangesAsync(ct);
+    }
+
+    private AuthResult IssueTokens(User user, string client, Guid sessionId, DateTimeOffset sessionStartedAt)
+    {
+        var (access, expiresIn) = tokens.CreateAccessToken(user, client, sessionId);
         var refresh = tokens.CreateRefreshToken();
+        var sessionEndsAt = sessionStartedAt + SessionLength;
         refreshTokens.Add(new RefreshToken
         {
             UserId = user.Id,
             TokenHash = tokens.Hash(refresh),
-            ExpiresAt = clock.GetUtcNow().AddDays(jwt.Value.RefreshTokenDays),
+            ExpiresAt = sessionEndsAt,
             Client = client,
+            SessionId = sessionId,
+            SessionStartedAt = sessionStartedAt,
+            CreatedAt = clock.GetUtcNow(),
         });
-        return new TokenResponse(access, expiresIn, refresh, ToProfile(user));
+        return new AuthResult(new TokenResponse(access, expiresIn, refresh, ToProfile(user)), client, sessionEndsAt);
     }
+
+    private static bool IsLauncherSession(string client) => AuthClients.LauncherSession.Contains(client);
 
     private static UserProfileDto ToProfile(User u) =>
         new(u.Id, u.Username, u.FullName, u.Email, u.Role, u.MustChangePassword, u.Class?.Code, u.Class?.Name);
 
     private static AppException RefreshInvalid() =>
         new(ErrorCodes.AuthRefreshInvalid, "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại", AppErrorKind.Unauthorized);
+
+    private static AppException SessionReplaced() =>
+        new(ErrorCodes.AuthSessionReplaced, "Tài khoản vừa đăng nhập Launcher ở máy khác", AppErrorKind.Unauthorized);
+
+    private static AppException AccountLocked(DateTimeOffset until) =>
+        new(ErrorCodes.AuthAccountLocked, "Tài khoản tạm khoá do đăng nhập sai nhiều lần", AppErrorKind.Forbidden)
+        {
+            Details = [new ErrorDetail("lockedUntil", until.ToString("O"))],
+        };
 }

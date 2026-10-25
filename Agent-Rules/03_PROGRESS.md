@@ -8,7 +8,8 @@
 | Task   | Nội dung                                                  | Trạng thái | Ghi chú                          |
 | ------ | --------------------------------------------------------- | ---------- | -------------------------------- |
 | CB-1.1 | Code base 3 lớp, CSDL, xác thực JWT, health, bản phát hành | 🔄 Review  | 15/10                            |
-| 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | 🔄 Review  | `docs/api/openapi.yaml` · 25/10  |
+| 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | ✅ Xong    | `docs/api/openapi.yaml` · 25/10  |
+| 1.21   | Vé mở Unity, khoá TK, phiên 8h, 1 phiên Launcher, đổi MK   | ✅ Xong    | 25/10                            |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
 | 1.7    | Quản lý người dùng + import Excel                         | ⏳ Chưa    |                                  |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng + dữ liệu mẫu đã có         |
@@ -35,7 +36,6 @@
 ### Việc còn treo
 
 - [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 12 kịch bản + 2 bài thử thách chính thức (SRS).
-- [ ] Launcher → Unity: `POST /auth/launch-ticket` + `/auth/exchange-ticket` (vé dùng một lần).
 - [ ] Module lượt tập: `POST /attempts`, `/attempts/{id}/telemetry`, `/attempts/{id}/finish` + chấm điểm ở BLL.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
@@ -43,6 +43,24 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-25 · 1.21 · Xác thực: vé mở Unity, khoá tài khoản, phiên 8h, một phiên Launcher, đổi mật khẩu
+
+**Đã làm**: `POST /auth/launch-ticket`, `POST /auth/exchange-ticket` (bảng `launch_tickets`), `PUT /me/password`;
+BR-01 khoá (5 sai / 15' → khoá 15', đếm chung Portal + Launcher, 403 `AUTH_ACCOUNT_LOCKED` kèm `lockedUntil`); BR-02
+phiên tối đa 8h (`session_started_at` giữ qua xoay vòng); BR-43 một phiên Launcher (`users.launcher_session_id`, claim
+`sid`, 401 `AUTH_SESSION_REPLACED`, Unity mất phiên theo); `token_valid_after` thu hồi JWT ngay khi đổi mật khẩu;
+Portal nhận refresh token trong cookie `agvs_rt` (HttpOnly, Secure, SameSite=Strict, Path=/api/v1/auth), refresh/logout
+không cần body. `LoginRequest.rememberMe` chỉ ghi log. Migration `AuthHardening`. `Jwt:RefreshTokenDays` → `SessionHours`.
+**Quyết định**: kiểm tra phiên ở `OnTokenValidated` (1 truy vấn users / request — đủ cho quy mô AGVS, cache sau nếu cần);
+đổi mật khẩu trả token mới cho phiên đang gọi (contract.3) thay vì 204 để người dùng không bị out ngay sau khi đổi.
+**Kiểm tra**: build 0 warning · test 26/26 (khoá, cửa sổ 15', phiên 8h, phiên Launcher bị thay, vé 1 lần + hết hạn, đổi
+mật khẩu) · chạy với Postgres: cookie Portal + refresh qua cookie 200; launcher → vé → Unity đổi vé 200, đổi lần 2 401
+`AUTH_TICKET_INVALID`; đăng nhập Launcher máy B → token A + Unity 401 `AUTH_SESSION_REPLACED`, Portal vẫn 200; sai 5
+lần → `locked_until` +15'; logout Portal xoá cookie.
+**Thay đổi hợp đồng API**: contract.3 — `PUT /me/password` trả 200 `TokenResponse`.
+**Ảnh hưởng Agent-Rules**: 01 §7.
+**Gợi ý cho người làm tiếp**: Launcher/Unity làm theo luồng vé (Launcher#3, #5; Simulation#6); Web dùng cookie (Web#14).
 
 ### 2026-10-25 · CB-1.1 · Bỏ MongoDB — chỉ dùng PostgreSQL
 

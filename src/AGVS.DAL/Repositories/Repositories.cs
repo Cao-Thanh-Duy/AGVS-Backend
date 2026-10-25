@@ -39,7 +39,20 @@ internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRe
             .Where(t => t.UserId == userId && t.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
 
+    public Task RevokeForClientsAsync(Guid userId, IReadOnlyCollection<string> clients, DateTimeOffset now, CancellationToken ct = default) =>
+        db.RefreshTokens
+            .Where(t => t.UserId == userId && t.RevokedAt == null && clients.Contains(t.Client))
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
+
     public void Add(RefreshToken token) => db.RefreshTokens.Add(token);
+}
+
+internal sealed class LaunchTicketRepository(AgvsDbContext db) : ILaunchTicketRepository
+{
+    public Task<LaunchTicket?> GetByHashAsync(string ticketHash, CancellationToken ct = default) =>
+        db.LaunchTickets.Include(t => t.User).ThenInclude(u => u.Class).FirstOrDefaultAsync(t => t.TicketHash == ticketHash, ct);
+
+    public void Add(LaunchTicket ticket) => db.LaunchTickets.Add(ticket);
 }
 
 internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository

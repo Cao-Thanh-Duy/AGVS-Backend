@@ -156,12 +156,16 @@ Thêm một module mới (vd. `Exercises`):
   `rememberMe` (BR-44). **Một phiên Launcher / tài khoản** (BR-43): đăng nhập Launcher mới thu hồi refresh token
   `launcher` cũ + token Unity của phiên đó → 401 `AUTH_SESSION_REPLACED`. Khoá tài khoản đếm chung Portal + Launcher.
   Không có tự khôi phục mật khẩu — Admin cấp mật khẩu tạm.
-- Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`. Phân quyền bằng `Policies`.
+- Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`, `sid` (phiên đăng nhập). Mỗi request
+  `OnTokenValidated` gọi `IAuthService.ValidateAccessAsync`: tài khoản còn ACTIVE, `iat` ≥ `users.token_valid_after`,
+  client launcher/simulator thì `sid` = `users.launcher_session_id` (lệch → 401 `AUTH_SESSION_REPLACED`).
+  Refresh token mang `session_id` + `session_started_at`, không gia hạn quá 8 giờ (`Jwt:SessionHours`). Phân quyền bằng `Policies`.
 - Refresh token: chuỗi ngẫu nhiên 64 byte, CSDL chỉ lưu SHA-256. Mỗi lần refresh → token mới, token cũ thu hồi.
   **Gửi lại token đã bị thay → thu hồi mọi phiên của người dùng** (dấu hiệu bị đánh cắp).
 - Sai tên đăng nhập và sai mật khẩu trả cùng một lỗi, cùng thời gian xử lý (không dò được tài khoản).
 - Bí mật không commit: `Jwt:SigningKey`, chuỗi kết nối thật. `appsettings.Development.json` chỉ có giá trị dev.
-- Launcher → Unity (không truyền token qua dòng lệnh): vé dùng một lần `POST /auth/launch-ticket` → Unity `POST /auth/exchange-ticket`.
+- Launcher → Unity (không truyền token qua dòng lệnh): vé dùng một lần `POST /auth/launch-ticket` → Unity `POST /auth/exchange-ticket`
+  (bảng `launch_tickets`, 60 giây, client `simulator` dùng chung `sid` với phiên Launcher).
 
 ## 8. Dữ liệu
 
