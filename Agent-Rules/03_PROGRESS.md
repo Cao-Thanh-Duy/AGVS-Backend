@@ -7,7 +7,8 @@
 
 | Task   | Nội dung                                                  | Trạng thái | Ghi chú                          |
 | ------ | --------------------------------------------------------- | ---------- | -------------------------------- |
-| CB-1.1 | Code base 3 lớp, CSDL, xác thực JWT, health, bản phát hành | 🔄 Review  | 15/10                            |
+| CB-1.1 | Code base 3 lớp, CSDL, xác thực JWT, health, bản phát hành | ✅ Xong    | 15/10 · khớp 0.3 + bỏ Mongo 25/10 |
+| 1.1    | API xác thực: đăng nhập, JWT, refresh, khoá tài khoản      | ✅ Xong    | gộp CB-1.1 + 1.21                |
 | 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | ✅ Xong    | `docs/api/openapi.yaml` · 25/10  |
 | 1.21   | Vé mở Unity, khoá TK, phiên 8h, 1 phiên Launcher, đổi MK   | ✅ Xong    | 25/10                            |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
@@ -24,25 +25,31 @@
     `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, 422 + `BusinessErrorCode`.
   - Launcher: cho phép Instructor/TrainingManager; `GET /client/version` thay `/releases/latest`; vé `launch-ticket`.
   - Unity: `TelemetryBatch.attemptId` → `sessionId`; dùng `/sessions/start|{id}/heartbeat|{id}/telemetry`, `POST /sessions`.
-  - Backend: ✔ đã khớp ở `feature/CB-1.1-align-contract` (enum, vai trò Launcher, `UserProfile`, `/client/version`).
-    Còn: khoá 5 lần sai (BR-01), phiên 8h, vé launch-ticket, các module khác.
+  - Backend: ✔ auth khớp contract.3 (PR #23, #30). contract.4 (bài tập, phiên tập) chưa có code — làm ở 1.3, 2.2–2.4.
 
-- [ ] **Mới (CB-1.1):** `POST /api/v1/auth/login|refresh|logout`, `GET /api/v1/me`, `GET /api/v1/health`,
-      `GET /api/v1/launcher/releases/latest` (công khai), `GET /api/v1/releases/latest` (cần token).
-      Web: đổi `VITE_API_URL` sang `http://localhost:5000/api/v1` khi muốn chạy với Backend thật; sinh type từ
-      `http://localhost:5000/openapi/v1.json`. Launcher: thay `loginMock` bằng `POST /auth/login` với `client: "launcher"`.
-- [ ] Khác với mock của Web: `/health` trả `{ status, version }` giống mock ✔; `LauncherRelease` giống mock ✔.
+- [ ] **Đã có code:** `/auth/login|refresh|logout|launch-ticket|exchange-ticket`, `/me`, `PUT /me/password`, `/health`,
+      `/launcher/releases/latest` (công khai), `/client/version`. Web chạy Backend thật qua Vite proxy `/api`
+      (cookie `agvs_rt` cần cùng tên miền); Launcher thay `loginMock` bằng `POST /auth/login` với `client: "launcher"`.
 
 ### Việc còn treo
 
-- [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 12 kịch bản + 2 bài thử thách chính thức (SRS).
-- [ ] Module lượt tập: `POST /attempts`, `/attempts/{id}/telemetry`, `/attempts/{id}/finish` + chấm điểm ở BLL.
+- [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 19 kịch bản chính thức (T-01…T-10, G-01…G-09) + seed 19 bài
+      học (LEARN) và 10 bài luyện tập (PRACTICE) — SRS v6.5 Table 26, 27 (task 3.3).
+- [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
+      chấm điểm ở BLL (task 2.4); xoá bảng `attempts` cũ.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
+
+**Đã làm**: 01 §1 (vai trò Launcher/Unity, nguồn SRS v6.5 + ERD v2 + Physical ERD), §2 (hợp đồng chuẩn
+`docs/api/openapi.yaml`), §6, §8 (bảng đích theo ERD, bài tập không lưu xe / thời tiết mặc định, purpose LEARN/PRACTICE/
+CUSTOM, mọi phiên có enrollment và được chấm, 19 kịch bản); 03 trạng thái + việc treo (bỏ attempts, 12 kịch bản + thử thách).
+**Ảnh hưởng Agent-Rules**: 01 §1, §2, §6, §8; 03.
 
 ### 2026-10-25 · 0.3 · Hợp đồng contract.4 — khớp Conceptual ERD v2 (SRS v6.5)
 
