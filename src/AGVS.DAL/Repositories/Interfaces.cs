@@ -1,9 +1,8 @@
 using AGVS.DAL.Entities;
-using AGVS.DAL.Mongo;
 
 namespace AGVS.DAL.Repositories;
 
-// BLL chỉ dùng các interface này — không đụng DbContext / IMongoCollection trực tiếp (AGENTS.md §5).
+// BLL chỉ dùng các interface này — không đụng DbContext trực tiếp (Agent-Rules 01 §4).
 
 public interface IUserRepository
 {
@@ -34,13 +33,6 @@ public interface IReleaseRepository
     Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
     void Add(Release release);
-}
-
-/// <summary>Ghi telemetry của lượt tập vào MongoDB.</summary>
-public interface ITelemetryStore
-{
-    Task AddBatchAsync(TelemetryBatchDocument batch, CancellationToken ct = default);
-    Task AddEventsAsync(IReadOnlyCollection<AttemptEventDocument> events, CancellationToken ct = default);
 }
 
 /// <summary>Lưu mọi thay đổi Postgres trong một giao dịch — BLL gọi một lần ở cuối mỗi nghiệp vụ.</summary>

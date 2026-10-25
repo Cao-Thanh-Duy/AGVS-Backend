@@ -1,10 +1,7 @@
 using AGVS.DAL.Entities;
-using AGVS.DAL.Mongo;
 using AGVS.DAL.Postgres;
 
 using Microsoft.EntityFrameworkCore;
-
-using MongoDB.Driver;
 
 namespace AGVS.DAL.Repositories;
 
@@ -53,15 +50,6 @@ internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Releases.AnyAsync(ct);
 
     public void Add(Release release) => db.Releases.Add(release);
-}
-
-internal sealed class TelemetryStore(MongoContext mongo) : ITelemetryStore
-{
-    public Task AddBatchAsync(TelemetryBatchDocument batch, CancellationToken ct = default) =>
-        mongo.TelemetryBatches.InsertOneAsync(batch, cancellationToken: ct);
-
-    public Task AddEventsAsync(IReadOnlyCollection<AttemptEventDocument> events, CancellationToken ct = default) =>
-        events.Count == 0 ? Task.CompletedTask : mongo.Events.InsertManyAsync(events, cancellationToken: ct);
 }
 
 internal sealed class UnitOfWork(AgvsDbContext db) : IUnitOfWork

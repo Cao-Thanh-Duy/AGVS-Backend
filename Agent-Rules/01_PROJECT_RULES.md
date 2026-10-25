@@ -9,7 +9,7 @@
 1. Đọc HẾT thư mục `Agent-Rules/` theo thứ tự 00 → 03 (file này là 01) → trong `03_PROGRESS.md` đọc kỹ (mục "Đang mở" + 3 mục nhật ký gần nhất).
 2. Làm task theo đúng ID trên GitHub Project (ví dụ `CB-1.1`, `1.6`). Không làm lan sang task khác.
 3. Trước khi báo xong: `dotnet build` (0 warning — warning là lỗi) · `dotnet test` qua · chạy API với
-   `docker compose up -d postgres mongo` và gọi thử endpoint vừa làm (Scalar `/scalar` hoặc curl).
+   `docker compose up -d postgres` và gọi thử endpoint vừa làm (Scalar `/scalar` hoặc curl).
 4. **Cập nhật `03_PROGRESS.md`**: thêm 1 mục nhật ký lên ĐẦU phần Nhật ký, sửa bảng trạng thái.
 5. Đổi quy ước/kiến trúc/thư viện/mã lỗi → **sửa luôn file quy tắc liên quan trong `Agent-Rules/` trong cùng commit**, ghi "Ảnh hưởng Agent-Rules: …".
 6. **Đổi hợp đồng API** (thêm/sửa endpoint, field, mã lỗi) → ghi vào `03_PROGRESS.md` mục "Thay đổi hợp đồng API" để
@@ -35,12 +35,12 @@ towbar) và **BLISS-FOX F4D** (xe đầu kéo). Backend là API **dùng chung** 
 | Web API       | ASP.NET Core Minimal API, nhóm endpoint theo module              | `/api/v1/...`                                             |
 | Tài liệu API  | `Microsoft.AspNetCore.OpenApi` (`/openapi/v1.json`) + **Scalar** | Web/Launcher sinh type TS từ `/openapi/v1.json`           |
 | CSDL nghiệp vụ| PostgreSQL 17 + EF Core 10 (Npgsql), tên snake_case              | migration trong `AGVS.DAL/Postgres/Migrations`            |
-| Telemetry     | MongoDB 8 (MongoDB.Driver)                                       | dữ liệu dày theo thời gian của lượt tập                   |
+| Telemetry     | PostgreSQL (cột `jsonb`) — **không dùng MongoDB** (chốt 25/10)   | phiên + telemetry ghi trong 1 transaction                 |
 | Xác thực      | JWT (access 15') + refresh token xoay vòng (lưu SHA-256)         | mật khẩu BCrypt                                           |
 | Kiểm tra      | FluentValidation (ở BLL)                                         |                                                           |
 | Log           | Serilog → Console + Seq (`http://localhost:8081`)                |                                                           |
 | Test          | xUnit (BLL dùng kho giả trong bộ nhớ)                            | test tích hợp (Testcontainers) thêm ở task sau            |
-| Hạ tầng dev   | `docker-compose.yml`: postgres (cổng **5433**), mongo, minio, seq |                                                           |
+| Hạ tầng dev   | `docker-compose.yml`: postgres (cổng **5433**), minio, seq        |                                                           |
 
 Thêm thư viện: phải có lý do, ghi vào bảng trên + nhật ký PROGRESS. Ưu tiên thư viện giấy phép MIT/Apache. **Không
 dùng MediatR/AutoMapper bản thương mại** — handler là service thường, ánh xạ DTO viết tay.
@@ -48,7 +48,7 @@ dùng MediatR/AutoMapper bản thương mại** — handler là service thườn
 ## 3. Lệnh
 
 ```bash
-docker compose up -d postgres mongo        # CSDL cho máy dev (seq/minio: thêm tên service nếu cần)
+docker compose up -d postgres              # CSDL cho máy dev (seq/minio: thêm tên service nếu cần)
 dotnet run --project src/AGVS.API          # http://localhost:5000 → /scalar ; tự migrate + seed ở Development
 dotnet build                               # 0 warning
 dotnet test
@@ -63,7 +63,7 @@ Tài khoản demo (seed, chỉ Development): `admin`, `manager`, `instructor`, `
 
 Cấu hình: `appsettings.json` (mặc định, không chứa bí mật) + `appsettings.Development.json` (chỉ máy dev). Môi
 trường thật đặt bằng biến môi trường: `ConnectionStrings__Postgres`, `Jwt__SigningKey` (≥ 32 ký tự),
-`Mongo__ConnectionString`, `Cors__Origins__0`…
+`Cors__Origins__0`…
 
 ## 4. Kiến trúc 3 lớp
 
@@ -82,7 +82,6 @@ src/
 └─ AGVS.DAL/            # LỚP TRUY CẬP DỮ LIỆU
    ├─ Entities/         #   1 entity / file; Enums.cs
    ├─ Postgres/         #   AgvsDbContext, Configurations/, Migrations/, ReferenceData (xe, kịch bản)
-   ├─ Mongo/            #   MongoContext + document telemetry/sự kiện
    ├─ Repositories/     #   Interfaces.cs (BLL dùng) + Repositories.cs (internal)
    └─ DalServiceCollection.cs
 tests/AGVS.BLL.Tests/   # test service BLL với kho giả
@@ -92,7 +91,7 @@ tests/AGVS.BLL.Tests/   # test service BLL với kho giả
 
 ```
 API ──▶ BLL ──▶ DAL
- ╳ API không dùng DbContext, repository, MongoContext (được dùng enum trong DAL.Entities)
+ ╳ API không dùng DbContext, repository (được dùng enum trong DAL.Entities)
  ╳ BLL không dùng HttpContext / IResult / status code — ném AppException(code, message, kind)
  ╳ Endpoint không trả Entity — luôn qua DTO của BLL
  ╳ Repository chỉ truy vấn/ghi, không chứa quy tắc nghiệp vụ; SaveChanges qua IUnitOfWork ở cuối service
@@ -168,10 +167,12 @@ Thêm một module mới (vd. `Exercises`):
 
 - **PostgreSQL** = nguồn sự thật nghiệp vụ: users, classes, refresh_tokens, vehicles, scenarios,
   scoring_parameters, exercises, assignments, attempts, releases.
+- **Chỉ dùng PostgreSQL** (chốt 25/10/2026, report v6.3): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
 - Hợp đồng 0.3 đổi "attempt" thành **training session** (`/sessions/...`, `sessionId` do client sinh) theo ERD v2;
-  bảng/collection `attempt*` dưới đây đổi tên khi làm module phiên tập.
-- **MongoDB** = chi tiết lượt tập: `attempt_telemetry` (lô mẫu vị trí/tốc độ, unique `attemptId+sequence` để gửi
-  lại không nhân đôi), `attempt_events` (vi phạm, cảnh báo, bước). Nối với Postgres bằng `attempts.id`.
+  bảng `attempts` đổi tên khi làm module phiên tập.
+- Telemetry: bảng `session_telemetry(session_id, sequence, samples jsonb)`, khoá chính `(session_id, sequence)` để gửi
+  lại không nhân đôi. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + telemetry trong **một transaction**.
+- Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`).
 - **Backend là bên chấm điểm chính thức**: Unity tự tính điểm để báo ngay cho học viên, nhưng điểm lưu
   `attempts.score` do Backend tính lại từ sự kiện theo `scoring_parameters`.
 - Xe + kịch bản là dữ liệu tham chiếu đi theo migration (`ReferenceData.cs`, Id cố định). Hiện có 4 kịch bản MẪU.
@@ -186,7 +187,7 @@ Nhánh (`main` / `develop` / `feature`), commit, push, PR, phát hành: xem
 
 - [ ] Đang ở nhánh `feature/`/`fix/` tách từ `develop`; PR nhắm vào `develop` (không phải `main`)
 - [ ] `dotnet build` 0 warning · `dotnet test` qua · `dotnet format whitespace --verify-no-changes` sạch
-- [ ] Chạy với Postgres + Mongo thật, gọi thử endpoint mới (thành công + ít nhất 1 lỗi)
+- [ ] Chạy với Postgres thật, gọi thử endpoint mới (thành công + ít nhất 1 lỗi)
 - [ ] Endpoint mới có `.Produces`/`.WithSummary`, xuất hiện đúng trong `/openapi/v1.json`
 - [ ] Có migration nếu đổi schema; không có bí mật thật trong commit
 - [ ] Đã cập nhật `03_PROGRESS.md` (và `Agent-Rules/` nếu đổi quy ước)

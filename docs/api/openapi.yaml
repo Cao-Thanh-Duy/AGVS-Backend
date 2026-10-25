@@ -1479,7 +1479,7 @@ paths:
     post:
       tags: [Sessions]
       operationId: uploadTelemetryBatch
-      summary: Gửi một lô telemetry (5 mẫu / giây) — ghi MongoDB
+      summary: Gửi một lô telemetry (5 mẫu / giây) — lưu PostgreSQL (jsonb)
       description: Khoá duy nhất `sessionId + sequence`; gửi lại lô đã nhận trả `204` và không nhân đôi. Có thể gửi trong lúc chạy hoặc dồn lại sau khi kết thúc.
       x-permission: CLIENT_ACCESS
       requestBody:
@@ -1499,7 +1499,7 @@ paths:
       description: |
         Hoàn tất phiên IN_PROGRESS cùng `sessionId`, hoặc tạo mới khi phiên chạy offline. Backend kiểm tra phiên bản bài
         và bài giao thuộc về người dùng, **chấm lại điểm trên server** từ sự kiện + quy tắc đánh giá (không tin điểm client),
-        lưu telemetry MongoDB trước rồi mới commit PostgreSQL, cập nhật enrollment. Phiên đã nhận thì bất biến: gửi lại
+        lưu phiên + telemetry + enrollment trong một transaction PostgreSQL. Phiên đã nhận thì bất biến: gửi lại
         cùng `sessionId` trả `200` với kết quả đã có.
       x-permission: CLIENT_ACCESS
       requestBody:

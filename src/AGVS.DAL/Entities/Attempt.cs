@@ -1,6 +1,6 @@
 namespace AGVS.DAL.Entities;
 
-/// <summary>Một lượt tập trong Unity. Chi tiết theo thời gian (telemetry, sự kiện) nằm ở MongoDB, nối bằng Id.</summary>
+/// <summary>Một lượt tập trong Unity. Telemetry sẽ lưu ở bảng PostgreSQL riêng (jsonb, khoá Id + sequence) khi làm module phiên tập.</summary>
 public class Attempt : BaseEntity
 {
     public Guid TraineeId { get; set; }
