@@ -24,8 +24,11 @@ towbar) và **BLISS-FOX F4D** (xe đầu kéo). Backend là API **dùng chung** 
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------- |
 | Web (Landing)      | khách, học viên                           | `/health`, `/launcher/releases/latest` (công khai)            |
 | Web Portal         | Admin, TrainingManager, Instructor        | quản trị người dùng, xe, kịch bản, bài tập, giao bài, kết quả |
-| Launcher (Tauri)   | Trainee                                   | đăng nhập (`client=launcher`), bài được giao, bản mô phỏng     |
-| Unity              | Trainee (qua Launcher)                    | bắt đầu/kết thúc lượt tập, gửi telemetry                      |
+| Launcher (Tauri)   | Trainee, Instructor, TrainingManager      | đăng nhập (`client=launcher`), `/client/version`, xin vé mở Unity |
+| Unity              | như Launcher (mở bằng vé)                 | đổi vé lấy token, `/client/content`, `/client/exercises`, `/sessions/*` |
+
+Nguồn nghiệp vụ: **SRS v6.5** + Use case v7 + **Conceptual ERD v2 (giữ nguyên, không sửa)** ở `AGVS_Material`;
+thiết kế bảng đích: `AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v1`.
 
 ## 2. Công nghệ
 
@@ -33,7 +36,7 @@ towbar) và **BLISS-FOX F4D** (xe đầu kéo). Backend là API **dùng chung** 
 | ------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
 | Nền tảng      | .NET 10 (`global.json`), C# latest, `Nullable` bật               | `Directory.Build.props`: warning = lỗi                    |
 | Web API       | ASP.NET Core Minimal API, nhóm endpoint theo module              | `/api/v1/...`                                             |
-| Tài liệu API  | `Microsoft.AspNetCore.OpenApi` (`/openapi/v1.json`) + **Scalar** | Web/Launcher sinh type TS từ `/openapi/v1.json`           |
+| Tài liệu API  | **`docs/api/openapi.yaml` (hợp đồng chuẩn, contract.4)** + `/openapi/v1.json` + Scalar | client sinh type TS / mock từ `docs/api/openapi.yaml` |
 | CSDL nghiệp vụ| PostgreSQL 17 + EF Core 10 (Npgsql), tên snake_case              | migration trong `AGVS.DAL/Postgres/Migrations`            |
 | Telemetry     | PostgreSQL (cột `jsonb`) — **không dùng MongoDB** (chốt 25/10)   | phiên + telemetry ghi trong 1 transaction                 |
 | Xác thực      | JWT (access 15') + refresh token xoay vòng (lưu SHA-256)         | mật khẩu BCrypt                                           |
@@ -144,7 +147,7 @@ Thêm một module mới (vd. `Exercises`):
 | `INTERNAL_ERROR`         | 500  | lỗi lạ (chi tiết chỉ trong log)                       |
 
 - Mỗi endpoint khai báo `.WithSummary(...)` + `.Produces<T>()` + `.Produces<ErrorResponse>(status)` để
-  `/openapi/v1.json` đầy đủ — Web/Launcher sinh type từ đó.
+  `/openapi/v1.json` đầy đủ và khớp `docs/api/openapi.yaml` (client sinh type từ file yaml đó).
 - Phân trang chuẩn (khi làm danh sách): `?page=&pageSize=&sort=&q=` → `{ items, total, page, pageSize }`.
 
 ## 7. Xác thực & bảo mật
@@ -169,17 +172,25 @@ Thêm một module mới (vd. `Exercises`):
 
 ## 8. Dữ liệu
 
-- **PostgreSQL** = nguồn sự thật nghiệp vụ: users, classes, refresh_tokens, vehicles, scenarios,
-  scoring_parameters, exercises, assignments, attempts, releases.
-- **Chỉ dùng PostgreSQL** (chốt 25/10/2026, report v6.3): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
-- Hợp đồng 0.3 đổi "attempt" thành **training session** (`/sessions/...`, `sessionId` do client sinh) theo ERD v2;
-  bảng `attempts` đổi tên khi làm module phiên tập.
+- **Chỉ dùng PostgreSQL** (chốt 25/10/2026): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
+- Bảng đích = 25 thực thể của Conceptual ERD v2 (Physical ERD v1) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
+  `system_settings`, `session_telemetry`. Code CB-1.1 còn bảng cũ (`classes` kiểu cũ, `scoring_parameters`,
+  `exercises`, `assignments`, `attempts`) — làm lại theo ERD khi làm module tương ứng (task 0.2, 1.3, 2.2–2.4).
+- **Bài tập (SRS v6.5)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
+  Exercise Version **không có thời tiết mặc định** (mỗi stage bắt buộc `start_weather_preset_id`); `purpose`
+  LEARN (19 bài học, mỗi scenario 1 bài 1 stage) · PRACTICE (10 bài luyện tập) · CUSTOM. Bài LEARN/PRACTICE seed sẵn,
+  APPROVED, chỉ đọc.
+- **Phiên tập**: "attempt" đổi thành **training session** (`/sessions/...`, `sessionId` do client sinh). **Mọi phiên
+  đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
+  IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).
 - Telemetry: bảng `session_telemetry(session_id, sequence, samples jsonb)`, khoá chính `(session_id, sequence)` để gửi
   lại không nhân đôi. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + telemetry trong **một transaction**.
 - Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`).
-- **Backend là bên chấm điểm chính thức**: Unity tự tính điểm để báo ngay cho học viên, nhưng điểm lưu
-  `attempts.score` do Backend tính lại từ sự kiện theo `scoring_parameters`.
-- Xe + kịch bản là dữ liệu tham chiếu đi theo migration (`ReferenceData.cs`, Id cố định). Hiện có 4 kịch bản MẪU.
+- **Backend là bên chấm điểm chính thức** (BR-17): Unity tự tính điểm tạm để báo ngay, nhưng `training_sessions.score`
+  do Backend tính lại từ violation events theo evaluation rules của từng stage (điểm stage = 100 − điểm trừ; điểm bài =
+  trung bình stage; PASSED khi đủ điều kiện hoàn thành, ≥ ngưỡng đạt và không có lỗi CRITICAL).
+- Xe + kịch bản là dữ liệu tham chiếu đi theo migration (`ReferenceData.cs`, Id cố định): **19 kịch bản chính thức**
+  T-01…T-10 (F4D), G-01…G-09 (F16D) — SRS Table 26; hiện code mới có 4 kịch bản MẪU.
 - Đổi schema → **luôn qua migration**, không sửa tay CSDL. Đặt tên migration rõ nghĩa (`AddExerciseMode`…).
 
 ## 9. Git
