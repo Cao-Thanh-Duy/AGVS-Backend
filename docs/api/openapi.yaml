@@ -1,0 +1,2927 @@
+openapi: 3.0.3
+info:
+  title: AGVS API
+  version: 1.0.0-contract.2
+  description: |
+    Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
+    Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
+
+    Nguồn nghiệp vụ: SRS v6.2 (Report 03), Use case v7 và Conceptual ERD v2 (24/10/2026). File này là **nguồn chuẩn**
+    (design-first): Web/Launcher/Unity code và mock theo file này; Backend cài đặt cho khớp, `/openapi/v1.json` sinh
+    từ code phải trùng các đường dẫn, field và mã lỗi ở đây. Đổi hợp đồng → sửa file này trước, tăng `info.version`,
+    ghi vào `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".
+
+    **Quy ước chung**
+    - Base URL `/api/v1`; JSON camelCase; enum dạng `UPPER_SNAKE`; thời gian ISO 8601 UTC (`2026-10-25T08:00:00Z`);
+      khoá là UUID (v7).
+    - Lỗi luôn có dạng `ErrorResponse { code, message, details[] }` (xem `components.responses`).
+    - Danh sách phân trang: `?page=1&pageSize=20&sort=field,-other&q=` → `{ items, total, page, pageSize }`.
+    - Sửa bản ghi có thể bị sửa đồng thời: gửi `rowVersion` nhận được khi đọc; lệch → `409 CONCURRENT_EDIT` (MSG-26).
+    - `x-permission`: quyền ở Table 7 của SRS mà Backend kiểm tra (UI chỉ ẩn/hiện, BR-12).
+    - DTO mà Unity đọc/ghi (tag `Client*`, `Sessions`) không dùng map hay object tuỳ ý vì Unity parse bằng
+      `JsonUtility`: mọi tham số là field có kiểu, field không dùng thì bỏ trống (null).
+  contact:
+    name: AGVS Team — Cao Thành Duy (leader)
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Backend chạy ở máy dev (`dotnet run --project src/AGVS.API`)
+  - url: http://localhost:4010
+    description: Mock server Prism từ chính file này (xem docs/api/README.md)
+security:
+  - bearerAuth: []
+tags:
+  - name: System
+    description: Trạng thái máy chủ (công khai)
+  - name: Auth
+    description: Đăng nhập, phiên, vé chạy Unity (SRS 3.2)
+  - name: Profile
+    description: Hồ sơ và mật khẩu của chính người dùng (SRS 3.2.3)
+  - name: Users
+    description: Quản lý tài khoản, vai trò, import (SRS 3.3) — Administrator
+  - name: Releases
+    description: Bản phát hành Launcher và Simulation Client (SRS 3.5.1, 3.8.1)
+  - name: AuditLog
+    description: Nhật ký kiểm tra (SRS 3.5.6) — Administrator
+  - name: Vehicles
+    description: Thông tin xe và bộ phận (SRS 3.4.1, 3.4.2) — Training Manager
+  - name: Scenarios
+    description: Kịch bản định sẵn, bản đồ, giáo trình (SRS 3.4.3, 3.5.3)
+  - name: SimulationSettings
+    description: Thời tiết, quy tắc chấm điểm, giới hạn tốc độ, danh mục sự cố (SRS 3.5.2–3.5.5)
+  - name: Exercises
+    description: Bài tập, phiên bản, đánh giá, duyệt (SRS 3.6)
+  - name: Classes
+    description: Lớp, mã lớp, thành viên (SRS 3.7.1, 3.7.3)
+  - name: Assignments
+    description: Giao bài cho lớp (SRS 3.7.2)
+  - name: ClientContent
+    description: Nội dung và bài tập Unity tải khi khởi động (Table 8 #6, #7)
+  - name: Sessions
+    description: Phiên tập trong Unity — bắt đầu, heartbeat, telemetry, nộp kết quả (SRS 3.12, BR-17/18a/32/41)
+  - name: Results
+    description: Lịch sử, kết quả học viên, chi tiết phiên (SRS 3.13)
+  - name: Dashboard
+    description: Số liệu tóm tắt trang W-02
+
+paths:
+  # ===================================================================== System
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Trạng thái máy chủ
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+
+  # ===================================================================== Auth
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Đăng nhập (Launcher hoặc Portal)
+      description: |
+        `client = launcher` cho phép vai trò có CLIENT_ACCESS (TRAINEE, INSTRUCTOR, TRAINING_MANAGER);
+        `client = portal` cho phép vai trò có PORTAL_ACCESS (ADMIN, TRAINING_MANAGER, INSTRUCTOR) — BR-01, MSG-30.
+        5 lần sai trong 15 phút (đếm chung Portal + Launcher) khoá tài khoản 15 phút ở cả hai. Sai tên và sai mật khẩu
+        trả cùng một lỗi. `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05).
+
+        **Refresh token theo client**
+        - `portal`: KHÔNG trả trong body (`refreshToken = null`); Backend đặt cookie `agvs_rt`
+          (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`). Portal và API cùng tên miền (API dưới `/api`).
+        - `launcher`: trả trong body; Launcher chỉ lưu (Windows Credential Manager) khi `rememberMe = true` (BR-44).
+        - Một phiên Launcher / tài khoản (BR-43): đăng nhập Launcher ở máy khác → mọi refresh token `launcher` cũ (kèm
+          token Unity đổi từ vé của phiên đó) bị thu hồi; phiên cũ nhận 401 `AUTH_SESSION_REPLACED` (MSG-80).
+          Phiên Portal không bị ảnh hưởng.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          headers:
+            Set-Cookie:
+              description: Chỉ với client = portal — `agvs_rt=<refresh>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/AuthInvalid' }
+        '403': { $ref: '#/components/responses/AuthForbiddenAccount' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshToken
+      summary: Đổi refresh token lấy cặp token mới
+      description: |
+        Refresh token xoay vòng; gửi lại token đã bị thay → thu hồi mọi phiên của người dùng. Phiên tối đa 8 giờ kể từ lúc
+        đăng nhập (BR-02). Portal không gửi body — refresh token đi trong cookie `agvs_rt` và được đặt lại sau mỗi lần.
+        Launcher / Unity gửi `refreshToken` trong body.
+      security: []
+      parameters:
+        - { name: agvs_rt, in: cookie, required: false, schema: { type: string }, description: Chỉ Portal }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/AuthRefreshInvalid' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Đăng xuất (thu hồi refresh token)
+      description: Portal gửi qua cookie `agvs_rt` (Backend xoá cookie); Launcher / Unity gửi trong body.
+      parameters:
+        - { name: agvs_rt, in: cookie, required: false, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: Đã đăng xuất }
+  /auth/launch-ticket:
+    post:
+      tags: [Auth]
+      operationId: createLaunchTicket
+      summary: Launcher xin vé dùng một lần để mở Unity
+      description: |
+        Launcher gọi ngay trước khi chạy Simulation Client và truyền vé qua tham số `--launch-ticket` (không truyền
+        access token qua dòng lệnh). Vé sống 60 giây, dùng được đúng một lần.
+      x-permission: CLIENT_ACCESS
+      responses:
+        '200':
+          description: Vé đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LaunchTicketResponse' }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/exchange-ticket:
+    post:
+      tags: [Auth]
+      operationId: exchangeLaunchTicket
+      summary: Unity đổi vé lấy token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExchangeTicketRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401':
+          description: Vé sai, hết hạn hoặc đã dùng (`AUTH_TICKET_INVALID`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { code: AUTH_TICKET_INVALID, message: Vé mở mô phỏng không hợp lệ hoặc đã hết hạn, details: [] }
+
+  # ===================================================================== Profile
+  /me:
+    get:
+      tags: [Profile]
+      operationId: getMe
+      summary: Hồ sơ người dùng hiện tại
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+  /me/password:
+    put:
+      tags: [Profile]
+      operationId: changeMyPassword
+      summary: Đổi mật khẩu
+      description: Thành công → thu hồi mọi token khác của người dùng, xoá cờ mustChangePassword (MSG-09).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '204': { description: Đã đổi mật khẩu }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/AuthInvalid' }
+
+  # ===================================================================== Users (Admin)
+  /users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: Danh sách tài khoản (W-03)
+      x-permission: USER_MANAGE
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Q'
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/UserRole' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/AccountStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Tạo tài khoản (P-06)
+      x-permission: USER_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUserRequest' }
+      responses:
+        '201':
+          description: Đã tạo; tài khoản phải đổi mật khẩu ở lần đăng nhập đầu (BR-05)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /users/{userId}:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Chi tiết tài khoản
+      x-permission: USER_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Users]
+      operationId: updateUser
+      summary: Sửa tài khoản (họ tên, email, trạng thái)
+      description: Không sửa tên đăng nhập và vai trò ở đây; vai trò đổi qua `PUT /users/{userId}/role`.
+      x-permission: USER_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateUserRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /users/{userId}/role:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    put:
+      tags: [Users]
+      operationId: assignUserRole
+      summary: Đổi vai trò (SRS 3.3.3)
+      description: Thu hồi mọi token của tài khoản, có hiệu lực ở lần đăng nhập sau (BR-36). Không đổi được vai trò của admin cuối cùng (BR-07, `LAST_ADMIN`).
+      x-permission: USER_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignRoleRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /users/{userId}/reset-password:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      tags: [Users]
+      operationId: resetUserPassword
+      summary: Cấp mật khẩu tạm (hiển thị một lần)
+      x-permission: USER_MANAGE
+      responses:
+        '200':
+          description: Mật khẩu tạm; người dùng phải đổi ở lần đăng nhập sau
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TemporaryPasswordResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/import/template:
+    get:
+      tags: [Users]
+      operationId: downloadUserImportTemplate
+      summary: Tải mẫu file import (fullName, userName, email)
+      x-permission: USER_MANAGE
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [CSV, XLSX], default: XLSX } }
+      responses:
+        '200':
+          description: File mẫu
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+  /users/import/preview:
+    post:
+      tags: [Users]
+      operationId: previewUserImport
+      summary: Kiểm tra file import, chưa tạo tài khoản (SRS 3.3.2, BR-31)
+      x-permission: USER_MANAGE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: '.csv hoặc .xlsx, tối đa 5 MB và 2.000 dòng' }
+      responses:
+        '200':
+          description: Kết quả kiểm tra từng dòng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserImportPreview' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /users/import/confirm:
+    post:
+      tags: [Users]
+      operationId: confirmUserImport
+      summary: Xác nhận tạo các dòng hợp lệ của bản xem trước
+      x-permission: USER_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmUserImportRequest' }
+      responses:
+        '200':
+          description: Kết quả kèm mật khẩu khởi tạo (chỉ trả một lần)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserImportResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ===================================================================== Releases
+  /launcher/releases/latest:
+    get:
+      tags: [Releases]
+      operationId: getLatestLauncherRelease
+      summary: Bộ cài Launcher mới nhất cho trang tải (công khai)
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LauncherRelease' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /client/version:
+    get:
+      tags: [Releases]
+      operationId: getPublishedClientVersion
+      summary: Bản Simulation Client đang phát hành (Launcher kiểm tra cập nhật, SRS 3.8.1)
+      description: '`mandatory = true` và bản cài khác phiên bản → Launcher chặn nút Launch cho tới khi cập nhật xong (BR-03).'
+      x-permission: CLIENT_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientVersion' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /client-releases:
+    get:
+      tags: [Releases]
+      operationId: listClientReleases
+      summary: Lịch sử bản phát hành Simulation Client (W-15)
+      x-permission: RELEASE_MANAGE
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientReleasePage' }
+    post:
+      tags: [Releases]
+      operationId: uploadClientRelease
+      summary: Tải lên và phát hành bản mới (UC-04)
+      description: Phiên bản phải lớn hơn bản đang phát hành (`VERSION_NOT_GREATER`, MSG-29); checksum SHA-256 tính khi tải lên.
+      x-permission: RELEASE_MANAGE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [version, package]
+              properties:
+                version: { type: string, example: 1.2.0 }
+                package: { type: string, format: binary }
+                mandatory: { type: boolean, default: false }
+                releaseNotes: { type: string }
+      responses:
+        '201':
+          description: Đã phát hành
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientRelease' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /client-releases/{releaseId}/rollback:
+    parameters:
+      - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Releases]
+      operationId: rollBackClientRelease
+      summary: Thu hồi bản đang phát hành, phát hành lại bản trước (UC-05)
+      x-permission: RELEASE_MANAGE
+      responses:
+        '200':
+          description: Bản trước được phát hành lại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientRelease' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  # ===================================================================== Audit log
+  /audit-logs:
+    get:
+      tags: [AuditLog]
+      operationId: listAuditLogs
+      summary: Nhật ký kiểm tra (W-14), mới nhất trước
+      x-permission: AUDIT_VIEW
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - { name: pageSize, in: query, schema: { type: integer, default: 50, maximum: 200 } }
+        - { name: userId, in: query, schema: { type: string, format: uuid } }
+        - { name: action, in: query, schema: { $ref: '#/components/schemas/AuditAction' } }
+        - { name: targetType, in: query, schema: { type: string, example: EXERCISE } }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditLogPage' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /audit-logs/export:
+    get:
+      tags: [AuditLog]
+      operationId: exportAuditLogs
+      summary: Xuất CSV danh sách đã lọc
+      x-permission: AUDIT_VIEW
+      parameters:
+        - { name: userId, in: query, schema: { type: string, format: uuid } }
+        - { name: action, in: query, schema: { $ref: '#/components/schemas/AuditAction' } }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+
+  # ===================================================================== Vehicles
+  /vehicles:
+    get:
+      tags: [Vehicles]
+      operationId: listVehicles
+      summary: Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08)
+      x-permission: PORTAL_ACCESS
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ActiveStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Vehicle' }
+  /vehicles/{vehicleId}:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    get:
+      tags: [Vehicles]
+      operationId: getVehicle
+      summary: Chi tiết xe kèm bộ phận
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Vehicles]
+      operationId: updateVehicle
+      summary: Sửa thông tin xe (SRS 3.4.1)
+      description: Mã, nhóm xe và asset 3D do nhóm phát triển đặt, chỉ đọc. Không có thao tác thêm xe.
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateVehicleRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleDetail' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /vehicles/{vehicleId}/status:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    put:
+      tags: [Vehicles]
+      operationId: setVehicleStatus
+      summary: Ngừng dùng / dùng lại xe
+      description: Phải còn ít nhất một xe ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27).
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetActiveStatusRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/components:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    post:
+      tags: [Vehicles]
+      operationId: createVehicleComponent
+      summary: Thêm bộ phận (SRS 3.4.2)
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VehicleComponentInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleComponent' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /vehicles/{vehicleId}/components/{componentId}:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: componentId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Vehicles]
+      operationId: updateVehicleComponent
+      summary: Sửa bộ phận
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VehicleComponentInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleComponent' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+    delete:
+      tags: [Vehicles]
+      operationId: deleteVehicleComponent
+      summary: Xoá bộ phận
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '204': { description: Đã xoá }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ===================================================================== Scenarios
+  /syllabi:
+    get:
+      tags: [Scenarios]
+      operationId: listSyllabi
+      summary: Giáo trình tham chiếu (VJC-VJAA-M-095, M-096)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Syllabus' }
+  /maps:
+    get:
+      tags: [Scenarios]
+      operationId: listMaps
+      summary: Khu sân đỗ, tuyến, vị trí đỗ, điểm xuất phát, vùng tốc độ (chỉ đọc)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ApronMap' }
+  /scenarios:
+    get:
+      tags: [Scenarios]
+      operationId: listScenarios
+      summary: Danh sách kịch bản định sẵn (W-05; W-08 bước 2 lọc theo xe + nhóm)
+      x-permission: PORTAL_ACCESS
+      parameters:
+        - { name: vehicleId, in: query, schema: { type: string, format: uuid } }
+        - { name: exerciseGroup, in: query, schema: { $ref: '#/components/schemas/ExerciseGroup' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ActiveStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ScenarioSummary' }
+  /scenarios/{scenarioId}:
+    parameters: [{ $ref: '#/components/parameters/ScenarioId' }]
+    get:
+      tags: [Scenarios]
+      operationId: getScenario
+      summary: Chi tiết kịch bản (mục tiêu, bước, lưu lượng sân đỗ, sự cố cho phép)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Scenario' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Scenarios]
+      operationId: updateScenario
+      summary: Cấu hình kịch bản (SRS 3.4.3)
+      description: Chỉ sửa phần không cần code client mới; không có thao tác thêm kịch bản (BR-09). Bản bài tập đã duyệt giữ ảnh chụp cũ (BR-20).
+      x-permission: SCENARIO_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateScenarioRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Scenario' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /scenarios/{scenarioId}/status:
+    parameters: [{ $ref: '#/components/parameters/ScenarioId' }]
+    put:
+      tags: [Scenarios]
+      operationId: setScenarioStatus
+      summary: Ngừng dùng / dùng lại kịch bản
+      description: Kịch bản đang dùng trong bài APPROVED không ngừng dùng được (`IN_USE`, MSG-66).
+      x-permission: SCENARIO_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetActiveStatusRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScenarioSummary' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /scenarios/{scenarioId}/apron-traffic:
+    parameters: [{ $ref: '#/components/parameters/ScenarioId' }]
+    put:
+      tags: [Scenarios]
+      operationId: updateApronTraffic
+      summary: Cấu hình lưu lượng sân đỗ của kịch bản (SRS 3.5.3)
+      x-permission: SIMULATION_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApronTraffic' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApronTraffic' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+
+  # ===================================================================== Simulation settings
+  /weather-presets:
+    get:
+      tags: [SimulationSettings]
+      operationId: listWeatherPresets
+      summary: Thời tiết dựng sẵn (W-06)
+      x-permission: PORTAL_ACCESS
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ActiveStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WeatherPreset' }
+    post:
+      tags: [SimulationSettings]
+      operationId: createWeatherPreset
+      summary: Thêm thời tiết dựng sẵn (SRS 3.5.2)
+      x-permission: SIMULATION_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WeatherPresetInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeatherPreset' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /weather-presets/{presetId}:
+    parameters:
+      - { name: presetId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [SimulationSettings]
+      operationId: updateWeatherPreset
+      summary: Sửa / ngừng dùng thời tiết dựng sẵn
+      description: Preset đang dùng trong bài APPROVED không ngừng dùng được (BR-33, `IN_USE`, MSG-65).
+      x-permission: SIMULATION_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WeatherPresetInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeatherPreset' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /score-rules:
+    get:
+      tags: [SimulationSettings]
+      operationId: getScoreRules
+      summary: Quy tắc chấm điểm mặc định và giới hạn (SRS 3.5.4)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoringSettings' }
+    put:
+      tags: [SimulationSettings]
+      operationId: updateScoreRules
+      summary: Lưu quy tắc chấm điểm
+      description: Va chạm với tàu bay hoặc người luôn CRITICAL (BR-16). Áp dụng cho phiên bản bài tạo sau thời điểm lưu.
+      x-permission: SIMULATION_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScoringSettings' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoringSettings' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /speed-limits:
+    get:
+      tags: [SimulationSettings]
+      operationId: getSpeedLimits
+      summary: Giới hạn tốc độ theo xe và vùng / trạng thái (SRS 3.5.5)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpeedLimitSettings' }
+    put:
+      tags: [SimulationSettings]
+      operationId: updateSpeedLimits
+      summary: Lưu giới hạn tốc độ
+      x-permission: SIMULATION_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SpeedLimitSettings' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpeedLimitSettings' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /faults:
+    get:
+      tags: [SimulationSettings]
+      operationId: listFaultCatalogue
+      summary: Danh mục sự cố cố định của Simulation Client (chỉ đọc)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FaultDefinition' }
+
+  # ===================================================================== Exercises
+  /exercises:
+    get:
+      tags: [Exercises]
+      operationId: listExercises
+      summary: Danh sách bài tập (W-07)
+      description: Instructor thấy bài của mình và bài APPROVED của mọi người (EXERCISE_VIEW_ALL); Training Manager thấy tất cả.
+      x-permission: EXERCISE_AUTHOR
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Q'
+        - { name: vehicleId, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ExerciseVersionStatus' } }
+        - { name: mine, in: query, description: Chỉ bài do tôi tạo, schema: { type: boolean } }
+        - { name: predefined, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExercisePage' }
+    post:
+      tags: [Exercises]
+      operationId: createExercise
+      summary: Tạo bài tập với phiên bản DRAFT đầu tiên (SRS 3.6.1, 3.6.2)
+      x-permission: EXERCISE_AUTHOR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseVersionInput' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseDetail' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercises/{exerciseId}:
+    parameters: [{ $ref: '#/components/parameters/ExerciseId' }]
+    get:
+      tags: [Exercises]
+      operationId: getExercise
+      summary: Chi tiết bài tập kèm phiên bản hiện tại và phiên bản đang soạn
+      x-permission: EXERCISE_AUTHOR
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /exercises/{exerciseId}/draft:
+    parameters: [{ $ref: '#/components/parameters/ExerciseId' }]
+    put:
+      tags: [Exercises]
+      operationId: saveExerciseDraft
+      summary: Lưu bản nháp (Save draft trên W-08)
+      description: |
+        Bản mới nhất là DRAFT → ghi đè bản đó. Là RETURNED hoặc APPROVED → tạo phiên bản DRAFT kế tiếp (BR-20, MSG-53);
+        bản APPROVED vẫn được giao cho tới khi bản mới được duyệt. PENDING → `INVALID_STATE`. Instructor chỉ sửa bài của
+        mình (BR-12); bài định sẵn chỉ đọc (BR-39).
+      x-permission: EXERCISE_AUTHOR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseVersionInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersion' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercises/{exerciseId}/duplicate:
+    parameters: [{ $ref: '#/components/parameters/ExerciseId' }]
+    post:
+      tags: [Exercises]
+      operationId: duplicateExercise
+      summary: Nhân bản một bài APPROVED thành bài DRAFT mới của tôi
+      x-permission: EXERCISE_VIEW_ALL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 3, maxLength: 120 }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseDetail' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /exercises/{exerciseId}/versions:
+    parameters: [{ $ref: '#/components/parameters/ExerciseId' }]
+    get:
+      tags: [Exercises]
+      operationId: listExerciseVersions
+      summary: Các phiên bản của bài (lịch sử duyệt)
+      x-permission: EXERCISE_AUTHOR
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+  /exercise-versions/{versionId}:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    get:
+      tags: [Exercises]
+      operationId: getExerciseVersion
+      summary: Chi tiết một phiên bản (giai đoạn, quy tắc đánh giá, điều kiện hoàn thành)
+      x-permission: EXERCISE_AUTHOR
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersion' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /exercise-versions/{versionId}/validate:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: validateExerciseVersion
+      summary: Kiểm tra đủ điều kiện nộp (BR-23, BR-24) mà không đổi trạng thái
+      x-permission: EXERCISE_AUTHOR
+      responses:
+        '200':
+          description: Kết quả kiểm tra; `valid = false` kèm danh sách thiếu (MSG-49)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseValidationResult' }
+  /exercise-versions/{versionId}/submit:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: submitExerciseVersion
+      summary: Nộp phiên bản DRAFT để duyệt (SRS 3.6.3)
+      description: DRAFT → PENDING; người nộp là Training Manager → APPROVED ngay (BR-19). Thiếu nội dung → 422 `EXERCISE_INCOMPLETE` với details.
+      x-permission: EXERCISE_AUTHOR
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 500, description: Ghi chú cho người duyệt }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercise-versions/{versionId}/review:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: reviewExerciseVersion
+      summary: Duyệt hoặc trả lại phiên bản PENDING (SRS 3.6.4)
+      description: RETURN bắt buộc lý do ≥ 10 ký tự (MSG-51). Ghi người duyệt, thời gian, lý do; báo tác giả (BR-34).
+      x-permission: EXERCISE_REVIEW
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewDecisionRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercise-versions/{versionId}/retire:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: retireExerciseVersion
+      summary: Ngừng dùng một phiên bản APPROVED (đóng các bài giao đang mở của nó, MSG-61)
+      x-permission: EXERCISE_REVIEW
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercise-reviews:
+    get:
+      tags: [Exercises]
+      operationId: listPendingReviews
+      summary: Hàng chờ duyệt (W-09) — các phiên bản PENDING, cũ nhất trước
+      x-permission: EXERCISE_REVIEW
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionPage' }
+
+  # ===================================================================== Classes
+  /classes:
+    get:
+      tags: [Classes]
+      operationId: listClasses
+      summary: Lớp của tôi (Training Manager thấy mọi lớp) — W-10
+      x-permission: CLASS_MANAGE_OWN
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Q'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ClassStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassPage' }
+    post:
+      tags: [Classes]
+      operationId: createClass
+      summary: Tạo lớp; mã lớp do hệ thống sinh (SRS 3.7.1)
+      x-permission: CLASS_MANAGE_OWN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /classes/{classId}:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    get:
+      tags: [Classes]
+      operationId: getClass
+      summary: Chi tiết lớp
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Classes]
+      operationId: updateClass
+      summary: Sửa tên, mô tả, mở / đóng việc tham gia bằng mã lớp
+      x-permission: CLASS_MANAGE_OWN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /classes/{classId}/archive:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    post:
+      tags: [Classes]
+      operationId: archiveClass
+      summary: Lưu trữ lớp (không xoá)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+  /classes/{classId}/class-code:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    post:
+      tags: [Classes]
+      operationId: regenerateClassCode
+      summary: Sinh lại mã lớp (mã cũ hết hiệu lực)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+  /classes/{classId}/members:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    get:
+      tags: [Classes]
+      operationId: listClassMembers
+      summary: Học viên của lớp
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ClassMember' }
+    post:
+      tags: [Classes]
+      operationId: addClassMembers
+      summary: Thêm học viên theo danh sách tên đăng nhập (dán hoặc tìm)
+      description: Tên không tồn tại hoặc không phải TRAINEE ACTIVE được báo và bỏ qua. Học viên mới nhận các bài giao đang mở của lớp (BR-25).
+      x-permission: CLASS_MANAGE_OWN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usernames]
+              properties:
+                usernames:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items: { type: string }
+      responses:
+        '200':
+          description: Tóm tắt (MSG-32)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AddMembersResult' }
+  /classes/{classId}/members/{userId}:
+    parameters:
+      - { $ref: '#/components/parameters/ClassId' }
+      - { $ref: '#/components/parameters/UserId' }
+    delete:
+      tags: [Classes]
+      operationId: removeClassMember
+      summary: Bỏ học viên khỏi lớp (kết quả cũ giữ nguyên)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '204': { description: Đã bỏ }
+  /me/classes:
+    get:
+      tags: [Classes]
+      operationId: listMyClasses
+      summary: Các lớp tôi đã tham gia (P-15)
+      x-permission: EXERCISE_PRACTISE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ClassInfo' }
+  /me/classes/lookup:
+    post:
+      tags: [Classes]
+      operationId: lookupClassCode
+      summary: Kiểm tra mã lớp, trả tên lớp và giảng viên (bước Check của P-15)
+      x-permission: EXERCISE_PRACTISE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassCodeRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassInfo' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /me/classes/join:
+    post:
+      tags: [Classes]
+      operationId: joinClass
+      summary: Tham gia lớp bằng mã lớp (SRS 3.7.3, BR-40)
+      description: Mã sai hoặc lớp đã đóng → `CLASS_CODE_INVALID` (MSG-77); đã là thành viên → `ALREADY_MEMBER` (MSG-78).
+      x-permission: EXERCISE_PRACTISE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassCodeRequest' }
+      responses:
+        '200':
+          description: Đã tham gia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassInfo' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  # ===================================================================== Assignments
+  /classes/{classId}/assignments:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    get:
+      tags: [Assignments]
+      operationId: listClassAssignments
+      summary: Bài đã giao cho lớp (W-11)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Assignment' }
+    post:
+      tags: [Assignments]
+      operationId: assignExercise
+      summary: Giao bài APPROVED cho lớp (SRS 3.7.2)
+      description: Giao đúng phiên bản APPROVED hiện tại của bài (BR-26, MSG-55); tạo enrollment ASSIGNED cho mọi học viên của lớp.
+      x-permission: CLASS_MANAGE_OWN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssignExerciseRequest' }
+      responses:
+        '201':
+          description: Đã giao (MSG-56)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assignment' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /assignments/{assignmentId}:
+    parameters: [{ $ref: '#/components/parameters/AssignmentId' }]
+    put:
+      tags: [Assignments]
+      operationId: updateAssignment
+      summary: Đổi hạn nộp
+      x-permission: CLASS_MANAGE_OWN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dueAt: { type: string, format: date-time, nullable: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assignment' }
+  /assignments/{assignmentId}/cancel:
+    parameters: [{ $ref: '#/components/parameters/AssignmentId' }]
+    post:
+      tags: [Assignments]
+      operationId: cancelAssignment
+      summary: Huỷ bài giao (ẩn với học viên, giữ các phiên đã ghi)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assignment' }
+
+  # ===================================================================== Client content (Unity)
+  /client/content:
+    get:
+      tags: [ClientContent]
+      operationId: getClientContent
+      summary: Gói nội dung đồng bộ khi Unity khởi động (Table 8 #6)
+      description: |
+        Xe + bộ phận, bản đồ, giáo trình, kịch bản (mục tiêu, bước, lưu lượng sân đỗ, sự cố cho phép), thời tiết dựng sẵn,
+        quy tắc chấm điểm, giới hạn tốc độ, danh mục sự cố. Gửi `If-None-Match` với `contentVersion` đã lưu → `304`
+        khi không đổi; Unity dùng bản cache khi mất mạng.
+      x-permission: CLIENT_ACCESS
+      parameters:
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { schema: { type: string }, description: Bằng contentVersion }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientContentPackage' }
+        '304': { description: Không đổi so với bản đã có }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+  /client/exercises:
+    get:
+      tags: [ClientContent]
+      operationId: getClientExercises
+      summary: Bài tập của người dùng trong Unity (Table 8 #7)
+      description: |
+        TRAINEE: `predefined` (10 bài luyện tập, kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
+        trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài APPROVED để trình diễn) + `testRun` (phiên bản DRAFT,
+        RETURNED, APPROVED của chính mình để chạy thử) — BR-30.
+      x-permission: CLIENT_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientExerciseDelivery' }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+
+  # ===================================================================== Sessions (Unity)
+  /sessions/start:
+    post:
+      tags: [Sessions]
+      operationId: startSession
+      summary: Đăng ký phiên IN_PROGRESS khi bấm Start (BR-41)
+      description: |
+        `sessionId` do client sinh (UUID) và dùng lại cho heartbeat, telemetry và bản ghi cuối — gửi lại cùng id không
+        tạo trùng. Phiên học (LEARN) gửi `scenarioId`, không có `enrollmentId`; phiên bài tập gửi `exerciseVersionId`,
+        Backend tự tìm hoặc tạo enrollment đúng loại (PRACTICE, ASSIGNED, TEST_RUN, DEMO). Mất mạng lúc bắt đầu → bỏ
+        qua, nộp bản ghi sau (BR-32).
+      x-permission: CLIENT_ACCESS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartSessionRequest' }
+      responses:
+        '201':
+          description: Phiên đã đăng ký
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionStarted' }
+        '200':
+          description: Đã đăng ký từ trước với cùng sessionId (gửi lại)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionStarted' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /sessions/{sessionId}/heartbeat:
+    parameters: [{ $ref: '#/components/parameters/SessionId' }]
+    post:
+      tags: [Sessions]
+      operationId: sendSessionHeartbeat
+      summary: Heartbeat mỗi 30 giây kèm giai đoạn hiện tại (BR-41)
+      x-permission: CLIENT_ACCESS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionHeartbeat' }
+      responses:
+        '204': { description: Đã nhận }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /sessions/{sessionId}/telemetry:
+    parameters: [{ $ref: '#/components/parameters/SessionId' }]
+    post:
+      tags: [Sessions]
+      operationId: uploadTelemetryBatch
+      summary: Gửi một lô telemetry (5 mẫu / giây) — ghi MongoDB
+      description: Khoá duy nhất `sessionId + sequence`; gửi lại lô đã nhận trả `204` và không nhân đôi. Có thể gửi trong lúc chạy hoặc dồn lại sau khi kết thúc.
+      x-permission: CLIENT_ACCESS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TelemetryBatch' }
+      responses:
+        '204': { description: Đã nhận (hoặc đã có từ trước) }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sessions:
+    post:
+      tags: [Sessions]
+      operationId: submitSessionRecord
+      summary: Nộp bản ghi phiên khi kết thúc (SRS 3.12.8, BR-17, BR-18a)
+      description: |
+        Hoàn tất phiên IN_PROGRESS cùng `sessionId`, hoặc tạo mới khi phiên chạy offline. Backend kiểm tra phiên bản bài
+        và bài giao thuộc về người dùng, **chấm lại điểm trên server** từ sự kiện + quy tắc đánh giá (không tin điểm client),
+        lưu telemetry MongoDB trước rồi mới commit PostgreSQL, cập nhật enrollment. Phiên đã nhận thì bất biến: gửi lại
+        cùng `sessionId` trả `200` với kết quả đã có.
+      x-permission: CLIENT_ACCESS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionRecord' }
+      responses:
+        '201':
+          description: Đã nhận và chấm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResult' }
+        '200':
+          description: Đã nhận từ trước (gửi lại)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResult' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422':
+          description: Bản ghi bị từ chối (`SESSION_REJECTED`, MSG-47) — client giữ bản ghi cục bộ để hỗ trợ
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  # ===================================================================== Results
+  /me/history:
+    get:
+      tags: [Results]
+      operationId: getMyPracticeHistory
+      summary: Lịch sử tập của tôi (S-07)
+      x-permission: EXERCISE_PRACTISE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PracticeHistory' }
+  /sessions/{sessionId}:
+    parameters: [{ $ref: '#/components/parameters/SessionId' }]
+    get:
+      tags: [Results]
+      operationId: getSessionDetail
+      summary: Chi tiết một phiên (S-06 chỉ đọc, W-13)
+      description: Học viên chỉ xem phiên của mình; giảng viên xem phiên của học viên lớp mình; Training Manager xem tất cả (BR-11).
+      x-permission: RESULT_VIEW_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sessions/{sessionId}/track:
+    parameters: [{ $ref: '#/components/parameters/SessionId' }]
+    get:
+      tags: [Results]
+      operationId: getSessionTrack
+      summary: Đường đi (telemetry) của phiên để vẽ trên bản đồ W-13
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: everyNth, in: query, description: Lấy 1 mẫu mỗi N mẫu (giảm tải khi vẽ), schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, samples]
+                properties:
+                  sessionId: { type: string, format: uuid }
+                  samples:
+                    type: array
+                    items: { $ref: '#/components/schemas/TelemetrySample' }
+  /sessions/{sessionId}/comment:
+    parameters: [{ $ref: '#/components/parameters/SessionId' }]
+    put:
+      tags: [Results]
+      operationId: commentSession
+      summary: Nhận xét của giảng viên (học viên thấy trong S-07)
+      x-permission: RESULT_COMMENT_EXPORT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: { type: string, maxLength: 1000 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /sessions/in-progress:
+    get:
+      tags: [Results]
+      operationId: listInProgressSessions
+      summary: Học viên đang tập (W-12) — phiên IN_PROGRESS của học viên các lớp của tôi
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InProgressSession' }
+  /results:
+    get:
+      tags: [Results]
+      operationId: listTraineeResults
+      summary: Kết quả học viên theo bài giao (W-12)
+      description: Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39).
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Sort'
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: traineeId, in: query, schema: { type: string, format: uuid } }
+        - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
+        - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TraineeResultPage' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /results/summary:
+    get:
+      tags: [Results]
+      operationId: getResultSummary
+      summary: Ô tóm tắt của W-12 (số học viên, tỉ lệ đạt, điểm TB, lỗi hay gặp)
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultSummary' }
+  /results/export:
+    get:
+      tags: [Results]
+      operationId: exportTraineeResults
+      summary: Xuất PDF / CSV đúng các dòng đã lọc (tối đa 10.000 dòng, `EXPORT_TOO_LARGE`)
+      x-permission: RESULT_COMMENT_EXPORT
+      parameters:
+        - { name: format, in: query, required: true, schema: { type: string, enum: [PDF, CSV] } }
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: traineeId, in: query, schema: { type: string, format: uuid } }
+        - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: File
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  # ===================================================================== Dashboard
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboard
+      summary: Số liệu trang chủ Portal theo vai trò (W-02)
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token từ `/auth/login`, `/auth/refresh` hoặc `/auth/exchange-ticket`; hết hạn sau `expiresIn` giây.
+
+  parameters:
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    PageSize: { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    Sort: { name: sort, in: query, description: 'Danh sách field, dấu - là giảm dần (vd. `-createdAt,name`)', schema: { type: string } }
+    Q: { name: q, in: query, description: Từ khoá tìm kiếm, schema: { type: string, maxLength: 100 } }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, schema: { type: string, format: date-time } }
+    UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    VehicleId: { name: vehicleId, in: path, required: true, schema: { type: string, format: uuid } }
+    ScenarioId: { name: scenarioId, in: path, required: true, schema: { type: string, format: uuid } }
+    ExerciseId: { name: exerciseId, in: path, required: true, schema: { type: string, format: uuid } }
+    VersionId: { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+    ClassId: { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+    AssignmentId: { name: assignmentId, in: path, required: true, schema: { type: string, format: uuid } }
+    SessionId: { name: sessionId, in: path, required: true, description: UUID do client sinh, schema: { type: string, format: uuid } }
+
+  responses:
+    ValidationFailed:
+      description: Dữ liệu không hợp lệ (`VALIDATION_FAILED`) — details liệt kê từng field
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            code: VALIDATION_FAILED
+            message: Dữ liệu không hợp lệ
+            details: [{ field: username, message: Tên đăng nhập dài 4–32 ký tự }]
+    AuthInvalid:
+      description: Sai tên đăng nhập hoặc mật khẩu (`AUTH_INVALID`, MSG-01)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: AUTH_INVALID, message: Sai tên đăng nhập hoặc mật khẩu, details: [] }
+    AuthRequired:
+      description: Thiếu hoặc hết hạn access token (`AUTH_REQUIRED`, MSG-21), hoặc phiên Launcher đã bị thay bởi lần đăng nhập ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80, BR-43)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: AUTH_REQUIRED, message: Phiên đăng nhập đã hết hạn, details: [] }
+    AuthRefreshInvalid:
+      description: Refresh token sai, hết hạn hoặc đã dùng (`AUTH_REFRESH_INVALID`); bị thu hồi do đăng nhập Launcher ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: AUTH_REFRESH_INVALID, message: Phiên đăng nhập không còn hiệu lực, details: [] }
+    AuthForbiddenAccount:
+      description: |
+        `AUTH_ROLE_NOT_ALLOWED` (MSG-30, sai ứng dụng cho vai trò) · `AUTH_ACCOUNT_DISABLED` (MSG-02) ·
+        `AUTH_ACCOUNT_LOCKED` (MSG-03, details có `lockedUntil`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            code: AUTH_ACCOUNT_LOCKED
+            message: Tài khoản tạm khoá do đăng nhập sai nhiều lần
+            details: [{ field: lockedUntil, message: '2026-10-25T08:15:00Z' }]
+    Forbidden:
+      description: Không đủ quyền với tài nguyên (`FORBIDDEN`, MSG-30)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: FORBIDDEN, message: Bạn không có quyền thực hiện thao tác này, details: [] }
+    NotFound:
+      description: Không tìm thấy (`NOT_FOUND`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: NOT_FOUND, message: Không tìm thấy dữ liệu, details: [] }
+    Duplicate:
+      description: Trùng tên / mã / email (`DUPLICATE`, MSG-08)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: DUPLICATE, message: Giá trị đã tồn tại, details: [{ field: name, message: Tên đã được dùng }] }
+    Conflict:
+      description: Bản ghi đã bị người khác sửa — `rowVersion` lệch (`CONCURRENT_EDIT`, MSG-26)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: CONCURRENT_EDIT, message: Dữ liệu đã được người khác thay đổi, hãy tải lại, details: [] }
+    BusinessRule:
+      description: |
+        Vi phạm quy tắc nghiệp vụ; `code` là một trong `BusinessErrorCode` (vd. `LAST_ADMIN`, `IN_USE`,
+        `INVALID_STATE`, `EXERCISE_INCOMPLETE`, `EXERCISE_NOT_APPROVED`, `CLASS_CODE_INVALID`, `ALREADY_MEMBER`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            code: EXERCISE_INCOMPLETE
+            message: Bài tập chưa đủ nội dung để nộp
+            details: [{ field: 'stages[0].completionConditions', message: Cần ít nhất một điều kiện hoàn thành }]
+    RateLimited:
+      description: Quá 10 lần đăng nhập / phút / IP (`RATE_LIMITED`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example: { code: RATE_LIMITED, message: Thao tác quá nhanh, hãy thử lại sau, details: [] }
+
+  schemas:
+    # ------------------------------------------------------------------ chung
+    ErrorResponse:
+      type: object
+      required: [code, message, details]
+      properties:
+        code:
+          type: string
+          description: 'Mã lỗi: các mã HTTP chung ở Agent-Rules 01 §6 hoặc `BusinessErrorCode`'
+          example: VALIDATION_FAILED
+        message: { type: string, description: Thông điệp tiếng Việt hiển thị được cho người dùng }
+        details:
+          type: array
+          items: { $ref: '#/components/schemas/ErrorDetail' }
+    ErrorDetail:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string }
+        message: { type: string }
+    BusinessErrorCode:
+      type: string
+      description: Mã lỗi nghiệp vụ (HTTP 422) — Web/Launcher/Unity ánh xạ sang MSG-xx tương ứng.
+      enum:
+        - LAST_ADMIN                 # BR-07, MSG-25
+        - LAST_ACTIVE_VEHICLE        # MSG-27
+        - VERSION_NOT_GREATER        # MSG-29
+        - NO_PREVIOUS_RELEASE        # rollback khi không có bản trước
+        - IN_USE                     # MSG-65, MSG-66 (preset/kịch bản dùng trong bài APPROVED)
+        - INVALID_STATE              # thao tác không hợp với trạng thái hiện tại (vd. sửa bản PENDING)
+        - EXERCISE_INCOMPLETE        # BR-23, MSG-49
+        - OUT_OF_RANGE               # BR-24, MSG-54, MSG-64
+        - STAGES_VEHICLE_MISMATCH    # BR-37, MSG-71
+        - EXERCISE_NOT_APPROVED      # BR-26, MSG-55
+        - CLASS_EMPTY                # MSG-18 khi giao bài
+        - CLASS_CODE_INVALID         # BR-40, MSG-77
+        - ALREADY_MEMBER             # MSG-78
+        - SESSION_REJECTED           # MSG-47
+        - EXPORT_TOO_LARGE           # MSG-48
+    HealthResponse:
+      type: object
+      required: [status, version]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        version: { type: string, example: 0.1.0 }
+    PageMeta:
+      type: object
+      required: [total, page, pageSize]
+      properties:
+        total: { type: integer, example: 42 }
+        page: { type: integer, example: 1 }
+        pageSize: { type: integer, example: 20 }
+    ActiveStatus: { type: string, enum: [ACTIVE, RETIRED] }
+    AccountStatus: { type: string, enum: [ACTIVE, INACTIVE] }
+    UserRole:
+      type: string
+      enum: [ADMIN, TRAINING_MANAGER, INSTRUCTOR, TRAINEE]
+    AuthClient:
+      type: string
+      enum: [launcher, portal]
+      description: Giữ chữ thường như Backend CB-1.1 đang dùng.
+
+    # ------------------------------------------------------------------ auth
+    LoginRequest:
+      type: object
+      required: [username, password, client]
+      properties:
+        username: { type: string, minLength: 4, maxLength: 32, example: trainee01 }
+        password: { type: string, format: password, example: Agvs@2026 }
+        client: { $ref: '#/components/schemas/AuthClient' }
+        rememberMe: { type: boolean, default: false, description: 'Chỉ Launcher — ô Ghi nhớ trên L-01 (BR-44); không đổi gì ở Backend ngoài ghi audit' }
+    RefreshRequest:
+      type: object
+      description: Bỏ trống với Portal (dùng cookie agvs_rt).
+      properties:
+        refreshToken: { type: string }
+    TokenResponse:
+      type: object
+      required: [accessToken, expiresIn, refreshToken, user]
+      properties:
+        accessToken: { type: string, example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock.signature }
+        expiresIn: { type: integer, description: Số giây access token còn hiệu lực, example: 900 }
+        refreshToken: { type: string, nullable: true, description: 'null với client = portal (nằm trong cookie agvs_rt)', example: 7c1f0d6e2b9a4f3c8d5e6a7b8c9d0e1f }
+        user: { $ref: '#/components/schemas/UserProfile' }
+    LaunchTicketResponse:
+      type: object
+      required: [ticket, expiresAt]
+      properties:
+        ticket: { type: string, example: lt_4f8c2a91d0b7 }
+        expiresAt: { type: string, format: date-time }
+    ExchangeTicketRequest:
+      type: object
+      required: [ticket]
+      properties:
+        ticket: { type: string }
+    UserProfile:
+      type: object
+      required: [id, username, fullName, role, mustChangePassword]
+      properties:
+        id: { type: string, format: uuid, example: 01926f3a-1b2c-7d3e-8f40-5a6b7c8d9e0f }
+        username: { type: string, example: trainee01 }
+        fullName: { type: string, example: Nguyễn Văn A }
+        email: { type: string, format: email, nullable: true, example: trainee01@agvs.local }
+        role: { $ref: '#/components/schemas/UserRole' }
+        mustChangePassword: { type: boolean, example: false }
+        classCode: { type: string, nullable: true, deprecated: true, description: 'Cũ (CB-1.1) — học viên có thể ở nhiều lớp, dùng GET /me/classes' }
+        className: { type: string, nullable: true, deprecated: true }
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, format: password }
+        newPassword: { type: string, format: password, minLength: 8, description: 'BR-05: ≥ 8 ký tự, có chữ hoa, chữ thường, chữ số' }
+
+    # ------------------------------------------------------------------ users
+    User:
+      type: object
+      required: [id, username, fullName, email, role, status, mustChangePassword, createdAt, rowVersion]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string, example: instructor01 }
+        fullName: { type: string, example: Trần Thị B }
+        email: { type: string, format: email, example: instructor01@agvs.local }
+        role: { $ref: '#/components/schemas/UserRole' }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        mustChangePassword: { type: boolean }
+        lockedUntil: { type: string, format: date-time, nullable: true }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        rowVersion: { type: string, description: Gửi lại khi sửa để phát hiện sửa đồng thời }
+    UserPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/User' } }
+    CreateUserRequest:
+      type: object
+      required: [username, fullName, email, role, initialPassword]
+      properties:
+        username: { type: string, minLength: 4, maxLength: 32, pattern: '^[A-Za-z0-9._]+$' }
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+        initialPassword: { type: string, format: password, minLength: 8 }
+    UpdateUserRequest:
+      type: object
+      required: [fullName, email, status, rowVersion]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        rowVersion: { type: string }
+    AssignRoleRequest:
+      type: object
+      required: [role, rowVersion]
+      properties:
+        role: { $ref: '#/components/schemas/UserRole' }
+        reason: { type: string, maxLength: 200 }
+        rowVersion: { type: string }
+    TemporaryPasswordResponse:
+      type: object
+      required: [temporaryPassword, expiresAt]
+      properties:
+        temporaryPassword: { type: string, example: Tmp-8K2q-91Za }
+        expiresAt: { type: string, format: date-time }
+    UserImportPreview:
+      type: object
+      required: [previewId, validCount, invalidCount, rows]
+      properties:
+        previewId: { type: string, format: uuid, description: Hết hạn sau 30 phút }
+        validCount: { type: integer, example: 38 }
+        invalidCount: { type: integer, example: 2 }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [rowNumber, fullName, username, email, valid, errors]
+            properties:
+              rowNumber: { type: integer }
+              fullName: { type: string }
+              username: { type: string }
+              email: { type: string }
+              valid: { type: boolean }
+              errors: { type: array, items: { $ref: '#/components/schemas/ErrorDetail' } }
+    ConfirmUserImportRequest:
+      type: object
+      required: [previewId]
+      properties:
+        previewId: { type: string, format: uuid }
+    UserImportResult:
+      type: object
+      required: [createdCount, accounts]
+      properties:
+        createdCount: { type: integer }
+        accounts:
+          type: array
+          items:
+            type: object
+            required: [username, fullName, initialPassword]
+            properties:
+              username: { type: string }
+              fullName: { type: string }
+              initialPassword: { type: string }
+
+    # ------------------------------------------------------------------ releases & audit
+    LauncherRelease:
+      type: object
+      required: [version, fileName, downloadUrl, sizeBytes, sha256, platform, releasedAt, notes]
+      properties:
+        version: { type: string, example: 0.1.0 }
+        fileName: { type: string, example: AGVS-Launcher_0.1.0_x64-setup.exe }
+        downloadUrl: { type: string, format: uri, example: https://example.com/downloads/AGVS-Launcher_0.1.0_x64-setup.exe }
+        sizeBytes: { type: integer, format: int64, example: 8912345 }
+        sha256: { type: string, example: 3f2a9c4e1b7d8a06c5e4f3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a2918f7e6d }
+        platform: { type: string, enum: [windows-x64] }
+        releasedAt: { type: string, format: date-time }
+        notes: { type: array, items: { type: string }, example: [Đăng nhập bằng tài khoản do nhà trường cấp] }
+    ClientVersion:
+      type: object
+      required: [version, mandatory, downloadUrl, sha256, sizeBytes, releasedAt]
+      properties:
+        version: { type: string, example: 1.0.0 }
+        mandatory: { type: boolean, example: true }
+        downloadUrl: { type: string, format: uri, example: https://example.com/client/AGVS-Simulator_1.0.0.zip }
+        sha256: { type: string, example: 9a1c0f3e2b4d6a8c0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d }
+        sizeBytes: { type: integer, format: int64, example: 1873456123 }
+        releaseNotes: { type: string, nullable: true }
+        releasedAt: { type: string, format: date-time }
+    ClientRelease:
+      allOf:
+        - $ref: '#/components/schemas/ClientVersion'
+        - type: object
+          required: [id, status, publishedBy]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [PUBLISHED, WITHDRAWN, SUPERSEDED] }
+            publishedBy: { type: string, example: admin }
+    ClientReleasePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/ClientRelease' } }
+    AuditAction:
+      type: string
+      enum: [LOGIN, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET, USER_CREATED, USER_UPDATED, USER_DEACTIVATED, ROLE_ASSIGNED,
+        USERS_IMPORTED, RELEASE_PUBLISHED, RELEASE_ROLLED_BACK, VEHICLE_SAVED, SCENARIO_SAVED, TRAFFIC_SAVED, PRESET_SAVED,
+        SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_RETIRED,
+        CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED, RESULTS_EXPORTED]
+    AuditLogEntry:
+      type: object
+      required: [id, at, action, targetType]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        userId: { type: string, format: uuid, nullable: true }
+        username: { type: string, nullable: true }
+        role: { allOf: [{ $ref: '#/components/schemas/UserRole' }], nullable: true }
+        action: { $ref: '#/components/schemas/AuditAction' }
+        targetType: { type: string, example: EXERCISE }
+        targetId: { type: string, nullable: true }
+        detail: { type: object, additionalProperties: true, description: Chỉ Portal đọc; không chứa mật khẩu/token }
+    AuditLogPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/AuditLogEntry' } }
+
+    # ------------------------------------------------------------------ vehicles
+    VehicleCategory: { type: string, enum: [BAGGAGE_TRACTOR, TOWBAR_TUG] }
+    Vehicle:
+      type: object
+      required: [id, code, name, category, modelAssetKey, status]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: F16D }
+        name: { type: string, example: BLISS-FOX F16D }
+        category: { $ref: '#/components/schemas/VehicleCategory' }
+        manufacturer: { type: string, nullable: true, example: BLISS-FOX }
+        modelAssetKey: { type: string, description: Khoá asset 3D trong client (chỉ đọc), example: vehicles/f16d }
+        syllabusCode: { type: string, example: VJC-VJAA-M-096 }
+        status: { $ref: '#/components/schemas/ActiveStatus' }
+    SpecificationItem:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string, example: Áp suất lốp }
+        value: { type: string, description: Hiển thị đúng như nhập (đơn vị là một phần giá trị), example: '8,27 bar (120 psi)' }
+        manualSection: { type: string, nullable: true, example: 2.3.2.6 }
+    VehicleComponent:
+      allOf:
+        - $ref: '#/components/schemas/VehicleComponentInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    VehicleComponentInput:
+      type: object
+      required: [name, location, function, highlightKey, zone, displayOrder]
+      properties:
+        code: { type: string, nullable: true, example: F16D-009 }
+        name: { type: string, example: Bánh xe & lốp }
+        location: { type: string, example: Bốn góc xe }
+        zone: { type: string, enum: [EXTERIOR, CABIN, EXTERNAL_EQUIPMENT] }
+        function: { type: string }
+        operation: { type: string, nullable: true, description: Cách dùng (rich text) }
+        inspection: { type: string, nullable: true, description: Kiểm tra trước ca }
+        safetyNote: { type: string, nullable: true }
+        highlightKey: { type: string, description: Tên mesh trong model; duy nhất trong một xe, example: Part_banh_xe }
+        displayOrder: { type: integer }
+    VehicleDetail:
+      allOf:
+        - $ref: '#/components/schemas/Vehicle'
+        - type: object
+          required: [specifications, components, rowVersion]
+          properties:
+            specifications: { type: array, items: { $ref: '#/components/schemas/SpecificationItem' } }
+            guidelines: { type: string, nullable: true }
+            components: { type: array, items: { $ref: '#/components/schemas/VehicleComponent' } }
+            rowVersion: { type: string }
+    UpdateVehicleRequest:
+      type: object
+      required: [name, specifications, rowVersion]
+      properties:
+        name: { type: string, maxLength: 100 }
+        manufacturer: { type: string, nullable: true }
+        specifications: { type: array, items: { $ref: '#/components/schemas/SpecificationItem' } }
+        guidelines: { type: string, nullable: true }
+        rowVersion: { type: string }
+    SetActiveStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: '#/components/schemas/ActiveStatus' }
+
+    # ------------------------------------------------------------------ scenarios
+    Syllabus:
+      type: object
+      required: [id, code, title, issue, revision, issueDate]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: VJC-VJAA-M-096 }
+        title: { type: string, example: Giáo trình huấn luyện ban đầu xe kéo đẩy tàu bay BLISS-FOX F16D }
+        issue: { type: string, example: '01' }
+        revision: { type: string, example: '00' }
+        issueDate: { type: string, format: date }
+    ApronMap:
+      type: object
+      required: [id, code, name, routes, stands, startPoints, speedZones]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: APRON-01 }
+        name: { type: string }
+        routes:
+          type: array
+          items:
+            type: object
+            required: [code, name]
+            properties:
+              code: { type: string, example: PB-01 }
+              name: { type: string }
+              standCodes: { type: array, items: { type: string } }
+        stands: { type: array, items: { type: string }, example: [S1, S2, S3] }
+        startPoints: { type: array, items: { type: string }, example: [GSE-PARK-01, ST-S2-NOSE] }
+        speedZones:
+          type: array
+          items:
+            type: object
+            required: [zoneCode, limitKmh]
+            properties:
+              zoneCode: { type: string, example: SERVICE_ROAD }
+              limitKmh: { type: number, example: 25 }
+    ExerciseGroup:
+      type: string
+      enum: [VEHICLE_CHECK, BASIC_DRIVING, TRAILER_TRANSPORT, TOWBAR_CONNECTION, PUSHBACK]
+    ScenarioSummary:
+      type: object
+      required: [id, code, name, exerciseGroup, vehicleId, vehicleCode, mapCode, status, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, description: T-01…T-10 (F4D), G-01…G-09 (F16D), example: G-07 }
+        name: { type: string, example: Đẩy lùi A320 theo tuyến PB-01 }
+        exerciseGroup: { $ref: '#/components/schemas/ExerciseGroup' }
+        vehicleId: { type: string, format: uuid }
+        vehicleCode: { type: string, example: F16D }
+        mapCode: { type: string, example: APRON-01 }
+        status: { $ref: '#/components/schemas/ActiveStatus' }
+        updatedAt: { type: string, format: date-time }
+    ObjectiveType:
+      type: string
+      enum: [REACH_ZONE, STOP_AT_LINE, PARK_IN_BOX, HITCH_TOWBAR, HITCH_DOLLY, FOLLOW_PATH, COMPLETE_STEPS]
+    ScenarioObjective:
+      type: object
+      required: [order, type]
+      description: Tham số có kiểu theo từng loại mục tiêu; field không dùng để null (Unity JsonUtility).
+      properties:
+        order: { type: integer }
+        type: { $ref: '#/components/schemas/ObjectiveType' }
+        targetCode: { type: string, nullable: true, description: Vùng / vạch / ô đỗ / tuyến đích, example: ST-S2-NOSE }
+        toleranceM: { type: number, nullable: true, example: 0.5 }
+        maxSpeedKmh: { type: number, nullable: true, example: 5 }
+        headingToleranceDeg: { type: number, nullable: true, example: 10 }
+    ScenarioStep:
+      type: object
+      required: [order, objectiveOrder, instruction, mandatory, checkKey]
+      properties:
+        order: { type: integer }
+        objectiveOrder: { type: integer }
+        instruction: { type: string, example: Bật đèn xoay cảnh báo trước khi tiếp cận tàu bay }
+        manualReference: { type: string, nullable: true, example: M-096 7.2 }
+        highlightKey: { type: string, nullable: true, example: Dash_Switch_Beacon }
+        mandatory: { type: boolean }
+        checkKey: { type: string, description: Mã kiểm tra mà client dùng để biết bước đã làm, example: BEACON_ON }
+    ScenarioFaultOption:
+      type: object
+      required: [faultCode, defaultTrigger]
+      properties:
+        faultCode: { $ref: '#/components/schemas/FaultCode' }
+        defaultTrigger: { $ref: '#/components/schemas/Trigger' }
+    Scenario:
+      allOf:
+        - $ref: '#/components/schemas/ScenarioSummary'
+        - type: object
+          required: [description, syllabusCode, objectives, steps, apronTraffic, faultOptions, rowVersion]
+          properties:
+            description: { type: string }
+            syllabusCode: { type: string, example: VJC-VJAA-M-096 }
+            manualSection: { type: string, nullable: true, example: '7.4' }
+            manualPages: { type: string, nullable: true, example: 7-6 to 7-8 }
+            routeCodes: { type: array, items: { type: string }, example: [PB-01] }
+            startPointCodes: { type: array, items: { type: string } }
+            objectives: { type: array, items: { $ref: '#/components/schemas/ScenarioObjective' } }
+            steps: { type: array, items: { $ref: '#/components/schemas/ScenarioStep' } }
+            speedZones:
+              type: array
+              items:
+                type: object
+                required: [zoneCode, limitKmh]
+                properties:
+                  zoneCode: { type: string }
+                  limitKmh: { type: number }
+            completionTolerances:
+              type: object
+              properties:
+                positionM: { type: number, example: 0.5 }
+                headingDeg: { type: number, example: 10 }
+            apronTraffic: { $ref: '#/components/schemas/ApronTraffic' }
+            faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
+            rowVersion: { type: string }
+    UpdateScenarioRequest:
+      type: object
+      required: [description, steps, speedZones, faultOptions, rowVersion]
+      properties:
+        description: { type: string }
+        steps:
+          type: array
+          description: Chỉ sửa instruction và manualReference; thứ tự bước do nhóm phát triển đặt
+          items:
+            type: object
+            required: [order, instruction]
+            properties:
+              order: { type: integer }
+              instruction: { type: string }
+              manualReference: { type: string, nullable: true }
+        speedZones:
+          type: array
+          items:
+            type: object
+            required: [zoneCode, limitKmh]
+            properties:
+              zoneCode: { type: string }
+              limitKmh: { type: number, minimum: 1, maximum: 40 }
+        completionTolerances:
+          type: object
+          properties:
+            positionM: { type: number }
+            headingDeg: { type: number }
+        faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
+        rowVersion: { type: string }
+    TrafficDensity: { type: string, enum: [NONE, LOW, MEDIUM, HIGH] }
+    ApronTraffic:
+      type: object
+      required: [routeCode, stands, vehicleDensity, personnel]
+      properties:
+        routeCode: { type: string, example: PB-01 }
+        stands:
+          type: array
+          items:
+            type: object
+            required: [standCode, aircraft]
+            properties:
+              standCode: { type: string, example: S2 }
+              aircraft: { type: string, enum: [A320, EMPTY] }
+        vehicleDensity: { $ref: '#/components/schemas/TrafficDensity' }
+        personnel:
+          type: array
+          items:
+            type: object
+            required: [role, positionCode]
+            properties:
+              role: { type: string, enum: [MARSHALLER, HEADSET_OPERATOR, GROUND_STAFF] }
+              positionCode: { type: string, example: ST-S2-WINGTIP-L }
+              actsAtStep: { type: integer, nullable: true }
+
+    # ------------------------------------------------------------------ simulation settings
+    WeatherKind: { type: string, enum: [CLEAR, RAIN, FOG] }
+    WeatherIntensity: { type: string, enum: [LIGHT, MODERATE, HEAVY] }
+    WeatherPresetInput:
+      type: object
+      required: [name, weather, visibilityM, surfaceFriction, status]
+      properties:
+        name: { type: string, maxLength: 60, example: Mưa to }
+        weather: { $ref: '#/components/schemas/WeatherKind' }
+        intensity: { allOf: [{ $ref: '#/components/schemas/WeatherIntensity' }], nullable: true, description: Bỏ trống khi CLEAR }
+        visibilityM: { type: integer, minimum: 50, maximum: 10000, example: 800 }
+        surfaceFriction: { type: number, minimum: 0.3, maximum: 1.0, example: 0.65 }
+        status: { $ref: '#/components/schemas/ActiveStatus' }
+    WeatherPreset:
+      allOf:
+        - $ref: '#/components/schemas/WeatherPresetInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    MistakeType:
+      type: string
+      enum: [COLLISION, OVERSPEED, ROUTE_DEVIATION, STEP_SKIPPED, STEP_OUT_OF_ORDER, WRONG_STOP_POSITION,
+        EMERGENCY_REACTION_SLOW, TIME_LIMIT_EXCEEDED, RESTRICTED_AREA]
+    Severity: { type: string, enum: [MINOR, MAJOR, CRITICAL] }
+    ScoringSettings:
+      type: object
+      required: [rules, passThreshold, timeLimitMin]
+      properties:
+        rules:
+          type: array
+          items:
+            type: object
+            required: [mistakeType, defaultPenalty, minPenalty, maxPenalty, critical]
+            properties:
+              mistakeType: { $ref: '#/components/schemas/MistakeType' }
+              defaultPenalty: { type: integer, minimum: 0, maximum: 100, example: 10 }
+              minPenalty: { type: integer, minimum: 0, maximum: 100, example: 5 }
+              maxPenalty: { type: integer, minimum: 0, maximum: 100, example: 30 }
+              critical: { type: boolean, example: false }
+        passThreshold:
+          type: object
+          required: [default, min, max]
+          properties:
+            default: { type: integer, example: 80 }
+            min: { type: integer, example: 50 }
+            max: { type: integer, example: 100 }
+        timeLimitMin:
+          type: object
+          required: [default, min, max]
+          properties:
+            default: { type: integer, example: 15 }
+            min: { type: integer, example: 1 }
+            max: { type: integer, example: 120 }
+    SpeedLimitSettings:
+      type: object
+      required: [limits, overspeedToleranceSec]
+      properties:
+        limits:
+          type: array
+          items:
+            type: object
+            required: [vehicleCode, zoneOrState, limitKmh, source]
+            properties:
+              vehicleCode: { type: string, example: F16D }
+              zoneOrState: { type: string, enum: [SERVICE_ROAD, NEAR_AIRCRAFT, TOWBAR_APPROACH, PUSHBACK, UNLADEN, LADEN] }
+              limitKmh: { type: number, minimum: 1, maximum: 40, example: 5 }
+              source: { type: string, description: 'Mục giáo trình hoặc "prototype value"', example: M-096 7.4 }
+        overspeedToleranceSec: { type: integer, minimum: 1, maximum: 5, example: 2 }
+    FaultCode:
+      type: string
+      enum: [BRAKE_FAILURE, SHEAR_PIN_SHEARED, TOWBAR_DISCONNECTION, OBSTACLE_ON_ROUTE, PERSON_ON_ROUTE, WARNING_LIGHT]
+    FaultDefinition:
+      type: object
+      required: [code, name, expectedReaction]
+      properties:
+        code: { $ref: '#/components/schemas/FaultCode' }
+        name: { type: string, example: Gãy chốt an toàn towbar }
+        expectedReaction: { type: string, example: Dừng khẩn cấp, gài phanh tay, báo headset operator }
+        vehicleCodes: { type: array, items: { type: string }, example: [F16D] }
+    TriggerKind: { type: string, enum: [TIME_SINCE_STAGE_START, ROUTE_POSITION, STEP_REACHED] }
+    Trigger:
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/TriggerKind' }
+        seconds: { type: number, nullable: true, example: 45 }
+        routePositionCode: { type: string, nullable: true, example: PB-01-BEND-2 }
+        stepOrder: { type: integer, nullable: true }
+
+    # ------------------------------------------------------------------ exercises
+    TimeOfDay: { type: string, enum: [DAY, NIGHT] }
+    ExerciseVersionStatus: { type: string, enum: [DRAFT, PENDING, APPROVED, RETURNED, RETIRED] }
+    EvaluationRule:
+      type: object
+      required: [kind, triggerEvent, detectionMethod, severity, penalty, feedbackMessage, source]
+      properties:
+        kind: { type: string, enum: [MISTAKE, COMPLETION] }
+        mistakeType: { allOf: [{ $ref: '#/components/schemas/MistakeType' }], nullable: true, description: Bắt buộc khi kind = MISTAKE }
+        triggerEvent: { type: string, example: SPEED_ABOVE_LIMIT }
+        detectionMethod: { type: string, enum: [THRESHOLD, DURATION, ZONE, STEP, CONTACT, REACTION_TIME, POSITION] }
+        thresholdValue: { type: number, nullable: true, example: 5 }
+        durationSec: { type: number, nullable: true, example: 2 }
+        zoneCode: { type: string, nullable: true }
+        stepOrder: { type: integer, nullable: true }
+        severity: { $ref: '#/components/schemas/Severity' }
+        penalty: { type: integer, minimum: 0, maximum: 100, example: 10 }
+        feedbackMessage: { type: string, example: Vượt quá 5 km/h khi tiếp cận tàu bay }
+        source: { type: string, description: 'Mục giáo trình hoặc "prototype value" (BR-24)', example: M-096 7.2 }
+    CompletionCondition:
+      type: object
+      required: [type, feedbackWhenMissed]
+      properties:
+        type: { type: string, enum: [STEP_SEQUENCE, ROUTE_FOLLOWED, FINAL_POSITION, SAFETY_CONDITION, WITHIN_TIME_LIMIT] }
+        targetCode: { type: string, nullable: true }
+        toleranceM: { type: number, nullable: true }
+        safetyCheckKey: { type: string, nullable: true, example: PARKING_BRAKE_ON }
+        feedbackWhenMissed: { type: string }
+    ExerciseStageInput:
+      type: object
+      required: [stageNumber, scenarioId, routeCode, requiredStepOrders, rules, completionConditions]
+      properties:
+        stageNumber: { type: integer, minimum: 1 }
+        scenarioId: { type: string, format: uuid }
+        startPointCode: { type: string, nullable: true }
+        engineRunningAtStart: { type: boolean, nullable: true }
+        attachedAtStart: { type: string, nullable: true, enum: [NONE, DOLLY, TOWBAR, TOWBAR_AND_AIRCRAFT] }
+        routeCode: { type: string, example: PB-01 }
+        endPointCode: { type: string, nullable: true }
+        requiredStepOrders: { type: array, items: { type: integer } }
+        fault:
+          type: object
+          nullable: true
+          required: [faultCode, trigger]
+          properties:
+            faultCode: { $ref: '#/components/schemas/FaultCode' }
+            trigger: { $ref: '#/components/schemas/Trigger' }
+        startWeatherPresetId: { type: string, format: uuid, nullable: true, description: Trống = thời tiết mặc định của phiên bản }
+        weatherChange:
+          type: object
+          nullable: true
+          required: [presetId, trigger]
+          properties:
+            presetId: { type: string, format: uuid }
+            trigger: { $ref: '#/components/schemas/Trigger' }
+        rules: { type: array, items: { $ref: '#/components/schemas/EvaluationRule' } }
+        completionConditions: { type: array, items: { $ref: '#/components/schemas/CompletionCondition' } }
+    ExerciseVersionInput:
+      type: object
+      required: [name, vehicleId, learningObjective, referenceProcedure, timeOfDay, weatherPresetId, timeLimitMin, speedLimitKmh, passThreshold, stages]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 120, example: Đẩy lùi A320 ban đêm, mưa to }
+        vehicleId: { type: string, format: uuid }
+        learningObjective: { type: string }
+        referenceProcedure: { type: string, example: VJC-VJAA-M-096 mục 7.4 }
+        timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
+        weatherPresetId: { type: string, format: uuid }
+        timeLimitMin: { type: integer, minimum: 1, maximum: 120, example: 15 }
+        speedLimitKmh: { type: number, minimum: 1, maximum: 40, example: 5 }
+        passThreshold: { type: integer, minimum: 0, maximum: 100, example: 80 }
+        stages: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ExerciseStageInput' } }
+        rowVersion: { type: string, nullable: true, description: Bắt buộc khi lưu đè bản nháp đã có }
+    ExerciseVersionSummary:
+      type: object
+      required: [id, exerciseId, versionNumber, status]
+      properties:
+        id: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        versionNumber: { type: integer, example: 2 }
+        status: { $ref: '#/components/schemas/ExerciseVersionStatus' }
+        authorUsername: { type: string, example: instructor01 }
+        submittedAt: { type: string, format: date-time, nullable: true }
+        reviewedBy: { type: string, nullable: true }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+        returnReason: { type: string, nullable: true }
+        retiredAt: { type: string, format: date-time, nullable: true }
+    ExerciseVersion:
+      allOf:
+        - $ref: '#/components/schemas/ExerciseVersionSummary'
+        - $ref: '#/components/schemas/ExerciseVersionInput'
+    ExerciseVersionPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/ExerciseVersionSummary' } }
+    ExerciseSummary:
+      type: object
+      required: [id, code, name, vehicleCode, isPredefined, ownerUsername, status, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: EX-0012 }
+        name: { type: string }
+        vehicleCode: { type: string, example: F16D }
+        isPredefined: { type: boolean }
+        ownerUsername: { type: string }
+        status: { allOf: [{ $ref: '#/components/schemas/ExerciseVersionStatus' }], description: Trạng thái phiên bản mới nhất }
+        currentApprovedVersionId: { type: string, format: uuid, nullable: true }
+        stageCount: { type: integer, example: 3 }
+        updatedAt: { type: string, format: date-time }
+    ExerciseDetail:
+      allOf:
+        - $ref: '#/components/schemas/ExerciseSummary'
+        - type: object
+          properties:
+            currentApprovedVersion: { allOf: [{ $ref: '#/components/schemas/ExerciseVersion' }], nullable: true }
+            latestVersion: { $ref: '#/components/schemas/ExerciseVersion' }
+    ExercisePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/ExerciseSummary' } }
+    ExerciseValidationResult:
+      type: object
+      required: [valid, problems]
+      properties:
+        valid: { type: boolean }
+        problems: { type: array, items: { $ref: '#/components/schemas/ErrorDetail' } }
+    ReviewDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APPROVE, RETURN] }
+        reason: { type: string, minLength: 10, maxLength: 1000, description: Bắt buộc khi RETURN }
+
+    # ------------------------------------------------------------------ classes & assignments
+    ClassStatus: { type: string, enum: [ACTIVE, ARCHIVED] }
+    ClassInput:
+      type: object
+      required: [name, joiningOpen]
+      properties:
+        name: { type: string, maxLength: 100, example: K18 - F16D - Ca sáng }
+        description: { type: string, nullable: true, maxLength: 500 }
+        joiningOpen: { type: boolean, default: true }
+        rowVersion: { type: string, nullable: true }
+    TrainingClass:
+      type: object
+      required: [id, name, classCode, joiningOpen, status, instructorUsername, memberCount, openAssignmentCount, createdAt, rowVersion]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        classCode: { type: string, pattern: '^[A-Z0-9]{6}$', example: K7Q2M9 }
+        joiningOpen: { type: boolean }
+        status: { $ref: '#/components/schemas/ClassStatus' }
+        instructorUsername: { type: string }
+        memberCount: { type: integer }
+        openAssignmentCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        rowVersion: { type: string }
+    ClassPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/TrainingClass' } }
+    ClassMember:
+      type: object
+      required: [userId, username, fullName, joinedAt, addedBy]
+      properties:
+        userId: { type: string, format: uuid }
+        username: { type: string }
+        fullName: { type: string }
+        joinedAt: { type: string, format: date-time }
+        addedBy: { type: string, description: Tên đăng nhập của giảng viên, hoặc chính học viên khi tham gia bằng mã }
+    AddMembersResult:
+      type: object
+      required: [added, skipped]
+      properties:
+        added: { type: array, items: { type: string } }
+        skipped: { type: array, items: { $ref: '#/components/schemas/ErrorDetail' } }
+    ClassCodeRequest:
+      type: object
+      required: [classCode]
+      properties:
+        classCode: { type: string, minLength: 6, maxLength: 6, description: Không phân biệt hoa thường, example: K7Q2M9 }
+    ClassInfo:
+      type: object
+      required: [id, name, instructorName]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        instructorName: { type: string }
+        joinedAt: { type: string, format: date-time, nullable: true }
+    AssignmentStatus: { type: string, enum: [OPEN, CANCELLED] }
+    AssignExerciseRequest:
+      type: object
+      required: [exerciseId]
+      properties:
+        exerciseId: { type: string, format: uuid, description: Giao phiên bản APPROVED hiện tại của bài }
+        dueAt: { type: string, format: date-time, nullable: true }
+    Assignment:
+      type: object
+      required: [id, classId, exerciseId, exerciseName, exerciseVersionId, versionNumber, status, assignedBy, createdAt, traineeCount, passedCount]
+      properties:
+        id: { type: string, format: uuid }
+        classId: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        exerciseVersionId: { type: string, format: uuid }
+        versionNumber: { type: integer }
+        dueAt: { type: string, format: date-time, nullable: true }
+        status: { $ref: '#/components/schemas/AssignmentStatus' }
+        assignedBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        traineeCount: { type: integer }
+        passedCount: { type: integer }
+
+    # ------------------------------------------------------------------ client content (Unity)
+    ClientContentPackage:
+      type: object
+      required: [contentVersion, generatedAt, vehicles, maps, syllabi, scenarios, weatherPresets, scoring, speedLimits, faults]
+      properties:
+        contentVersion: { type: string, description: Đổi khi bất kỳ nội dung nào đổi, example: c-20261025-0807 }
+        generatedAt: { type: string, format: date-time }
+        vehicles: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' } }
+        maps: { type: array, items: { $ref: '#/components/schemas/ApronMap' } }
+        syllabi: { type: array, items: { $ref: '#/components/schemas/Syllabus' } }
+        scenarios: { type: array, items: { $ref: '#/components/schemas/Scenario' } }
+        weatherPresets: { type: array, items: { $ref: '#/components/schemas/WeatherPreset' } }
+        scoring: { $ref: '#/components/schemas/ScoringSettings' }
+        speedLimits: { $ref: '#/components/schemas/SpeedLimitSettings' }
+        faults: { type: array, items: { $ref: '#/components/schemas/FaultDefinition' } }
+    EnrollmentType: { type: string, enum: [PRACTICE, ASSIGNED, TEST_RUN, DEMO] }
+    EnrollmentStatus: { type: string, enum: [NOT_STARTED, PASSED, NOT_PASSED] }
+    EnrollmentInfo:
+      type: object
+      required: [type, status, attemptCount]
+      properties:
+        enrollmentId: { type: string, format: uuid, nullable: true, description: Trống khi chưa từng chạy (tạo ở lần chạy đầu) }
+        type: { $ref: '#/components/schemas/EnrollmentType' }
+        status: { $ref: '#/components/schemas/EnrollmentStatus' }
+        attemptCount: { type: integer, example: 3 }
+        bestScore: { type: integer, nullable: true, example: 86 }
+        passedAt: { type: string, format: date-time, nullable: true }
+        late: { type: boolean, default: false }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+    ClientExercise:
+      type: object
+      required: [exerciseId, exerciseName, version, enrollment]
+      properties:
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        assignmentId: { type: string, format: uuid, nullable: true }
+        className: { type: string, nullable: true }
+        dueAt: { type: string, format: date-time, nullable: true }
+        version: { $ref: '#/components/schemas/ExerciseVersion' }
+        enrollment: { $ref: '#/components/schemas/EnrollmentInfo' }
+    ClientExerciseDelivery:
+      type: object
+      required: [predefined, assigned, demo, testRun]
+      properties:
+        predefined: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
+        assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
+        demo: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
+        testRun: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
+
+    # ------------------------------------------------------------------ sessions (Unity)
+    SessionMode: { type: string, enum: [LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO] }
+    SessionOutcome: { type: string, enum: [IN_PROGRESS, PASSED, FAILED, ABORTED, COMPLETED] }
+    StartSessionRequest:
+      type: object
+      required: [sessionId, mode, startedAt, clientVersion, timeOfDay]
+      properties:
+        sessionId: { type: string, format: uuid }
+        mode: { $ref: '#/components/schemas/SessionMode' }
+        scenarioId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode = LEARN }
+        exerciseVersionId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode ≠ LEARN }
+        assignmentId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode = ASSIGNED }
+        startedAt: { type: string, format: date-time }
+        timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
+        weatherPresetId: { type: string, format: uuid, nullable: true }
+        clientVersion: { type: string, example: 1.0.0 }
+    SessionStarted:
+      type: object
+      required: [sessionId, mode, outcome]
+      properties:
+        sessionId: { type: string, format: uuid }
+        enrollmentId: { type: string, format: uuid, nullable: true }
+        mode: { $ref: '#/components/schemas/SessionMode' }
+        outcome: { $ref: '#/components/schemas/SessionOutcome' }
+        late: { type: boolean, default: false, description: Bài giao đã quá hạn (MSG-58) }
+    SessionHeartbeat:
+      type: object
+      required: [sentAt, currentStage]
+      properties:
+        sentAt: { type: string, format: date-time }
+        currentStage: { type: integer, minimum: 1 }
+        elapsedSec: { type: number }
+    TelemetrySample:
+      type: object
+      required: [t, x, z, heading, speedKmh]
+      description: Khớp TelemetrySample của Unity (TelemetryBuffer.cs).
+      properties:
+        t: { type: number, description: Giây kể từ lúc bắt đầu phiên, example: 12.4 }
+        x: { type: number, description: Toạ độ sân đỗ, mét (Unity X), example: 24.29 }
+        z: { type: number, description: Toạ độ sân đỗ, mét (Unity Z), example: 15.52 }
+        heading: { type: number, description: Độ, 0–360, 0 = +Z, example: 182.5 }
+        speedKmh: { type: number, example: 4.8 }
+    TelemetryBatch:
+      type: object
+      required: [sessionId, sequence, samples]
+      description: 'Đổi tên field so với Unity hiện tại: `attemptId` → `sessionId`.'
+      properties:
+        sessionId: { type: string, format: uuid }
+        sequence: { type: integer, minimum: 0, description: Tăng dần từ 0; gửi trùng bị bỏ qua }
+        samples: { type: array, maxItems: 1500, items: { $ref: '#/components/schemas/TelemetrySample' } }
+    StepProgressRecord:
+      type: object
+      required: [stepOrder, state]
+      properties:
+        stepOrder: { type: integer }
+        state: { type: string, enum: [DONE_IN_ORDER, DONE_OUT_OF_ORDER, SKIPPED, EXPLAINED] }
+        performedAtSec: { type: number, nullable: true }
+    ViolationRecord:
+      type: object
+      required: [atSec, mistakeType, severity, ruleIndex]
+      description: Chi tiết có kiểu, field không dùng để null.
+      properties:
+        atSec: { type: number, example: 74.2 }
+        x: { type: number, nullable: true }
+        z: { type: number, nullable: true }
+        mistakeType: { $ref: '#/components/schemas/MistakeType' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        ruleIndex: { type: integer, description: Vị trí quy tắc trong stage.rules; -1 cho phiên học }
+        provisionalPenalty: { type: integer, nullable: true, description: Điểm trừ client tự tính (chỉ để hiển thị) }
+        collisionObject: { type: string, nullable: true, example: A320_NOSE_GEAR }
+        speedKmh: { type: number, nullable: true }
+        deviationM: { type: number, nullable: true }
+        reactionTimeSec: { type: number, nullable: true }
+        stepOrder: { type: integer, nullable: true }
+    SessionStageRecord:
+      type: object
+      required: [stageNumber, steps, violations]
+      properties:
+        stageNumber: { type: integer, minimum: 1 }
+        scenarioId: { type: string, format: uuid, nullable: true }
+        faultInjected: { allOf: [{ $ref: '#/components/schemas/FaultCode' }], nullable: true }
+        faultTriggeredAtSec: { type: number, nullable: true }
+        weatherPresetId: { type: string, format: uuid, nullable: true }
+        weatherChangedAtSec: { type: number, nullable: true }
+        completionMet: { type: array, items: { type: integer }, description: Chỉ số các điều kiện hoàn thành đã đạt }
+        provisionalScore: { type: integer, nullable: true }
+        steps: { type: array, items: { $ref: '#/components/schemas/StepProgressRecord' } }
+        violations: { type: array, items: { $ref: '#/components/schemas/ViolationRecord' } }
+    SessionRecord:
+      type: object
+      required: [sessionId, mode, startedAt, endedAt, endReason, timeOfDay, clientVersion, stages, telemetryBatchCount]
+      properties:
+        sessionId: { type: string, format: uuid }
+        mode: { $ref: '#/components/schemas/SessionMode' }
+        scenarioId: { type: string, format: uuid, nullable: true }
+        exerciseVersionId: { type: string, format: uuid, nullable: true }
+        assignmentId: { type: string, format: uuid, nullable: true }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        endReason: { type: string, enum: [COMPLETED, CRITICAL_MISTAKE, TIME_LIMIT, LEFT, LOGGED_OUT] }
+        startedOffline: { type: boolean, default: false }
+        timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
+        weatherPresetId: { type: string, format: uuid, nullable: true }
+        reactionTimeSec: { type: number, nullable: true }
+        provisionalScore: { type: integer, nullable: true, description: Chỉ để đối chiếu; Backend tự chấm lại }
+        clientVersion: { type: string }
+        telemetryBatchCount: { type: integer, minimum: 0, description: Số lô telemetry đã/ sẽ gửi — Backend dùng để biết track đã đủ chưa }
+        stages: { type: array, minItems: 1, items: { $ref: '#/components/schemas/SessionStageRecord' } }
+    StageResult:
+      type: object
+      required: [stageNumber, score, outcome]
+      properties:
+        stageNumber: { type: integer }
+        score: { type: integer, example: 90 }
+        outcome: { type: string, enum: [PASSED, FAILED] }
+    SessionResult:
+      type: object
+      required: [sessionId, outcome, score, stages, enrollment]
+      description: Kết quả chính thức sau khi Backend chấm lại (BR-17); thay cho điểm tạm của client trên S-06.
+      properties:
+        sessionId: { type: string, format: uuid }
+        outcome: { $ref: '#/components/schemas/SessionOutcome' }
+        score: { type: integer, example: 86 }
+        late: { type: boolean, default: false }
+        stages: { type: array, items: { $ref: '#/components/schemas/StageResult' } }
+        enrollment: { allOf: [{ $ref: '#/components/schemas/EnrollmentInfo' }], nullable: true, description: Trống với phiên học }
+
+    # ------------------------------------------------------------------ results
+    SessionSummary:
+      type: object
+      required: [sessionId, mode, startedAt, outcome, score, late]
+      properties:
+        sessionId: { type: string, format: uuid }
+        mode: { $ref: '#/components/schemas/SessionMode' }
+        traineeUsername: { type: string }
+        exerciseName: { type: string, nullable: true }
+        scenarioCode: { type: string, nullable: true }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time, nullable: true }
+        outcome: { $ref: '#/components/schemas/SessionOutcome' }
+        score: { type: integer, nullable: true }
+        late: { type: boolean }
+        instructorComment: { type: string, nullable: true }
+    SessionDetail:
+      allOf:
+        - $ref: '#/components/schemas/SessionSummary'
+        - type: object
+          required: [stages]
+          properties:
+            timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
+            weatherPresetName: { type: string, nullable: true }
+            reactionTimeSec: { type: number, nullable: true }
+            clientVersion: { type: string }
+            exerciseVersionId: { type: string, format: uuid, nullable: true }
+            stages:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/SessionStageRecord'
+                  - $ref: '#/components/schemas/StageResult'
+    InProgressSession:
+      type: object
+      required: [sessionId, traineeUsername, mode, startedAt, currentStage, lastHeartbeatAt]
+      properties:
+        sessionId: { type: string, format: uuid }
+        traineeUsername: { type: string }
+        traineeName: { type: string }
+        mode: { $ref: '#/components/schemas/SessionMode' }
+        exerciseName: { type: string, nullable: true }
+        scenarioCode: { type: string, nullable: true }
+        currentStage: { type: integer }
+        startedAt: { type: string, format: date-time }
+        lastHeartbeatAt: { type: string, format: date-time }
+    PracticeHistory:
+      type: object
+      required: [learnedScenarios, practice, assigned, sessions]
+      properties:
+        learnedScenarios:
+          type: array
+          items:
+            type: object
+            required: [scenarioCode, scenarioName, runCount]
+            properties:
+              scenarioCode: { type: string }
+              scenarioName: { type: string }
+              runCount: { type: integer }
+              bestScore: { type: integer, nullable: true }
+              lastRunAt: { type: string, format: date-time, nullable: true }
+        practice: { type: array, items: { $ref: '#/components/schemas/ClientExercise' } }
+        assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' } }
+        sessions: { type: array, items: { $ref: '#/components/schemas/SessionSummary' } }
+    TraineeResult:
+      type: object
+      required: [traineeId, traineeUsername, traineeName, className, exerciseId, exerciseName, assignmentId, status, attemptCount, late]
+      properties:
+        traineeId: { type: string, format: uuid }
+        traineeUsername: { type: string }
+        traineeName: { type: string }
+        className: { type: string }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        assignmentId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/EnrollmentStatus' }
+        attemptCount: { type: integer }
+        bestScore: { type: integer, nullable: true }
+        late: { type: boolean }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        frequentMistakes: { type: array, items: { $ref: '#/components/schemas/MistakeType' } }
+    TraineeResultPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [items]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/TraineeResult' } }
+    ResultSummary:
+      type: object
+      required: [traineeCount, averageScore, passRateByExercise, frequentMistakes]
+      properties:
+        traineeCount: { type: integer, example: 32 }
+        averageScore: { type: number, nullable: true, example: 78.5 }
+        passRateByExercise:
+          type: array
+          items:
+            type: object
+            required: [exerciseId, exerciseName, passRate]
+            properties:
+              exerciseId: { type: string, format: uuid }
+              exerciseName: { type: string }
+              passRate: { type: number, minimum: 0, maximum: 1, example: 0.72 }
+        frequentMistakes:
+          type: array
+          items:
+            type: object
+            required: [mistakeType, count]
+            properties:
+              mistakeType: { $ref: '#/components/schemas/MistakeType' }
+              count: { type: integer }
+
+    # ------------------------------------------------------------------ dashboard
+    Dashboard:
+      type: object
+      required: [role]
+      description: Ô hiển thị tuỳ vai trò; ô không thuộc vai trò để null.
+      properties:
+        role: { $ref: '#/components/schemas/UserRole' }
+        activeUserCount: { type: integer, nullable: true, description: ADMIN }
+        publishedClientVersion: { type: string, nullable: true, description: ADMIN }
+        pendingReviewCount: { type: integer, nullable: true, description: TRAINING_MANAGER }
+        myDraftCount: { type: integer, nullable: true, description: INSTRUCTOR / TRAINING_MANAGER }
+        myReturnedCount: { type: integer, nullable: true }
+        myClassCount: { type: integer, nullable: true }
+        openAssignmentCount: { type: integer, nullable: true }
+        inProgressSessionCount: { type: integer, nullable: true }
+        recentSessions: { type: array, items: { $ref: '#/components/schemas/SessionSummary' } }

@@ -8,7 +8,7 @@
 | Task   | Nội dung                                                  | Trạng thái | Ghi chú                          |
 | ------ | --------------------------------------------------------- | ---------- | -------------------------------- |
 | CB-1.1 | Code base 3 lớp, CSDL, xác thực JWT, health, bản phát hành | 🔄 Review  | 15/10                            |
-| 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | ⏳ Chưa    | nguồn: `/openapi/v1.json`        |
+| 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | 🔄 Review  | `docs/api/openapi.yaml` · 25/10  |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
 | 1.7    | Quản lý người dùng + import Excel                         | ⏳ Chưa    |                                  |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng + dữ liệu mẫu đã có         |
@@ -16,6 +16,14 @@
 ## Đang mở
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
+
+- [ ] **0.3 — hợp đồng chính thức `docs/api/openapi.yaml`** (bảng đầy đủ ở `docs/api/README.md`):
+  - Web: trỏ `mock` + `gen:api` sang `../AGVS-Backend/docs/api/openapi.yaml`, bỏ `mock/openapi.yaml` tạm.
+  - Mọi client: vai trò `ADMIN|TRAINING_MANAGER|INSTRUCTOR|TRAINEE`; mã lỗi mới `AUTH_ACCOUNT_LOCKED`,
+    `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, 422 + `BusinessErrorCode`.
+  - Launcher: cho phép Instructor/TrainingManager; `GET /client/version` thay `/releases/latest`; vé `launch-ticket`.
+  - Unity: `TelemetryBatch.attemptId` → `sessionId`; dùng `/sessions/start|{id}/heartbeat|{id}/telemetry`, `POST /sessions`.
+  - Backend: code CB-1.1 chưa khớp (enum vai trò, vai trò Launcher, `UserProfile.email/mustChangePassword`).
 
 - [ ] **Mới (CB-1.1):** `POST /api/v1/auth/login|refresh|logout`, `GET /api/v1/me`, `GET /api/v1/health`,
       `GET /api/v1/launcher/releases/latest` (công khai), `GET /api/v1/releases/latest` (cần token).
@@ -34,6 +42,28 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-25 · 0.3 · Hợp đồng contract.2 — đăng nhập 3 client
+
+**Đã làm**: openapi `1.0.0-contract.2`: refresh token Portal qua cookie httpOnly `agvs_rt`, `LoginRequest.rememberMe`,
+một phiên Launcher / tài khoản (`AUTH_SESSION_REPLACED`), khoá đếm chung. README bảng thay đổi.
+**Quyết định** (Duy chốt, SRS v6.4 BR-42–44, MSG-79/80): vé mở Unity + Launcher luôn mở + trạng thái; Portal cookie,
+cùng tên miền qua reverse proxy; phiên Launcher đơn kiểu Steam/Riot; ô Ghi nhớ; quên mật khẩu → Admin cấp tạm.
+**Kiểm tra**: openapi-typescript parse OK.
+**Thay đổi hợp đồng API**: có — xem README.
+**Ảnh hưởng Agent-Rules**: 01 §6 (mã lỗi), §7.
+
+### 2026-10-25 · 0.3 · Hợp đồng REST API OpenAPI 3
+
+**Đã làm**: `docs/api/openapi.yaml` (OpenAPI 3.0.3, ~90 operation, 16 tag) phủ Release 1.0 theo SRS v6.2: auth + vé
+Unity, users + import, releases, audit, xe, kịch bản, cấu hình mô phỏng, bài tập + duyệt, lớp + giao bài, nội dung
+client, phiên tập, kết quả, dashboard. `docs/api/README.md`: cách mock/sinh type, quy ước, bảng thay đổi.
+**Quyết định**: design-first, file là nguồn chuẩn; `x-permission` theo Table 7; enum `UPPER_SNAKE`; `rowVersion` →
+409; lỗi nghiệp vụ 422; DTO Unity không dùng map; session id do client sinh, gửi lại idempotent; Backend chấm lại điểm.
+**Kiểm tra**: `openapi-typescript` (của AGVS_Web) parse + sinh type thành công. Không đổi code → build/test không ảnh hưởng.
+**Thay đổi hợp đồng API**: có — xem "Đang mở".
+**Ảnh hưởng Agent-Rules**: 01 §6 (hợp đồng chuẩn, enum, mã lỗi), §7 (vai trò Launcher, 8h, vé), §8 (session).
+**Gợi ý cho người làm tiếp**: task sửa code CB-1.1 khớp hợp đồng; cập nhật SRS 3.8.2 (vé thay token).
 
 ### 2026-10-16 · CB-1.1 (bổ sung) · Thư mục Agent-Rules + nhánh develop
 
