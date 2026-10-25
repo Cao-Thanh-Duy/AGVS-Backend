@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.2
+  version: 1.0.0-contract.3
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -215,14 +215,20 @@ paths:
       tags: [Profile]
       operationId: changeMyPassword
       summary: Đổi mật khẩu
-      description: Thành công → thu hồi mọi token khác của người dùng, xoá cờ mustChangePassword (MSG-09).
+      description: |
+        Thành công → thu hồi mọi token khác của người dùng (JWT cũ bị chặn, refresh token bị thu hồi), xoá cờ
+        mustChangePassword (MSG-09) và trả cặp token mới cho chính phiên đang gọi (Portal: refresh token trong cookie).
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
       responses:
-        '204': { description: Đã đổi mật khẩu }
+        '200':
+          description: Đã đổi mật khẩu — token mới của phiên hiện tại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '401': { $ref: '#/components/responses/AuthInvalid' }
 

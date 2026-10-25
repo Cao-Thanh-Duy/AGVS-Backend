@@ -39,5 +39,16 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         b.Property(x => x.ReplacedByHash).HasMaxLength(64);
         b.Property(x => x.Client).HasMaxLength(16);
         b.HasOne(x => x.User).WithMany(u => u.RefreshTokens).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(x => new { x.UserId, x.Client });
+    }
+}
+
+internal sealed class LaunchTicketConfiguration : IEntityTypeConfiguration<LaunchTicket>
+{
+    public void Configure(EntityTypeBuilder<LaunchTicket> b)
+    {
+        b.Property(x => x.TicketHash).HasMaxLength(64);
+        b.HasIndex(x => x.TicketHash).IsUnique();
+        b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }

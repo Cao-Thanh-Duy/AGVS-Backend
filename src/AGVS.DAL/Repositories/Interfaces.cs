@@ -25,7 +25,16 @@ public interface IRefreshTokenRepository
     Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken ct = default);
     /// <summary>Thu hồi mọi phiên còn hiệu lực của người dùng (đăng xuất mọi nơi / phát hiện token bị đánh cắp).</summary>
     Task RevokeAllForUserAsync(Guid userId, DateTimeOffset now, CancellationToken ct = default);
+    /// <summary>Thu hồi các phiên còn hiệu lực của người dùng thuộc các client cho trước (vd. launcher + simulator).</summary>
+    Task RevokeForClientsAsync(Guid userId, IReadOnlyCollection<string> clients, DateTimeOffset now, CancellationToken ct = default);
     void Add(RefreshToken token);
+}
+
+public interface ILaunchTicketRepository
+{
+    /// <summary>Kèm User.</summary>
+    Task<LaunchTicket?> GetByHashAsync(string ticketHash, CancellationToken ct = default);
+    void Add(LaunchTicket ticket);
 }
 
 public interface IReleaseRepository

@@ -222,6 +222,60 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("exercises", (string)null);
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.LaunchTicket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<DateTimeOffset>("SessionStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("session_started_at");
+
+                    b.Property<string>("TicketHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ticket_hash");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_launch_tickets");
+
+                    b.HasIndex("TicketHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_launch_tickets_ticket_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_launch_tickets_user_id");
+
+                    b.ToTable("launch_tickets", (string)null);
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -252,6 +306,14 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
 
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<DateTimeOffset>("SessionStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("session_started_at");
+
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -273,8 +335,8 @@ namespace AGVS.DAL.Postgres.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_refresh_tokens_token_hash");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_refresh_tokens_user_id");
+                    b.HasIndex("UserId", "Client")
+                        .HasDatabaseName("ix_refresh_tokens_user_id_client");
 
                     b.ToTable("refresh_tokens", (string)null);
                 });
@@ -568,6 +630,14 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("email");
 
+                    b.Property<int>("FailedLoginCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_login_count");
+
+                    b.Property<DateTimeOffset?>("FailedLoginWindowStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("failed_login_window_start");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -577,6 +647,22 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<DateTimeOffset?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_login_at");
+
+                    b.Property<Guid?>("LauncherSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("launcher_session_id");
+
+                    b.Property<DateTimeOffset?>("LauncherSessionStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("launcher_session_started_at");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
 
                     b.Property<bool>("MustChangePassword")
                         .HasColumnType("boolean")
@@ -593,6 +679,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("role");
+
+                    b.Property<DateTimeOffset?>("TokenValidAfter")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("token_valid_after");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -769,6 +859,18 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Scenario");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.LaunchTicket", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_launch_tickets_users_user_id");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>

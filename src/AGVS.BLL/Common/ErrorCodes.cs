@@ -18,6 +18,7 @@ public static class ErrorCodes
     public const string AuthRequired = "AUTH_REQUIRED";
     public const string AuthAccountLocked = "AUTH_ACCOUNT_LOCKED";
     public const string AuthTicketInvalid = "AUTH_TICKET_INVALID";
+    public const string AuthSessionReplaced = "AUTH_SESSION_REPLACED";
     public const string Forbidden = "FORBIDDEN";
     public const string Duplicate = "DUPLICATE";
     public const string ConcurrentEdit = "CONCURRENT_EDIT";

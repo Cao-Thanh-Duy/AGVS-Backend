@@ -36,6 +36,7 @@ npx openapi-typescript ../AGVS-Backend/docs/api/openapi.yaml -o src/api/schema.d
 | Portal: refresh token trong cookie `agvs_rt` (HttpOnly, SameSite=Strict), Web + API cùng tên miền (API dưới `/api`, dev dùng Vite proxy); body không còn `refreshToken` | Backend, Web |
 | Một phiên Launcher / tài khoản (BR-43): đăng nhập máy khác → phiên cũ nhận 401 `AUTH_SESSION_REPLACED` (MSG-80) | Backend, Launcher, Unity |
 | `LoginRequest.rememberMe` (ô Ghi nhớ L-01, BR-44); Launcher chỉ lưu refresh token khi chọn | Launcher |
+| `PUT /me/password` trả 200 + `TokenResponse` (phiên hiện tại giữ đăng nhập, mọi phiên khác bị thu hồi) — contract.3 | Web, Launcher |
 | Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, `AUTH_SESSION_REPLACED` + `BusinessErrorCode` | Backend, mọi client |
 
 Đổi hợp đồng: sửa file này trước, tăng `info.version`, ghi `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".

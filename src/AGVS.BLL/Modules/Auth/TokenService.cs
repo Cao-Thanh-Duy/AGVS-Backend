@@ -12,7 +12,8 @@ namespace AGVS.BLL.Modules.Auth;
 
 public interface ITokenService
 {
-    (string Token, int ExpiresIn) CreateAccessToken(User user, string client);
+    /// <summary>JWT kèm claim "sid" (phiên đăng nhập) để kiểm tra phiên Launcher duy nhất (BR-43).</summary>
+    (string Token, int ExpiresIn) CreateAccessToken(User user, string client, Guid sessionId);
     /// <summary>Token ngẫu nhiên 64 byte (base64url) trả cho client; CSDL chỉ giữ Hash().</summary>
     string CreateRefreshToken();
     string Hash(string refreshToken);
@@ -23,7 +24,7 @@ public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider cloc
     private readonly JwtOptions _opt = options.Value;
     private readonly JsonWebTokenHandler _handler = new();
 
-    public (string Token, int ExpiresIn) CreateAccessToken(User user, string client)
+    public (string Token, int ExpiresIn) CreateAccessToken(User user, string client, Guid sessionId)
     {
         var now = clock.GetUtcNow();
         var expires = now.AddMinutes(_opt.AccessTokenMinutes);
@@ -41,6 +42,7 @@ public sealed class TokenService(IOptions<JwtOptions> options, TimeProvider cloc
                 new Claim(JwtRegisteredClaimNames.Name, user.FullName),
                 new Claim("role", user.Role.ToString()),
                 new Claim("client", client),
+                new Claim("sid", sessionId.ToString()),
             ]),
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_opt.SigningKey)),
