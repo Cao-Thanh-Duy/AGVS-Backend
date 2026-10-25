@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.3
+  version: 1.0.0-contract.4
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1421,7 +1421,7 @@ paths:
       operationId: getClientExercises
       summary: Bài tập của người dùng trong Unity (Table 8 #7)
       description: |
-        TRAINEE: `predefined` (10 bài luyện tập, kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
+        Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập, kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
         trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài APPROVED để trình diễn) + `testRun` (phiên bản DRAFT,
         RETURNED, APPROVED của chính mình để chạy thử) — BR-30.
       x-permission: CLIENT_ACCESS
@@ -1441,8 +1441,8 @@ paths:
       summary: Đăng ký phiên IN_PROGRESS khi bấm Start (BR-41)
       description: |
         `sessionId` do client sinh (UUID) và dùng lại cho heartbeat, telemetry và bản ghi cuối — gửi lại cùng id không
-        tạo trùng. Phiên học (LEARN) gửi `scenarioId`, không có `enrollmentId`; phiên bài tập gửi `exerciseVersionId`,
-        Backend tự tìm hoặc tạo enrollment đúng loại (PRACTICE, ASSIGNED, TEST_RUN, DEMO). Mất mạng lúc bắt đầu → bỏ
+        tạo trùng. **Mọi phiên đều gửi `exerciseVersionId`** — phiên học (LEARN) dùng bài học của kịch bản (purpose
+        LEARN, 1 stage); Backend tự tìm hoặc tạo enrollment đúng loại (LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO). Mất mạng lúc bắt đầu → bỏ
         qua, nộp bản ghi sau (BR-32).
       x-permission: CLIENT_ACCESS
       requestBody:
@@ -2434,7 +2434,7 @@ components:
         feedbackWhenMissed: { type: string }
     ExerciseStageInput:
       type: object
-      required: [stageNumber, scenarioId, routeCode, requiredStepOrders, rules, completionConditions]
+      required: [stageNumber, scenarioId, routeCode, startWeatherPresetId, requiredStepOrders, rules, completionConditions]
       properties:
         stageNumber: { type: integer, minimum: 1 }
         scenarioId: { type: string, format: uuid }
@@ -2451,7 +2451,7 @@ components:
           properties:
             faultCode: { $ref: '#/components/schemas/FaultCode' }
             trigger: { $ref: '#/components/schemas/Trigger' }
-        startWeatherPresetId: { type: string, format: uuid, nullable: true, description: Trống = thời tiết mặc định của phiên bản }
+        startWeatherPresetId: { type: string, format: uuid, description: 'Thời tiết lúc bắt đầu stage (bắt buộc — không còn thời tiết mặc định của phiên bản, BR-21)' }
         weatherChange:
           type: object
           nullable: true
@@ -2463,14 +2463,13 @@ components:
         completionConditions: { type: array, items: { $ref: '#/components/schemas/CompletionCondition' } }
     ExerciseVersionInput:
       type: object
-      required: [name, vehicleId, learningObjective, referenceProcedure, timeOfDay, weatherPresetId, timeLimitMin, speedLimitKmh, passThreshold, stages]
+      description: 'Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH).'
+      required: [name, learningObjective, referenceProcedure, timeOfDay, timeLimitMin, speedLimitKmh, passThreshold, stages]
       properties:
         name: { type: string, minLength: 3, maxLength: 120, example: Đẩy lùi A320 ban đêm, mưa to }
-        vehicleId: { type: string, format: uuid }
         learningObjective: { type: string }
         referenceProcedure: { type: string, example: VJC-VJAA-M-096 mục 7.4 }
         timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
-        weatherPresetId: { type: string, format: uuid }
         timeLimitMin: { type: integer, minimum: 1, maximum: 120, example: 15 }
         speedLimitKmh: { type: number, minimum: 1, maximum: 40, example: 5 }
         passThreshold: { type: integer, minimum: 0, maximum: 100, example: 80 }
@@ -2504,12 +2503,13 @@ components:
             items: { type: array, items: { $ref: '#/components/schemas/ExerciseVersionSummary' } }
     ExerciseSummary:
       type: object
-      required: [id, code, name, vehicleCode, isPredefined, ownerUsername, status, updatedAt]
+      required: [id, code, name, vehicleCode, purpose, isPredefined, ownerUsername, status, updatedAt]
       properties:
         id: { type: string, format: uuid }
         code: { type: string, example: EX-0012 }
         name: { type: string }
-        vehicleCode: { type: string, example: F16D }
+        vehicleCode: { type: string, description: 'Suy ra từ kịch bản các stage (không lưu ở Exercise)', example: F16D }
+        purpose: { $ref: '#/components/schemas/ExercisePurpose' }
         isPredefined: { type: boolean }
         ownerUsername: { type: string }
         status: { allOf: [{ $ref: '#/components/schemas/ExerciseVersionStatus' }], description: Trạng thái phiên bản mới nhất }
@@ -2642,7 +2642,11 @@ components:
         scoring: { $ref: '#/components/schemas/ScoringSettings' }
         speedLimits: { $ref: '#/components/schemas/SpeedLimitSettings' }
         faults: { type: array, items: { $ref: '#/components/schemas/FaultDefinition' } }
-    EnrollmentType: { type: string, enum: [PRACTICE, ASSIGNED, TEST_RUN, DEMO] }
+    EnrollmentType: { type: string, enum: [LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO] }
+    ExercisePurpose:
+      type: string
+      enum: [LEARN, PRACTICE, CUSTOM]
+      description: 'LEARN = 19 bài học (mỗi kịch bản 1 bài, 1 stage) · PRACTICE = 10 bài luyện tập định sẵn · CUSTOM = bài giảng viên / TM soạn'
     EnrollmentStatus: { type: string, enum: [NOT_STARTED, PASSED, NOT_PASSED] }
     EnrollmentInfo:
       type: object
@@ -2669,8 +2673,9 @@ components:
         enrollment: { $ref: '#/components/schemas/EnrollmentInfo' }
     ClientExerciseDelivery:
       type: object
-      required: [predefined, assigned, demo, testRun]
+      required: [learn, predefined, assigned, demo, testRun]
       properties:
+        learn: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: 'Mọi vai trò — 19 bài học của thư viện kịch bản (S-09)' }
         predefined: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
         assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
         demo: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
@@ -2681,12 +2686,11 @@ components:
     SessionOutcome: { type: string, enum: [IN_PROGRESS, PASSED, FAILED, ABORTED, COMPLETED] }
     StartSessionRequest:
       type: object
-      required: [sessionId, mode, startedAt, clientVersion, timeOfDay]
+      required: [sessionId, mode, exerciseVersionId, startedAt, clientVersion, timeOfDay]
       properties:
         sessionId: { type: string, format: uuid }
         mode: { $ref: '#/components/schemas/SessionMode' }
-        scenarioId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode = LEARN }
-        exerciseVersionId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode ≠ LEARN }
+        exerciseVersionId: { type: string, format: uuid, description: 'Mọi mode — mode LEARN dùng phiên bản của bài học' }
         assignmentId: { type: string, format: uuid, nullable: true, description: Bắt buộc khi mode = ASSIGNED }
         startedAt: { type: string, format: date-time }
         timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
@@ -2766,12 +2770,11 @@ components:
         violations: { type: array, items: { $ref: '#/components/schemas/ViolationRecord' } }
     SessionRecord:
       type: object
-      required: [sessionId, mode, startedAt, endedAt, endReason, timeOfDay, clientVersion, stages, telemetryBatchCount]
+      required: [sessionId, mode, exerciseVersionId, startedAt, endedAt, endReason, timeOfDay, clientVersion, stages, telemetryBatchCount]
       properties:
         sessionId: { type: string, format: uuid }
         mode: { $ref: '#/components/schemas/SessionMode' }
-        scenarioId: { type: string, format: uuid, nullable: true }
-        exerciseVersionId: { type: string, format: uuid, nullable: true }
+        exerciseVersionId: { type: string, format: uuid }
         assignmentId: { type: string, format: uuid, nullable: true }
         startedAt: { type: string, format: date-time }
         endedAt: { type: string, format: date-time }
