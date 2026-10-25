@@ -23,7 +23,8 @@
     `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, 422 + `BusinessErrorCode`.
   - Launcher: cho phép Instructor/TrainingManager; `GET /client/version` thay `/releases/latest`; vé `launch-ticket`.
   - Unity: `TelemetryBatch.attemptId` → `sessionId`; dùng `/sessions/start|{id}/heartbeat|{id}/telemetry`, `POST /sessions`.
-  - Backend: code CB-1.1 chưa khớp (enum vai trò, vai trò Launcher, `UserProfile.email/mustChangePassword`).
+  - Backend: ✔ đã khớp ở `feature/CB-1.1-align-contract` (enum, vai trò Launcher, `UserProfile`, `/client/version`).
+    Còn: khoá 5 lần sai (BR-01), phiên 8h, vé launch-ticket, các module khác.
 
 - [ ] **Mới (CB-1.1):** `POST /api/v1/auth/login|refresh|logout`, `GET /api/v1/me`, `GET /api/v1/health`,
       `GET /api/v1/launcher/releases/latest` (công khai), `GET /api/v1/releases/latest` (cần token).
@@ -42,6 +43,18 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-25 · CB-1.1 · Sửa code cho khớp hợp đồng 0.3
+
+**Đã làm**: JSON enum `UPPER_SNAKE` (`JsonNamingPolicy.SnakeCaseUpper`); Launcher cho mọi vai trò trừ Admin;
+`UserProfileDto` thêm `email`, `mustChangePassword`, `role` là enum; `GET /releases/latest` → `GET /client/version`
+(`ClientVersionDto`); mã lỗi mới trong `ErrorCodes`; cột `users.must_change_password`, `releases.mandatory`
+(migration `AlignContract03`). Test: 12 (thêm Launcher cho Instructor/Trainee, Admin bị chặn).
+**Quyết định**: CSDL và claim JWT `role` giữ tên C# (PascalCase) — chỉ JSON đổi, không phải migrate dữ liệu.
+**Kiểm tra**: build 0 warning · test 12/12 · format sạch. Chưa chạy với Postgres/Mongo (Docker Desktop tắt).
+**Thay đổi hợp đồng API**: không (làm theo 0.3).
+**Ảnh hưởng Agent-Rules**: không.
+**Gợi ý cho người làm tiếp**: BR-01 khoá tài khoản, phiên 8h, launch-ticket (1.6).
 
 ### 2026-10-25 · 0.3 · Hợp đồng contract.2 — đăng nhập 3 client
 

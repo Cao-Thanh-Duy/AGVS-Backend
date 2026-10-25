@@ -22,6 +22,7 @@ public class AuthServiceTests
         var jwt = Options.Create(new JwtOptions { SigningKey = new string('k', 40) });
         var hash = hasher.Hash(Password);
         _store.Users.Add(new User { Username = "trainee", FullName = "Nguyễn Văn An", Role = UserRole.Trainee, PasswordHash = hash });
+        _store.Users.Add(new User { Username = "admin", FullName = "Quản trị", Role = UserRole.Admin, PasswordHash = hash });
         _store.Users.Add(new User { Username = "instructor", FullName = "Trần Thị Bình", Role = UserRole.Instructor, PasswordHash = hash });
         _store.Users.Add(new User { Username = "locked", FullName = "Bị khoá", Role = UserRole.Trainee, PasswordHash = hash, IsActive = false });
 
@@ -42,7 +43,7 @@ public class AuthServiceTests
         var res = await _sut.LoginAsync(new LoginRequest("Trainee", Password, AuthClients.Launcher));
 
         Assert.False(string.IsNullOrEmpty(res.AccessToken));
-        Assert.Equal("Trainee", res.User.Role);
+        Assert.Equal(UserRole.Trainee, res.User.Role);
         Assert.Single(_store.Tokens);
         Assert.NotEqual(res.RefreshToken, _store.Tokens[0].TokenHash); // CSDL chỉ giữ hash
     }
@@ -64,7 +65,16 @@ public class AuthServiceTests
     }
 
     [Theory]
-    [InlineData("instructor", AuthClients.Launcher)]
+    [InlineData("instructor")]
+    [InlineData("trainee")]
+    public async Task Launcher_cho_phep_vai_tro_CLIENT_ACCESS(string username)
+    {
+        var res = await _sut.LoginAsync(new LoginRequest(username, Password, AuthClients.Launcher));
+        Assert.False(string.IsNullOrEmpty(res.AccessToken));
+    }
+
+    [Theory]
+    [InlineData("admin", AuthClients.Launcher)]
     [InlineData("trainee", AuthClients.Portal)]
     public async Task Sai_vai_tro_theo_client_tra_AUTH_ROLE_NOT_ALLOWED(string username, string client)
     {

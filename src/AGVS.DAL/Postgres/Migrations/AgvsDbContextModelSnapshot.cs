@@ -308,6 +308,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("file_name");
 
+                    b.Property<bool>("Mandatory")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mandatory");
+
                     b.PrimitiveCollection<List<string>>("Notes")
                         .IsRequired()
                         .HasColumnType("text[]")
@@ -573,6 +577,10 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("boolean")
+                        .HasColumnName("must_change_password");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

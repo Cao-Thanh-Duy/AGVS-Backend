@@ -10,6 +10,9 @@ public class User : BaseEntity
     public UserRole Role { get; set; }
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Tài khoản mới / mật khẩu tạm → phải đổi mật khẩu trước khi làm việc khác (BR-05).</summary>
+    public bool MustChangePassword { get; set; }
+
     /// <summary>Lớp của học viên (chỉ Trainee có).</summary>
     public Guid? ClassId { get; set; }
     public TrainingClass? Class { get; set; }

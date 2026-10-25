@@ -1,8 +1,10 @@
+using AGVS.DAL.Entities;
+
 namespace AGVS.BLL.Modules.Auth.Dtos;
 
 /// <summary>
 /// Client ứng dụng đang đăng nhập — quyết định vai trò được phép:
-/// "launcher" chỉ Trainee; "portal" chỉ Admin/TrainingManager/Instructor.
+/// "launcher" cho mọi vai trò trừ Admin (CLIENT_ACCESS); "portal" cho mọi vai trò trừ Trainee (PORTAL_ACCESS).
 /// </summary>
 public static class AuthClients
 {
@@ -27,6 +29,9 @@ public sealed record UserProfileDto(
     Guid Id,
     string Username,
     string FullName,
-    string Role,
+    string? Email,
+    UserRole Role,
+    bool MustChangePassword,
+    // ClassCode/ClassName: deprecated trong hợp đồng 0.3 (học viên có thể ở nhiều lớp → GET /me/classes)
     string? ClassCode,
     string? ClassName);

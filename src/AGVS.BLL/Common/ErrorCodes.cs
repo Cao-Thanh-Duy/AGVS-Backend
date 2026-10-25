@@ -2,7 +2,7 @@ namespace AGVS.BLL.Common;
 
 /// <summary>
 /// Mã lỗi dùng chung với Web + Launcher (client hiển thị thông báo theo mã). Thêm mã mới: thêm ở đây, ghi vào
-/// AGENTS.md §7 và báo nhóm Web/Launcher.
+/// docs/api/openapi.yaml + Agent-Rules 01 §6 và báo nhóm Web/Launcher/Unity.
 /// </summary>
 public static class ErrorCodes
 {
@@ -16,5 +16,9 @@ public static class ErrorCodes
     public const string AuthAccountDisabled = "AUTH_ACCOUNT_DISABLED";
     public const string AuthRefreshInvalid = "AUTH_REFRESH_INVALID";
     public const string AuthRequired = "AUTH_REQUIRED";
+    public const string AuthAccountLocked = "AUTH_ACCOUNT_LOCKED";
+    public const string AuthTicketInvalid = "AUTH_TICKET_INVALID";
     public const string Forbidden = "FORBIDDEN";
+    public const string Duplicate = "DUPLICATE";
+    public const string ConcurrentEdit = "CONCURRENT_EDIT";
 }

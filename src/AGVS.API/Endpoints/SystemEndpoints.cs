@@ -47,11 +47,11 @@ public static class SystemEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .AllowAnonymous();
 
-        api.MapGet("/releases/latest", (IReleaseService service, CancellationToken ct) =>
-                service.GetLatestAsync(ReleaseApp.Simulator, ct))
+        api.MapGet("/client/version", (IReleaseService service, CancellationToken ct) =>
+                service.GetClientVersionAsync(ct))
             .WithTags("Releases")
-            .WithSummary("Bản mô phỏng Unity mới nhất (Launcher dùng để tự cập nhật)")
-            .Produces<ReleaseDto>()
+            .WithSummary("Bản Simulation Client đang phát hành (Launcher kiểm tra cập nhật)")
+            .Produces<ClientVersionDto>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .RequireAuthorization();
         return api;

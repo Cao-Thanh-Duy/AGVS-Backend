@@ -11,6 +11,8 @@ public class Release : BaseEntity
     /// <summary>Hex 64 ký tự, để người dùng / Launcher đối chiếu file tải về.</summary>
     public required string Sha256 { get; set; }
     public string Platform { get; set; } = "windows-x64";
+    /// <summary>Bản bắt buộc: Launcher chặn nút Launch tới khi cập nhật (BR-03).</summary>
+    public bool Mandatory { get; set; }
     public DateTimeOffset ReleasedAt { get; set; }
     public List<string> Notes { get; set; } = [];
 }

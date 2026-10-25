@@ -45,9 +45,9 @@ public sealed class AuthService(
         if (!user.IsActive)
             throw new AppException(ErrorCodes.AuthAccountDisabled, "Tài khoản đã bị khoá", AppErrorKind.Forbidden);
 
-        // Launcher chỉ cho học viên; Portal chỉ cho Admin / TrainingManager / Instructor
+        // Launcher: CLIENT_ACCESS (mọi vai trò trừ Admin); Portal: PORTAL_ACCESS (mọi vai trò trừ Trainee) — SRS Table 7
         var allowed = request.Client == AuthClients.Launcher
-            ? user.Role == UserRole.Trainee
+            ? user.Role != UserRole.Admin
             : user.Role != UserRole.Trainee;
         if (!allowed)
         {
@@ -121,7 +121,7 @@ public sealed class AuthService(
     }
 
     private static UserProfileDto ToProfile(User u) =>
-        new(u.Id, u.Username, u.FullName, u.Role.ToString(), u.Class?.Code, u.Class?.Name);
+        new(u.Id, u.Username, u.FullName, u.Email, u.Role, u.MustChangePassword, u.Class?.Code, u.Class?.Name);
 
     private static AppException RefreshInvalid() =>
         new(ErrorCodes.AuthRefreshInvalid, "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại", AppErrorKind.Unauthorized);

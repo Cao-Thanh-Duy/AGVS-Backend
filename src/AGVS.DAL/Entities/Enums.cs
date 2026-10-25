@@ -1,6 +1,9 @@
 namespace AGVS.DAL.Entities;
 
-/// <summary>4 vai trò của hệ thống. Trainee chỉ dùng Launcher + Unity; 3 vai trò còn lại dùng Web Portal.</summary>
+/// <summary>
+/// 4 vai trò. Launcher/Unity: Trainee, Instructor, TrainingManager (CLIENT_ACCESS); Portal: Admin, TrainingManager,
+/// Instructor. JSON dạng UPPER_SNAKE (TRAINING_MANAGER…) theo hợp đồng 0.3; CSDL và claim JWT giữ tên C#.
+/// </summary>
 public enum UserRole
 {
     Admin,
