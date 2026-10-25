@@ -133,6 +133,7 @@ Thêm một module mới (vd. `Exercises`):
 | `AUTH_REQUIRED`          | 401  | thiếu/hết hạn access token                            |
 | `AUTH_REFRESH_INVALID`   | 401  | refresh token sai, hết hạn hoặc đã dùng               |
 | `AUTH_TICKET_INVALID`    | 401  | vé mở Unity sai / hết hạn / đã dùng                   |
+| `AUTH_SESSION_REPLACED`  | 401  | phiên Launcher bị thay do đăng nhập máy khác (BR-43)  |
 | `AUTH_ROLE_NOT_ALLOWED`  | 403  | Launcher = Admin, hoặc Portal = Trainee               |
 | `AUTH_ACCOUNT_DISABLED`  | 403  | tài khoản bị vô hiệu                                  |
 | `AUTH_ACCOUNT_LOCKED`    | 403  | sai 5 lần / 15' → khoá 15' (BR-01)                    |
@@ -151,6 +152,11 @@ Thêm một module mới (vd. `Exercises`):
 
 - Đăng nhập `POST /auth/login { username, password, client }`; `client` = `launcher` (Trainee, Instructor,
   TrainingManager — CLIENT_ACCESS) | `portal` (Admin/TrainingManager/Instructor). Phiên tối đa 8h (BR-02). Trả `{ accessToken, expiresIn, refreshToken, user }`.
+- **Refresh token theo client:** Portal → cookie `agvs_rt` (HttpOnly, Secure, SameSite=Strict, Path=/api/v1/auth),
+  body trả `refreshToken = null`; Web + API cùng tên miền (API dưới `/api`). Launcher → trong body, chỉ lưu khi
+  `rememberMe` (BR-44). **Một phiên Launcher / tài khoản** (BR-43): đăng nhập Launcher mới thu hồi refresh token
+  `launcher` cũ + token Unity của phiên đó → 401 `AUTH_SESSION_REPLACED`. Khoá tài khoản đếm chung Portal + Launcher.
+  Không có tự khôi phục mật khẩu — Admin cấp mật khẩu tạm.
 - Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`. Phân quyền bằng `Policies`.
 - Refresh token: chuỗi ngẫu nhiên 64 byte, CSDL chỉ lưu SHA-256. Mỗi lần refresh → token mới, token cũ thu hồi.
   **Gửi lại token đã bị thay → thu hồi mọi phiên của người dùng** (dấu hiệu bị đánh cắp).

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.1
+  version: 1.0.0-contract.2
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -87,8 +87,16 @@ paths:
       description: |
         `client = launcher` cho phép vai trò có CLIENT_ACCESS (TRAINEE, INSTRUCTOR, TRAINING_MANAGER);
         `client = portal` cho phép vai trò có PORTAL_ACCESS (ADMIN, TRAINING_MANAGER, INSTRUCTOR) — BR-01, MSG-30.
-        5 lần sai trong 15 phút khoá tài khoản 15 phút. Sai tên và sai mật khẩu trả cùng một lỗi.
-        `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05).
+        5 lần sai trong 15 phút (đếm chung Portal + Launcher) khoá tài khoản 15 phút ở cả hai. Sai tên và sai mật khẩu
+        trả cùng một lỗi. `user.mustChangePassword = true` → client mở form đổi mật khẩu trước khi làm việc khác (BR-05).
+
+        **Refresh token theo client**
+        - `portal`: KHÔNG trả trong body (`refreshToken = null`); Backend đặt cookie `agvs_rt`
+          (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`). Portal và API cùng tên miền (API dưới `/api`).
+        - `launcher`: trả trong body; Launcher chỉ lưu (Windows Credential Manager) khi `rememberMe = true` (BR-44).
+        - Một phiên Launcher / tài khoản (BR-43): đăng nhập Launcher ở máy khác → mọi refresh token `launcher` cũ (kèm
+          token Unity đổi từ vé của phiên đó) bị thu hồi; phiên cũ nhận 401 `AUTH_SESSION_REPLACED` (MSG-80).
+          Phiên Portal không bị ảnh hưởng.
       security: []
       requestBody:
         required: true
@@ -98,6 +106,10 @@ paths:
       responses:
         '200':
           description: Đăng nhập thành công
+          headers:
+            Set-Cookie:
+              description: Chỉ với client = portal — `agvs_rt=<refresh>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TokenResponse' }
@@ -110,10 +122,15 @@ paths:
       tags: [Auth]
       operationId: refreshToken
       summary: Đổi refresh token lấy cặp token mới
-      description: Refresh token xoay vòng; gửi lại token đã bị thay → thu hồi mọi phiên của người dùng. Phiên tối đa 8 giờ kể từ lúc đăng nhập (BR-02).
+      description: |
+        Refresh token xoay vòng; gửi lại token đã bị thay → thu hồi mọi phiên của người dùng. Phiên tối đa 8 giờ kể từ lúc
+        đăng nhập (BR-02). Portal không gửi body — refresh token đi trong cookie `agvs_rt` và được đặt lại sau mỗi lần.
+        Launcher / Unity gửi `refreshToken` trong body.
       security: []
+      parameters:
+        - { name: agvs_rt, in: cookie, required: false, schema: { type: string }, description: Chỉ Portal }
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RefreshRequest' }
@@ -129,8 +146,11 @@ paths:
       tags: [Auth]
       operationId: logout
       summary: Đăng xuất (thu hồi refresh token)
+      description: Portal gửi qua cookie `agvs_rt` (Backend xoá cookie); Launcher / Unity gửi trong body.
+      parameters:
+        - { name: agvs_rt, in: cookie, required: false, schema: { type: string } }
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RefreshRequest' }
@@ -1715,13 +1735,13 @@ components:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
           example: { code: AUTH_INVALID, message: Sai tên đăng nhập hoặc mật khẩu, details: [] }
     AuthRequired:
-      description: Thiếu hoặc hết hạn access token (`AUTH_REQUIRED`, MSG-21)
+      description: Thiếu hoặc hết hạn access token (`AUTH_REQUIRED`, MSG-21), hoặc phiên Launcher đã bị thay bởi lần đăng nhập ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80, BR-43)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
           example: { code: AUTH_REQUIRED, message: Phiên đăng nhập đã hết hạn, details: [] }
     AuthRefreshInvalid:
-      description: Refresh token sai, hết hạn hoặc đã dùng (`AUTH_REFRESH_INVALID`)
+      description: Refresh token sai, hết hạn hoặc đã dùng (`AUTH_REFRESH_INVALID`); bị thu hồi do đăng nhập Launcher ở máy khác (`AUTH_SESSION_REPLACED`, MSG-80)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1849,9 +1869,10 @@ components:
         username: { type: string, minLength: 4, maxLength: 32, example: trainee01 }
         password: { type: string, format: password, example: Agvs@2026 }
         client: { $ref: '#/components/schemas/AuthClient' }
+        rememberMe: { type: boolean, default: false, description: 'Chỉ Launcher — ô Ghi nhớ trên L-01 (BR-44); không đổi gì ở Backend ngoài ghi audit' }
     RefreshRequest:
       type: object
-      required: [refreshToken]
+      description: Bỏ trống với Portal (dùng cookie agvs_rt).
       properties:
         refreshToken: { type: string }
     TokenResponse:
@@ -1860,7 +1881,7 @@ components:
       properties:
         accessToken: { type: string, example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock.signature }
         expiresIn: { type: integer, description: Số giây access token còn hiệu lực, example: 900 }
-        refreshToken: { type: string, example: 7c1f0d6e2b9a4f3c8d5e6a7b8c9d0e1f }
+        refreshToken: { type: string, nullable: true, description: 'null với client = portal (nằm trong cookie agvs_rt)', example: 7c1f0d6e2b9a4f3c8d5e6a7b8c9d0e1f }
         user: { $ref: '#/components/schemas/UserProfile' }
     LaunchTicketResponse:
       type: object

@@ -28,11 +28,14 @@ npx openapi-typescript ../AGVS-Backend/docs/api/openapi.yaml -o src/api/schema.d
 | `UserRole` → `ADMIN, TRAINING_MANAGER, INSTRUCTOR, TRAINEE` | Backend, Web, Launcher, Unity |
 | Launcher cho phép TRAINEE, INSTRUCTOR, TRAINING_MANAGER (CLIENT_ACCESS) | Backend, Launcher |
 | `UserProfile` thêm `email`, `mustChangePassword`; `classCode/className` deprecated | Backend, Web, Launcher |
-| Launcher → Unity bằng vé `/auth/launch-ticket` + `/auth/exchange-ticket` (SRS 3.8.2 cần sửa theo) | Backend, Launcher, Unity |
+| Launcher → Unity bằng vé `/auth/launch-ticket` + `/auth/exchange-ticket` (SRS v6.4 3.8.2, BR-42: Launcher luôn mở + hiển thị trạng thái) | Backend, Launcher, Unity |
 | `GET /releases/latest` → `GET /client/version` | Backend, Launcher |
 | "attempt" → **session**: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` | Backend, Unity |
 | `TelemetryBatch.attemptId` → `sessionId` | Unity |
 | Access 15' + refresh, phiên tối đa 8h (BR-02) | Backend |
-| Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT` + `BusinessErrorCode` | Backend, mọi client |
+| Portal: refresh token trong cookie `agvs_rt` (HttpOnly, SameSite=Strict), Web + API cùng tên miền (API dưới `/api`, dev dùng Vite proxy); body không còn `refreshToken` | Backend, Web |
+| Một phiên Launcher / tài khoản (BR-43): đăng nhập máy khác → phiên cũ nhận 401 `AUTH_SESSION_REPLACED` (MSG-80) | Backend, Launcher, Unity |
+| `LoginRequest.rememberMe` (ô Ghi nhớ L-01, BR-44); Launcher chỉ lưu refresh token khi chọn | Launcher |
+| Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, `AUTH_SESSION_REPLACED` + `BusinessErrorCode` | Backend, mọi client |
 
 Đổi hợp đồng: sửa file này trước, tăng `info.version`, ghi `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".

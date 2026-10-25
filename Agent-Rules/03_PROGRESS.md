@@ -43,6 +43,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-10-25 · 0.3 · Hợp đồng contract.2 — đăng nhập 3 client
+
+**Đã làm**: openapi `1.0.0-contract.2`: refresh token Portal qua cookie httpOnly `agvs_rt`, `LoginRequest.rememberMe`,
+một phiên Launcher / tài khoản (`AUTH_SESSION_REPLACED`), khoá đếm chung. README bảng thay đổi.
+**Quyết định** (Duy chốt, SRS v6.4 BR-42–44, MSG-79/80): vé mở Unity + Launcher luôn mở + trạng thái; Portal cookie,
+cùng tên miền qua reverse proxy; phiên Launcher đơn kiểu Steam/Riot; ô Ghi nhớ; quên mật khẩu → Admin cấp tạm.
+**Kiểm tra**: openapi-typescript parse OK.
+**Thay đổi hợp đồng API**: có — xem README.
+**Ảnh hưởng Agent-Rules**: 01 §6 (mã lỗi), §7.
+
 ### 2026-10-25 · 0.3 · Hợp đồng REST API OpenAPI 3
 
 **Đã làm**: `docs/api/openapi.yaml` (OpenAPI 3.0.3, ~90 operation, 16 tag) phủ Release 1.0 theo SRS v6.2: auth + vé
