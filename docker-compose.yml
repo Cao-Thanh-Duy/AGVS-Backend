@@ -17,11 +17,6 @@ services:
       interval: 5s
       retries: 10
 
-  mongo:
-    image: mongo:8
-    ports: ['27017:27017']
-    volumes: [mongo-data:/data/db]
-
   # Kho file (bản build Unity, bộ cài Launcher) — S3-compatible. Chưa dùng ở CB-1.1, để sẵn cho task phát hành.
   minio:
     image: minio/minio:latest
@@ -43,6 +38,5 @@ services:
 
 volumes:
   postgres-data:
-  mongo-data:
   minio-data:
   seq-data:

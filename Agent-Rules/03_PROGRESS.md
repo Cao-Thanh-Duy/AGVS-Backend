@@ -38,11 +38,21 @@
 - [ ] Launcher → Unity: `POST /auth/launch-ticket` + `/auth/exchange-ticket` (vé dùng một lần).
 - [ ] Module lượt tập: `POST /attempts`, `/attempts/{id}/telemetry`, `/attempts/{id}/finish` + chấm điểm ở BLL.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
-- [ ] Test tích hợp với Testcontainers (Postgres + Mongo thật) cho endpoint.
+- [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-10-25 · CB-1.1 · Bỏ MongoDB — chỉ dùng PostgreSQL
+
+**Đã làm**: Xoá `MongoContext`, `ITelemetryStore`, gói `MongoDB.Driver` + health check Mongo, cấu hình `Mongo`,
+service `mongo` trong docker-compose; openapi.yaml sửa mô tả lưu telemetry. Report v6.3 (AGVS_Material) đổi theo.
+**Quyết định**: quy mô AGVS nhỏ (~200 KB telemetry / phiên); một CSDL → nộp phiên trong 1 transaction (BR-18a không
+còn ghi 2 nơi), bớt hạ tầng + backup. Telemetry/audit log lưu `jsonb`.
+**Kiểm tra**: build 0 warning · test 12/12 · API chạy chỉ với Postgres, `/health` ok.
+**Thay đổi hợp đồng API**: không (chỉ mô tả).
+**Ảnh hưởng Agent-Rules**: 01 §0, §2, §3, §4, §8, §10.
 
 ### 2026-10-25 · CB-1.1 · Sửa code cho khớp hợp đồng 0.3
 
@@ -51,7 +61,9 @@
 (`ClientVersionDto`); mã lỗi mới trong `ErrorCodes`; cột `users.must_change_password`, `releases.mandatory`
 (migration `AlignContract03`). Test: 12 (thêm Launcher cho Instructor/Trainee, Admin bị chặn).
 **Quyết định**: CSDL và claim JWT `role` giữ tên C# (PascalCase) — chỉ JSON đổi, không phải migrate dữ liệu.
-**Kiểm tra**: build 0 warning · test 12/12 · format sạch. Chưa chạy với Postgres/Mongo (Docker Desktop tắt).
+**Kiểm tra**: build 0 warning · test 12/12 · format sạch. Chạy với Postgres (Docker): migrate `AlignContract03` OK;
+trainee + instructor đăng nhập launcher → 200 (`role: "TRAINEE"`), admin → 403 `AUTH_ROLE_NOT_ALLOWED`, manager portal
+→ `TRAINING_MANAGER`; `/me` → 200 / không token 401; `/client/version` → 404 (chưa seed bản client); `/releases/latest` → 404.
 **Thay đổi hợp đồng API**: không (làm theo 0.3).
 **Ảnh hưởng Agent-Rules**: không.
 **Gợi ý cho người làm tiếp**: BR-01 khoá tài khoản, phiên 8h, launch-ticket (1.6).

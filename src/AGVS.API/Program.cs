@@ -46,8 +46,7 @@ builder.Services.AddRateLimiter(o =>
 });
 
 builder.Services.AddHealthChecks()
-    .AddNpgSql(builder.Configuration.GetConnectionString("Postgres")!, name: "postgres")
-    .AddMongoDb(name: "mongo");
+    .AddNpgSql(builder.Configuration.GetConnectionString("Postgres")!, name: "postgres");
 
 var app = builder.Build();
 

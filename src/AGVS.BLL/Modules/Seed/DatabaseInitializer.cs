@@ -7,7 +7,7 @@ namespace AGVS.BLL.Modules.Seed;
 public static class DatabaseInitializer
 {
     /// <summary>
-    /// Áp migration Postgres, tạo index Mongo, rồi seed dữ liệu demo (nếu Seed:Enabled).
+    /// Áp migration Postgres rồi seed dữ liệu demo (nếu Seed:Enabled).
     /// API gọi hàm này lúc khởi động khi Database:MigrateOnStartup = true — chỉ bật ở Development.
     /// </summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
