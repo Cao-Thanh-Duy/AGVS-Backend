@@ -120,7 +120,10 @@ Thêm một module mới (vd. `Exercises`):
 
 ## 6. API & hợp đồng với client
 
-- Đường dẫn `/api/v1/<module>`; JSON camelCase; enum dạng chữ.
+- **Hợp đồng chuẩn: [`docs/api/openapi.yaml`](../docs/api/openapi.yaml)** (task 0.3, design-first). Endpoint mới
+  phải có trong file đó trước; `/openapi/v1.json` sinh từ code phải khớp đường dẫn, field, mã lỗi.
+- Đường dẫn `/api/v1/<module>`; JSON camelCase; enum dạng `UPPER_SNAKE` (vai trò `ADMIN`, `TRAINING_MANAGER`,
+  `INSTRUCTOR`, `TRAINEE`). Lỗi nghiệp vụ → HTTP 422 với mã trong `BusinessErrorCode` của openapi.yaml.
 - **Lỗi chuẩn** (giống Web/Launcher đang đọc): `{ "code": "...", "message": "...", "details": [{ "field", "message" }] }`.
 
 | Mã                       | HTTP | Khi nào                                               |
@@ -129,10 +132,14 @@ Thêm một module mới (vd. `Exercises`):
 | `AUTH_INVALID`           | 401  | sai tên đăng nhập hoặc mật khẩu                       |
 | `AUTH_REQUIRED`          | 401  | thiếu/hết hạn access token                            |
 | `AUTH_REFRESH_INVALID`   | 401  | refresh token sai, hết hạn hoặc đã dùng               |
-| `AUTH_ROLE_NOT_ALLOWED`  | 403  | Launcher ≠ Trainee, hoặc Portal = Trainee             |
-| `AUTH_ACCOUNT_DISABLED`  | 403  | tài khoản bị khoá                                     |
+| `AUTH_TICKET_INVALID`    | 401  | vé mở Unity sai / hết hạn / đã dùng                   |
+| `AUTH_ROLE_NOT_ALLOWED`  | 403  | Launcher = Admin, hoặc Portal = Trainee               |
+| `AUTH_ACCOUNT_DISABLED`  | 403  | tài khoản bị vô hiệu                                  |
+| `AUTH_ACCOUNT_LOCKED`    | 403  | sai 5 lần / 15' → khoá 15' (BR-01)                    |
 | `FORBIDDEN`              | 403  | không đủ quyền với endpoint                           |
 | `NOT_FOUND`              | 404  |                                                       |
+| `DUPLICATE`              | 409  | trùng tên / mã / email                                |
+| `CONCURRENT_EDIT`        | 409  | `rowVersion` lệch (người khác đã sửa)                 |
 | `RATE_LIMITED`           | 429  | đăng nhập quá 10 lần/phút/IP                          |
 | `INTERNAL_ERROR`         | 500  | lỗi lạ (chi tiết chỉ trong log)                       |
 
@@ -142,19 +149,21 @@ Thêm một module mới (vd. `Exercises`):
 
 ## 7. Xác thực & bảo mật
 
-- Đăng nhập `POST /auth/login { username, password, client }`; `client` = `launcher` (chỉ Trainee) | `portal`
-  (Admin/TrainingManager/Instructor). Trả `{ accessToken, expiresIn, refreshToken, user }`.
+- Đăng nhập `POST /auth/login { username, password, client }`; `client` = `launcher` (Trainee, Instructor,
+  TrainingManager — CLIENT_ACCESS) | `portal` (Admin/TrainingManager/Instructor). Phiên tối đa 8h (BR-02). Trả `{ accessToken, expiresIn, refreshToken, user }`.
 - Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`. Phân quyền bằng `Policies`.
 - Refresh token: chuỗi ngẫu nhiên 64 byte, CSDL chỉ lưu SHA-256. Mỗi lần refresh → token mới, token cũ thu hồi.
   **Gửi lại token đã bị thay → thu hồi mọi phiên của người dùng** (dấu hiệu bị đánh cắp).
 - Sai tên đăng nhập và sai mật khẩu trả cùng một lỗi, cùng thời gian xử lý (không dò được tài khoản).
 - Bí mật không commit: `Jwt:SigningKey`, chuỗi kết nối thật. `appsettings.Development.json` chỉ có giá trị dev.
-- (Task sau) Launcher → Unity: vé dùng một lần `POST /auth/launch-ticket` → Unity `POST /auth/exchange-ticket`.
+- Launcher → Unity (không truyền token qua dòng lệnh): vé dùng một lần `POST /auth/launch-ticket` → Unity `POST /auth/exchange-ticket`.
 
 ## 8. Dữ liệu
 
 - **PostgreSQL** = nguồn sự thật nghiệp vụ: users, classes, refresh_tokens, vehicles, scenarios,
   scoring_parameters, exercises, assignments, attempts, releases.
+- Hợp đồng 0.3 đổi "attempt" thành **training session** (`/sessions/...`, `sessionId` do client sinh) theo ERD v2;
+  bảng/collection `attempt*` dưới đây đổi tên khi làm module phiên tập.
 - **MongoDB** = chi tiết lượt tập: `attempt_telemetry` (lô mẫu vị trí/tốc độ, unique `attemptId+sequence` để gửi
   lại không nhân đôi), `attempt_events` (vi phạm, cảnh báo, bước). Nối với Postgres bằng `attempts.id`.
 - **Backend là bên chấm điểm chính thức**: Unity tự tính điểm để báo ngay cho học viên, nhưng điểm lưu

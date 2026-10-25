@@ -1,0 +1,38 @@
+# Hợp đồng REST API AGVS (task 0.3)
+
+`openapi.yaml` (OpenAPI 3.0.3) là **nguồn chuẩn** của API cho Web, Launcher, Unity — viết tay theo SRS v6.2,
+UC v7, ERD v2. Backend cài đặt cho khớp; `/openapi/v1.json` sinh từ code phải trùng đường dẫn, field, mã lỗi.
+
+## Dùng
+
+```bash
+# Mock server (trong AGVS_Web, đã có sẵn Prism)
+npx prism mock ../AGVS-Backend/docs/api/openapi.yaml --port 4010 --dynamic=false
+# Sinh type TypeScript
+npx openapi-typescript ../AGVS-Backend/docs/api/openapi.yaml -o src/api/schema.d.ts
+```
+
+## Quy ước
+
+- Base `/api/v1`, JSON camelCase, enum `UPPER_SNAKE` (riêng `client` của login giữ `launcher|portal`), thời gian ISO 8601 UTC, khoá UUID v7.
+- Lỗi `{ code, message, details[{field,message}] }`; lỗi nghiệp vụ là HTTP 422 với `BusinessErrorCode`.
+- Phân trang `?page&pageSize&sort&q` → `{ items, total, page, pageSize }`.
+- Sửa đồng thời: gửi `rowVersion`, lệch → 409 `CONCURRENT_EDIT`.
+- `x-permission` = quyền ở Table 7 SRS mà Backend kiểm tra.
+- DTO Unity (`ClientContent`, `Sessions`) không dùng map/object tuỳ ý (JsonUtility).
+
+## Thay đổi so với code / mock hiện tại
+
+| Thay đổi | Ai phải sửa |
+| --- | --- |
+| `UserRole` → `ADMIN, TRAINING_MANAGER, INSTRUCTOR, TRAINEE` | Backend, Web, Launcher, Unity |
+| Launcher cho phép TRAINEE, INSTRUCTOR, TRAINING_MANAGER (CLIENT_ACCESS) | Backend, Launcher |
+| `UserProfile` thêm `email`, `mustChangePassword`; `classCode/className` deprecated | Backend, Web, Launcher |
+| Launcher → Unity bằng vé `/auth/launch-ticket` + `/auth/exchange-ticket` (SRS 3.8.2 cần sửa theo) | Backend, Launcher, Unity |
+| `GET /releases/latest` → `GET /client/version` | Backend, Launcher |
+| "attempt" → **session**: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` | Backend, Unity |
+| `TelemetryBatch.attemptId` → `sessionId` | Unity |
+| Access 15' + refresh, phiên tối đa 8h (BR-02) | Backend |
+| Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT` + `BusinessErrorCode` | Backend, mọi client |
+
+Đổi hợp đồng: sửa file này trước, tăng `info.version`, ghi `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".
