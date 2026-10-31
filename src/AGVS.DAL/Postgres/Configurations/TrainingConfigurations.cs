@@ -28,18 +28,6 @@ internal sealed class ScenarioConfiguration : IEntityTypeConfiguration<Scenario>
     }
 }
 
-internal sealed class ScoringParameterConfiguration : IEntityTypeConfiguration<ScoringParameter>
-{
-    public void Configure(EntityTypeBuilder<ScoringParameter> b)
-    {
-        b.Property(x => x.Key).HasMaxLength(64);
-        b.Property(x => x.Value).HasPrecision(12, 4);
-        b.Property(x => x.Unit).HasMaxLength(16);
-        b.HasIndex(x => new { x.ScenarioId, x.Key }).IsUnique();
-        b.HasOne(x => x.Scenario).WithMany(s => s.ScoringParameters).HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
 internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
 {
     public void Configure(EntityTypeBuilder<Exercise> b)
@@ -47,32 +35,6 @@ internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
         b.Property(x => x.Title).HasMaxLength(160);
         b.HasOne(x => x.Scenario).WithMany().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-internal sealed class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
-{
-    public void Configure(EntityTypeBuilder<Assignment> b)
-    {
-        b.HasOne(x => x.Exercise).WithMany().HasForeignKey(x => x.ExerciseId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Class).WithMany().HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Trainee).WithMany().HasForeignKey(x => x.TraineeId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.AssignedBy).WithMany().HasForeignKey(x => x.AssignedById).OnDelete(DeleteBehavior.Restrict);
-        // Đúng một đích: hoặc lớp, hoặc học viên
-        b.ToTable(t => t.HasCheckConstraint("ck_assignments_target", "(class_id IS NULL) <> (trainee_id IS NULL)"));
-        b.HasIndex(x => x.DueAt);
-    }
-}
-
-internal sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
-{
-    public void Configure(EntityTypeBuilder<Attempt> b)
-    {
-        b.Property(x => x.Score).HasPrecision(5, 2);
-        b.HasOne(x => x.Trainee).WithMany().HasForeignKey(x => x.TraineeId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Scenario).WithMany().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Assignment).WithMany().HasForeignKey(x => x.AssignmentId).OnDelete(DeleteBehavior.SetNull);
-        b.HasIndex(x => new { x.TraineeId, x.StartedAt });
     }
 }
 

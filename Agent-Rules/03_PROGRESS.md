@@ -44,6 +44,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-01 · 0.2 · Dọn bảng cũ, thêm `users.temp_password_expires_at`
+
+**Đã làm**: xoá entity + bảng `scoring_parameters`, `assignments`, `attempts`, cột `users.class_id`, `exercises.mode`, enum `TrainingMode`; thêm `users.temp_password_expires_at` (Physical ERD v2). Các cột phiên đăng nhập khác (`launcher_session_id`, `launcher_session_started_at`, `refresh_tokens.session_id/session_started_at`, `launch_tickets.session_id/session_started_at`) đã có từ 1.21. Migration `DropLegacyTablesAddTempPassword`.
+**Quyết định**: `UserProfile.classCode/className` (đã deprecated trong contract) trả null; chưa kiểm tra hạn mật khẩu tạm — làm cùng endpoint Admin cấp mật khẩu tạm (1.7).
+**Kiểm tra**: build 0 warning · test 26/26 · format sạch. Chưa chạy migration trên Postgres thật (máy không có Docker).
+**Thay đổi hợp đồng API**: không (field deprecated giữ nguyên, giá trị null).
+**Ảnh hưởng Agent-Rules**: 01 §8.
+**Còn lệch Physical ERD v2**: `users.status` (code dùng `IsActive`), `users.role_id` + bảng `roles` (code dùng enum), `row_version`, `classes`/`exercises` kiểu cũ.
+
 ### 2026-11-01 · 1.6 · Policy phân quyền bỏ Admin khỏi nghiệp vụ
 
 **Đã làm**: `Policies.Manager` chỉ còn TrainingManager; `Policies.Instructor` = TrainingManager + Instructor. Trước đó cả hai cho Admin vào, trái BR-12 / SRS Table 7 (Admin chỉ quản lý tài khoản).

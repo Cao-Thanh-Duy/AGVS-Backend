@@ -16,10 +16,7 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<LaunchTicket> LaunchTickets => Set<LaunchTicket>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Scenario> Scenarios => Set<Scenario>();
-    public DbSet<ScoringParameter> ScoringParameters => Set<ScoringParameter>();
     public DbSet<Exercise> Exercises => Set<Exercise>();
-    public DbSet<Assignment> Assignments => Set<Assignment>();
-    public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<Release> Releases => Set<Release>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

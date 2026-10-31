@@ -32,17 +32,6 @@ public enum Weather
     Fog,
 }
 
-/// <summary>6 chế độ luyện tập trong Unity.</summary>
-public enum TrainingMode
-{
-    Guided,
-    Assigned,
-    Challenge,
-    FreeDrive,
-    Showcase360,
-    InstructorDemo,
-}
-
 /// <summary>Ứng dụng được phát hành: bộ cài Launcher (trang Web cho tải) hoặc bản build Unity (Launcher tự cập nhật).</summary>
 public enum ReleaseApp
 {

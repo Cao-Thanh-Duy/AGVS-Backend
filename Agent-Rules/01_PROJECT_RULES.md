@@ -174,8 +174,7 @@ Thêm một module mới (vd. `Exercises`):
 
 - **Chỉ dùng PostgreSQL** (chốt 25/10/2026): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
 - Bảng đích = 25 thực thể của Conceptual ERD v2 (Physical ERD v1) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
-  `system_settings`, `session_telemetry`. Code CB-1.1 còn bảng cũ (`classes` kiểu cũ, `scoring_parameters`,
-  `exercises`, `assignments`, `attempts`) — làm lại theo ERD khi làm module tương ứng (task 0.2, 1.3, 2.2–2.4).
+  `system_settings`, `session_telemetry`. Code còn bảng cũ `classes` và `exercises` (kiểu cũ) — làm lại theo ERD khi làm module tương ứng (task 0.2, 1.3, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
 - **Bài tập (SRS v6.5)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
   Exercise Version **không có thời tiết mặc định** (mỗi stage bắt buộc `start_weather_preset_id`); `purpose`
   LEARN (19 bài học, mỗi scenario 1 bài 1 stage) · PRACTICE (10 bài luyện tập) · CUSTOM. Bài LEARN/PRACTICE seed sẵn,

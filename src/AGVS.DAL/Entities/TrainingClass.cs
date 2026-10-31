@@ -7,5 +7,4 @@ public class TrainingClass : BaseEntity
     public required string Name { get; set; }
     public Guid? InstructorId { get; set; }
     public User? Instructor { get; set; }
-    public ICollection<User> Trainees { get; set; } = [];
 }

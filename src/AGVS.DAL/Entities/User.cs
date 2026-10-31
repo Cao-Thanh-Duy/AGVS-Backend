@@ -18,6 +18,9 @@ public class User : BaseEntity
     public DateTimeOffset? FailedLoginWindowStart { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
 
+    /// <summary>Mật khẩu tạm (Admin cấp, BR-05) chỉ dùng được đến mốc này; null = không giới hạn (mật khẩu thường).</summary>
+    public DateTimeOffset? TempPasswordExpiresAt { get; set; }
+
     /// <summary>JWT phát hành trước mốc này bị từ chối (đổi mật khẩu, đổi vai trò, vô hiệu hoá).</summary>
     public DateTimeOffset? TokenValidAfter { get; set; }
 
@@ -26,10 +29,6 @@ public class User : BaseEntity
     public DateTimeOffset? LauncherSessionStartedAt { get; set; }
 
     public DateTimeOffset? LastLoginAt { get; set; }
-
-    /// <summary>Lớp của học viên (chỉ Trainee có).</summary>
-    public Guid? ClassId { get; set; }
-    public TrainingClass? Class { get; set; }
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
 }

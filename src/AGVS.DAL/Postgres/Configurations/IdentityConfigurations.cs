@@ -14,7 +14,6 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(x => x.PasswordHash).HasMaxLength(100);
         b.Property(x => x.FullName).HasMaxLength(128);
         b.Property(x => x.Email).HasMaxLength(256);
-        b.HasOne(x => x.Class).WithMany(c => c.Trainees).HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.SetNull);
     }
 }
 

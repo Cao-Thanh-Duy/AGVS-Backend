@@ -48,7 +48,6 @@ public sealed class DevSeedService(
             users.Add(NewUser("manager", "Lê Văn Cường", UserRole.TrainingManager, hash));
             users.Add(instructor);
             var trainee = NewUser("trainee", "Nguyễn Văn An", UserRole.Trainee, hash);
-            trainee.Class = k18;
             users.Add(trainee);
             logger.LogInformation("Seed: đã tạo 4 tài khoản demo (admin, manager, instructor, trainee) và lớp K18-01");
         }
