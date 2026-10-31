@@ -43,7 +43,7 @@ public enum TrainingMode
     InstructorDemo,
 }
 
-/// <summary>Ứng dụng được phát hành: bộ cài Launcher (trang Web cho tải) hoặc bản build Unity (Launcher tự cập nhật).</summary>
+/// <summary>Ứng dụng được phát hành: bộ cài Launcher (trang Web cho tải, Launcher tự cập nhật, BR-45) hoặc bản build Unity (Launcher cập nhật).</summary>
 public enum ReleaseApp
 {
     Launcher,

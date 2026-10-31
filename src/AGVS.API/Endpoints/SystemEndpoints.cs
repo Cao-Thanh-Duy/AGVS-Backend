@@ -47,6 +47,14 @@ public static class SystemEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .AllowAnonymous();
 
+        api.MapGet("/launcher/update", async (IReleaseService service, CancellationToken ct) =>
+                await service.GetLauncherUpdateAsync(ct) is { } update ? Results.Ok(update) : Results.NoContent())
+            .WithTags("Releases")
+            .WithSummary("Bản Launcher mới nhất cho tauri-plugin-updater (công khai, BR-45)")
+            .Produces<LauncherUpdateDto>()
+            .Produces(StatusCodes.Status204NoContent)
+            .AllowAnonymous();
+
         api.MapGet("/client/version", (IReleaseService service, CancellationToken ct) =>
                 service.GetClientVersionAsync(ct))
             .WithTags("Releases")

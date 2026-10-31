@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 using AGVS.BLL.Common;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
@@ -25,10 +27,21 @@ public sealed record ClientVersionDto(
     string? ReleaseNotes,
     DateTimeOffset ReleasedAt);
 
+/// <summary>Schema LauncherUpdate của docs/api/openapi.yaml, đúng định dạng tauri-plugin-updater.</summary>
+public sealed record LauncherUpdateDto(
+    string Version,
+    string Url,
+    string Signature,
+    string? Notes,
+    [property: JsonPropertyName("pub_date")] DateTimeOffset PubDate,
+    bool Mandatory);
+
 public interface IReleaseService
 {
     Task<ReleaseDto> GetLatestAsync(ReleaseApp app, CancellationToken ct = default);
     Task<ClientVersionDto> GetClientVersionAsync(CancellationToken ct = default);
+    /// <summary>null khi chưa có bản Launcher đã ký (API trả 204, Launcher chạy tiếp).</summary>
+    Task<LauncherUpdateDto?> GetLauncherUpdateAsync(CancellationToken ct = default);
 }
 
 public sealed class ReleaseService(IReleaseRepository releases) : IReleaseService
@@ -46,5 +59,14 @@ public sealed class ReleaseService(IReleaseRepository releases) : IReleaseServic
             ?? throw new AppException(ErrorCodes.NotFound, "Chưa có bản Simulation Client nào được phát hành", AppErrorKind.NotFound);
         var notes = r.Notes.Count == 0 ? null : string.Join('\n', r.Notes);
         return new ClientVersionDto(r.Version, r.Mandatory, r.DownloadUrl, r.Sha256, r.SizeBytes, notes, r.ReleasedAt);
+    }
+
+    public async Task<LauncherUpdateDto?> GetLauncherUpdateAsync(CancellationToken ct = default)
+    {
+        var r = await releases.GetLatestAsync(ReleaseApp.Launcher, ct);
+        // Bản chưa ký thì plugin sẽ từ chối, nên coi như chưa có bản cập nhật
+        if (r?.Signature is null) return null;
+        var notes = r.Notes.Count == 0 ? null : string.Join('\n', r.Notes);
+        return new LauncherUpdateDto(r.Version, r.DownloadUrl, r.Signature, notes, r.ReleasedAt, r.Mandatory);
     }
 }

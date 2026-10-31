@@ -1,6 +1,6 @@
 # Hợp đồng REST API AGVS (task 0.3)
 
-`openapi.yaml` (OpenAPI 3.0.3) là **nguồn chuẩn** của API cho Web, Launcher, Unity — viết tay theo SRS v6.2,
+`openapi.yaml` (OpenAPI 3.0.3) là **nguồn chuẩn** của API cho Web, Launcher, Unity — viết tay theo SRS v6.6,
 UC v7, ERD v2. Backend cài đặt cho khớp; `/openapi/v1.json` sinh từ code phải trùng đường dẫn, field, mã lỗi.
 
 ## Dùng
@@ -38,6 +38,7 @@ npx openapi-typescript ../AGVS-Backend/docs/api/openapi.yaml -o src/api/schema.d
 | `LoginRequest.rememberMe` (ô Ghi nhớ L-01, BR-44); Launcher chỉ lưu refresh token khi chọn | Launcher |
 | `PUT /me/password` trả 200 + `TokenResponse` (phiên hiện tại giữ đăng nhập, mọi phiên khác bị thu hồi) — contract.3 | Web, Launcher |
 | contract.4 (SRS v6.5, giữ Conceptual ERD v2): `ExerciseVersionInput` bỏ `vehicleId` (xe = xe của kịch bản các stage, BR-37) và `weatherPresetId` (mỗi stage bắt buộc `startWeatherPresetId`); lượt học đi qua bài học (purpose LEARN, enrollment LEARN): `/sessions/start` + `POST /sessions` bỏ `scenarioId`, luôn gửi `exerciseVersionId`; `/client/exercises` thêm `learn`; `ExerciseSummary.purpose` | Backend, Web, Unity |
+| contract.5 (SRS v6.6, BR-45): Launcher tự cập nhật qua `GET /launcher/update` (công khai, 204 khi chưa có bản ký); `POST /client-releases` thêm `app`, `signature`; `GET /client-releases` lọc `app`; `POST /sessions` không ghi telemetry trong transaction, lô telemetry lưu riêng | Backend, Web, Launcher |
 | Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, `AUTH_SESSION_REPLACED` + `BusinessErrorCode` | Backend, mọi client |
 
 Đổi hợp đồng: sửa file này trước, tăng `info.version`, ghi `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".
