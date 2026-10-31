@@ -48,7 +48,7 @@
 
 **Đã làm**: `users.status` (enum `UserStatus`, `IsActive` còn là thuộc tính tiện lợi không lưu), bảng `roles` (4 dòng seed, `users.role_id` FK; trong C# vẫn là enum `UserRole`), `row_version` = cột hệ thống `xmin` cho users/vehicles/scenarios/classes; `classes` theo ERD (class_code char(6), description, joining_open, status, instructor_id bắt buộc); `releases` → `client_releases` (+ status, withdrawn_at, signature, published_at); đổi tên cột khoá chính (user_id, class_id, vehicle_id, scenario_id, release_id). Migration `AlignPhysicalErdV2` (có SQL chuyển dữ liệu role/status cũ). Seed lớp demo đổi mã `K18A01` (đúng 6 ký tự A-Z0-9).
 **Quyết định**: migration tự sinh bị sửa tay: bỏ cột `xmin` (cột hệ thống Postgres, không tạo được), thêm SQL chuyển `role` (chữ) → `role_id` (uuid) và `is_active` → `status`.
-**Kiểm tra**: build 0 warning · test 26/26 · format sạch · `has-pending-model-changes` sạch. **Chưa chạy migration trên Postgres thật** (máy không có Postgres/Docker) — cần chạy thử trước khi merge.
+**Kiểm tra**: build 0 warning · test 26/26 · format sạch · `has-pending-model-changes` sạch. **Đã chạy migration trên Postgres 17 (Docker) với DB cũ có dữ liệu: users/role/status/classes/client_releases chuyển đúng; login 4 vai trò, /me, launch-ticket, chặn Admin→Launcher và Trainee→Portal đều đúng.
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 01 §1, §8.
 **Còn lệch ERD v2**: `exercises`/`vehicles`/`scenarios` thiếu nhiều cột; `client_releases.published_by`, `release_notes` text; các bảng của module chưa làm (exercise_versions, class_members, training_sessions…).

@@ -101,19 +101,8 @@ namespace AGVS.DAL.Postgres.Migrations
                 oldType: "character varying(128)",
                 oldMaxLength: 128);
 
-            migrationBuilder.Sql("ALTER TABLE users ALTER COLUMN role_id TYPE character varying(36)");
-
-            migrationBuilder.Sql("UPDATE users SET role_id = CASE role_id WHEN 'Admin' THEN '0197a000-0000-7000-8000-000000000001' WHEN 'TrainingManager' THEN '0197a000-0000-7000-8000-000000000002' WHEN 'Instructor' THEN '0197a000-0000-7000-8000-000000000003' WHEN 'Trainee' THEN '0197a000-0000-7000-8000-000000000004' END");
-
-            migrationBuilder.AlterColumn<Guid>(
-                name: "role_id",
-                table: "users",
-                type: "uuid",
-                maxLength: 32,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(32)",
-                oldMaxLength: 32);
+            // chuyển vai trò dạng chữ → uuid của bảng roles (Postgres không tự ép kiểu varchar → uuid)
+            migrationBuilder.Sql("ALTER TABLE users ALTER COLUMN role_id TYPE uuid USING (CASE role_id WHEN 'Admin' THEN '0197a000-0000-7000-8000-000000000001' WHEN 'TrainingManager' THEN '0197a000-0000-7000-8000-000000000002' WHEN 'Instructor' THEN '0197a000-0000-7000-8000-000000000003' WHEN 'Trainee' THEN '0197a000-0000-7000-8000-000000000004' END)::uuid");
 
             migrationBuilder.AddColumn<string>(
                 name: "status",
@@ -172,7 +161,7 @@ namespace AGVS.DAL.Postgres.Migrations
                 table: "classes",
                 type: "boolean",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "status",
