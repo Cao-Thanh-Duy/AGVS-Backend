@@ -38,3 +38,22 @@ public enum ReleaseApp
     Launcher,
     Simulator,
 }
+
+/// <summary>Trạng thái tài khoản (users.status): chỉ ACTIVE mới đăng nhập được.</summary>
+public enum UserStatus
+{
+    Active,
+    Inactive,
+}
+
+public enum ClassStatus
+{
+    Active,
+    Archived,
+}
+
+public enum ReleaseStatus
+{
+    Published,
+    Withdrawn,
+}

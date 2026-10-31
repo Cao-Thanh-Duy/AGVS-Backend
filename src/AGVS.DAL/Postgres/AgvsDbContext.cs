@@ -11,6 +11,7 @@ namespace AGVS.DAL.Postgres;
 public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<RoleDefinition> Roles => Set<RoleDefinition>();
     public DbSet<TrainingClass> Classes => Set<TrainingClass>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<LaunchTicket> LaunchTickets => Set<LaunchTicket>();

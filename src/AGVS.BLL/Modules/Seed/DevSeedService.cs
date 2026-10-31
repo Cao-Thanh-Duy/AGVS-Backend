@@ -41,7 +41,7 @@ public sealed class DevSeedService(
         {
             var hash = hasher.Hash(opt.DemoPassword);
             var instructor = NewUser("instructor", "Trần Thị Bình", UserRole.Instructor, hash);
-            var k18 = new TrainingClass { Code = "K18-01", Name = "Lớp vận hành xe mặt đất K18-01", Instructor = instructor };
+            var k18 = new TrainingClass { Code = "K18A01", Name = "Lớp vận hành xe mặt đất K18-01", Instructor = instructor };
             classes.Add(k18);
 
             users.Add(NewUser("admin", "Quản trị hệ thống", UserRole.Admin, hash));
