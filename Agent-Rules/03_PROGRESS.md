@@ -44,6 +44,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-01 · 1.6 · Policy phân quyền bỏ Admin khỏi nghiệp vụ
+
+**Đã làm**: `Policies.Manager` chỉ còn TrainingManager; `Policies.Instructor` = TrainingManager + Instructor. Trước đó cả hai cho Admin vào, trái BR-12 / SRS Table 7 (Admin chỉ quản lý tài khoản).
+**Quyết định**: chưa endpoint nào dùng Policies.Manager / Instructor nên không đổi hành vi hiện tại; endpoint Admin (quản lý người dùng) dùng `Policies.Admin`.
+**Kiểm tra**: build 0 warning · test 26/26.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: không.
+
 ### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
 
 **Đã làm**: 01 §1 (vai trò Launcher/Unity, nguồn SRS v6.5 + ERD v2 + Physical ERD), §2 (hợp đồng chuẩn
