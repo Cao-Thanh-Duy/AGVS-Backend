@@ -23,146 +23,6 @@ namespace AGVS.DAL.Postgres.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("AGVS.DAL.Entities.Assignment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("AssignedById")
-                        .HasColumnType("uuid")
-                        .HasColumnName("assigned_by_id");
-
-                    b.Property<Guid?>("ClassId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("class_id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<DateTimeOffset>("DueAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("due_at");
-
-                    b.Property<Guid>("ExerciseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("exercise_id");
-
-                    b.Property<Guid?>("TraineeId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("trainee_id");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("Id")
-                        .HasName("pk_assignments");
-
-                    b.HasIndex("AssignedById")
-                        .HasDatabaseName("ix_assignments_assigned_by_id");
-
-                    b.HasIndex("ClassId")
-                        .HasDatabaseName("ix_assignments_class_id");
-
-                    b.HasIndex("DueAt")
-                        .HasDatabaseName("ix_assignments_due_at");
-
-                    b.HasIndex("ExerciseId")
-                        .HasDatabaseName("ix_assignments_exercise_id");
-
-                    b.HasIndex("TraineeId")
-                        .HasDatabaseName("ix_assignments_trainee_id");
-
-                    b.ToTable("assignments", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_assignments_target", "(class_id IS NULL) <> (trainee_id IS NULL)");
-                        });
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.Attempt", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid?>("AssignmentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("assignment_id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<DateTimeOffset?>("FinishedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("finished_at");
-
-                    b.Property<string>("Mode")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("mode");
-
-                    b.Property<bool?>("Passed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("passed");
-
-                    b.Property<Guid>("ScenarioId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("scenario_id");
-
-                    b.Property<decimal?>("Score")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("numeric(5,2)")
-                        .HasColumnName("score");
-
-                    b.Property<DateTimeOffset>("StartedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("started_at");
-
-                    b.Property<string>("TimeOfDay")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("time_of_day");
-
-                    b.Property<Guid>("TraineeId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("trainee_id");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<int>("ViolationCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("violation_count");
-
-                    b.Property<string>("Weather")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("weather");
-
-                    b.HasKey("Id")
-                        .HasName("pk_attempts");
-
-                    b.HasIndex("AssignmentId")
-                        .HasDatabaseName("ix_attempts_assignment_id");
-
-                    b.HasIndex("ScenarioId")
-                        .HasDatabaseName("ix_attempts_scenario_id");
-
-                    b.HasIndex("TraineeId", "StartedAt")
-                        .HasDatabaseName("ix_attempts_trainee_id_started_at");
-
-                    b.ToTable("attempts", (string)null);
-                });
-
             modelBuilder.Entity("AGVS.DAL.Entities.Exercise", b =>
                 {
                     b.Property<Guid>("Id")
@@ -177,12 +37,6 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by_id");
-
-                    b.Property<string>("Mode")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("mode");
 
                     b.Property<Guid>("ScenarioId")
                         .HasColumnType("uuid")
@@ -346,7 +200,7 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("release_id");
 
                     b.Property<string>("App")
                         .IsRequired()
@@ -387,7 +241,7 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.Property<DateTimeOffset>("ReleasedAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("released_at");
+                        .HasColumnName("published_at");
 
                     b.Property<string>("Sha256")
                         .IsRequired()
@@ -396,9 +250,19 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnName("sha256")
                         .IsFixedLength();
 
+                    b.Property<string>("Signature")
+                        .HasColumnType("text")
+                        .HasColumnName("signature");
+
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("size_bytes");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -410,17 +274,76 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("version");
 
+                    b.Property<DateTimeOffset?>("WithdrawnAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("withdrawn_at");
+
                     b.HasKey("Id")
-                        .HasName("pk_releases");
+                        .HasName("pk_client_releases");
 
                     b.HasIndex("App", "ReleasedAt")
-                        .HasDatabaseName("ix_releases_app_released_at");
+                        .HasDatabaseName("ix_client_releases_app_published_at");
 
                     b.HasIndex("App", "Version")
                         .IsUnique()
-                        .HasDatabaseName("ix_releases_app_version");
+                        .HasDatabaseName("ix_client_releases_app_version");
 
-                    b.ToTable("releases", (string)null);
+                    b.ToTable("client_releases", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.RoleDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_roles");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_roles_code");
+
+                    b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0197a000-0000-7000-8000-000000000001"),
+                            Code = "ADMIN",
+                            Name = "Administrator"
+                        },
+                        new
+                        {
+                            Id = new Guid("0197a000-0000-7000-8000-000000000002"),
+                            Code = "TRAINING_MANAGER",
+                            Name = "Training Manager"
+                        },
+                        new
+                        {
+                            Id = new Guid("0197a000-0000-7000-8000-000000000003"),
+                            Code = "INSTRUCTOR",
+                            Name = "Instructor"
+                        },
+                        new
+                        {
+                            Id = new Guid("0197a000-0000-7000-8000-000000000004"),
+                            Code = "TRAINEE",
+                            Name = "Trainee"
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Scenario", b =>
@@ -428,7 +351,7 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("scenario_id");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -453,6 +376,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
                         .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -483,6 +412,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Nối towbar, xác nhận với tổ lái, đẩy lùi ra đường lăn A, tháo towbar.",
                             IsChallenge = false,
                             Name = "Đẩy lùi A320 khỏi vị trí 12",
+                            RowVersion = 0u,
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
                         },
                         new
@@ -493,6 +423,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Tiếp cận càng mũi, nối towbar đúng vị trí, kiểm tra chốt, tháo theo thứ tự.",
                             IsChallenge = false,
                             Name = "Nối và tháo towbar",
+                            RowVersion = 0u,
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
                         },
                         new
@@ -503,6 +434,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Kéo 3 dolly hành lý, giữ tốc độ theo khu vực, dừng đúng vị trí.",
                             IsChallenge = false,
                             Name = "Kéo đoàn dolly ra nhà ga T1",
+                            RowVersion = 0u,
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
                         },
                         new
@@ -513,57 +445,9 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Không có gợi ý trên màn hình, mặt đường trơn.",
                             IsChallenge = true,
                             Name = "Thử thách: đẩy lùi đêm mưa",
+                            RowVersion = 0u,
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
                         });
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.ScoringParameter", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text")
-                        .HasColumnName("description");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("key");
-
-                    b.Property<Guid>("ScenarioId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("scenario_id");
-
-                    b.Property<string>("Unit")
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasColumnName("unit");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<decimal>("Value")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("numeric(12,4)")
-                        .HasColumnName("value");
-
-                    b.HasKey("Id")
-                        .HasName("pk_scoring_parameters");
-
-                    b.HasIndex("ScenarioId", "Key")
-                        .IsUnique()
-                        .HasDatabaseName("ix_scoring_parameters_scenario_id_key");
-
-                    b.ToTable("scoring_parameters", (string)null);
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
@@ -571,27 +455,49 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("class_id");
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("code");
+                        .HasMaxLength(6)
+                        .HasColumnType("character(6)")
+                        .HasColumnName("class_code")
+                        .IsFixedLength();
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid?>("InstructorId")
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("InstructorId")
                         .HasColumnType("uuid")
                         .HasColumnName("instructor_id");
 
+                    b.Property<bool>("JoiningOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("joining_open");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -602,7 +508,7 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique()
-                        .HasDatabaseName("ix_classes_code");
+                        .HasDatabaseName("ix_classes_class_code");
 
                     b.HasIndex("InstructorId")
                         .HasDatabaseName("ix_classes_instructor_id");
@@ -615,11 +521,7 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid?>("ClassId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("class_id");
+                        .HasColumnName("user_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -640,13 +542,9 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("full_name");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_active");
 
                     b.Property<DateTimeOffset?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone")
@@ -674,11 +572,26 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("password_hash");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
+                    b.Property<Guid>("Role")
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("role");
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("TempPasswordExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("temp_password_expires_at");
 
                     b.Property<DateTimeOffset?>("TokenValidAfter")
                         .HasColumnType("timestamp with time zone")
@@ -690,15 +603,15 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.Property<string>("Username")
                         .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
                         .HasColumnName("username");
 
                     b.HasKey("Id")
                         .HasName("pk_users");
 
-                    b.HasIndex("ClassId")
-                        .HasDatabaseName("ix_users_class_id");
+                    b.HasIndex("Role")
+                        .HasDatabaseName("ix_users_role_id");
 
                     b.HasIndex("Username")
                         .IsUnique()
@@ -712,7 +625,7 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("vehicle_id");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -740,6 +653,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("name");
 
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -761,7 +680,8 @@ namespace AGVS.DAL.Postgres.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Xe kéo đẩy tàu bay dùng towbar (A320, A321).",
                             Kind = "TowbarTug",
-                            Name = "BLISS-FOX F16D"
+                            Name = "BLISS-FOX F16D",
+                            RowVersion = 0u
                         },
                         new
                         {
@@ -770,74 +690,9 @@ namespace AGVS.DAL.Postgres.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Xe đầu kéo dolly hành lý, hàng hoá.",
                             Kind = "BaggageTractor",
-                            Name = "BLISS-FOX F4D"
+                            Name = "BLISS-FOX F4D",
+                            RowVersion = 0u
                         });
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.Assignment", b =>
-                {
-                    b.HasOne("AGVS.DAL.Entities.User", "AssignedBy")
-                        .WithMany()
-                        .HasForeignKey("AssignedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_assignments_users_assigned_by_id");
-
-                    b.HasOne("AGVS.DAL.Entities.TrainingClass", "Class")
-                        .WithMany()
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_assignments_classes_class_id");
-
-                    b.HasOne("AGVS.DAL.Entities.Exercise", "Exercise")
-                        .WithMany()
-                        .HasForeignKey("ExerciseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_assignments_exercises_exercise_id");
-
-                    b.HasOne("AGVS.DAL.Entities.User", "Trainee")
-                        .WithMany()
-                        .HasForeignKey("TraineeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_assignments_users_trainee_id");
-
-                    b.Navigation("AssignedBy");
-
-                    b.Navigation("Class");
-
-                    b.Navigation("Exercise");
-
-                    b.Navigation("Trainee");
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.Attempt", b =>
-                {
-                    b.HasOne("AGVS.DAL.Entities.Assignment", "Assignment")
-                        .WithMany()
-                        .HasForeignKey("AssignmentId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_attempts_assignments_assignment_id");
-
-                    b.HasOne("AGVS.DAL.Entities.Scenario", "Scenario")
-                        .WithMany()
-                        .HasForeignKey("ScenarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_attempts_scenarios_scenario_id");
-
-                    b.HasOne("AGVS.DAL.Entities.User", "Trainee")
-                        .WithMany()
-                        .HasForeignKey("TraineeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_attempts_users_trainee_id");
-
-                    b.Navigation("Assignment");
-
-                    b.Navigation("Scenario");
-
-                    b.Navigation("Trainee");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Exercise", b =>
@@ -897,24 +752,13 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("Vehicle");
                 });
 
-            modelBuilder.Entity("AGVS.DAL.Entities.ScoringParameter", b =>
-                {
-                    b.HasOne("AGVS.DAL.Entities.Scenario", "Scenario")
-                        .WithMany("ScoringParameters")
-                        .HasForeignKey("ScenarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_scoring_parameters_scenarios_scenario_id");
-
-                    b.Navigation("Scenario");
-                });
-
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
                 {
                     b.HasOne("AGVS.DAL.Entities.User", "Instructor")
                         .WithMany()
                         .HasForeignKey("InstructorId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
                         .HasConstraintName("fk_classes_users_instructor_id");
 
                     b.Navigation("Instructor");
@@ -922,23 +766,12 @@ namespace AGVS.DAL.Postgres.Migrations
 
             modelBuilder.Entity("AGVS.DAL.Entities.User", b =>
                 {
-                    b.HasOne("AGVS.DAL.Entities.TrainingClass", "Class")
-                        .WithMany("Trainees")
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_users_classes_class_id");
-
-                    b.Navigation("Class");
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.Scenario", b =>
-                {
-                    b.Navigation("ScoringParameters");
-                });
-
-            modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
-                {
-                    b.Navigation("Trainees");
+                    b.HasOne("AGVS.DAL.Entities.RoleDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("Role")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_users_roles_role_id");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.User", b =>

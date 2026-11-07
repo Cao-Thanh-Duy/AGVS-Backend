@@ -16,8 +16,9 @@ namespace AGVS.API.Auth;
 public static class Policies
 {
     public const string Admin = "admin";
-    public const string Manager = "manager";       // Admin + TrainingManager
-    public const string Instructor = "instructor"; // Admin + TrainingManager + Instructor
+    // Admin chỉ quản lý tài khoản (BR-12, SRS Table 7) — không thuộc policy nghiệp vụ nào dưới đây
+    public const string Manager = "manager";       // TrainingManager
+    public const string Instructor = "instructor"; // TrainingManager + Instructor
     public const string Trainee = "trainee";
 }
 
@@ -86,9 +87,9 @@ public static class AuthSetup
 
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.Admin, p => p.RequireRole(nameof(UserRole.Admin)))
-            .AddPolicy(Policies.Manager, p => p.RequireRole(nameof(UserRole.Admin), nameof(UserRole.TrainingManager)))
+            .AddPolicy(Policies.Manager, p => p.RequireRole(nameof(UserRole.TrainingManager)))
             .AddPolicy(Policies.Instructor, p => p.RequireRole(
-                nameof(UserRole.Admin), nameof(UserRole.TrainingManager), nameof(UserRole.Instructor)))
+                nameof(UserRole.TrainingManager), nameof(UserRole.Instructor)))
             .AddPolicy(Policies.Trainee, p => p.RequireRole(nameof(UserRole.Trainee)));
 
         return services;

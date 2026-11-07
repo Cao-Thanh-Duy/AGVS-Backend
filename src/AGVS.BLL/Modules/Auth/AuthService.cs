@@ -290,7 +290,7 @@ public sealed class AuthService(
     private static bool IsLauncherSession(string client) => AuthClients.LauncherSession.Contains(client);
 
     private static UserProfileDto ToProfile(User u) =>
-        new(u.Id, u.Username, u.FullName, u.Email, u.Role, u.MustChangePassword, u.Class?.Code, u.Class?.Name);
+        new(u.Id, u.Username, u.FullName, u.Email, u.Role, u.MustChangePassword, null, null);
 
     private static AppException RefreshInvalid() =>
         new(ErrorCodes.AuthRefreshInvalid, "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại", AppErrorKind.Unauthorized);

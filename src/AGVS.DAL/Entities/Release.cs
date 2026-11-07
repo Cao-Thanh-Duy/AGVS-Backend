@@ -14,5 +14,9 @@ public class Release : BaseEntity
     /// <summary>Bản bắt buộc: Launcher chặn nút Launch tới khi cập nhật (BR-03).</summary>
     public bool Mandatory { get; set; }
     public DateTimeOffset ReleasedAt { get; set; }
+    public ReleaseStatus Status { get; set; } = ReleaseStatus.Published;
+    public DateTimeOffset? WithdrawnAt { get; set; }
+    /// <summary>Chữ ký bản cập nhật (Launcher tự cập nhật kiểm tra trước khi cài).</summary>
+    public string? Signature { get; set; }
     public List<string> Notes { get; set; } = [];
 }

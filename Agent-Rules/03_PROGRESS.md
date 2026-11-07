@@ -44,6 +44,32 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-01 · 0.2 · Khớp Physical ERD v2: users, roles, classes, client_releases, row_version
+
+**Đã làm**: `users.status` (enum `UserStatus`, `IsActive` còn là thuộc tính tiện lợi không lưu), bảng `roles` (4 dòng seed, `users.role_id` FK; trong C# vẫn là enum `UserRole`), `row_version` = cột hệ thống `xmin` cho users/vehicles/scenarios/classes; `classes` theo ERD (class_code char(6), description, joining_open, status, instructor_id bắt buộc); `releases` → `client_releases` (+ status, withdrawn_at, signature, published_at); đổi tên cột khoá chính (user_id, class_id, vehicle_id, scenario_id, release_id). Migration `AlignPhysicalErdV2` (có SQL chuyển dữ liệu role/status cũ). Seed lớp demo đổi mã `K18A01` (đúng 6 ký tự A-Z0-9).
+**Quyết định**: migration tự sinh bị sửa tay: bỏ cột `xmin` (cột hệ thống Postgres, không tạo được), thêm SQL chuyển `role` (chữ) → `role_id` (uuid) và `is_active` → `status`.
+**Kiểm tra**: build 0 warning · test 26/26 · format sạch · `has-pending-model-changes` sạch. **Đã chạy migration trên Postgres 17 (Docker) với DB cũ có dữ liệu: users/role/status/classes/client_releases chuyển đúng; login 4 vai trò, /me, launch-ticket, chặn Admin→Launcher và Trainee→Portal đều đúng.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §1, §8.
+**Còn lệch ERD v2**: `exercises`/`vehicles`/`scenarios` thiếu nhiều cột; `client_releases.published_by`, `release_notes` text; các bảng của module chưa làm (exercise_versions, class_members, training_sessions…).
+
+### 2026-11-01 · 0.2 · Dọn bảng cũ, thêm `users.temp_password_expires_at`
+
+**Đã làm**: xoá entity + bảng `scoring_parameters`, `assignments`, `attempts`, cột `users.class_id`, `exercises.mode`, enum `TrainingMode`; thêm `users.temp_password_expires_at` (Physical ERD v2). Các cột phiên đăng nhập khác (`launcher_session_id`, `launcher_session_started_at`, `refresh_tokens.session_id/session_started_at`, `launch_tickets.session_id/session_started_at`) đã có từ 1.21. Migration `DropLegacyTablesAddTempPassword`.
+**Quyết định**: `UserProfile.classCode/className` (đã deprecated trong contract) trả null; chưa kiểm tra hạn mật khẩu tạm — làm cùng endpoint Admin cấp mật khẩu tạm (1.7).
+**Kiểm tra**: build 0 warning · test 26/26 · format sạch. Chưa chạy migration trên Postgres thật (máy không có Docker).
+**Thay đổi hợp đồng API**: không (field deprecated giữ nguyên, giá trị null).
+**Ảnh hưởng Agent-Rules**: 01 §8.
+**Còn lệch Physical ERD v2**: `users.status` (code dùng `IsActive`), `users.role_id` + bảng `roles` (code dùng enum), `row_version`, `classes`/`exercises` kiểu cũ.
+
+### 2026-11-01 · 1.6 · Policy phân quyền bỏ Admin khỏi nghiệp vụ
+
+**Đã làm**: `Policies.Manager` chỉ còn TrainingManager; `Policies.Instructor` = TrainingManager + Instructor. Trước đó cả hai cho Admin vào, trái BR-12 / SRS Table 7 (Admin chỉ quản lý tài khoản).
+**Quyết định**: chưa endpoint nào dùng Policies.Manager / Instructor nên không đổi hành vi hiện tại; endpoint Admin (quản lý người dùng) dùng `Policies.Admin`.
+**Kiểm tra**: build 0 warning · test 26/26.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: không.
+
 ### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
 
 **Đã làm**: 01 §1 (vai trò Launcher/Unity, nguồn SRS v6.5 + ERD v2 + Physical ERD), §2 (hợp đồng chuẩn
