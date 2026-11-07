@@ -62,7 +62,19 @@ Date  A* In charge                   Change Description
                       server, the domain name and the HTTPS certificates are
                       rented from Hisoft. FE-08: approved exercises are ready to
                       assign and can be published by the Training Manager to the
-                      practice library. No other change to the content of this report.
+                      practice library. Participating entities (aircraft, ground
+                      vehicles, personnel) are set by the development team in each
+                      scenario and are not configurable: the function Configure
+                      Apron Traffic is removed (SRS 3.5.4 to 3.5.6 renumbered 3.5.3
+                      to 3.5.5). After the review the functions follow the use cases:
+                      View Component Operation Demo, Simulate Airport Apron
+                      and View Apron Map added, Transport Trailer split into
+                      Connect or Disconnect Dolly and Tow or Push Dolly, Connect
+                      Towbar and Push Back Aircraft split into Connect or
+                      Disconnect Towbar and Tow or Push Back Aircraft (51
+                      functions; SRS 3.12.5 to 3.12.9 renumbered 3.12.7 to 3.12.11).
+                      Figure of the major features updated. No other change to the
+                      content of this report.
 
 *A - Added M - Modified D - Deleted
 II. Project Introduction
@@ -311,15 +323,17 @@ given in brackets so that later requirements can be traced to this introduction.
 FE-01: Tractor simulation. Operate the BLISS-FOX F4D: start-up and shutdown, steering, acceleration,
         braking, gear selection and reversing, lights and warning systems, dashboard indicators and
         camera views, which the F16D uses in the same way; couple dollies, cargo carts and GPU
-        trailers, tow them along the route to the loader and park. (SRS 3.11.1 to 3.11.5, 3.12.3)
+        trailers, tow them along the route to the loader and park. (SRS 3.11.1 to 3.11.5, 3.12.3, 3.12.4)
 
 FE-02: Pushback simulation. Operate the BLISS-FOX F16D: fit the towbar, approach the nose gear of
         the A320, connect, push back and tow forward along a route, following the signals of the
-        marshaller and the headset operator, which also guide the F4D. (SRS 3.12.4, 3.12.9)
+        marshaller and the headset operator, which also guide the F4D. (SRS 3.12.5, 3.12.6, 3.12.11)
 
-FE-03: 3D airport environment. One limited apron area with an A320 and pre-programmed apron
-        traffic; drive by day or at night under apron floodlights and in rain or fog with reduced
-        visibility and longer braking distance. (SRS 3.11.6, 3.11.7)
+FE-03: 3D airport environment. One limited apron area with an A320 and the participating entities of
+        each scenario (aircraft, ground vehicles, personnel), set by the development team; drive by
+        day or at night under apron floodlights and in rain or fog with reduced visibility and longer
+        braking distance, with an apron map that shows the vehicle, the route of the stage and the
+        speed zones. (SRS 3.11.6 to 3.11.9)
 
 FE-04: 3D vehicle exploration. Select a vehicle, explore its exterior, cab interior and external
         equipment in a 360-degree view with its technical specifications, inspect and operate
@@ -334,31 +348,31 @@ FE-05: Guided scenario learning. In learning mode trainees open any of the prede
 
 FE-06: Simulation exercise practice. Practise predefined or assigned exercises in the 3D simulation
         without step guidance: perform the vehicle check, complete each stage, react to injected
-        emergencies with an emergency stop and measured reaction time, and get collisions,
+        emergencies with an emergency stop and measured reaction time, and get collisions,
         overspeed, wrong routes and skipped steps detected and scored on the server, with real-time
-        feedback on every collision or violation and the results after each session. (SRS 3.12.1, 3.12.2,
-        3.12.5 to 3.12.8)
+        feedback on every collision or violation and the results after each session. (SRS 3.12.1, 3.12.2,
+        3.12.7 to 3.12.10)
 
 FE-07:  Simulation configuration. Maintain the specifications and inspectable components of the
         BLISS-FOX F4D and F16D linked to the supplied 3D assets, and the nineteen predefined
         scenarios in five exercise groups - vehicle check, basic driving control, trailer transport,
         towbar approach and connection, pushback or towing along a route - and the ten predefined
-        exercises built from them, with their routes, steps, interacting objects, fault options and
+        exercises built from them, with their routes, steps, participating entities, fault options and
         speed zones; each of the nineteen scenarios is also delivered as a learning exercise; vehicles
         and scenarios are created by the development team and managed by the training manager,
         who also configures the weather presets (rain intensity, fog density and visibility range),
-        apron traffic, speed limits and scoring rules. The emergency faults (brake failure, shear pin
-        sheared, towbar disconnection, obstacle or person, warning light) form a fixed catalogue in
-        the simulation client. (SRS 3.4, 3.5.2 to 3.5.5)
+        speed limits and scoring rules. The emergency faults (brake failure, shear pin sheared, towbar
+        disconnection, obstacle or person, warning light) form a fixed catalogue in the simulation
+        client. (SRS 3.4, 3.5.2 to 3.5.4)
 
 FE-08:  Exercise management. Instructors do not build scenarios: they select one or more predefined
         scenarios of one vehicle, arrange them as ordered stages, as many as the lesson needs, and
         configure them as an exercise - learning objective, reference procedure, start condition,
-        steps, interacting objects, environment, optional emergency fault, evaluation rule table and
-        completion conditions with feedback - test-run them in the simulation client and submit them
-        for review; the Training Manager approves them, which makes them ready to assign, returns
-        them with a reason, publishes ready exercises to the practice library that every trainee can
-        use without a class, or retires them. (SRS 3.6)
+        steps, environment, optional emergency fault, evaluation rule table and completion
+        conditions with feedback - test-run them in the simulation client and submit them for review;
+        the Training Manager approves them, which makes them ready to assign, returns them with a
+        reason, publishes ready exercises to the practice library that every trainee can use without a
+        class, or retires them. (SRS 3.6)
 
 FE-09: Class management. Create simple classes of trainees, which trainees join with a class code,
         and assign approved exercises to a class with an optional due date. (SRS 3.7)
@@ -369,14 +383,14 @@ FE-10: Training results. Trainees review their own practice history; instructors
 FE-11: Account management. Log in and log out with role-based permissions, view the profile and
         change the password; create, maintain and deactivate accounts, assign each account one of
         the four roles and with it the permissions fixed for that role, import trainee accounts in bulk
-        from a CSV or Excel file, and read the audit log. (SRS 3.2, 3.3, 3.5.6)
+        from a CSV or Excel file, and read the audit log. (SRS 3.2, 3.3, 3.5.5)
 
 FE-12: Launcher. Check and update the installed client and launch the simulation client for trainees,
         instructors and training managers; the administrator publishes and withdraws client releases.
         (SRS 3.8, 3.5.1)
                                                    Figure 1. Major features of the Airport Ground Vehicle Simulation System
 
-Notation: The centre is the system, the twelve rounded boxes are the feature groups FE-01 to FE-12 and the leaves are their 47 functions, named as in the
+Notation: The centre is the system, the twelve rounded boxes are the feature groups FE-01 to FE-12 and the leaves are their 51 functions, named as in the
 SRS.
 6.2 Limitations & Exclusions
 LI-1: Vehicle coverage. Release 1.0 includes two vehicle types with one model each: the BLISS-FOX
@@ -417,5 +431,6 @@ LI-7: Delivery constraints. The four-member team will deliver within the baselin
         must not be treated as committed first-release features.
 
 LI-8: Multiplayer. One trainee operates one vehicle per session; co-operative or multi-user sessions
-        are excluded. Other vehicles, personnel and aircraft on the apron are pre-programmed traffic.
+        are excluded. Other vehicles, personnel and aircraft on the apron are participating entities
+        pre-programmed in each scenario.
 

@@ -7,9 +7,11 @@ Bản sao các tài liệu đã chốt với GVHD ngày 07/11/2026, để agent 
 | --- | --- |
 | `AGVS_Registration_v7.0.pdf` | Phiếu đăng ký đề tài v7.0 kèm BM03 Record of Changes |
 | `Report01_Project_Introduction_v7.0.pdf` | Report 1 |
-| `Report02_Project_Management_Plan_v7.0.pdf` | Report 2 |
-| `Report03_SRS_v7.0.pdf` | Report 3 — SRS (49 use case) |
+| `Report02_Project_Management_Plan_v7.0.pdf` | Report 2, kèm Project Schedule |
+| `Report03_SRS_v7.0.pdf` | Report 3 — SRS (49 use case, 51 chức năng) |
+| `Report03_Project_Tracking_v7.0.pdf` | Project Tracking: WBS, issues, defects, Q&A (07/11/2026) |
 | `Report04_SDD_v7.0.pdf` | Report 4 — SDD: kiến trúc, ERD, activity (§5), state machine (§6), khai báo công nghệ (§7) |
+| `Report05_Test_v7.0.pdf` | Report 5 — Test Report và Unit Test |
 | `text/*.txt` | Văn bản trích từ các PDF trên (pdftotext -layout) để tìm kiếm |
 
 Sơ đồ nguồn (drawio, png, Mermaid) ở `docs/diagrams/`: `usecase/`, `erd/` (Conceptual, Logical, Physical v7.0), `sdd/`

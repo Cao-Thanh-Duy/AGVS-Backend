@@ -30,8 +30,8 @@ II. Software Design Document....................................................
       3.11 Simulation Exercise Practice.................................................................................................65
       3.12 Training Results.....................................................................................................................65
    4. Feature Traceability......................................................................................................................65
-      4.1 Transport Trailer (FE-01).........................................................................................................65
-      4.2 Connect Towbar and Push Back Aircraft (FE-02) .................................................................... 66
+      4.1 Connect or Disconnect Dolly and Tow or Push Dolly (FE-01)..................................................65
+      4.2 Connect or Disconnect Towbar and Tow or Push Back Aircraft (FE-02).................................66
       4.3 Apron Environment (FE-03)....................................................................................................67
    5. Main Business Flows (Activity Diagrams)......................................................................................69
       5.1 Overall Business Flow ............................................................................................................. 69
@@ -59,7 +59,7 @@ II. Software Design Document....................................................
                                                                                                                3 | Page
 I. Record of Changes
 
-  Date       A*   In charge           Change Description
+  Date       A*   In charge                       Change Description
             M, D
 01/11/202  M      Duy        Version 6.7, aligned with SRS v6.7: input devices limited to keyboard
 6
@@ -133,9 +133,29 @@ II. Software Design Document....................................................
 
                              58, Table 21) and section 7 Technology Declaration (Tables 22 to 26).
 
+                             Participating entities (aircraft, ground vehicles, personnel) are set by
+
+                             the development team in each scenario and are not configurable: the
+
+                             function Configure Apron Traffic is removed (SRS 3.5.4 to 3.5.6
+
+                             renumbered 3.5.3 to 3.5.5). After the review the functions follow the
+
+                             use cases: View Component Operation Demo, Simulate Airport Apron
+
+                             and View Apron Map added, Transport Trailer split into Connect or
+
+                             Disconnect Dolly and Tow or Push Dolly, Connect Towbar and Push
+
+                             Back Aircraft split into Connect or Disconnect Towbar and Tow or
+
+                             Push Back Aircraft (51 functions; SRS 3.12.5 to 3.12.9 renumbered
+
+                             3.12.7 to 3.12.11).
+
 *A - Added M - Modified D - Deleted
 
-                                                                                            4 | Page
+                                                                                              4 | Page
 II. Software Design Document
 
 1. System Design
@@ -575,8 +595,9 @@ No        Table                                                   Description
                         - Foreign keys: vehicle_id (vehicles)
 
                         A predefined scenario, T-01 to T-10 and G-01 to G-09: name, exercise
-                        group, description, manual section and pages, apron traffic, fault options
-                        and completion tolerances (jsonb), status. Seeded, then configured by the
+                        group, description, manual section and pages, participating entities
+                        (apron_traffic, set by the development team, read-only), fault options and
+                        completion tolerances (jsonb), status. Seeded, then configured by the
                         training manager.
                         - Primary keys: scenario_id
                         - Foreign keys: vehicle_id (vehicles), map_id (maps), syllabus_id (syllabi)
@@ -920,8 +941,8 @@ difference here is the optimistic version check (CR-08) and the read-only fields
 3.4 Simulation and System Configuration
 
 Implements SRS 3.5: Manage Client Release (UC-04, UC-05) and View Audit Log (UC-03) for the
-Administrator; Manage Weather Preset, Configure Apron Traffic, Configure Scoring Rule and Configure
-Speed Limit (UC-07, UC-09, UC-10) for the Training Manager on W-06.
+Administrator; Manage Weather Preset, Configure Scoring Rule and Configure Speed Limit (UC-07,
+UC-09, UC-10) for the Training Manager on W-06.
 
                                                                                                                 30 | Page
 3.4.1 Class Diagram
@@ -944,9 +965,9 @@ No  Class                     Layer                       Responsibility        
         SimulationSettingsService       back are planned. Stores packages through
                                         IFileStore.                                         Planned
 04 AuditEndpoints,          API, BLL
-        AuditService                    Weather presets, score rules, speed limits and      To
-                                        apron traffic, with BR-14, BR-24 and BR-33          rework
-05 ClientRelease            Entity      (MSG-54, MSG-64, MSG-65).                           Planned
+        AuditService                    Weather presets, score rules and speed limits,      To
+                                        with BR-14, BR-24 and BR-33 (MSG-54, MSG-           rework
+05 ClientRelease            Entity      64, MSG-65).                                        Planned
 
 06 WeatherPreset, ScoreRule, Entity     Implements IAuditLogger; search and CSV
         AuditLog                        export of the audit log, readable with
@@ -1153,8 +1174,9 @@ stops unexpectedly, the client keeps running with its own tokens.
 3.8 3D Vehicle Exploration
 
 Implements SRS 3.9 (Select Vehicle, Inspect Vehicle in 360-Degree View, View Component
-Information) for UC-25 to UC-31. It runs in the client without a server call and creates no session.
-PartInfo content is authored as ScriptableObject assets and delivered with the client.
+Information, View Component Operation Demo) for UC-25 to UC-31. It runs in the client without a
+server call and creates no session. PartInfo content is authored as ScriptableObject assets and
+delivered with the client.
 
                                                                                                                 45 | Page
 3.8.1 Class Diagram
@@ -1261,12 +1283,12 @@ The other eighteen lessons follow this structure with their own steps.
 3.10 Vehicle Operation
 
 Implements SRS 3.11 (engine start-up and shutdown, driving control, lighting and warning system,
-control panel, camera perspective, driving at night and in rain or fog) for UC-36 and UC-37. These
-operations run on S-05 in every mode. The physics step is fixed at 50 Hz (NFR-13). The apron is the Tan
-Son Nhat terminal T1 layout built from the ApronLayout asset - stands 17 to 22 with boarding bridges,
-the service road under the bridges and the A320 at its real size - and day, night, fog and wet surfaces
-are already available. The F4D is driven by TractorController (task CB-4.3); the F16D controller follows
-in task CB-4.2.
+control panel, camera perspective, driving at night and in rain or fog, the simulated apron and the
+apron map) for UC-34, UC-36 and UC-37. These operations run on S-05 in every mode. The physics
+step is fixed at 50 Hz (NFR-13). The apron is the Tan Son Nhat terminal T1 layout built from the
+ApronLayout asset - stands 17 to 22 with boarding bridges, the service road under the bridges and the
+A320 at its real size - and day, night, fog and wet surfaces are already available. The F4D is driven by
+TractorController (task CB-4.3); the F16D controller follows in task CB-4.2.
 
                                                                                                                 51 | Page
 3.10.1 Class Diagram
@@ -1320,13 +1342,14 @@ ApronMap.SpeedLimitAt.
 
 3.11 Simulation Exercise Practice
 
-Implements SRS 3.12 (Start Simulation Exercise, Perform Vehicle Check, Transport Trailer, Connect
-Towbar and Push Back Aircraft, Detect Collision and Operational Mistake, Handle Emergency Situation,
-Perform Emergency Stop, Record Session and Show Feedback, Follow Ground Crew Signals) for UC-
-21, UC-34, UC-35, UC-38 to UC-46; UC-21 Test Run Exercise is the TEST_RUN mode of the same session.
-The client detects and gives feedback at once, but the server recomputes the score from the recorded
-events, and a score sent by the client is never trusted (BR-17, NFR-26). This feature has two class
-diagrams: one for the client and one for the server.
+Implements SRS 3.12 (Start Simulation Exercise, Perform Vehicle Check, Connect or Disconnect Dolly,
+Tow or Push Dolly, Connect or Disconnect Towbar, Tow or Push Back Aircraft, Detect Collision and
+Operational Mistake, Handle Emergency Situation, Perform Emergency Stop, Record Session and
+Show Feedback, Follow Ground Crew Signals) for UC-21, UC-34, UC-35, UC-38 to UC-46; UC-21 Test
+Run Exercise is the TEST_RUN mode of the same session. The client detects and gives feedback at
+once, but the server recomputes the score from the recorded events, and a score sent by the client is
+never trusted (BR-17, NFR-26). This feature has two class diagrams: one for the client and one for the
+server.
 
                                                                                                                 54 | Page
 3.11.1 Class Diagram
@@ -1417,8 +1440,9 @@ batches arrive during the run; repeated batches are ignored.
                                                                                          57 | Page
                                  Figure 38. Sequence diagram of Start Simulation Exercise
 3.11.4 Detect Mistake and Handle Emergency
-Perform Vehicle Check, Transport Trailer, Connect Towbar and Push Back Aircraft and Follow Ground
-Crew Signals feed the same detector with their own steps and rules, so they share this sequence.
+Perform Vehicle Check, the dolly and towbar functions (Connect or Disconnect Dolly, Tow or Push
+Dolly, Connect or Disconnect Towbar, Tow or Push Back Aircraft) and Follow Ground Crew Signals feed
+the same detector with their own steps and rules, so they share this sequence.
 
                                                                                                                 58 | Page
                          Figure 39. Sequence diagram of Detect Mistake and Handle Emergency
@@ -1485,7 +1509,7 @@ comment can change (BR-18).
 4. Feature Traceability
 
 Report 1 groups the product into twelve feature groups, FE-01 to FE-12, and the SRS specifies the
-same 47 functions in twelve functional sections. Several feature groups take their functions from more
+same 51 functions in twelve functional sections. Several feature groups take their functions from more
 than one SRS section, so Table 20 shows where each feature group is designed. FE-01 Tractor
 simulation, FE-02 Pushback simulation and FE-03 3D airport environment have no section of their own
 in section 3; their sequences are given in 4.1 to 4.3.
@@ -1501,21 +1525,23 @@ No Feature group           Functions (SRS)                             Design in
 
                            and Warning System, View Vehicle Control 4.1 (Figure 44)
 
-                           Panel, Switch Camera Perspective,
+                           Panel, Switch Camera Perspective, Connect
 
-                           Transport Trailer
+                           or Disconnect Dolly, Tow or Push Dolly
 
-02 FE-02 Pushback          Connect Towbar and Push Back Aircraft,      3.11 Simulation Exercise
-        simulation         Follow Ground Crew Signals                  Practice, 4.2 (Figure 45)
+02 FE-02 Pushback          Connect or Disconnect Towbar, Tow or        3.11 Simulation Exercise
+        simulation         Push Back Aircraft, Follow Ground Crew      Practice, 4.2 (Figure 45)
+                           Signals
 
 03 FE-03 3D airport        Drive in Night Condition, Drive in Rain or  3.10 Vehicle Operation
-        environment        Fog                                         (ApronMap, ApronLighting,
-                                                                       ApronWeather), 4.3 (Figure
+        environment        Fog, Simulate Airport Apron, View Apron     (ApronMap, ApronLighting,
+                           Map                                         ApronWeather), 4.3 (Figure
                                                                        46)
 
 04 FE-04 3D vehicle        Select Vehicle, Inspect Vehicle in 360-     3.8 3D Vehicle Exploration
-        exploration
-                           Degree View, View Component Information
+        exploration        Degree View, View Component
+                           Information, View Component Operation
+                           Demo
 
 05 FE-05 Guided scenario   Follow Step Guidance                        3.9 Guided Scenario Learning
         learning
@@ -1529,8 +1555,8 @@ No Feature group           Functions (SRS)                             Design in
 07 FE-07 Simulation        Manage Vehicle Information, Manage          3.3 Vehicle and Scenario
         configuration      Vehicle Component, Configure Simulation     Management, 3.4 Simulation
                            Scenario, Manage Weather Preset,            and System Configuration
-                           Configure Apron Traffic, Configure Scoring
-                           Rule, Configure Speed Limit
+                           Configure Scoring Rule, Configure Speed
+                           Limit
 
 08 FE-08 Exercise          Manage Exercise, Define Evaluation Rules,   3.5 Exercise Management
         management         Submit Exercise for Review, Review
@@ -1550,35 +1576,36 @@ No Feature group           Functions (SRS)                             Design in
 12 FE-12 Launcher          Check and Update Client Version, Launch     3.7 Launcher, 3.4 (Manage
                            Simulation Client, Manage Client Release    Client Release)
 
-4.1 Transport Trailer (FE-01)
+4.1 Connect or Disconnect Dolly and Tow or Push Dolly (FE-01)
 
-Implements SRS 3.12.3 for the F4D. TowingConnection accepts the coupling only within the tolerances
-of BR-15, and the dolly train is limited to four dollies and 12.2 m without the drawbar (M-095 §5.1 j).
-While towing, ApronMap gives the speed limit of the zone the tractor is in and MistakeDetector
+Implements SRS 3.12.3 and 3.12.4 for the F4D. TowingConnection accepts the coupling only within
+the tolerances of BR-15, and the dolly train is limited to four dollies and 12.2 m without the drawbar
 
                                                                                                65 | Page
-watches speed, route and trailer swing. TractorController and ApronMap are implemented; coupling
-is task CB-4.3 part 2.
+(M-095 §5.1 j). While towing, ApronMap gives the speed limit of the zone the tractor is in and
+MistakeDetector watches speed, route and trailer swing. TractorController and ApronMap are
+implemented; coupling is task CB-4.3 part 2.
 
-                                      Figure 44. Sequence diagram of Transport Trailer
+                 Figure 44. Sequence diagram of Connect or Disconnect Dolly and Tow or Push Dolly
 
-4.2 Connect Towbar and Push Back Aircraft (FE-02)
+4.2 Connect or Disconnect Towbar and Tow or Push Back Aircraft (FE-02)
 
-Implements SRS 3.12.4 and 3.12.9 for the F16D on stand 20, the stand kept free for these scenarios.
-The tug waits 7.5 m before the nose (M-096 §8.2.2), connects the towbar only when it is aligned (BR-
-15) and pushes back along route PB-01 at no more than 10 km/h (M-096 §8.1.2), following the
-marshaller and headset signals, which are the same on every attempt (BR-35). The F16D controller,
+Implements SRS 3.12.5, 3.12.6 and 3.12.11 for the F16D on stand 20, the stand kept free for these
+scenarios. The tug waits 7.5 m before the nose (M-096 §8.2.2), connects the towbar only when it is
+aligned (BR-15) and pushes back along route PB-01 at no more than 10 km/h (M-096 §8.1.2), following
+the marshaller and headset signals, which are the same on every attempt (BR-35). The F16D controller,
 TowingConnection and GroundCrewSignalController are planned (task CB-4.2).
 
                                                                                                                 66 | Page
-                        Figure 45. Sequence diagram of Connect Towbar and Push Back Aircraft
+           Figure 45. Sequence diagram of Connect or Disconnect Towbar and Tow or Push Back Aircraft
 
 4.3 Apron Environment (FE-03)
 
-Implements SRS 3.11.6 and 3.11.7. The apron of terminal T1 is generated from the ApronLayout asset
-by an editor tool, so zones, stands, routes and markings come from one source. ApronLighting and
-ApronWeather already switch day and night, fog and wet surface; EnvironmentController, which
-applies the weather preset of a stage and its change during the stage (BR-21, MSG-76), is planned.
+Implements SRS 3.11.6 to 3.11.9 (night, rain or fog, the simulated apron and its map). The apron of
+terminal T1 is generated from the ApronLayout asset by an editor tool, so zones, stands, routes and
+markings come from one source. ApronLighting and ApronWeather already switch day and night, fog
+and wet surface; EnvironmentController, which applies the weather preset of a stage and its change
+during the stage (BR-21, MSG-76), is planned.
 
                                                                                                                 67 | Page
 Figure 46. Sequence diagram of Apron Environment by Night, in Rain or Fog
@@ -1763,31 +1790,31 @@ No  Entity            Transition                     Triggering function        
                                                      Join Class
 
 11 Training Session IN_PROGRESS → COMPLETED 3.10.1 Follow Step Guidance; TC-ST-09
-                                                                                  3.12.8 Record Session
+                                                                                  3.12.10 Record Session
 
-12 Training Session IN_PROGRESS → PASSED             3.12.8 Record Session and                    TC-ST-10
+12 Training Session IN_PROGRESS → PASSED             3.12.10 Record Session and                   TC-ST-10
                                                      Show Feedback; 3.1.4
                                                      ingestion
 
-13 Training Session IN_PROGRESS → FAILED             3.12.8 Record Session and                    TC-ST-11
+13 Training Session IN_PROGRESS → FAILED             3.12.10 Record Session and                   TC-ST-11
                                                      Show Feedback; 3.1.4
                                                      ingestion
 
 14 Training Session IN_PROGRESS → ABORTED            3.1.4 session timeout job;                   TC-ST-12
                                                      launcher close signal (3.8.2)
 
-15 Exercise           NOT_STARTED → PASSED           3.12.8 Record Session; 3.1.4 TC-ST-13
-          Enrollment                                 result aggregation
+15 Exercise           NOT_STARTED → PASSED           3.12.10 Record Session;                      TC-ST-13
+          Enrollment                                 3.1.4 result aggregation
 
                                                                                                   75 | Page
-No  Entity                            Transition       Triggering function          Test case
-                                                                 (SRS)            TC-ST-14
-16 Exercise               NOT_STARTED → NOT_PASSED                                TC-ST-15
-          Enrollment                                3.12.8 Record Session; 3.1.4  TC-F11-01
-                          NOT_PASSED → PASSED       result aggregation            TC-F11-03
-17 Exercise                                                                       TC-F11-02
-          Enrollment      ACTIVE → LOCKED → ACTIVE  3.12.8 Record Session; 3.1.4  TC-F12-03
-                          must change password →    result aggregation
+No  Entity                            Transition       Triggering function         Test case
+                                                                 (SRS)           TC-ST-14
+16 Exercise               NOT_STARTED → NOT_PASSED                               TC-ST-15
+          Enrollment                                3.12.10 Record Session;      TC-F11-01
+                          NOT_PASSED → PASSED       3.1.4 result aggregation     TC-F11-03
+17 Exercise                                                                      TC-F11-02
+          Enrollment      ACTIVE → LOCKED → ACTIVE  3.12.10 Record Session;      TC-F12-03
+                          must change password →    3.1.4 result aggregation
 18 User Account           ACTIVE
 19 User Account           ACTIVE ⇄ INACTIVE         3.2.1 Log In (BR-01)
 
@@ -1845,7 +1872,7 @@ Simulation client
                    Unity Input System, Unity Test Framework (EditMode     3D vehicles, apron, scenarios,
                    and PlayMode)                                          scoring, telemetry
 
-                                                                                  76 | Page
+                                                                                 76 | Page
        Layer                    Technology and version                               Used for
 Desktop launcher                                                         Login, update, self-update and
 Web application   Tauri 2 (Rust host), React 19.3, TypeScript 5.9, Vite  launch of the client

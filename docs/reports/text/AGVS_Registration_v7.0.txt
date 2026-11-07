@@ -112,9 +112,9 @@ b) Rationale for Building the System
     safely with real vehicles.
 
     - Configurable environmental conditions: The Training Manager prepares weather presets
-    (rain intensity, fog density and visibility range), apron traffic, speed limits and scoring rules;
-    instructors select the time of day, the weather and an optional fault for each exercise, so the
-    same exercise can be practised at different levels of difficulty.
+    (rain intensity, fog density and visibility range), speed limits and scoring rules; instructors
+    select the time of day, the weather and an optional fault for each exercise, so the same
+    exercise can be practised at different levels of difficulty.
 
     - Feedback on errors: Collisions, overspeed, leaving the assigned route and skipped
     mandatory steps are detected and shown in real time, and every mistake is explained to the
@@ -147,11 +147,13 @@ c) Proposed Solutions & Functional Requirements
          towbar connection, pushback and forward towing of an A320, without the dynamic accuracy
          of a dedicated training device.
 
-         • Pre-programmed moving vehicles, personnel and aircraft on the apron, with the signals of
-         the marshaller and the headset operator.
+         • Pre-programmed moving vehicles, personnel and aircraft on the apron, set by the
+         development team in each scenario, with the signals of the marshaller and the headset
+         operator.
 
          • Day or night lighting with apron floodlights, and rain or fog with configurable intensity,
-         visibility and longer braking distance.
+         visibility and longer braking distance; an apron map shows the vehicle, the route of the stage
+         and the speed zones.
 
 3D Vehicle Exploration and Guided Scenario Learning:
 
@@ -179,14 +181,13 @@ Predefined Exercises:
          development team and are never changed by an exercise.
 
          • Each exercise defines its learning objective, reference procedure, start condition, steps,
-         interacting objects, environment, optional emergency fault, detectable mistakes, completion
-         conditions and feedback.
-
-         • Instructors test-run their exercises in the simulation client and submit them for review; the
-         Training Manager approves them, returns them with a reason or retires them; an approved
+         environment, optional emergency fault, detectable mistakes, completion conditions and
+         feedback.
 
 11.14-BM/DH/HDCV/FU 1/0
-         exercise is ready to assign to classes, and the Training Manager can publish it to the practice
+         • Instructors test-run their exercises in the simulation client and submit them for review; the
+         Training Manager approves them, returns them with a reason or retires them; an approved
+         exercise is ready to assign to classes, and the Training Manager can publish it to the practice
          library, where every trainee practises it without joining a class.
 Mistake Detection, Feedback and Evaluation:
 
@@ -210,8 +211,9 @@ Exercise Management and Results:
 Simulation and System Configuration:
 
          • The Training Manager maintains the vehicle information and components and the
-         predefined scenarios, and configures weather presets, apron traffic, speed limits and scoring
-         rules.
+         predefined scenarios, and configures weather presets, speed limits and scoring rules; the
+         participating entities of each scenario (aircraft, ground vehicles, personnel) are set by the
+         development team.
          • The Administrator publishes and withdraws client releases of the simulation client and of
          the desktop launcher itself, which the launcher checks and installs, and reads the audit log; a
          public landing page presents the product and offers the launcher download.
@@ -227,13 +229,12 @@ Administrator:
          Access Level: User accounts, client releases and the audit log; does not configure the
          simulation content and does not author, approve or assign exercises.
 
-Training Manager:
+11.14-BM/DH/HDCV/FU 1/0
+Training Manager:
 
          • Perform every Instructor function.
-
-11.14-BM/DH/HDCV/FU 1/0
-         • Prepare the simulation content: update vehicle information and components, configure the
-         predefined scenarios, the weather presets, apron traffic, speed limits and scoring rules.
+         • Prepare the simulation content: update vehicle information and components, configure the
+         predefined scenarios, the weather presets, speed limits and scoring rules.
          • Review the exercises submitted by Instructors against the training manuals; approve them,
          return them with a reason or retire them, and publish ready exercises to the practice library.
          • Follow the results of all classes and trainees.
@@ -243,7 +244,9 @@ Training Manager:
 Instructor:
 
          • Create and update exercises from predefined scenarios, arrange the scenarios as ordered
-         stages and select the exercise conditions (time of day, weather, emergency fault, limits).
+         stages, customise the settings of a chosen scenario for the exercise only (route, start and end
+         point, required steps, faults) and select the exercise conditions (time of day, weather,
+         emergency fault, limits).
          • Test-run exercises in the simulation client and submit them for review.
          • Create simple classes, share their class codes with trainees and assign approved exercises to
          classes.
@@ -270,15 +273,14 @@ Trainee:
          push back and tow an A320 and follow the signals of the ground crew.
          • Handle emergency faults with an emergency stop and receive in-session feedback on
          collisions, overspeed, wrong routes and skipped steps.
-         • Review the results of each session and the personal practice results history.
+
+11.14-BM/DH/HDCV/FU 1/0
+         • Review the results of each session and the personal practice results history.
          Access Level: Personal information, the classes joined, the scenario library, the
          predefined and assigned exercises, the simulation and their own results.
 
-11.14-BM/DH/HDCV/FU 1/0
-(*) 3.2. Main Proposal Content (Results & Deliverables)
-
+(*) 3.2. Main Proposal Content (Results & Deliverables)
 a) Theory and Practice (Documentation)
-
 The project applies an iterative and incremental process derived from the Software Development Life
 Cycle (SDLC) - six stages with three construction iterations - and UML 2.0 to analyse, design,
 implement, test and deploy the system. The delivery documentation includes:
@@ -286,7 +288,7 @@ implement, test and deploy the system. The delivery documentation includes:
          • Report 1 - Project Introduction
          • Report 2 - Project Management Plan and baseline schedule
          • User Requirement Specification (URS)
-         • Report 3 - Software Requirement Specification (SRS): 12 feature groups, 47 functions and
+         • Report 3 - Software Requirement Specification (SRS): 12 feature groups, 51 functions and
          49 use cases
          • Training Basis: sample exercise specifications for each vehicle, evaluation rule tables and a
          learning objective - simulation function - evaluation criteria mapping matrix
@@ -300,9 +302,7 @@ implement, test and deploy the system. The delivery documentation includes:
          • Source Code
          • Deployable Software Packages
 b) Technology Stack & Architecture
-
 Server-side Technologies:
-
          • Server Application: ASP.NET Core Web API on .NET 10
          • Authentication: JWT Authentication with password hashing; permissions fixed per role
          • Database Management System: PostgreSQL 17 with Entity Framework Core (relational
@@ -310,59 +310,48 @@ Server-side Technologies:
          • Deployment: Docker container images for the backend and PostgreSQL on a virtual private
          server rented from Hisoft, with the domain name and the HTTPS certificates from Hisoft
 Client-side Technologies:
-
          • Simulation Client: Unity 6 Engine with URP and the Unity Input System (keyboard and
          mouse)
-         • Desktop Launcher: Tauri v2 (Rust host) with update check, self-update from a signed
+
+11.14-BM/DH/HDCV/FU 1/0
+         • Desktop Launcher: Tauri v2 (Rust host) with update check, self-update from a signed
          package and SHA-256 package verification
          • Web Administration Portal: ReactJS, TypeScript
 c) Products
-
-11.14-BM/DH/HDCV/FU 1/0
-         • AGVS Simulation Client (Desktop Application) for trainees, instructors and training
+         • AGVS Simulation Client (Desktop Application) for trainees, instructors and training
          managers
-
          • Desktop Launcher Application
-
          • Web Administration Portal for Administrator, Training Manager and Instructor, and the
          public landing page with the launcher download (Web Application)
-
          • Backend Web Services (ASP.NET Core Web API)
-
          • Database Layer (PostgreSQL)
-
          • Comprehensive Project Documentation Suite
-
 d) Proposed Task Packages
-
     ○ Task Package 1: Develop the AGVS simulation client using Unity 6: the BLISS-FOX F4D
     and F16D models, the limited apron area with an A320, vehicle introduction, learning mode
     with step guidance on the nineteen predefined scenarios, practice of the ten predefined
     exercises and of assigned exercises, vehicle operation by day and night and in rain or fog,
     emergency faults, ground crew signals, mistake detection, real-time feedback and results.
-
     ○ Task Package 2: Develop the Desktop Launcher using Tauri v2 for user authentication,
     client and launcher self-update with version management, and launching the simulation
     client.
-
     ○ Task Package 3: Develop the Web Administration Portal using ReactJS and TypeScript
     for accounts and roles with bulk import, client releases and the audit log, vehicle
     information, scenarios and simulation parameters, exercises and their review, simple classes
     with class codes, assignments and results.
-
     ○ Task Package 4: Develop the Backend Web API using ASP.NET Core with PostgreSQL:
     authentication and fixed role permissions, data management, communication with the three
     applications, session logs, telemetry and the evaluation of every run on the server.
-
     ○ Task Package 5: Prepare the training basis from VJC-VJAA-M-095 and M-096
     (scenarios, exercise specifications, evaluation rule tables and mapping matrix), then
     integrate, test, build and deploy the system and prepare all required project documents.
-
 4. Other comment (propose all relative thing if have).
 
-             Supervisor (If have)   HCM, date …… ……. /20….
-              (Sign and full name)    On behalf of Registers
-                                         (Sign and full name)
+11.14-BM/DH/HDCV/FU 1/0
+Supervisor (If have)     HCM, date …… ……. /20….
+ (Sign and full name)      On behalf of Registers
+                              (Sign and full name)
+
 11.14-BM/DH/HDCV/FU 1/0
 SWP490 · CAPSTONE PROJECT · REVIEW 2 · BM03
 
@@ -384,9 +373,9 @@ Registration Form – Record of Changes
 
 ☐ No changes to the current registration form
 
-No. Section    Current content                 Proposed content                Reason                 Proposed by
+No. Section    Current content                 Proposed content                Reason                  Proposed by
 
-1  3.2 a) Report 12 feature groups, 47         12 feature groups, 47           Use case diagram Cao Thành
+1  3.2 a) Report 12 feature groups, 47         12 feature groups, 51           Use case diagram Cao Thành
 
    3 deliverable functions and 49 use cases functions and 49 use cases v7.0 (07/11/2026): Duy
 
@@ -394,17 +383,31 @@ No. Section    Current content                 Proposed content                R
 
                                                removed, Publish Exercise session are shown at
 
-                                               added)                          its end (SRS 3.12.8);
+                                               added; Configure Apron          its end (SRS 3.12.10);
 
-                                                                               approved exercises
+                                               Traffic removed:                approved exercises
 
-                                                                               can be published to
+                                               participating entities are set can be published to
 
-                                                                               the practice library
+                                               by the development team in the practice library
 
-2  3.1 d)      Approve, return or retire the An approved exercise is           Reuse approved         Cao Thành
+                                               each scenario; View
 
-   Training    exercises submitted by          ready to assign to classes, exercises outside          Duy
+                                               Component Operation
+
+                                               Demo, Simulate Airport
+
+                                               Apron and View Apron Map
+
+                                               added; trailer and towbar
+
+                                               functions split as in the use
+
+                                               cases)
+
+2  3.1 d)      Approve, return or retire the An approved exercise is           Reuse approved          Cao Thành
+
+   Training    exercises submitted by          ready to assign to classes, exercises outside           Duy
 
    Manager; c) Instructors                     and the Training Manager classes (team
 
@@ -418,7 +421,7 @@ No. Section    Current content                 Proposed content                R
 
 3  3.1 d)      Demonstrate vehicles and Use the simulation client like Supervisor review of Cao Thành
 
-   Instructor procedures in the simulation a trainee (learn the vehicle the use case                  Duy
+   Instructor procedures in the simulation a trainee (learn the vehicle the use case                   Duy
 
                client                          structure and the scenarios, diagram: instructors
 
@@ -434,25 +437,27 @@ No. Section    Current content                 Proposed content                R
 
                                                User; four roles kept
 
-4  3.1 d)      Receive real-time feedback;     Receive in-session feedback;    Names aligned with     Cao Thành
-               review the results of each      review the results of each      the use cases of       Duy
+4  3.1 d)      Receive real-time feedback;     Receive in-session feedback;    Names aligned with      Cao Thành
+               review the results of each      review the results of each      the use cases of        Duy
    Trainee     exercise and the personal       session and the personal        diagram v7.0
-               practice history                practice results history
-
-5  3.2 b)      Docker container images for Docker container images on Hosting constraint Cao Thành
-
-   Deployment the backend and PostgreSQL a VPS rented from Hisoft (6 confirmed by the                 Duy
-
-                                               vCPU Xeon X5650, 8 GB           team on 07/11/2026
-
-                                               RAM, 70 GB, Ubuntu 24.04),
-
-                                               with the domain name and
 
                                                                                SWP490 · BM03 Record of Changes · Page 1
-No. Section     Current content       Proposed content         Reason  Proposed by
+No. Section     Current content       Proposed content            Reason                 Proposed by
+
+                practice history      practice results history
+
+5    3.2 b)     Docker container images for Docker container images on Hosting constraint Cao Thành
+
+     Deployment the backend and PostgreSQL a VPS rented from Hisoft (6 confirmed by the  Duy
+
+                                      vCPU Xeon X5650, 8 GB       team on 07/11/2026
+
+                                      RAM, 70 GB, Ubuntu 24.04),
+
+                                      with the domain name and
 
                                       HTTPS certificates from
+
                                       Hisoft
 
 3. Decision at Review 2 (completed by reviewers)
@@ -471,5 +476,5 @@ No.  Decision (Accepted / Adjusted /  Reviewer note
 
 5
 
-                                                               SWP490 · BM03 Record of Changes · Page 2
+                                                                  SWP490 · BM03 Record of Changes · Page 2
 
