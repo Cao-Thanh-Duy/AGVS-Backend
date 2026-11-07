@@ -6,226 +6,74 @@ Report 2 – Project Management Plan
 Table of Contents
 
 I. Record of Changes ....................................................................................................................... 3
-II. Project Management Plan...........................................................................................................6
+II. Project Management Plan...........................................................................................................4
 
-    1. Overview......................................................................................................................................6
-         1.1 Scope & Estimation..............................................................................................................6
-         1.2 Project Objectives................................................................................................................8
-         1.3 Project Risks.........................................................................................................................9
+    1. Overview......................................................................................................................................4
+         1.1 Scope & Estimation..............................................................................................................4
+         1.2 Project Objectives................................................................................................................6
+         1.3 Project Risks.........................................................................................................................7
 
-    2. Management Approach.............................................................................................................12
-         2.1 Project Process..................................................................................................................12
-         2.2 Quality Management.........................................................................................................13
-         2.3 Training Plan......................................................................................................................13
+    2. Management Approach.............................................................................................................10
+         2.1 Project Process..................................................................................................................10
+         2.2 Quality Management.........................................................................................................11
+         2.3 Training Plan......................................................................................................................12
 
-    3. Project Deliverables...................................................................................................................14
-    4. Responsibility Assignments........................................................................................................15
-    5. Project Communications............................................................................................................16
-    6. Configuration Management.......................................................................................................17
+    3. Project Deliverables...................................................................................................................13
+    4. Responsibility Assignments........................................................................................................13
+    5. Project Communications............................................................................................................15
+    6. Configuration Management.......................................................................................................15
 
-         6.1 Document Management ................................................................................................... 17
-         6.2 Source Code Management................................................................................................17
-         6.3 Tools & Infrastructures......................................................................................................18
+         6.1 Document Management ................................................................................................... 15
+         6.2 Source Code Management................................................................................................16
+         6.3 Tools & Infrastructures......................................................................................................16
 I. Record of Changes
 
       Date    A*           In charge                    Change Description
-21/09/2026   M, D  Duy
-                                      Database layer changed to PostgreSQL plus
-            M                         MongoDB: 1.1 overview, Stage 3 description,
-                                      training plan, deliverables, RACI, tools and
-21/09/2026 M       Duy                deployment. Schedule dates unchanged; tasks
-                                      13, 25, 42, 56 and 84 renamed.
-26/09/2026 M       Duy
-                                      Cross-references aligned with the baseline
-02/10/2026 M       Duy                schedule: prototype tasks 14 to 17 in the training
-                                      plan, risks 2, 3 and 8, the due date of deliverable
-                                      11 and the schedule file name; risk 11 on data
-                                      consistency across PostgreSQL and MongoDB
-                                      added; integration testing covers both
-                                      databases.
+31/10/2026   M, D  Duy
+                                      Version 6.6, aligned with SRS v6.6: forty-nine use
+            M                         cases and forty-seven functions in the
+                                      objectives, .NET 10 and PostgreSQL 17 in tools
+01/11/2026 M       Duy                and infrastructure, unit test scope named as
+                                      domain rules, 42 screens in deliverable 4.
+07/11/2026 M       Duy                Launcher self-update is added to the scope by
+                                      SRS v6.6 (BR-45): schedule workbook
+                                      Report_02_Project_Schedule_AGVS_v6.7.xlsx
+                                      gains tasks 104 to 106 (5 man-days in Stage 5, in
+                                      parallel with the system test), 106 scheduled
+                                      tasks; the 70 working days and the milestones
+                                      are unchanged.
 
-                                      Aligned with SRS v2.0 (training model with
-                                      classes and join codes, learning paths, milestone
-                                      assessments and a final exam; normal and fault
-                                      scenarios): WBS rebuilt as 13 groups and 51
-                                      functions mapped to SRS 3.2 to 3.14 with the
-                                      same 108 man-days; objectives, quality targets,
-                                      risks 1, 5, 8 and 10 and the requirement
-                                      references (NFR, AD) updated; risk 12 on the
-                                      model change added; process description,
-                                      deliverables 3 to 7 and RACI wording updated.
-                                      Schedule v3: tasks 25, 29, 30, 33, 39, 42, 45 to
-                                      49, 52, 55, 59, 61, 62, 65, 68 to 75 and 83
-                                      renamed and notes re-referenced; dates,
-                                      durations, predecessors and owners unchanged.
-                                      Scenario practice (SRS 3.10.8) and View Learning
-                                      Path added: 51 functions, 28 use cases.
+                                      Version 6.7, version number, SRS references and
+                                      schedule file name aligned with SRS v6.7
+                                      (Report_02_Project_Schedule_AGVS_v6.7.xlsx);
+                                      no change to the plan, effort or dates; NFR
+                                      references renumbered to the thirty
+                                      requirements of SRS section 4; hosting arranged
+                                      by the team (risk and tools). Version 6.7: WBS
+                                      group names aligned with the feature groups of
+                                      Report 1 section 6.1 (Class Management, 3D
+                                      Vehicle Exploration, Guided Scenario Learning,
+                                      Simulation Exercise Practice, Training Results);
+                                      no change to effort or dates.
 
-                                      Aligned with SRS v2.1 and the Review 1
-                                      presentation: feature group 4 renamed
-                                      Simulation and System Configuration with four
-                                      new functions (4.4 Manage Environment Preset,
-                                      4.5 Manage Fault Library, 4.6 Configure Apron
-                                      Traffic, 4.7 Configure Scoring Rule); WBS now 55
-                                      functions and 114 man-days, the 6 additional
-                                      man-days taken from requirement analysis and
-                                      design in the allocated effort table; scope
-                                      described as three applications and a backend;
-                                      quality targets, risk 12, process description and
-                                      deliverable 3 updated. Schedule v4
-                                      (Report_02_Project_Schedule_AGVS_v4.xlsx):
-                                      tasks 25, 27, 29, 55 to 57, 59, 61, 70, 73 and 74
-                                      renamed or re-scoped, dates and owners
-                                      unchanged.
-09/10/2026 M  Duy  Version 5.0, aligned with SRS v5.0 and the
-                   Review 1 decisions (direction 1): Training
-10/10/2026 M  Duy  Manager role, Coursera-style courses that
-                   trainees browse and enrol in with the enrolment
-                   code of each course, with a course team, and a
-                   final milestone in place of the class final exam.
-                   WBS rebuilt as 13 groups and 58 functions (117
-                   man-days): groups 5 Learning Path Design, 6
-                   Training Content Authoring and 7 Course
-                   Management; Do Practice Activity, Perform Pre-
-                   operation Inspection and Grant Extra Attempt
-                   added; Final Exam removed. Allocated effort,
-                   objectives, quality targets, risks 1, 5, 8, 10 and
-                   12, process description and deliverables 3, 4, 6
-                   and 7 updated. Schedule v5.0
-                   (Report_02_Project_Schedule_AGVS_v5.0.xlsx):
-                   103 tasks; new tasks 56, 60, 65, 73 and 77 made
-                   by splitting tasks of Iterations 2 and 3, tasks
-                   renamed and re-referenced; iteration windows,
-                   milestone dates, total duration and owners
-                   unchanged.
-
-                   Version 5.0: function Start Free Practice renamed
-                   Start Free Airside (simulation mode Free Airside),
-                   aligned with SRS v5.0.
-
-16/10/2026 M  Duy  Version 6.0, aligned with the project register
-                   (16/10/2026), the revised Review 1 minutes and
-                   SRS v6.0 (simulation direction): WBS rebuilt as 12
-                   groups and 49 functions (115 man-days,
-                   including role and permission management,
-                   weather changes during a stage, driving at night,
-                   driving in rain or fog and following ground crew
-                   signals) mapped to SRS 3.2 to 3.13 - exercise
-                   management with Training Manager approval,
-                   simple classes and assignments, guided
-                   exercises, exercise practice with emergency
-                   faults and results replace learning path design,
-                   content authoring, course management, the
-                   Airside Academy learning path and Free Airside;
-                   allocated effort, objectives, quality targets, risks
-                   1, 5, 8, 10 and 12, the iteration contents (2.1),
-22/10/2026 M  Duy  unit and system testing (2.2), deliverables 3, 6
-                   and 7 and the RACI matrix updated; schedule
-24/10/2026 M  Duy  task names and notes aligned without changing
-                   dates, durations or owners.
-25/10/2026 M  Duy
-                   Version 6.1, aligned with the agreed use case
-                   diagram (Usecase v6, 22/10/2026) and SRS v6.1:
-                   47 use cases; learning mode on the nineteen
-                   predefined scenarios, practice mode on the ten
-                   predefined exercises, class codes with which
-                   trainees join a class, guided mode removed from
-                   exercises. WBS: function 6.3 Join Class added
-                   (Simple, 1 man-day; 50 functions, 116 man-days),
-                   functions 5.3, 11.1 and 12.1 renamed Submit
-                   Exercise for Review, Start Simulation Exercise
-                   and View Practice History; technical training
-                   reduced from 20 to 19 man-days so that the
-                   allocated effort stays at 280. Scope (1.1),
-                   objectives (1.2), quality targets, risks 10 and 12,
-                   the iteration contents (2.1), system testing (2.2),
-                   deliverables 3, 4, 5 and 7 updated. Schedule v6.1
-                   (Report_02_Project_Schedule_AGVS_v6.1.xlsx):
-                   tasks 19, 56, 63 and 79 renamed and the notes of
-                   tasks 59, 63 and 77 and the work split and
-                   assumptions A-07 and A-09 aligned; dates,
-                   durations, predecessors and owners unchanged.
-
-                   Version 6.2, aligned with the agreed use case
-                   diagram (Usecase v7, 24/10/2026), the
-                   conceptual ERD of 24/10/2026 and SRS v6.2: 49
-                   use cases and 47 functions; the training manager
-                   configures the simulation content, roles have
-                   fixed permissions, exercises are assigned to
-                   classes only. WBS: functions 2.4 Manage Role
-                   and Permission, 4.2 Configure Security Policy and
-                   4.4 Manage Fault Library removed and group 4
-                   renumbered (111 man-days); the five man-days
-                   released moved to requirement analysis (38
-                   man-days) so that the allocated effort stays at
-                   280. Scope (1.1), quality targets, risks 11 and 12,
-                   the process (2.1), system testing (2.2),
-                   deliverables 3 and 4 and the schedule workbook
-                   (Report_02_Project_Schedule_AGVS_v6.2.xlsx,
-                   task names only) updated.
-
-                   Version 6.3: database layer reduced to
-                   PostgreSQL only (MongoDB removed) so that a
-                   session is ingested in one transaction. Updated:
-                   1.1 overview, Stage 3 description, risk 11 and its
-                   mitigation, integration testing, training plan,
-                   deliverables, tools and deployment; schedule
-                   workbook
-                   Report_02_Project_Schedule_AGVS_v6.3.xlsx
-25/10/2026 M  Duy                    (task names only, dates unchanged).
-
-31/10/2026 M  Duy                    Version 6.5, version number and schedule file
-                                     name aligned with SRS v6.5
-01/11/2026 M  Duy                    (Report_02_Project_Schedule_AGVS_v6.5.xlsx);
-                                     no change to the plan, effort or dates; NFR
-07/11/2026 M  Duy                    references renumbered to the thirty
-                                     requirements of SRS section 4; hosting arranged
-                                     by the team (risk and tools).
-
-                                     Version 6.6, aligned with SRS v6.6: forty-nine use
-                                     cases and forty-seven functions in the
-                                     objectives, .NET 10 and PostgreSQL 17 in tools
-                                     and infrastructure, unit test scope named as
-                                     domain rules, 42 screens in deliverable 4.
-                                     Launcher self-update is added to the scope by
-                                     SRS v6.6 (BR-45): schedule workbook
-                                     Report_02_Project_Schedule_AGVS_v6.7.xlsx
-                                     gains tasks 104 to 106 (5 man-days in Stage 5, in
-                                     parallel with the system test), 106 scheduled
-                                     tasks; the 70 working days and the milestones
-                                     are unchanged.
-
-                                     Version 6.7, version number, SRS references and
-                                     schedule file name aligned with SRS v6.7
-                                     (Report_02_Project_Schedule_AGVS_v6.7.xlsx);
-                                     no change to the plan, effort or dates; NFR
-                                     references renumbered to the thirty
-                                     requirements of SRS section 4; hosting arranged
-                                     by the team (risk and tools). Version 6.7: WBS
-                                     group names aligned with the feature groups of
-                                     Report 1 section 6.1 (Class Management, 3D
-                                     Vehicle Exploration, Guided Scenario Learning,
-                                     Simulation Exercise Practice, Training Results);
-                                     no change to effort or dates.
-
-                                     Version 7.0, aligned with SRS v7.0 (use case
-                                     diagram v7.0 and conceptual ERD v7.0 agreed
-                                     with the supervisor on 07/11/2026): 49 use cases
-                                     (View Exercise Results removed, Publish Exercise
-                                     added) and the abstract actor Simulator User in
-                                     the objectives, the system test scope and the
-                                     scope summary; the virtual private server, the
-                                     domain name and the HTTPS certificates are
-                                     rented from Hisoft (risk and tools); schedule
-                                     workbook renamed
-                                     Report_02_Project_Schedule_AGVS_v7.0.xlsx.
-                                     Branching rule aligned with the repositories
-                                     (develop integration branch, Unity Version
-                                     Control for the simulation client, Report 4 Table
-                                     24). No change to the plan, effort or dates.
+                                      Version 7.0, aligned with SRS v7.0 (use case
+                                      diagram v7.0 and conceptual ERD v7.0 agreed
+                                      with the supervisor on 07/11/2026): 49 use cases
+                                      (View Exercise Results removed, Publish Exercise
+                                      added) and the abstract actor Simulator User in
+                                      the objectives, the system test scope and the
+                                      scope summary; the virtual private server, the
+                                      domain name and the HTTPS certificates are
+                                      rented from Hisoft (risk and tools); schedule
+                                      workbook renamed
+                                      Report_02_Project_Schedule_AGVS_v7.0.xlsx.
+                                      Branching rule aligned with the repositories
+                                      (develop integration branch, Unity Version
+                                      Control for the simulation client, Report 4 Table
+                                      24). No change to the plan, effort or dates.
 
 *A - Added M - Modified D - Deleted
-II. Project Management Plan
+II. Project Management Plan
 
 1. Overview
 
