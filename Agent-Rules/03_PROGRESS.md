@@ -19,6 +19,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.5 — Launcher tự cập nhật (SRS v6.6, BR-45):** Launcher dùng `GET /launcher/update`; Web W-15 thêm `app`, `signature`.
 - [ ] **0.3 — hợp đồng chính thức `docs/api/openapi.yaml`** (bảng đầy đủ ở `docs/api/README.md`):
   - Web: trỏ `mock` + `gen:api` sang `../AGVS-Backend/docs/api/openapi.yaml`, bỏ `mock/openapi.yaml` tạm.
   - Mọi client: vai trò `ADMIN|TRAINING_MANAGER|INSTRUCTOR|TRAINEE`; mã lỗi mới `AUTH_ACCOUNT_LOCKED`,
@@ -33,6 +34,7 @@
 
 ### Việc còn treo
 
+- [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
 - [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 19 kịch bản chính thức (T-01…T-10, G-01…G-09) + seed 19 bài
       học (LEARN) và 10 bài luyện tập (PRACTICE) — SRS v6.5 Table 26, 27 (task 3.3).
 - [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
@@ -69,6 +71,17 @@
 **Kiểm tra**: build 0 warning · test 26/26.
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: không.
+
+### 2026-10-31 · 0.3 · Launcher tự cập nhật, contract.5, Agent-Rules khớp SRS v6.6
+
+**Đã làm**: openapi `1.0.0-contract.5`; `GET /launcher/update` (công khai, 204 khi chưa có bản ký); cột `releases.signature`,
+migration `AddReleaseSignature`; test `ReleaseServiceTests`; sửa mô tả `POST /sessions` theo BR-18a mới.
+**Quyết định** (Duy chốt 31/10): Launcher tự cập nhật từ gói ký; `pub_date` giữ tên của tauri-plugin-updater; bản chưa ký coi như
+chưa có cập nhật; Conceptual ERD v2 sửa enrollment bắt buộc; bỏ `system_settings`.
+**Kiểm tra**: build 0 warning, test BLL; chưa chạy với Postgres vì Docker tắt, endpoint chưa gọi thử.
+**Thay đổi hợp đồng API**: có — README.
+**Ảnh hưởng Agent-Rules**: 01 §1, §2, §8; 03.
+**Gợi ý cho người làm tiếp**: API đăng bản (W-15) làm cùng upload MinIO; bảng thật là `releases`, đổi tên theo Physical ERD ở task sau.
 
 ### 2026-10-26 · 0.3 · Agent-Rules khớp SRS v6.5
 

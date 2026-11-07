@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.4
+  version: 1.0.0-contract.5
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -413,6 +413,22 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/LauncherRelease' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /launcher/update:
+    get:
+      tags: [Releases]
+      operationId: getLauncherUpdate
+      summary: Bản Launcher mới nhất cho tauri-plugin-updater (công khai, BR-45)
+      description: |
+        Launcher gọi lúc khởi động, trước khi đăng nhập nên không cần token. Field theo định dạng của plugin, vì vậy
+        `pub_date` không viết camelCase. Plugin tự so phiên bản và kiểm tra chữ ký bằng public key trong Launcher.
+      security: []
+      responses:
+        '200':
+          description: Có bản Launcher đã ký đang phát hành
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LauncherUpdate' }
+        '204': { description: Chưa có bản Launcher đã ký nào }
   /client/version:
     get:
       tags: [Releases]
@@ -431,9 +447,10 @@ paths:
     get:
       tags: [Releases]
       operationId: listClientReleases
-      summary: Lịch sử bản phát hành Simulation Client (W-15)
+      summary: Lịch sử bản phát hành Simulation Client và Launcher (W-15)
       x-permission: RELEASE_MANAGE
       parameters:
+        - { name: app, in: query, schema: { $ref: '#/components/schemas/ReleaseApp' } }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -446,7 +463,7 @@ paths:
       tags: [Releases]
       operationId: uploadClientRelease
       summary: Tải lên và phát hành bản mới (UC-04)
-      description: Phiên bản phải lớn hơn bản đang phát hành (`VERSION_NOT_GREATER`, MSG-29); checksum SHA-256 tính khi tải lên.
+      description: Phiên bản phải lớn hơn bản đang phát hành của cùng ứng dụng (`VERSION_NOT_GREATER`, MSG-29); checksum SHA-256 tính khi tải lên. Bản Launcher bắt buộc có `signature` (BR-45).
       x-permission: RELEASE_MANAGE
       requestBody:
         required: true
@@ -456,8 +473,10 @@ paths:
               type: object
               required: [version, package]
               properties:
+                app: { allOf: [{ $ref: '#/components/schemas/ReleaseApp' }], default: SIMULATOR }
                 version: { type: string, example: 1.2.0 }
                 package: { type: string, format: binary }
+                signature: { type: string, description: 'Nội dung file .sig do `tauri signer` tạo; bắt buộc khi app = LAUNCHER' }
                 mandatory: { type: boolean, default: false }
                 releaseNotes: { type: string }
       responses:
@@ -1505,7 +1524,7 @@ paths:
       description: |
         Hoàn tất phiên IN_PROGRESS cùng `sessionId`, hoặc tạo mới khi phiên chạy offline. Backend kiểm tra phiên bản bài
         và bài giao thuộc về người dùng, **chấm lại điểm trên server** từ sự kiện + quy tắc đánh giá (không tin điểm client),
-        lưu phiên + telemetry + enrollment trong một transaction PostgreSQL. Phiên đã nhận thì bất biến: gửi lại
+        lưu phiên, giai đoạn, bước, vi phạm và enrollment trong một transaction PostgreSQL; các lô telemetry lưu riêng theo `sessionId + sequence` (BR-18a, NFR-19). Phiên đã nhận thì bất biến: gửi lại
         cùng `sessionId` trả `200` với kết quả đã có.
       x-permission: CLIENT_ACCESS
       requestBody:
@@ -2024,6 +2043,17 @@ components:
         platform: { type: string, enum: [windows-x64] }
         releasedAt: { type: string, format: date-time }
         notes: { type: array, items: { type: string }, example: [Đăng nhập bằng tài khoản do nhà trường cấp] }
+    ReleaseApp: { type: string, enum: [SIMULATOR, LAUNCHER] }
+    LauncherUpdate:
+      type: object
+      required: [version, url, signature, mandatory]
+      properties:
+        version: { type: string, example: 0.2.0 }
+        url: { type: string, format: uri }
+        signature: { type: string, description: Chữ ký của gói cài }
+        notes: { type: string, nullable: true }
+        pub_date: { type: string, format: date-time }
+        mandatory: { type: boolean, description: true thì phải cài xong mới được đăng nhập (BR-45) }
     ClientVersion:
       type: object
       required: [version, mandatory, downloadUrl, sha256, sizeBytes, releasedAt]

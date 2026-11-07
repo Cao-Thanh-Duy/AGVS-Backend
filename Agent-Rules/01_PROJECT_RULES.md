@@ -22,13 +22,13 @@ towbar) và **BLISS-FOX F4D** (xe đầu kéo). Backend là API **dùng chung** 
 
 | Client             | Ai dùng                                   | Gọi gì                                                        |
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------- |
-| Web (Landing)      | khách, học viên                           | `/health`, `/launcher/releases/latest` (công khai)            |
+| Web (Landing W-00) | khách, học viên                           | `/health`, `/launcher/releases/latest` (công khai)            |
 | Web Portal         | Admin, TrainingManager, Instructor        | quản trị người dùng, xe, kịch bản, bài tập, giao bài, kết quả |
-| Launcher (Tauri)   | Trainee, Instructor, TrainingManager      | đăng nhập (`client=launcher`), `/client/version`, xin vé mở Unity |
+| Launcher (Tauri)   | Trainee, Instructor, TrainingManager      | `/launcher/update` (công khai), đăng nhập (`client=launcher`), `/client/version`, xin vé mở Unity |
 | Unity              | như Launcher (mở bằng vé)                 | đổi vé lấy token, `/client/content`, `/client/exercises`, `/sessions/*` |
 
-Nguồn nghiệp vụ: **SRS v6.5** + Use case v7 + **Conceptual ERD v2 (giữ nguyên, không sửa)** ở `AGVS_Material`;
-thiết kế bảng đích: `AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`.
+Nguồn nghiệp vụ: **SRS v6.6** + Use case v7 + **Conceptual ERD v2** (bản sửa 31/10: mọi phiên bắt buộc thuộc một enrollment) ở
+`AGVS_Material`; thiết kế bảng đích: `AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`.
 
 ## 2. Công nghệ
 
@@ -36,7 +36,7 @@ thiết kế bảng đích: `AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ER
 | ------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
 | Nền tảng      | .NET 10 (`global.json`), C# latest, `Nullable` bật               | `Directory.Build.props`: warning = lỗi                    |
 | Web API       | ASP.NET Core Minimal API, nhóm endpoint theo module              | `/api/v1/...`                                             |
-| Tài liệu API  | **`docs/api/openapi.yaml` (hợp đồng chuẩn, contract.4)** + `/openapi/v1.json` + Scalar | client sinh type TS / mock từ `docs/api/openapi.yaml` |
+| Tài liệu API  | **`docs/api/openapi.yaml` (hợp đồng chuẩn, contract.5)** + `/openapi/v1.json` + Scalar | client sinh type TS / mock từ `docs/api/openapi.yaml` |
 | CSDL nghiệp vụ| PostgreSQL 17 + EF Core 10 (Npgsql), tên snake_case              | migration trong `AGVS.DAL/Postgres/Migrations`            |
 | Telemetry     | PostgreSQL (cột `jsonb`) — **không dùng MongoDB** (chốt 25/10)   | phiên + telemetry ghi trong 1 transaction                 |
 | Xác thực      | JWT (access 15') + refresh token xoay vòng (lưu SHA-256)         | mật khẩu BCrypt                                           |
@@ -174,7 +174,7 @@ Thêm một module mới (vd. `Exercises`):
 
 - **Chỉ dùng PostgreSQL** (chốt 25/10/2026): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
 - Bảng đích = 25 thực thể của Conceptual ERD v2 (Physical ERD v2) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
-  `system_settings`, `session_telemetry`. Physical ERD hiện hành là **v2** (`AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`). Code đã khớp ERD ở `users` (status, role_id → `roles`, xmin làm row_version), `classes`, `client_releases`, tên cột khoá chính (`user_id`…); còn bảng cũ `exercises`, `vehicles`, `scenarios` thiếu nhiều cột — làm lại theo ERD khi làm module tương ứng (task 1.3, 1.8, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
+  `session_telemetry`. Không có `system_settings`: ngưỡng đạt, giới hạn thời gian, dung sai quá tốc là các dòng `PASS_THRESHOLD`, `TIME_LIMIT_MIN`, `OVERSPEED_TOLERANCE_SEC` của `score_rules`. Physical ERD hiện hành là **v2** (`AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`). Code đã khớp ERD ở `users` (status, role_id → `roles`, xmin làm row_version), `classes`, `client_releases`, tên cột khoá chính (`user_id`…); còn bảng cũ `exercises`, `vehicles`, `scenarios` thiếu nhiều cột — làm lại theo ERD khi làm module tương ứng (task 1.3, 1.8, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
 - **Bài tập (SRS v6.5)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
   Exercise Version **không có thời tiết mặc định** (mỗi stage bắt buộc `start_weather_preset_id`); `purpose`
   LEARN (19 bài học, mỗi scenario 1 bài 1 stage) · PRACTICE (10 bài luyện tập) · CUSTOM. Bài LEARN/PRACTICE seed sẵn,
@@ -183,7 +183,7 @@ Thêm một module mới (vd. `Exercises`):
   đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).
 - Telemetry: bảng `session_telemetry(session_id, sequence, samples jsonb)`, khoá chính `(session_id, sequence)` để gửi
-  lại không nhân đôi. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + telemetry trong **một transaction**.
+  lại không nhân đôi; lô lưu riêng khi đến. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + enrollment trong **một transaction**.
 - Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`).
 - **Backend là bên chấm điểm chính thức** (BR-17): Unity tự tính điểm tạm để báo ngay, nhưng `training_sessions.score`
   do Backend tính lại từ violation events theo evaluation rules của từng stage (điểm stage = 100 − điểm trừ; điểm bài =
