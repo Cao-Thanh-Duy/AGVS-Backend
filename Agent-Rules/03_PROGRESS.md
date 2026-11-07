@@ -48,6 +48,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-07 · 0.5 · Thực thể tham gia đặt sẵn trong kịch bản (contract.7)
+
+**Đã làm**: openapi `1.0.0-contract.7`: bỏ `PUT /scenarios/{scenarioId}/apron-traffic`, bỏ audit `TRAFFIC_SAVED`, `Scenario.apronTraffic` chỉ đọc; tham chiếu SRS 3.5.x đánh số lại.
+**Quyết định** (Duy chốt 07/11 sau góp ý review): thực thể tham gia (NPC, tàu bay, xe khác) do đội phát triển đặt sẵn trong kịch bản, kịch bản nào có thì có, không ai chỉnh được. SRS bỏ 3.5.3 Configure Apron Traffic (46 chức năng). Cột `scenarios.apron_traffic` giữ nguyên, chỉ seed.
+**Kiểm tra**: redocly lint không thêm lỗi; không đổi code chạy.
+**Thay đổi hợp đồng API**: có — contract.7, README.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-07 · 0.4 · Tài liệu trong repo khớp baseline v7.0
 
 **Đã làm**: `docs/reports/` (phiếu đăng ký v7.0, Report 1–4 v7.0 dạng PDF + text cho agent đọc); `docs/diagrams/` (Use case
