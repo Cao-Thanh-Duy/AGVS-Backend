@@ -1,0 +1,2644 @@
+                                                            TEST REPORT DOCUMENT
+
+Project Name                Airport Ground Vehicle Simulation SysteCreator                                Cao Thanh Duy
+Project Code                                                                                               v7.0
+Document Code               FA26SE148                       Issue Date                                                                 03/11/2026
+
+                            FA26SE148_Test Report_v7.0      Version
+
+Record of change
+
+Effective Date              Version    Change Item  *A,D,M                  Change description                           Reference
+                                       Whole        A
+                  03/11/2026 v6.7      document             First version of Report 5 Test Report: 6      Report03_SRS_AGVS_v6.7, Report04_SDD_AGVS_v6.7,
+                                                    M
+                                       Whole                features, 61 system test cases. 54 simulator Report05_Unit_Test_AGVS_v6.7
+                                       document
+                                                            cases run automatically in Unity PlayMode on
+
+                                                            03/11/2026; 7 login and session cases
+
+                  07/11/2026 v7.0                           planned (Pending).
+                                                            Version number aligned with SRS v7.0 (use Report03_SRS_AGVS_v7.0, Report04_SDD_AGVS_v7.0
+
+                                                            case diagram and conceptual ERD v7.0
+
+                                                            agreed with the supervisor on 07/11/2026);
+
+                                                            the use cases tested keep their numbers (UC-
+
+                                                            25 to UC-37). No change to the test cases
+
+                                                            or their results.
+
+02ae-BM/PM/HDCV/FSOFT v2/1                                                  Internal use                                                                   1/1
+Project Name                        TEST CASE LIST
+Project Code
+                                    Airport Ground Vehicle Simulation System (AGVS)
+Test Environment Setup Description  FA26SE148
+                                    1. Simulator: Unity 6000.6.5f1 Editor on Windows 11 (Intel Core i5-11400H, RTX 3050 Ti
+                                    Laptop, 16 GB RAM), project AGVS-Simuation-Unity on /main/develop, Unity Test Runner
+                                    (PlayMode), Game view 1920x1080.
+                                    2. Backend: ASP.NET Core (.NET 10) + PostgreSQL via docker-compose, needed for the
+                                    Login and Session cases.
+                                    3. Portal: Chrome on the Vite build of AGVS_Web; Launcher: Tauri v2 build of
+                                    AGVS_Launcher.
+
+No  Function Name                   Sheet Name         Description                     Pre-Condition
+
+    1 Start-up                                         Simulator start-up and main     Unity 6000.6.5f1 Editor, project
+                                                       menu                            AGVS-Simuation-Unity on
+    2 Main menu                     Start-up and Menu                                  /main/develop; no Launcher ticket
+                                    Start-up and Menu  Simulator start-up and main     (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+    3 Exploration scene             Explore F4D        menu                            AGVS-Simuation-Unity on
+                                    Explore F4D                                        /main/develop; no Launcher ticket
+    4 All demos                     Explore F4D        Explore the BLISS-FOX F4D (UC-  (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+                                                       25 to UC-31)                    AGVS-Simuation-Unity on
+    5 Engine and driving controls                                                      /main/develop; no Launcher ticket
+                                                       Explore the BLISS-FOX F4D (UC-  (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+                                                       25 to UC-31)                    AGVS-Simuation-Unity on
+                                                                                       /main/develop; no Launcher ticket
+                                                       Explore the BLISS-FOX F4D (UC-  (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+                                                       25 to UC-31)                    AGVS-Simuation-Unity on
+                                                                                       /main/develop; no Launcher ticket
+                                                                                       (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                             Internal use                                                                1/3
+ 6 Lighting                                    Explore the BLISS-FOX F4D (UC- Unity 6000.6.5f1 Editor, project
+ 7 Hitch, wipers and engine bay
+ 8 Exploration scene and all     Explore F4D   25 to UC-31)           AGVS-Simuation-Unity on
+
+    demos                                                             /main/develop; no Launcher ticket
+ 9 Engine
+10 Lighting                                    Explore the BLISS-FOX F4D (UC- (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+11 Hitch, wipers and safety
+12 Equipment scenes              Explore F4D   25 to UC-31)           AGVS-Simuation-Unity on
+13 Guided scenario T-02
+14 F4D driving                                                        /main/develop; no Launcher ticket
+
+                                               Explore the BLISS-FOX F16D (UC-(Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Explore F16D  25 to UC-31)           AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Explore the BLISS-FOX F16D (UC-(Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Explore F16D  25 to UC-31)           AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Explore the BLISS-FOX F16D (UC-(Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Explore F16D  25 to UC-31)           AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Explore the BLISS-FOX F16D (UC-(Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Explore F16D  25 to UC-31)           AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Explore External Equipment (UC- (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Explore Equipment 28)                AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Learn Operating Scenario and (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Scenario and Drivingdrive (UC-32, UC-33, UC-37) AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                               Learn Operating Scenario and (Udneitvym6o0d0e0.)6. .5f1 Editor, project
+
+                                 Scenario and Drivingdrive (UC-32, UC-33, UC-37) AGVS-Simuation-Unity on
+
+                                                                      /main/develop; no Launcher ticket
+
+                                                                      (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                              Internal use                                                       2/3
+15 Performance                                                Learn Operating Scenario and  Unity 6000.6.5f1 Editor, project
+16 Portal and Launcher login       Scenario and Drivingdrive (UC-32, UC-33, UC-37)          AGVS-Simuation-Unity on
+                                                                                            /main/develop; no Launcher ticket
+                                                              Log in, log out and open the  (Bdaecvkemnoddaen)d. PostgreSQL running;
+                                   Login and Session simulator (SRS 3.2, 3.8.2)             Portal build with API wired (CB-2.2).
+
+17 Session and simulator hand-off  Log in, log out and open the                             Launcher build with API wired (CB-
+                                                                                            3.2); simulator build CB-4.5.
+                                   Login and Session simulator (SRS 3.2, 3.8.2)
+
+02ae-BM/PM/HDCV/FSOFT v2/0         Internal use                                                                                       3/3
+                                                              TEST STATISTICS
+
+Project Name                Airport Ground Vehicle Simulation SysCreator                             Cao Thanh Duy
+Project Code                                                                                         Ngo Dang Ha An (Mentor)
+Document Code               FA26SE148                                 Reviewer/Approver
+
+Notes                       FA26SE148_Test Report_v7.0                Issue Date                                              03/11/2026
+
+                            Release 7.0 includes 6 features: Start-up and Menu, Explore F4D, Explore F16D, Explore Equipment, Scenario and
+
+                            Driving, Login and Session. Round 1 ran on 03/11/2026: 54 of 61 cases passed. Login and Session stays Pending until
+
+                            Portal and Launcher call the API. Unit-level results are in Report05_Unit_Test_AGVS_v7.0 (91 cases, all passed).
+
+No                          Module code                       Passed  Failed      Pending       N/A  Number of test cases
+                                                                                                                    2
+                            Simulator start-up and                                                                  26
+                                                                                                                    19
+1                           mExapinlormeetnhue BLISS-         2       0           0             0                   2
+                                                                                                                    5
+                            FOX F4D (UC-25 to                                                                       7
+                                                                                                                    61
+2                           UExCp-l3o1r)e the BLISS-          26      0           0             0
+
+                            FOX F16D (UC-25 to
+
+3                           UC-31)                            19      0           0             0
+
+                            Explore External
+
+4                           ELequaripnmOepnetr(aUtiCn-g28)    2       0           0             0
+
+                            Scenario and drive
+
+5                           (LUoCg-i3n2, ,loUgCo-u3t3,anUdC-  5       0           0             0
+
+                            3o7p)en the simulator
+
+6                           (SRS 3.2, 3.8.2)                  0       0           7             0
+
+                            Sub total                         54      0           7             0
+
+                            Test coverage                             88.52 %
+                            Test successful coverage                  88.52 %
+
+02ae-BM/PM/HDCV/FSOFT v2/0                                                        Internal use                                                   1/1
+Facilitate_Test Case\Company                                                                                              v1.0
+
+   Feature       Simulator start-up and main menu
+                 Bootstrap scene, main menu per role (S-01 to S-09) and opening a learning scene from the menu.
+      Test
+requirement
+
+Number of TCs 2               Passed                  Failed                                                     Pending
+
+Testing Round                     2                       0                                                           0
+                                  0                       0                                                           0
+     Round 1                      0                       0                                                           0
+    Round 2
+    Round 3
+
+   Test Case ID             Test Case Description     Test Case Procedure                           Expected Results
+Start-up
+                                                                                       Bootstrap runs without errors and
+SM-01            Simulator boots and leaves the       Automated (Unity Test Runner,    loads the next scene.
+Main menu        Bootstrap scene                      PlayMode):
+                                                      1. Load Bootstrap scene.         Menu items follow the role; the
+                                                      2. Wait for start-up to finish.  F4D_Explore scene opens.
+
+SM-02            Main menu changes with the role and  Automated (Unity Test Runner,
+                 opens F4D exploration                PlayMode):
+                                                      1. Open MainMenu.
+                                                      2. Switch the role.
+                                                      3. Choose "Learn F4D".
+
+02ae-BM/PM/HDCV/FSOFT v2/0                            Internal use                                                        1/3
+Facilitate_Test Case\Company                                                                                                    v1.0
+
+       N/A                        Round 1  Test date                Tester          Round 2 Test date Tester Round 3 Test date
+          0
+          0
+          0
+
+Pre-conditions
+
+Unity 6000.6.5f1 Editor, project  Passed              03/11/2026 Nguyen Quanh Lanh
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+Unity 6000.6.5f1 Editor, project  Passed              03/11/2026 Nguyen Quanh Lanh
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                            Internal use                                                              2/3
+Facilitate_Test Case\Company                         v1.0
+
+Tester  Note
+
+        Unity test
+        BootstrapSmokeTests.Bootstrap
+        _khoi_dong_va_chuyen_sang_c
+        anh_tiep_theo (4.5 s)
+
+        Unity test
+        MainMenuSmokeTests.Mo_Mai
+        nMenu_doi_vai_tro_va_chon_Ti
+        m_hieu_F4D_mo_canh_F4D_Exp
+        lore (1.4 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0             Internal use  3/3
+Facilitate_Test Case\Company                                                                                                               v1.0
+
+   Feature       Explore the BLISS-FOX F4D (UC-25 to UC-31)
+                 Free 360-degree exploration of the F4D, detail panel, cab controls and every "Watch it work" demo.
+      Test
+requirement
+
+Number of TCs 26              Passed                      Failed                                 Pending
+
+Testing Round                     26                          0                                       0
+                                  0                           0                                       0
+     Round 1                      0                           0                                       0
+    Round 2
+    Round 3
+
+   Test Case ID             Test Case Description         Test Case Procedure                                 Expected Results
+Exploration
+scene                                                             Automated (Unity Test Runner,  Scene runs without errors; all F4D parts
+                                                                  PlayMode):                     are registered.
+F4D-01                                                            1. Load F4D_Explore.
+                 F4D explore scene loads with every part 2. Count registered parts.
+
+F4D-02           Detail panel tabs, maximise and restore  Automated (Unity Test Runner,          Tabs switch; panel fills the screen and
+                                                          PlayMode):                             returns to its size.
+                                                          1. Open a part.
+                                                          2. Switch Information / Watch it work
+                                                          tabs.
+                                                          3. Maximise, then restore.
+
+02ae-BM/PM/HDCV/FSOFT v2/0                                Internal use                                                                     1/15
+Facilitate_Test Case\Company                                                                                                   v1.0
+
+       N/A                        Round 1  Test date  Tester                Round 2 Test date Tester Round 3 Test date Tester
+          0
+          0
+          0
+
+Pre-conditions
+
+Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                            Internal use                                                             2/15
+Facilitate_Test Case\Company                   v1.0
+
+                  Note
+
+Unity test
+F4DExploreSmokeTests.Canh_ti
+m_hieu_F4D_chay_khong_loi_v
+a_du_bo_phan (1.6 s)
+
+Unity test
+F4DDetailPanelTests.Bang_chi_ti
+et_co_tab_phong_to_va_thu_ve
+(4.6 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0       Internal use  3/15
+Facilitate_Test Case\Company                                                                                                             v1.0
+
+F4D-03            Driver seat: key, warning lamps,      Automated (Unity Test Runner,       Key, lamps and indicators react; zoom
+All demos         indicators and zoom                   PlayMode):                          works from x1 to x4.
+                                                        1. Sit in the driver seat.
+                                                        2. Turn the key, use indicators.    Each demo cites M-095 and has a
+                                                        3. Hold Alt and zoom.               caption per step.
+
+F4D-04            Every F4D demo has a source and step  Automated (Unity Test Runner,       Each demo finishes; parts return to
+                  captions                              PlayMode):                          their start pose.
+                                                        1. List all demos in the scene.
+                                                        2. Check source and captions.       Parts, lamps and switches return to
+                                                                                            their start state.
+F4D-05            Every F4D demo runs to the end at 4x  Automated (Unity Test Runner,
+                                                        PlayMode):                          All steps run; vehicle returns to the start
+                                                        1. Play each demo at 4x.            state.
+                                                        2. Wait for the end.                Lever and gear lamps follow each step;
+                                                                                            state restored.
+F4D-06            Stopping any F4D demo halfway         Automated (Unity Test Runner,
+                  restores the vehicle                  PlayMode):
+Engine and                                              1. Start each demo.
+driving controls                                        2. Stop it halfway.
+
+F4D-07            Demo: start and stop the engine       Automated (Unity Test Runner,
+                                                        PlayMode):
+F4D-08            Demo: gear lever D/L/N/R              1. Play "Start" then "Switch off".
+                                                        Automated (Unity Test Runner,
+                                                        PlayMode):
+                                                        1. Play "Select gear".
+
+02ae-BM/PM/HDCV/FSOFT v2/0                              Internal use                                                                     4/15
+Facilitate_Test Case\Company                                                                  v1.0
+
+Unity 6000.6.5f1 Editor, project                 Passed  03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on                                                 Hoàng Nguyễn Thái An
+/main/develop; no Launcher
+ticket (dev mode).                                       03/11/2026 Hoàng Nguyễn Thái An
+
+Unity 6000.6.5f1 Editor, project                 Passed  03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on
+/main/develop; no Launcher                               03/11/2026 Hoàng Nguyễn Thái An
+ticket (dev mode).                                                      Hoàng Nguyễn Thái An
+
+Unity 6000.6.5f1 Editor, project                 Passed  03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on                                  03/11/2026 Hoàng Nguyễn Thái An
+/main/develop; no Launcher
+ticket (dev mode).
+
+Unity 6000.6.5f1 Editor, project                 Passed
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+Unity 6000.6.5f1 Editor, project                 Passed
+AGVS-Simuation-Unity on                          Passed
+/main/develop; no Launcher
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                               Internal use                         5/15
+Facilitate_Test Case\Company                           v1.0
+
+Unity test
+F4DCabinControlsTests.Ngoi_gh
+e_lai_chia_khoa_den_bao_xi_nh
+an_va_phong_to (13.8 s)
+
+Unity test
+F4DPartDemoSmokeTests.Canh
+_F4D_co_du_demo_va_moi_de
+mo_co_nguon_va_chu_thich_tu
+ng_buoc (1.1 s)
+
+Unity test
+F4DPartDemoSmokeTests.Moi_
+demo_F4D_chay_het_o_toc_do
+_4x_va_tra_moi_thu_ve_nhu_cu
+(95.0 s)
+
+Unity test
+F4DPartDemoSmokeTests.Dung
+_giua_chung_moi_demo_F4D_t
+hi_moi_thu_ve_nhu_cu (23.5 s)
+
+Unity test
+F4DEngineDemoTests.Demo_kh
+oi_dong_va_tat_may_chay_du_
+bUunoitcy_tveas_ttra_ve_nhu_cu (11.1 s)
+F4DGearDemoTests.Demo_chon
+_so_chay_du_buoc_va_tra_ve_
+nhu_cu (5.9 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0               Internal use  6/15
+Facilitate_Test Case\Company                                                                                                         v1.0
+
+F4D-09    Demo: release and apply the parking        Automated (Unity Test Runner,       Lever moves through every step; state
+F4D-10    brake                                      PlayMode):                          restored.
+F4D-11                                               1. Play "Release" and "Apply".      Pedals move, brake lamps light, rear
+Lighting  Demo: brake and accelerator pedals                                             wheels turn; state restored.
+F4D-12                                               Automated (Unity Test Runner,       Wheel and front wheels turn together;
+F4D-13    Demo: steering wheel and front wheels      PlayMode):                          state restored.
+F4D-14                                               1. Play "Brake" and "Accelerator".
+F4D-15                                                                                   Lamps switch on in order, then off.
+                                                     Automated (Unity Test Runner,       Left then right lamps flash; stalk returns
+                                                     PlayMode):                          to centre.
+                                                     1. Play "Steering".
+                                                                                         All indicators flash in the same rhythm.
+          Demo: headlights, tail lamps and           Automated (Unity Test Runner,       Beacon flashes in place; roof lamp
+          indicator lamp                             PlayMode):                          switches off.
+                                                     1. Play "Headlights".
+          Demo: indicator stalk left, right, centre
+                                                     Automated (Unity Test Runner,
+          Demo: hazard lights                        PlayMode):
+          Demo: beacon flashes in place and roof     1. Play "Indicators".
+          lamp off
+                                                     Automated (Unity Test Runner,
+                                                     PlayMode):
+                                                     1. Play "Hazard".
+
+                                                     Automated (Unity Test Runner,
+                                                     PlayMode):
+                                                     1. Play "Beacon".
+
+F4D-16    Beacon flashes 4 times per second          Automated (Unity Test Runner,       4 flashes per second; roof lamp off for 5
+                                                     PlayMode):                          s.
+                                                     1. Play "Beacon".
+                                                     2. Measure the flash rate.
+
+02ae-BM/PM/HDCV/FSOFT v2/0                           Internal use                                                                    7/15
+Facilitate_Test Case\Company                                                             v1.0
+Unity 6000.6.5f1 Editor, project
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+ticket (dev mode).                Passed                03/11/2026 Hoàng Nguyễn Thái An
+
+Unity 6000.6.5f1 Editor, project                        Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+ticket (dev mode).                Passed                03/11/2026 Hoàng Nguyễn Thái An
+
+Unity 6000.6.5f1 Editor, project  Passed                03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                              Internal use                     8/15
+Facilitate_Test Case\Company                           v1.0
+Unity test
+
+F4DHandBrakeDemoTests.Demo
+
+_nha_va_gai_phanh_tay_chay_
+
+dUun_itbyutoecs_t va_tra_ve_nhu_cu (6.4
+sF)4DPedalDemoTests.Demo_pha
+
+nh_va_ga_chay_du_buoc_va_tr
+
+aU_nvitey_tnehsut_cu (7.2 s)
+
+F4DSteeringDemoTests.Demo_d
+
+anh_lai_chay_du_buoc_va_tra_
+
+ve_nhu_cu (4.9 s)
+
+Unity test
+F4DLightDemoTests.Demo_den_
+pha_bat_den_hau_den_pha_de
+nU_nbitayot_ersoti_tat (4.6 s)
+F4DLightDemoTests.Demo_can_
+xi_nhan_nhay_trai_roi_phai_va_
+cUannit_yvtee_sgtiua (4.7 s)
+F4DLightDemoTests.Demo_khan
+_nguy_moi_xi_nhan_nhay_cung
+_Unnhitiypt(e4s.0t s)
+F4DLightDemoTests.Demo_den_
+nhan_biet_chop_tai_cho_va_tat
+_den_tran (4.3 s)
+
+Unity test
+F4DBeaconFlashTests.Demo_de
+n_nhan_biet_chop_4_lan_moi_g
+iay_va_tat_den_tran_5_giay
+(15.6 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0               Internal use  9/15
+Facilitate_Test Case\Company                                                                                                                 v1.0
+
+F4D-17          Beacon in free exploration flashes until  Automated (Unity Test Runner,          Beacon flashes in place until switched
+                switched off                              PlayMode):                             off.
+                                                          1. Switch the beacon on in free mode.
+                                                          2. Switch it off.
+
+F4D-18          All F4D lamp demos use the standard       Automated (Unity Test Runner,          Every lamp reaches the same standard
+                brightness                                PlayMode):                             level.
+F4D-19                                                    1. Play every lamp demo.
+Hitch, wipers   Lamps in free exploration match the       2. Read lamp intensity.                Brightness equals the demo level.
+and engine bay  demo brightness
+F4D-20                                                    Automated (Unity Test Runner,          All 5 steps run with the dolly ghost;
+                                                          PlayMode):                             state restored.
+F4D-21                                                    1. Switch lamps on in free mode.
+                                                                                                 Pin lifts and lowers; state restored.
+F4D-22          Demo: couple a dolly to the rear hitch    Automated (Unity Test Runner,          Both wipers sweep 90 degrees and
+                                                          PlayMode):                             park.
+F4D-23          Demo: lift and lower the front hitch pin  1. Play "Couple dolly".                Water jets appear, then stop; state
+                Demo: front and rear wipers sweep 90                                             restored.
+F4D-24          degrees                                   Automated (Unity Test Runner,
+                                                          PlayMode):                             Fan spins and stops at its original angle.
+                Demo: windscreen washer                   1. Play "Front hitch pin".
+
+                Demo: cab fan                             Automated (Unity Test Runner,
+                                                          PlayMode):
+                                                          1. Play "Wipers".
+
+                                                          Automated (Unity Test Runner,
+                                                          PlayMode):
+                                                          1. Play "Washer".
+
+                                                          Automated (Unity Test Runner,
+                                                          PlayMode):
+                                                          1. Play "Cab fan".
+
+02ae-BM/PM/HDCV/FSOFT v2/0                                Internal use                                                                       10/15
+Facilitate_Test Case\Company                                                                  v1.0
+
+Unity 6000.6.5f1 Editor, project                 Passed  03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on
+/main/develop; no Launcher                               03/11/2026 Hoàng Nguyễn Thái An
+ticket (dev mode).                                       03/11/2026 Hoàng Nguyễn Thái An
+
+Unity 6000.6.5f1 Editor, project                 Passed                 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on                          Passed  03/11/2026 Hoàng Nguyễn Thái An
+/main/develop; no Launcher                               03/11/2026 Hoàng Nguyễn Thái An
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project          03/11/2026 Hoàng Nguyễn Thái An
+AGVS-Simuation-Unity on                                  03/11/2026 Hoàng Nguyễn Thái An
+/main/develop; no Launcher                               03/11/2026 Hoàng Nguyễn Thái An
+ticket (dev mode).
+
+Unity 6000.6.5f1 Editor, project                 Passed
+AGVS-Simuation-Unity on                          Passed
+/main/develop; no Launcher                       Passed
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project  Passed
+AGVS-Simuation-Unity on                          Passed
+/main/develop; no Launcher
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+AGVS-Simuation-Unity on
+/main/develop; no Launcher
+ticket (dev mode).
+
+02ae-BM/PM/HDCV/FSOFT v2/0                               Internal use                         11/15
+Facilitate_Test Case\Company                           v1.0
+
+Unity test
+F4DBeaconFlashTests.Kham_ph
+a_tu_do_den_nhan_biet_chop_
+tai_cho_toi_khi_tat (5.0 s)
+
+Unity test
+F4DLampBrightnessTests.Moi_d
+emo_den_F4D_sang_cung_muc
+_Ucnhituyatnes(8t1.4 s)
+F4DLampBrightnessTests.Kham_
+pha_tu_do_den_sang_cung_mu
+c_voi_demo (4.1 s)
+
+Unity test
+F4DHitchDemoTests.Demo_noi_
+dolly_vao_moc_sau_chay_du_5
+_Ubnuitoyct_evsat_tra_ve_nhu_cu (5.8 s)
+F4DHitchDemoTests.Demo_moc
+_truoc_nhac_ha_chot_va_tra_v
+eU_nnithyut_ecsut (2.6 s)
+F4DWiperFanDemoTests.Demo_
+gat_mua_truoc_sau_quet_90_d
+oU_nvitay_tterast_ve_nhu_cu (5.4 s)
+F4DWiperFanDemoTests.Demo_
+phun_nuoc_rua_kinh_co_tia_nu
+oUcn_itvyat_etsrat_ve_nhu_cu (3.7 s)
+F4DWiperFanDemoTests.Demo_
+quat_cabin_quay_va_dung_lai_
+dung_huong_goc (4.2 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0               Internal use  12/15
+Facilitate_Test Case\Company                                                                                       v1.0
+
+F4D-25  Demo: daily engine bay check     Automated (Unity Test Runner,  All 6 steps run; bonnet closes; state
+F4D-26  Demo: use the fire extinguisher  PlayMode):                     restored.
+                                         1. Play "Engine bay check".
+                                                                        All 5 steps run; extinguisher back in its
+                                         Automated (Unity Test Runner,  bracket.
+                                         PlayMode):
+                                         1. Play "Fire extinguisher".
+
+02ae-BM/PM/HDCV/FSOFT v2/0               Internal use                                                              13/15
+Facilitate_Test Case\Company                                                             v1.0
+Unity 6000.6.5f1 Editor, project
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project Passed  03/11/2026 Hoàng Nguyễn Thái An
+
+AGVS-Simuation-Unity on
+
+/main/develop; no Launcher
+
+ticket (dev mode).                Passed                03/11/2026 Hoàng Nguyễn Thái An
+
+02ae-BM/PM/HDCV/FSOFT v2/0                              Internal use                     14/15
+Facilitate_Test Case\Company                               v1.0
+Unity test
+
+F4DEngineExtinguisherDemoTes
+
+ts.Demo_kiem_tra_khoang_don
+
+gU_ncitoy_tcehsaty_du_6_buoc_va_tra_v
+eF_4nDhEun_gcinue(E8x.t4insg) uisherDemoTes
+
+ts.Demo_dung_binh_cuu_hoa_c
+
+hay_du_5_buoc_va_tra_ve_nhu
+
+_cu (5.4 s)
+
+02ae-BM/PM/HDCV/FSOFT v2/0                   Internal use  15/15
+   Feature       Explore the BLISS-FOX F16D (UC-25 to UC-31)
+                 Free 360-degree exploration of the F16D and every "Watch it work" demo (28 demos on 13 parts).
+      Test
+requirement
+
+Number of TCs 19  Passed                                Failed
+
+Testing Round         19                                    0
+                      0                                     0
+    Round 1           0                                     0
+    Round 2
+    Round 3
+
+   Test Case ID   Test Case Description                            Test Case Procedure
+Exploration
+scene and all                                           Automated (Unity Test Runner,
+demos                                                   PlayMode):
+                                                        1. Load F16D_Explore.
+F16D-01          F16D explore scene loads with every    2. Count registered parts.
+                 part
+
+F16D-02          Every F16D demo has a source and       Automated (Unity Test Runner,
+                 captions                               PlayMode):
+                                                        1. List all demos.
+                                                        2. Check source and captions.
+
+F16D-03          Every F16D demo runs to the end at 4x  Automated (Unity Test Runner,
+                                                        PlayMode):
+                                                        1. Play each demo at 4x.
+                                                        2. Wait for the end.
+
+F16D-04          Stopping any F16D demo halfway         Automated (Unity Test Runner,
+Engine           restores the vehicle                   PlayMode):
+                                                        1. Start each demo.
+F16D-05                                                 2. Stop it halfway.
+
+F16D-06          Demo: start-of-shift and end-of-shift  Automated (Unity Test Runner,
+Lighting         engine routine                         PlayMode):
+                                                        1. Play both demos.
+F16D-07          Demo: DEUTZ engine bay daily check
+                                                        Automated (Unity Test Runner,
+F16D-08                                                 PlayMode):
+                                                        1. Play "Engine bay check".
+
+                 Parking and dipped lights, switch 11   Automated (Unity Test Runner,
+                                                        PlayMode):
+                                                        1. Play the demo.
+
+                                                                  Automated (Unity Test Runner,
+                                                                  PlayMode):
+                 Main beam, switch 14 and flash by stalk 1. Play the demo.
+mo (28 demos on 13 parts).
+
+      Pending                                  N/A                                       Round 1
+            0                                     0
+            0                                     0
+            0                                     0
+
+Expected Results                        Pre-conditions
+
+Scene runs without errors; all F16D     Unity 6000.6.5f1 Editor, project                 Passed
+parts are registered.                   AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        ticket (dev mode).
+
+Each demo cites M-096 and has           Unity 6000.6.5f1 Editor, project                 Passed
+captions.                               AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        ticket (dev mode).
+
+Each demo finishes; parts return to     Unity 6000.6.5f1 Editor, project                 Passed
+their start pose.                       AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        ticket (dev mode).
+
+Everything returns to the start state.  Unity 6000.6.5f1 Editor, project                 Passed
+                                        AGVS-Simuation-Unity on                          Passed
+All steps run; state restored.          /main/develop; no Launcher                       Passed
+All 6 steps run; covers close; state    ticket (dev mode).                               Passed
+restored.                                                                                Passed
+                                        Unity 6000.6.5f1 Editor, project
+Lamps follow switch 11.                 AGVS-Simuation-Unity on
+Main beam on and flashes with the       /main/develop; no Launcher
+stalk.                                  tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                        AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        ticket (dev mode).
+
+                                        Unity 6000.6.5f1 Editor, project
+                                        AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                        AGVS-Simuation-Unity on
+                                        /main/develop; no Launcher
+                                        ticket (dev mode).
+Test date  Tester                    Round 2 Test date Tester Round 3
+
+           03/11/2026 Cao Thanh Duy
+
+           03/11/2026 Cao Thanh Duy
+
+           03/11/2026 Cao Thanh Duy
+
+           03/11/2026 Cao Thanh Duy
+           03/11/2026 Cao Thanh Duy
+           03/11/2026 Cao Thanh Duy
+           03/11/2026 Cao Thanh Duy
+           03/11/2026 Cao Thanh Duy
+                                                        Passed
+
+                                                        Failed
+                                                        Pending
+                                                        N/A
+
+Test date Tester  Note
+
+                  Unity test
+                  F16DExploreSmokeTests.Canh_ti
+                  m_hieu_F16D_chay_khong_loi_
+                  va_du_bo_phan (1.5 s)
+
+                  Unity test
+                  F16DPartDemoSmokeTests.Can
+                  h_F16D_co_du_demo_va_moi_
+                  demo_co_nguon_va_chu_thich
+                  (1.0 s)
+
+                  Unity test
+                  F16DPartDemoSmokeTests.Moi
+                  _demo_F16D_chay_het_o_toc_
+                  do_4x_va_tra_moi_thu_ve_nhu
+                  _cu (192.1 s)
+
+                  Unity test
+                  F16DPartDemoSmokeTests.Dun
+                  g_giua_chung_moi_demo_F16D
+                  _thi_moi_thu_ve_nhu_cu (48.7
+                  s)
+
+                  Unity test
+                  F16DEngineDemoTests.Demo_d
+                  au_ca_va_cuoi_ca_chay_du_bu
+                  oUcn_itvyat_etsrat_ve_nhu_cu (8.5 s)
+                  F16DEngineBayDemoTests.Kiem
+                  _tra_khoang_dong_co_dau_ca_
+                  chay_du_6_buoc_va_ve_nhu_cu
+                  (U7n.0itys)test
+                  F16DLightDemoTests.Den_dung
+                  _do_va_den_cot_cong_tac_11
+                  (U4n.0itys)test
+                  F16DLightDemoTests.Den_pha_
+                  cong_tac_14_va_nhay_pha_ban
+                  g_can (3.6 s)
+F16D-09        Left and right indicators by stalk      Automated (Unity Test Runner,
+F16D-10        Hazard lights, switch 12                PlayMode):
+F16D-11        Beacon, switch 13, rotating mirror      1. Play the demo.
+F16D-12        Work lights 15 and hitch light 16
+F16D-13        Rear fog lamp, switch 23                Automated (Unity Test Runner,
+Hitch, wipers                                          PlayMode):
+and safety                                             1. Play the demo.
+F16D-14
+F16D-15                                                Automated (Unity Test Runner,
+                                                       PlayMode):
+F16D-16                                                1. Play the demo.
+F16D-17
+F16D-18                                                Automated (Unity Test Runner,
+F16D-19                                                PlayMode):
+                                                       1. Play the demo.
+
+                                                       Automated (Unity Test Runner,
+                                                       PlayMode):
+                                                       1. Play the demo.
+
+               Demo: connect the towbar to the rear    Automated (Unity Test Runner,
+               hitch                                   PlayMode):
+                                                       1. Play the demo.
+               Demo: front hitch and pin on both
+               hitches                                 Automated (Unity Test Runner,
+                                                       PlayMode):
+                                                       1. Play the demo.
+
+               Towbar ghost ring sits on the rear pin  Automated (Unity Test Runner,
+               axis                                    PlayMode):
+                                                       1. Play the demo.
+               Demo: front wipers, washer and rear     2. Measure ring position.
+               wiper
+                                                       Automated (Unity Test Runner,
+               Demo: horn button and sound wave        PlayMode):
+                                                       1. Play the demo.
+               Demo: fire extinguisher, wheel chocks,
+               fuel cap                                Automated (Unity Test Runner,
+                                                       PlayMode):
+                                                       1. Play the demo.
+
+                                                       Automated (Unity Test Runner,
+                                                       PlayMode):
+                                                       1. Play the demos.
+Each side flashes with the stalk.        Unity 6000.6.5f1 Editor, project                 Passed
+All indicators flash.                    AGVS-Simuation-Unity on                          Passed
+Beacon mirror rotates.                   /main/develop; no Launcher                       Passed
+Both lamps light.                        tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project  Passed
+Rear fog lamp lights.                    AGVS-Simuation-Unity on                          Passed
+                                         /main/develop; no Launcher
+                                         tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         ticket (dev mode).
+
+All 6 steps run; state restored.         Unity 6000.6.5f1 Editor, project                 Passed
+                                         AGVS-Simuation-Unity on                          Passed
+Towbar connects at the front; pins pull  /main/develop; no Launcher
+and insert.                              tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         ticket (dev mode).
+
+Ring centre is on the pin axis.          Unity 6000.6.5f1 Editor, project                 Passed
+Wipers sweep, washer sprays; state       AGVS-Simuation-Unity on                          Passed
+restored.                                /main/develop; no Launcher                       Passed
+Button presses; sound wave shows at      tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project  Passed
+the front.                               AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+Each demo runs; state restored.          tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         tUicnkiteyt 6(d0e0v0.m6.o5df1eE).ditor, project
+                                         AGVS-Simuation-Unity on
+                                         /main/develop; no Launcher
+                                         ticket (dev mode).
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+03/11/2026 Cao Thanh Duy
+Unity test
+F16DLightDemoTests.Xi_nhan_tr
+ai_phai_bang_can_tren_tru_lai
+(5.3 s)
+
+Unity test
+F16DLightDemoTests.Den_khan
+_Unngituyyt_ecsotng_tac_12 (3.3 s)
+F16DLightDemoTests.Den_nhan
+_biet_cong_tac_13_guong_quay
+(U3n.4itys)test
+F16DLightDemoTests.Den_lam_
+viec_15_va_den_chieu_chot_ke
+o_16 (4.2 s)
+
+Unity test
+F16DLightDemoTests.Den_chon
+g_mu_sau_cong_tac_23 (2.7 s)
+
+Unity test
+F16DHitchDemoTests.Noi_can_k
+eo_vao_moc_sau_chay_du_6_b
+uUoncit_yvtae_sttra_ve_nhu_cu (6.7 s)
+F16DHitchDemoTests.Noi_can_k
+eo_vao_moc_truoc_va_rut_cam
+_chot_hai_moc (8.7 s)
+
+Unity test
+F16DHitchDemoTests.Ban_mo_c
+an_keo_dat_vong_moc_dung_tr
+uUcn_itcyhtoets_tsau (6.7 s)
+F16DWiperDemoTests.Gat_mua
+_truoc_rua_kinh_va_gat_sau
+(U7n.8itys)test
+F16DWiperDemoTests.Coi_an_n
+ut_dau_can_va_song_am_o_da
+uU_nxitey(t2e.4sts)
+F16DSafetyDemoTests.Binh_cuu
+_hoa_chen_banh_va_nap_nhien
+_lieu (7.4 s)
+Feature          Explore External Equipment (UC-28)
+
+Test requirement Free exploration of the towbar and the 5-foot baggage dolly.
+
+Number of TCs 2  Passed                                   Failed
+
+Testing Round        2                                        0
+                     0                                        0
+    Round 1          0                                        0
+    Round 2
+    Round 3
+
+   Test Case ID  Test Case Description                               Test Case Procedure
+Equipment
+scenes                                                    Automated (Unity Test Runner,
+                                                          PlayMode):
+EQ-01            Towbar explore scene loads with 12       1. Load Towbar_Explore.
+                 parts                                    2. Count parts.
+
+EQ-02            Dolly explore scene loads with 12 parts  Automated (Unity Test Runner,
+                                                          PlayMode):
+                                                          1. Load Dolly_Explore.
+                                                          2. Count parts.
+      Pending                               N/A                        Round 1
+            0                                  0
+            0                                  0
+            0                                  0
+
+Expected Results                     Pre-conditions
+
+Scene runs without errors; 12 parts  Unity 6000.6.5f1 Editor, project  Passed
+registered.                          AGVS-Simuation-Unity on
+                                     /main/develop; no Launcher
+Scene runs without errors; 12 parts  ticket (dev mode).
+registered.
+                                     Unity 6000.6.5f1 Editor, project  Passed
+                                     AGVS-Simuation-Unity on
+                                     /main/develop; no Launcher
+                                     ticket (dev mode).
+Test date  Tester           Round 2 Test date Tester Round 3
+
+03/11/2026 Thai Minh Hoang
+03/11/2026 Thai Minh Hoang
+                                                Passed
+
+                                                Failed
+                                                Pending
+                                                N/A
+
+Test date Tester  Note
+
+                  Unity test
+                  EquipmentExploreSmokeTests.C
+                  anh_tim_hieu_can_keo_day_ch
+                  ay_khong_loi_va_du_bo_phan
+                  (1.9 s)
+
+                  Unity test
+                  EquipmentExploreSmokeTests.C
+                  anh_tim_hieu_dolly_chay_khon
+                  g_loi_va_du_bo_phan (1.7 s)
+   Feature       Learn Operating Scenario and drive (UC-32, UC-33, UC-37)
+                 Guided scenario T-02 to the result screen, F4D driving on the apron, apron performance (NFR-14).
+      Test
+requirement
+
+Number of TCs 5            Passed                                      Failed
+
+Testing Round                  5                                           0
+                               0                                           0
+    Round 1                    0                                           0
+    Round 2
+    Round 3
+
+   Test Case ID  Test Case Description                     Test Case Procedure
+Guided scenario
+T-02
+
+SD-01            T-02 played correctly reaches the result  Automated (Unity Test Runner,
+F4D driving      and saves the record                      PlayMode):
+                                                           1. Load Apron_T02.
+                                                           2. Do every step in order.
+
+SD-02            F4D drives forward and turns after        Automated (Unity Test Runner,
+                 releasing the brake in D                  PlayMode):
+                                                           1. Release the parking brake.
+                                                           2. Select D, throttle, steer.
+
+                                                           Automated (Unity Test Runner,
+
+                                                           PlayMode):
+
+                 Driver can only get out with the parking 1. Try to get out with the brake off.
+
+SD-03            brake on                                  2. Apply the brake, get out, get back in.
+SD-04
+Performance      Pause stops time and resume               Automated (Unity Test Runner,
+                 continues                                 PlayMode):
+SD-05                                                      1. Drive.
+                                                           2. Pause, wait, resume.
+
+                 TSN apron frame rate on 3 camera          Automated (Unity Test Runner,
+                 views x 3 quality levels (NFR-14)         PlayMode):
+                                                           1. Load Apron_TSN at 1920x1080.
+                                                           2. Measure 3 views at High / Medium /
+                                                           Low.
+pron performance (NFR-14).
+
+      Pending                                N/A                        Round 1
+            0                                   0
+            0                                   0
+            0                                   0
+
+Expected Results                      Pre-conditions
+
+Result screen shows; LEARN session    Unity 6000.6.5f1 Editor, project  Passed
+record saved.                         AGVS-Simuation-Unity on
+                                      /main/develop; no Launcher
+                                      ticket (dev mode).
+
+Vehicle moves forward and turns.      Unity 6000.6.5f1 Editor, project  Passed
+                                      AGVS-Simuation-Unity on
+                                      /main/develop; no Launcher
+                                      ticket (dev mode).
+
+                                      Unity 6000.6.5f1 Editor, project
+
+                                      AGVS-Simuation-Unity on
+
+Exit refused first; allowed with the brake /main/develop; no Launcher
+
+on; re-entry works.                   ticket (dev mode).                Passed
+                                                                        Passed
+Vehicle does not move while paused;   Unity 6000.6.5f1 Editor, project
+continues after resume.               AGVS-Simuation-Unity on
+                                      /main/develop; no Launcher
+                                      ticket (dev mode).
+
+Median frame rate >= 60 FPS on every  Unity 6000.6.5f1 Editor, project  Passed
+view (measured 91 to 148 FPS on the   AGVS-Simuation-Unity on
+dev laptop).                          /main/develop; no Launcher
+                                      ticket (dev mode).
+Test date  Tester             Round 2 Test date Tester Round 3 Test date
+
+03/11/2026 Thai Minh Hoang
+03/11/2026 Thai Minh Hoang
+03/11/2026 Thai Minh Hoang
+03/11/2026 Nguyen Quang Lanh
+
+03/11/2026 Nguyen Quang Lanh
+                                        Passed
+
+                                        Failed
+                                        Pending
+                                        N/A
+
+Tester  Note
+
+        Unity test
+        LearnT02SmokeTests.Chay_dun
+        g_duong_toi_ket_qua_va_ghi_b
+        an_ghi (8.8 s)
+
+        Unity test
+        F4DDriveSmokeTests.Xe_nha_p
+        hanh_tay_vao_so_D_thi_chay_t
+        oi_va_cua_duoc (9.1 s)
+
+        Unity test
+        F4DDriveSmokeTests.Chi_xuong
+        _xe_khi_da_gai_phanh_tay_roi_l
+        en_lai_duoc (1.5 s)
+        Unity test
+        F4DDriveSmokeTests.Tam_dung
+        _dung_thoi_gian_roi_chay_lai
+        (0.9 s)
+
+        Unity test
+        ApronPerfTests.Do_hieu_nang_s
+        an_do_TSN_ghi_bao_cao (16.2 s)
+   Feature       Log in, log out and open the simulator (SRS 3.2, 3.8.2)
+
+      Test       End-to-end login on Portal and Launcher, lockout, change password and opening Unity with a ticket. Plann
+requirement      AUTH-04) but Portal (CB-2.2) and Launcher (CB-3.2) do not call it yet.
+
+Number of TCs 7                 Passed                  Failed
+
+Testing Round                       0                       0
+                                    0                       0
+    Round 1                         0                       0
+    Round 2
+    Round 3
+
+   Test Case ID          Test Case Description          Test Case Procedure
+Portal and
+Launcher login
+
+LS-01            Instructor logs in on the Portal       1. Open /login.
+                                                        2. Enter instructor credentials.
+
+LS-02            Trainee is refused on the Portal       1. Log in on the Portal as a trainee.
+
+                 Account locks after 5 wrong passwords 1. Enter a wrong password 5 times.
+
+LS-03            in 15 minutes                          2. Enter the right one.
+
+LS-04            Trainee logs in on the Launcher        1. Open the Launcher.
+                                                        2. Log in as a trainee.
+Session and
+simulator hand-
+off
+
+                 Launcher opens Unity with a single-use 1. Log in on the Launcher.
+
+LS-05            ticket                                 2. Press Start simulator.
+LS-06
+                 A newer Launcher login ends the older  1. Log in on machine A.
+                 one                                    2. Log in on machine B with the same
+                                                        user.
+
+LS-07            Change password keeps the current      1. Change the password on the Portal.
+                 session only
+d opening Unity with a ticket. Planned: the API is built and unit tested (AUTH-01 to
+
+      Pending                                 N/A                                     Round 1 Test date Tester
+            7                                    0
+            0                                    0
+            0                                    0
+
+Expected Results                       Pre-conditions
+
+Portal home for the Instructor role    Backend and PostgreSQL                         Pending
+opens.                                 running; Portal build with API
+                                       wired (CB-2.2).
+
+Message MSG-30, no session created.    Backend and PostgreSQL                         Pending
+                                       running; Portal build with API
+                                       wired (CB-2.2).
+
+Account locked; message shows the      Backend and PostgreSQL                         Pending
+unlock time.                           running.
+
+Launcher home opens; refresh token     Launcher build with API wired                  Pending
+stored in the OS keyring.              (CB-3.2).
+
+                                                  Launcher build with API wired
+Unity starts signed in as the same user. (CB-3.2); simulator build CB-4.5. Pending
+
+Machine A is signed out with "session  Two Launcher installs; Backend
+replaced".
+                                       running.                                       Pending
+
+Other sessions end; the current one    Backend and PostgreSQL                         Pending
+stays signed in.                       running; Portal build with API
+                                       wired.
+Round 2 Test date Tester Round 3 Test date Tester  Note
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+
+                                                   Not run: needs Portal (CB-2.2)
+                                                   and Launcher (CB-3.2) wired to
+                                                   the API. Logic covered by unit
+                                                   tests AUTH-01 to AUTH-04.
+Guideline to make and understand Unit Test Case
+
+1. Overview
+- In the template, Unit test cases are based on functions. Each sheet presents test cases for one function.
+- Cover: General information of the project and Unit Test cases
+- FunctionList: The list of Classes and Functions in the document.
+
+    + To control that the number of Unit TC meets customer's requirement or the norm, user should fill value for
+    'Normal number of Test cases/KLOC'.
+    + Click on Function link to open the related Test cases of the function.
+    Note: You should create new Function sheet before creating the link
+- Test Report: provive the overview results of Functions Unit test: Test coverage, Test successful coverage
+   (Summary, for normal/abnormal/boundary cases)
+    Note: Should check the formula of "Sub Total" if you add more functions
+
+2. Content in Test function sheet
+2.1 Combination of test cases.
+- To verify that number of Unit TC meets customer's requirement or not. User has to fill number LOC of tested function and fi
+cases/KLOC' item in FunctionList sheet, which is required by customer or normal value. The number of lacked TC is shown in
+- If the number of Unit TC does not meet the requirement, creator should explain the reasons.
+- If the number of 'Normal number test cases/KLOC' item in FunctionList sheet is not recorded, the number in 'Lack of test ca
+
+2.2 Condition and confirmation of Test cases.
+Each test case is the combination of condition and confirmation.
+a. Condition:
+
+       - Condition is combination of precondition and values of inputs.
+       - Precondition: it is setting condition that must exist before execution of the test case.
+
+                  Example: file A is precondition for the test case that needs to access file A.
+       - Values of inputs: it includes 3 types of values: normal, boundary and abnormal.
+
+              . Normal values are values of inputs used mainly and usually to ensure the function works.
+              . Boundary values are limited values that contain upper and lower values.
+              . Abnormal values are non-expected values. And normally it processes exception cases.
+       - For examples:
+          Input value belongs to 5<= input <=10.
+             . 6,7,8,9 are normal values.
+             . 5, 10 are boundary values.
+             . -1, 11,... are abnormal values.
+b. Confirmation:
+       - It is combination of expected result to check output of each function.
+         If the results are the same with confirmation, the test case is passed, other case it is failed.
+       - Confirmation can include:
+              + Output result of the function.
+              + Output log messages in log file.
+              + Output screen message...
+c. Type of test cases and result:
+       - Type of test case: It includes normal, boundary and abnormal test cases. User selects the type based on the type of inp
+       - Test case result: the actual output results comparing with the Confirmation.
+               P for Passed and F for Failed cases.
+         It can 'OK' or 'NG' (it depends on habit of the teams or customers)
+
+2.3. Other items:
+- Function Code: it is ID of the function and updated automatically according to FunctionList sheet.
+- Function Name: it is name of the function and updated automatically according to FunctionList sheet.
+tion.
+ll value for
+erage
+ of tested function and fill value of 'Normal number test
+f lacked TC is shown in 'Lack of test cases' item.
+umber in 'Lack of test cases' is not calculated.
+
+ based on the type of input data.
+t.
+- Created By: Name of creator.
+- Executed By: Name of person who executes the unit test
+- Lines of code: Number of Code line of the function.
+- Test requirement: Brief description about requirements which are tested in this function, it is not mandatory.
+ndatory.
+                                                                  UNIT TEST DOCUMEN
+
+Project Name                   Airport Ground Vehicle Simulation
+Project Code                   System (AGVS)
+Document Code                  FA26SE148
+                               FA26SE148_Unit Test_v7.0
+Record of change
+                                Version  Change Item *A,D,M
+           Effective Date      v6.7
+03/11/2026                               Whole     A
+
+                                         document
+
+07/11/2026                     v7.0      Whole     M
+
+                                         document
+
+*A - Added, M - Modified, D -
+Deleted
+UNIT TEST DOCUMENT
+
+Creator                                     Cao Thanh Duy
+Issue Date                                  03/11/2026
+Version                                     v7.0
+
+              Change description                                         Reference
+First version of Report 5 Unit Test: 13     Report03_SRS_AGVS_v6.7, Report04_SDD_AGVS_v6.7,
+functions, 91 unit test cases from the      AGVS-Backend tests/AGVS.BLL.Tests, AGVS-Simulation
+Backend (xUnit) and the Unity simulator     Assets/_AGVS/Tests/EditMode
+(NUnit EditMode), all executed on
+03/11/2026.                                 Report03_SRS_AGVS_v7.0, Report04_SDD_AGVS_v7.0
+Version number aligned with SRS v7.0 (use
+case diagram and conceptual ERD v7.0
+agreed with the supervisor on 07/11/2026).
+No change to the functions, test cases or
+results.
+Project Name
+Project Code
+Normal number of Test cases/KLOC
+
+Test Environment Setup Description
+
+No Requirement Name                 Class Name                                                       Function Name
+
+1 SRS 3.2.1 Log In (BR-01, BR-02) AuthService                                             LoginAsync
+
+2 SRS 3.2.1 Log In, 3.2.2 Log Out (BR-05) AuthService                                     RefreshAsync / LogoutAsync /
+                                                                                          ValidateAccessAsync
+3 SRS 3.8.2 Launch Simulation Client AuthService                                          CreateLaunchTicketAsync /
+                                                                                          ExchangeTicketAsync
+4 SRS 3.2.3 View Profile and Change Password AuthService
+5 UC-34 Run Simulation Session, UC- 45 Practise Simulation Exercise StepEngine            ChangePasswordAsync
+
+6 UC-34 Run Simulation Session      TelemetryBuffer                                       Mistake / Score / Passed
+                                                                                          Add / TryDequeue / Flush /
+7 SRS 3.8.2 Launch Simulation Client LaunchArgs                                           Requeue
+                                                                                          Parse
+8 SRS 3.1.4 Non-Screen Functions (API errors) ApiError
+                                                                                          TryParse
+9 UC-37 Control Vehicle             TractorDriveModel                                     Step / TryShift /
+                                                                                          ToggleParkingBrake
+10 UC-32 Learn Operating Scenario (main menu, S-09) MainMenuCatalog                       GetEntriesForRole / Scenarios /
+11 UC-26 Explore Vehicle Exterior, UC- ExploreProgress / 27 Explore Cab Interior UiTween  ParseRole
+                                                                                          Register / MarkDiscovered /
+12 UC-37 Control Vehicle            F4DPowertrain                                         Evaluate
+                                                                                          Step / StepStopped / MaxTorqueAt
+13 UC-33 Follow Step Guidance, UC- 36 Start Up or Shut Down Engine F4DEngineStartLesson
+                                                                                          Tick / Answer (driven by
+                                                                                          F4DCabinLogic.TryDo)
+Function List
+
+Airport Ground Vehicle Simulation System (AGVS)
+FA26SE148
+100
+1. Backend: .NET 10 SDK, xUnit; AuthService runs against in-memory stores and a fake clock (no database needed). Comman
+tests/AGVS.BLL.Tests
+2. Simulator: Unity 6000.6.5f1 Editor, NUnit EditMode tests (Window > General > Test Runner > EditMode), project AGVS-Sim
+/main/develop
+3. Machine: Windows 11, Intel Core i5-11400H, 16 GB RAM
+
+    Function  Sheet                                    Description
+Code(Optiona  Name
+                       Signs a user in for a given client (portal / launcher), checks
+         l)            role per client, counts failed attempts and locks the account
+                       (BR-01, BR-02, BR-05)
+AUTH-01       AUTH-01  Rotates refresh tokens inside the 8-hour session, detects
+                       reuse, keeps one Launcher session per user and signs out
+AUTH-02       AUTH-02  Issues a single-use 60-second ticket from the Launcher
+                       session and exchanges it for simulator tokens in the same
+AUTH-03       AUTH-03  session
+                       Changes the password, clears mustChangePassword, revokes
+AUTH-04       AUTH-04  other sessions and keeps the current one (BR-05)
+SIM-01        SIM-01   Deducts points by mistake severity and decides pass/fail for a
+SIM-02        SIM-02   run (MINOR -5, MAJOR -10, CRITICAL fails the run)
+SIM-03        SIM-03   Groups telemetry samples into numbered batches for upload
+SIM-04        SIM-04   and keeps the sequence on retry
+SIM-05        SIM-05   Reads the command line the Launcher passes to Unity (ticket,
+SIM-06        SIM-06   API URL, exercise, language)
+SIM-07        SIM-07   Reads the standard Backend error body { code, message,
+SIM-08        SIM-08   details[] }
+                       BLISS-FOX F4D driving model: throttle, brake, parking brake,
+SIM-09        SIM-09   gears R-N-D-L, steering and speed limits
+                       Builds the simulator main menu per role and the scenario list
+                       S-09
+                       Counts which vehicle parts the trainee has opened, per zone,
+                       and the easing used by the explore UI
+                       F4D engine and torque converter: torque curve, governor,
+                       idle, stall, engine braking and pulling force per gear
+                       Guided lesson T-02 "Start the F4D engine": checks each cabin
+                       action against the step order, records mistakes and the
+                       LEARN session record
+a fake clock (no database needed). Command: dotnet test
+Test Runner > EditMode), project AGVS-Simuation-Unity on
+
+                                        Pre-Condition
+                 Seeded users: admin, instructor, trainee, locked
+                 (disabled); in-memory stores; fake clock
+                 User signed in; in-memory stores; fake clock
+
+                 Trainee signed in on the Launcher
+                 User signed in on Portal and Launcher; current
+                 password "Agvs@123"
+                 New StepEngine with no steps (score 100)
+                 Session id "ses-1"
+                 None
+                 None
+                 Engine running, vehicle stopped
+                 Static catalogue
+                 Parts registered for the vehicle
+                 Engine running unless stated
+                 Lesson T-02 loaded: gear D, brake released, power
+                 off
+                                        UNIT TEST REPORT
+
+Project Name  Airport Ground Vehicle Simulation System  Creator        Cao Thanh Duy
+Project Code  (AGVS)
+Document                                                Reviewer/Approv er Ngo Dang Ha An (Mentor)
+Code          FA26SE148
+
+Notes         FA26SE148_Test Report_v7.0                Issue Date     03/11/2026
+
+              Release 7.0 covers 2 modules: Backend AuthService (AUTH-01 to AUTH-04, 26 xUnit cases) and Unity
+              simulator logic (SIM-01 to SIM-09, 65 of the 150 EditMode cases). The other 85 EditMode cases (apron layou
+              vehicle part models, demos, settings) also ran and passed on 03/11/2026 in the same Unity Test Runner
+              session.
+
+No                    Function code       Passed Failed Unteste d N A B
+
+1             AUTH-01                     11            0           0  3  6           2
+
+2             AUTH-02                     6             0           0  2  3           1
+
+3             AUTH-03                     4             0           0  1  2           1
+
+4             AUTH-04                     5             0           0  1  3           1
+
+5             SIM-01                      3             0           0  1  1           1
+
+6             SIM-02                      4             0           0  3  0           1
+
+7             SIM-03                      4             0           0  2  1           1
+
+8             SIM-04                      5             0           0  1  2           2
+
+9             SIM-05                      15            0           0  7  4           4
+
+10            SIM-06                      4             0           0  3  0           1
+
+11            SIM-07                      11            0           0  2  2           7
+
+12            SIM-08                      10            0           0  6  1           3
+
+13            SIM-09                      9             0           0  3  5           1
+
+              Sub total                   91            0           0  35 30 26
+
+              Test coverage                             100.00 %
+              Test successful coverage                  100.00 %
+              Normal case                               38.46 %
+              Abnormal case                             32.97 %
+              Boundary case                             28.57 %
+ h Duy
+
+g Ha An (Mentor)
+
+26
+ 26 xUnit cases) and Unity
+ 85 EditMode cases (apron layout,
+the same Unity Test Runner
+
+                    Total Test Cases
+                               11
+                                6
+                                4
+                                5
+                                3
+                                4
+                                4
+                                5
+                               15
+                                4
+                               11
+                               10
+                                9
+
+                              91
+Function Code             AUTH-01                                                Function Name
+Created By                Cao Thanh Duy                                          Executed By
+Lines of code             50                                                     Lack of test cases
+
+Test requirement          Valid credentials return tokens; wrong role per client, disabled account, missing fields and loc
+
+               Passed                    Failed                                        Untested
+                   11                       0                                                0
+
+                                                                                 UTCID01
+                                                                                         UTCID02
+                                                                                                 UTCID03
+
+           Precondition   Seeded users exist                                     OOO
+           Username       5 wrong passwords within 15 min (portal + launcher)
+                          4 wrong passwords, then 15 min pass, then 1 more       O     O
+           Password
+           Client         "trainee"                                                 O
+           Return         "instructor"
+Condition  Exception      "khong-co" (unknown)
+           Log message    "admin"
+                          "locked" (disabled)                                    OOO
+                          "" (empty)
+                                                                                 OOO
+                          correct
+                          wrong                                                  O
+                          "" (empty)                                                   OO
+
+Confirm                   "launcher"
+                          "portal"
+                          "web" (unknown)
+
+                          Tokens + role TRAINEE; only the token hash is stored
+                          Access token issued
+                          After 15 min: login succeeds, failed count reset to 0
+                          Account not locked (lockedUntil = null)
+
+                          AUTH_INVALID
+                          AUTH_ROLE_NOT_ALLOWED (403)
+                          AUTH_ACCOUNT_DISABLED
+                          VALIDATION_FAILED with details username, client
+                          AUTH_ACCOUNT_LOCKED with lockedUntil
+
+           Type(N : Normal, A : Abnormal, B : Boundary)                          NNN
+                                                                                 PPP
+Result     Passed/Failed
+
+           Executed Date                                                         03/11
+                                                                                         03/11
+                                                                                                 03/11
+
+           Defect ID
+nction Name             LoginAsync
+ecuted By               Cao Thanh Duy
+ck of test cases        -6
+
+count, missing fields and lockout return the documented error codes.
+
+Untested                  N/A/B           Total Test Cases
+      0                 362                         11
+
+UTCID04
+        UTCID05
+                UTCID06
+                        UTCID07
+                                UTCID08
+                                         UTCID09
+                                                 UTCID10
+                                                         UTCID11
+
+OOOOOOOO
+                                       O
+                                              O
+
+O                       O                 O
+
+                                       O
+
+                  O
+
+                     O
+
+                           O
+
+                              O
+
+                  OOOO                 O
+
+O                                         O
+
+                              O
+
+OOO                        O              O
+
+                        O              O
+
+                              O
+
+                                       O
+                                              O
+
+OO
+             OO
+                          O
+                                O
+                                       O
+
+AAAAAABB
+
+PPPPPPPP
+
+03/11
+        03/11
+                03/11
+                        03/11
+                                03/11
+                                         03/11
+                                                 03/11
+                                                         03/11
+Source: AGVS-Backend/tests/AGVS.BLL.Tests/Auth/AuthServiceTests.cs (xUnit), run with dotnet test on 03/11/2
+/2026: 26 passed, 0 failed.
+Function Code             AUTH-02                                                   Function Name
+Created By
+Lines of code             Cao Thanh Duy                                             Executed By
+
+Test requirement          64                                                        Lack of test cases
+
+               Passed     Rotation revokes the old token, reuse revokes the whole family, the session never extends p
+                    6     old one.
+
+                                         Failed                                           Untested
+
+                                         0                                                                   0
+
+                                                                                    UTCID01
+                                                                                            UTCID02
+                                                                                                    UTCID03
+
+           Precondition       User signed in                                        OOO
+                              Token already rotated once                                  O
+           Refresh token      Clock moved past 8 h from login                                    O
+           Access token       User signed in on Launcher A
+Condition  Return             Same user signs in on Launcher B                      O     O
+
+           Exception          current token                                            O
+           Log message        old (already used) token
+Confirm                       current token (logout, called twice)                  O
+                              token from Launcher A                                       O
+                                                                                                 O
+                              access token from Launcher A
+                                                                                          OO
+                              New refresh token; old one revoked and linked
+                              Every token of the user revoked                       NAB
+                              Rotation keeps the same sessionEndsAt                 PPP
+                              Token revoked, Launcher session cleared, second call
+                              no error
+                              Current Launcher and Portal tokens still valid
+
+                              AUTH_REFRESH_INVALID
+                              AUTH_SESSION_REPLACED
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                            03/11
+                                                                                            03/11
+                                                                                                    03/11
+
+           Defect ID
+
+Source: AGVS-Backend/tests/AGVS.BLL.Tests/Auth/AuthServiceTests.cs (xUnit), run with dotnet test on 03/11/2
+nction Name              RefreshAsync / LogoutAsync /
+ecuted By                ValidateAccessAsync
+                         Cao Thanh Duy
+
+ck of test cases         0
+
+he session never extends past 8 h, a newer Launcher login replaces the
+
+Untested                      N/A/B  Total Test Cases
+      0                     231                 6
+
+UTCID04
+        UTCID05
+                UTCID06
+
+03/11O
+        03/11OO
+                03/11OO
+
+   O
+         O
+                O
+
+   O
+                O
+
+         OO
+   NAA
+   PPP
+
+/2026: 26 passed, 0 failed.
+Function Code             AUTH-03                                     Function Name
+Created By                Cao Thanh Duy                               Executed By
+Lines of code             48                                          Lack of test cases
+
+Test requirement          A ticket works once within 60 s, only the Launcher can request one, a newer login invalidates
+
+               Passed                    Failed                       Untested
+                    4                       0                               0
+
+                                                                      UTCID01
+                                                                              UTCID02
+                                                                                      UTCID03
+
+Condition  Precondition   Trainee signed in on Launcher               OO
+                          Clock moved 61 s                                  O
+Confirm    Ticket         User signed in on Portal                                 O
+           Caller client  Unity opened from Launcher A
+           Return         Same user signs in on Launcher B            O
+           Exception                                                        O
+                          fresh "lt_" ticket, used once then again
+           Log message    ticket older than 60 s                                   O
+                          second ticket from Launcher A               O
+                                                                      O
+                          "portal" requests a ticket
+                                                                            O
+                          Simulator tokens in the same session                     O
+
+                          Second use: AUTH_TICKET_INVALID             NBA
+                          AUTH_TICKET_INVALID                         PPP
+                          FORBIDDEN
+                          AUTH_SESSION_REPLACED (refresh and ticket)
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                              03/11
+                                                                              03/11
+                                                                                      03/11
+
+           Defect ID
+
+Source: AGVS-Backend/tests/AGVS.BLL.Tests/Auth/AuthServiceTests.cs (xUnit), run with dotnet test on 03/11/2
+nction Name       CreateLaunchTicketAsync /
+ecuted By         ExchangeTicketAsync
+ck of test cases  Cao Thanh Duy
+                  1
+
+e, a newer login invalidates the old Unity session and ticket.
+
+Untested            N/A/B    Total Test Cases
+      0           121                   4
+
+UTCID04
+
+   O03/11
+   O
+   O
+
+   O
+   A
+   P
+
+/2026: 26 passed, 0 failed.
+Function Code                AUTH-04                                        Function Name
+Created By                   Cao Thanh Duy                                  Executed By
+Lines of code                22                                             Lack of test cases
+
+Test requirement             A strong new password keeps the caller signed in and ends other sessions; weak, reused or
+
+               Passed                       Failed                          Untested
+                    5                          0                                  0
+
+                                                                            UTCID01
+                                                                                    UTCID02
+                                                                                            UTCID03
+
+Condition  Precondition      User signed in on Portal and Launcher          OOO
+           Current password                                                 OOO
+Confirm    New password      correct
+                             wrong                                          O
+           Return                                                                 O
+           Exception         strong, different                                           O
+           Log message       "ngan1A" (too short)
+                             "khongcohoa123" (no upper case)                O
+                             same as current                                      OO
+
+                             New tokens, mustChangePassword = false; other  NBA
+                             sessions revoked                               PPP
+
+                             VALIDATION_FAILED
+                             AUTH_INVALID
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                    03/11
+                                                                                    03/11
+                                                                                            03/11
+
+           Defect ID
+
+Source: AGVS-Backend/tests/AGVS.BLL.Tests/Auth/AuthServiceTests.cs (xUnit), run with dotnet test on 03/11/2
+nction Name       ChangePasswordAsync
+ecuted By         Cao Thanh Duy
+ck of test cases  -3
+
+sessions; weak, reused or wrong current passwords are refused.
+
+Untested            N/A/B    Total Test Cases
+      0           131                   5
+
+UTCID04
+        UTCID05
+
+   OO03/11
+   O    03/11
+
+         O
+         O
+   O
+
+   O
+         O
+
+   AA
+   PP
+
+/2026: 26 passed, 0 failed.
+Function Code             SIM-01                                     Function Name
+Created By                AGVS team (Unity)                          Executed By
+Lines of code             150                                        Lack of test cases
+
+Test requirement          Deductions follow severity, the score never goes below 0, a critical mistake fails the run even
+
+               Passed                        Failed                  Untested
+                    3                           0                          0
+
+                                                                     UTCID01
+                                                                             UTCID02
+                                                                                     UTCID03
+
+Condition  Precondition   New engine, score 100                      OOO
+           Mistakes
+Confirm                   1 MINOR + 1 MAJOR                          O
+           Return         10 CRITICAL                                      O
+                          1 CRITICAL                                              O
+           Exception
+           Log message    Score = 85                                 O
+                          Score = 0 (never negative)                       O
+                          Score >= pass mark - 5 but Passed = false               O
+
+           Type(N : Normal, A : Abnormal, B : Boundary)              NBA
+                                                                     PPP
+Result     Passed/Failed
+
+           Executed Date                                             03/11
+                                                                             03/11
+                                                                                     03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name       Mistake / Score / Passed
+ecuted By         Cao Thanh Duy
+ck of test cases  12
+
+al mistake fails the run even when the score stays high.
+
+Untested             N/A/B  Total Test Cases
+      0            111                 3
+
+passed, 0 failed.
+Function Code             SIM-02                                 Function Name
+Created By
+Lines of code             AGVS team (Unity)                      Executed By
+
+Test requirement          66                                     Lack of test cases
+
+               Passed     Full batches get increasing sequence numbers, Flush sends the partial batch, a re-queued bat
+                    4     1.
+
+                                             Failed              Untested
+
+                                             0                                            0
+
+                                                                 UTCID01
+                                                                         UTCID02
+                                                                                 UTCID03
+
+Condition  Precondition       Session "ses-1"                    OOO
+           Batch size
+Confirm                       2                                  O
+           Samples added      10                                       O
+           Return             1                                               O
+           Exception          0
+           Log message                                           O
+                              5                                        O
+                              2, then Flush                                   O
+                              1, dequeue, Requeue
+                                                                 O
+                              2 full batches, sequence 0 then 1        O
+                              1 batch with 2 samples                          O
+                              Same sequence number again
+                                                                 NNN
+                              ArgumentOutOfRangeException        PPP
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                         03/11
+                                                                         03/11
+                                                                                 03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name         Add / TryDequeue / Flush / Requeue
+
+ecuted By           Cao Thanh Duy
+
+ck of test cases    3
+
+rtial batch, a re-queued batch keeps its number, batch size must be >=
+
+Untested                        N/A/B  Total Test Cases
+      0                       301                 4
+
+           UTCID04
+
+           O
+           O
+
+             O03/11
+             B
+             P
+
+           passed, 0 failed.
+Function Code             SIM-03                                                  Function Name
+Created By                AGVS team (Unity)                                       Executed By
+Lines of code             45                                                      Lack of test cases
+
+Test requirement          Both --key=value and --key value forms are read, Unity flags are ignored, no arguments me
+
+               Passed                        Failed                               Untested
+                    4                           0                                       0
+
+                                                                                  UTCID01
+                                                                                          UTCID02
+                                                                                                  UTCID03
+
+Condition  Precondition   None                                                    OOO
+           Arguments                                                              O
+Confirm                   --launch-ticket=abc123 --api=.../api/v1/ --
+           Return         exercise=ex-01 --lang=vi                                      O
+                          -batchmode --exercise ex-02 -logFile x.log                           O
+           Exception      none (only AGVS.exe)
+           Log message    --launch-ticket=bi-mat, then ToString()                 O
+                                                                                        O
+                          Ticket, API URL without trailing /, exercise, language               O
+                          read
+                          Exercise "ex-02", no ticket                             NN B
+                          Dev mode: no ticket, API null, language "vi"            PPP
+                          Text does not contain the ticket
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                          03/11
+                                                                                          03/11
+                                                                                                  03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name       Parse
+ecuted By         Cao Thanh Duy
+ck of test cases  1
+
+ignored, no arguments means dev mode, the ticket is never printed.
+
+Untested             N/A/B       Total Test Cases
+      0            211                      4
+
+UTCID04
+
+  O03/11
+
+  O
+
+  O
+  A
+  P
+
+passed, 0 failed.
+Function Code             SIM-04                                           Function Name
+Created By                AGVS team (Unity)                                Executed By
+Lines of code             51                                               Lack of test cases
+
+Test requirement          A standard error body is parsed; anything else returns null instead of throwing.
+
+               Passed                        Failed                        Untested
+                    5                           0                                0
+
+                                                                           UTCID01
+                                                                                   UTCID02
+                                                                                           UTCID03
+
+Condition  Precondition   None                                             OOO
+           Body                                                            O
+Confirm                   standard VALIDATION_FAILED JSON
+           Return         null                                                   O
+           Exception      "" (empty)                                                    O
+           Log message    HTML "502 Bad Gateway"
+                          JSON without "code"                              O
+                                                                                 OO
+                          code VALIDATION_FAILED, 1 detail for "username"
+                          null                                             NBB
+                                                                           PPP
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                   03/11
+                                                                                   03/11
+                                                                                           03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+ nction Name       TryParse
+ ecuted By         Cao Thanh Duy
+ ck of test cases  0
+
+d of throwing.       N/A/B        Total Test Cases
+                   122                       5
+         Untested
+                0
+
+UTCID04
+        UTCID05
+
+03/11OO
+        03/11
+  O
+        O
+
+  OO
+  AA
+  PP
+
+passed, 0 failed.
+Function Code             SIM-05                                  Function Name
+Created By                AGVS team (Unity)                       Executed By
+Lines of code             92                                      Lack of test cases
+
+Test requirement          The vehicle only moves in a drive gear with the parking brake off, respects each gear limit, r
+
+               Passed                        Failed                     Untested
+                   15                           0                             0
+
+                                                                  UTCID01
+                                                                          UTCID02
+                                                                                  UTCID03
+
+           Precondition   Engine running                          OOO
+           Gear           Vehicle moving
+                                                                  O     O
+           Parking brake  D
+           Input          N                                          O
+                          L
+Condition  Return         R                                       O
+                          D -> L at speed                               OO
+                          D -> R at speed
+                          lever steps R-N-D-L                     OO
+                          D, then R                                            O
+
+                          ON                                      OO
+                          OFF                                                  O
+                          apply while moving
+Confirm
+                          full throttle
+                          full throttle, long time
+                          throttle
+                          full brake
+                          release throttle
+                          none
+                          steer full right
+                          no throttle
+                          steer, speed 0
+
+                          Speed = 0
+                          Speed = D limit
+                          Speed = L limit
+                          Speed = R limit
+                          Moves backwards (speed < 0)
+                          Stops at 0, never rolls back
+                          Slows down, still > 0
+                          Shift accepted, speed drops to L limit
+                          Shift refused with reason, stays in D
+                          Parking brake stays OFF
+                          Gear follows the order R, N, D, L
+nction Name          Step / TryShift / ToggleParkingBrake
+ecuted By            Cao Thanh Duy
+ck of test cases     -6
+
+, respects each gear limit, refuses unsafe shifts and turns the right way.
+
+Untested               N/A/B        Total Test Cases
+      0              744                      15
+
+UTCID04
+        UTCID05
+                UTCID06
+                        UTCID07
+                                UTCID08
+                                         UTCID09
+                                                 UTCID10
+                                                         UTCID11
+                                                                 UTCID12
+                                                                          UTCID13
+                                                                                  UTCID14
+                                                                                          UTCID15
+
+OOOOOOOOOOOO
+
+                     OOOOO                             O
+
+                     OO             O                     OO
+
+O
+      OO
+
+                           O
+                                 O
+
+                                       O
+                                             O
+
+OOOOOOO                                OOOO
+
+                                    O
+
+OO
+
+                  O        OOO
+
+                     O
+
+                        O
+
+                                       O
+
+                                                       O
+
+                                                          O
+
+                                                             O
+
+O
+      O
+             O
+                   O
+                          O
+                                O
+                                       O
+                                              O
+                                                    O
+Conf
+
+                       Forward turns right, reverse turns the other way
+                       Creeps forward between 0.2 and 6 km/h
+                       Yaw rate = 0
+
+        Exception
+        Log message
+
+        Type(N : Normal, A : Abnormal, B : Boundary)                     AAB
+                                                                         PPP
+Result  Passed/Failed
+
+        Executed Date                                                    03/11
+                                                                                 03/11
+                                                                                         03/11
+
+        Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+                                                      O03/11
+                                                  O    03/11
+                                             O         03/11
+                                                       03/11
+                              B BNNNN A ANNN B         03/11
+                       PPPPPPPPPPPP                    03/11
+                                                       03/11
+passed, 0 failed.                                      03/11
+                                                       03/11
+                                                       03/11
+                                                       03/11
+                                                       03/11
+Function Code             SIM-06                                                Function Name
+Created By                AGVS team (Unity)                                     Executed By
+Lines of code             261                                                   Lack of test cases
+
+Test requirement          Each role sees the right menu items, the scenario list has 19 entries with T-02 available, Back
+
+               Passed                        Failed                             Untested
+                    4                           0                                     0
+
+                                                                                UTCID01
+                                                                                        UTCID02
+                                                                                                UTCID03
+
+Condition  Precondition   Static catalogue                                      OOO
+           Role                                                                 O
+Confirm                   TRAINEE
+           Return         INSTRUCTOR / TRAINING_MANAGER                               O
+                          any (scenario list)                                                O
+           Exception      role strings + null with fallback
+           Log message                                                          O
+                          8 items, no "Approved exercises", Quit at the bottom        O
+                          5 items including "Approved exercises"                             O
+                          19 scenarios, T-02 opens Apron_T02, 18 not available
+                          yet                                                   NNN
+                          TRAINEE, INSTRUCTOR, TRAINING_MANAGER                 PPP
+                          mapped; null uses fallback
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                        03/11
+                                                                                        03/11
+                                                                                                03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name       GetEntriesForRole / Scenarios / ParseRole
+ecuted By         Cao Thanh Duy
+ck of test cases  22
+
+es with T-02 available, Backend role strings map to menu roles.
+
+Untested             N/A/B  Total Test Cases
+      0            301                 4
+
+UTCID04
+
+  O03/11
+  O
+
+  O
+  B
+  P
+
+passed, 0 failed.
+Function Code             SIM-07                                     Function Name
+Created By
+Lines of code             AGVS team (Unity)                          Executed By
+
+Test requirement          40                                         Lack of test cases
+
+               Passed     A part counts once, zones are counted apart, unknown or empty ids are ignored or refused, c
+                   11     are seen.
+
+                                             Failed                  Untested
+
+                                             0                                                0
+
+                                                                     UTCID01
+                                                                             UTCID02
+                                                                                     UTCID03
+
+Condition  Precondition       Parts registered                       OOO
+           Part id            3 parts registered
+Confirm                       No parts registered                    O
+           Ease               None                                         O
+           Return                                                                 O
+                              "banh_xe" opened twice
+           Exception          exterior and cabin parts               O
+           Log message        unknown id or null                           O
+                              open 0, 2 then 3 parts                              O
+                              none
+                              "" (register)                          NN A
+                                                                     PPP
+                              Linear
+                              OutCubic
+                              InOutCubic
+                              OutBack
+                              OutQuint
+
+                              Counted once, event raised once
+                              Totals and discovered counts per zone
+                              false, nothing counted
+                              Fraction 0, 2/3, then 1 and complete
+                              Not complete, fraction 0
+                              f(0) = 0 and f(1) = 1
+
+                              ArgumentException
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                             03/11
+                                                                             03/11
+                                                                                     03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name            Register / MarkDiscovered / Evaluate
+
+ecuted By              Cao Thanh Duy
+
+ck of test cases       -7
+
+ds are ignored or refused, completion is reported only when all parts
+
+Untested                        N/A/B  Total Test Cases
+      0                       227                11
+
+           UTCID04
+                   UTCID05
+                           UTCID06
+                                   UTCID07
+                                           UTCID08
+                                                    UTCID09
+                                                            UTCID10
+                                                                    UTCID11
+
+           O
+                 O
+                        OOOOOO
+
+           O
+                 O
+                        O
+
+                              O
+                                     O
+                                           O
+                                                  O
+                                                         O
+
+           O
+                 O
+
+                              OOOOO
+
+                    O
+
+           BBABBBBB
+           PPPPPPPP
+
+           03/11
+                   03/11
+                           03/11
+                                   03/11
+                                           03/11
+                                                    03/11
+                                                            03/11
+                                                                    03/11
+
+           passed, 0 failed.
+Function Code            SIM-08                                         Function Name
+Created By
+Lines of code            AGVS team (Unity)                              Executed By
+
+Test requirement         90                                             Lack of test cases
+
+               Passed    Engine output matches the vehicle data (43 kW at 2500 rpm, about 25 kN pulling force in L) a
+                   10    off.
+
+                                            Failed                      Untested
+
+                                            0                                                    0
+
+                                                                        UTCID01
+                                                                                UTCID02
+                                                                                        UTCID03
+
+Condition  Precondition      Engine running                             OOO
+           Throttle          Vehicle moving
+Confirm    Gear              Engine switched off                        OO
+           Speed                                                                     O
+                             full
+           Return            0                                          OO
+                             same                                                    O
+           Exception         half
+           Log message                                                  O
+                             any                                              O
+                             N                                                       O
+                             D
+                             L vs D                                     O
+                             L                                                O
+                                                                                     O
+                             n/a (torque curve)
+                             at max rpm                                 N BN
+                             0
+                             0 (held)
+                             same rpm
+                             same speed
+                             6 m/s
+
+                             Power = 43 kW at 2500 rpm
+                             Governor cuts torque to 0
+                             Rpm settles at idle
+                             Rpm reaches max, no wheel force
+                             Rpm at stall, converter multiplies torque
+                             Wheel force in L > in D
+                             Pulling force about 25 kN
+                             Rpm in L > in D
+                             Negative wheel force (engine braking)
+                             Rpm 0 and wheel force 0
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result
+nction Name             Step / StepStopped / MaxTorqueAt
+
+ecuted By               Cao Thanh Duy
+
+ck of test cases        -1
+
+ut 25 kN pulling force in L) and behaves correctly at idle, stall and switch-
+
+Untested                  N/A/B                                      Total Test Cases
+      0                 613                                                    10
+
+           UTCID04
+                   UTCID05
+                           UTCID06
+                                   UTCID07
+                                           UTCID08
+                                                    UTCID09
+                                                            UTCID10
+
+           OOOOOO
+                                           O
+                                                  O
+
+           OO           O              O
+
+                               O
+
+                     O
+
+                            O
+
+           O
+
+                  O            OO
+
+                     O      O
+
+                        O
+
+           O            O              O
+
+                  O
+
+                     O
+
+                            O
+
+                               O
+
+           O
+                 O
+                        O
+                              O
+                                     O
+                                           O
+                                                  O
+
+           N BN BNN A
+Result
+
+                                                                                                                                                        03/11
+                                                                                                                                                                03/11
+                                                                                                                                                                         03/11
+Passed/Failed  PPP
+Executed Date
+Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+                       PPPPPPP03/11
+passed, 0 failed.             03/11
+                              03/11
+                              03/11
+                              03/11
+                              03/11
+                              03/11
+Function Code             SIM-09                                                   Function Name
+Created By
+Lines of code             AGVS team (Unity)                                        Executed By
+
+Test requirement          113                                                      Lack of test cases
+
+               Passed     Steps must follow the manual order; wrong actions are blocked or recorded without skipping
+                    9     mistakes and a COMPLETED record.
+
+                                                      Failed                       Untested
+
+                                                      0                                                     0
+
+                                                                                   UTCID01
+                                                                                           UTCID02
+                                                                                                   UTCID03
+
+Condition  Precondition        Lesson loaded                                       OOO
+           Action              Power off
+                               Preheat lamp still on                               O
+           Return              Cranking                                                  O
+                               At check step                                                    O
+           Exception           Lesson finished
+           Log message                                                             O
+                               none (initial state)                                      O
+                               all steps in the right order                                     O
+                               power on before selecting N
+                               turn key to start                                   NN A
+                               crank                                               PPP
+                               crank longer than 30 s
+                               release key before engine runs
+                               wrong answer to the check question
+                               build session record
+
+Confirm                        Gear D, brake released, power off
+                               7 steps passed, no mistakes
+                               Blocked, mistake recorded                 scenario
+                               Blocked
+                               Back to key step, must rest before retry
+                               Mistake recorded, step not reverted
+                               Mistake, stays at check step, score 95
+                               mode LEARN, outcome COMPLETED, 8 steps,
+                               T-02, GUID session id
+
+           Type(N : Normal, A : Abnormal, B : Boundary)
+
+Result     Passed/Failed
+
+           Executed Date                                                           03/11
+                                                                                           03/11
+                                                                                                   03/11
+
+           Defect ID
+
+Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 p
+nction Name       Tick / Answer (driven by
+ecuted By         F4DCabinLogic.TryDo)
+                  Cao Thanh Duy
+
+ck of test cases  2
+
+recorded without skipping steps; a correct run gives 7 steps, no
+
+Untested               N/A/B                      Total Test Cases
+      0              351                                     9
+
+UTCID04
+        UTCID05
+                UTCID06
+                        UTCID07
+                                UTCID08
+                                         UTCID09
+
+  OOOOO
+  O
+
+        O
+               OO
+                            O
+                                   O
+
+  O
+        O
+               O
+                      O
+                            O
+                                   O
+
+  OO
+               O
+                      O
+                            O
+                                   O
+
+  A A B A AN
+  PPPPPP
+
+passed, 0 failed.
+03/11
+        03/11
+                03/11
+                        03/11
+                                03/11
+                                         03/11
+

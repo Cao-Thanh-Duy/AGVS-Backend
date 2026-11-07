@@ -39,73 +39,81 @@ II. Software Requirement Specification                      12
               3.4.3 Configure Simulation Scenario           54
          3.5 Simulation and System Configuration            55
               3.5.1 Manage Client Release                   56
-              3.5.2 Manage Weather Preset                   57
-              3.5.3 Configure Apron Traffic                 57
-              3.5.4 Configure Scoring Rule                  60
-              3.5.5 Configure Speed Limit                   61
-              3.5.6 View Audit Log                          63
-         3.6 Exercise Management                            64
-              3.6.1 Manage Exercise
-              3.6.2 Define Evaluation Rules           2 | Page
-              3.6.3 Submit Exercise for Review
+              3.5.2 Manage Weather Preset                   56
+              3.5.3 Configure Scoring Rule                  59
+              3.5.4 Configure Speed Limit                   60
+              3.5.5 View Audit Log                          62
+         3.6 Exercise Management                            63
+              3.6.1 Manage Exercise                         64
+              3.6.2 Define Evaluation Rules
+              3.6.3 Submit Exercise for Review        2 | Page
               3.6.4 Review Exercise
          3.7 Class Management
-         3.7.1 Manage Class                                     65
-         3.7.2 Assign Exercise                                  66
-         3.7.3 Join Class                                       68
-    3.8 Launcher                                                69
-         3.8.1 Check and Update Client Version                  69
-         3.8.2 Launch Simulation Client                         71
-    3.9 3D Vehicle Exploration                                  73
-         3.9.1 Select Vehicle                                   73
-         3.9.2 Inspect Vehicle in 360-Degree View               73
-         3.9.3 View Component Information                       74
+              3.7.1 Manage Class
+         3.7.2 Assign Exercise                                  65
+         3.7.3 Join Class                                       67
+    3.8 Launcher                                                68
+         3.8.1 Check and Update Client Version                  68
+         3.8.2 Launch Simulation Client                         70
+    3.9 3D Vehicle Exploration                                  72
+         3.9.1 Select Vehicle                                   72
+         3.9.2 Inspect Vehicle in 360-Degree View               72
+         3.9.3 View Component Information                       73
+         3.9.4 View Component Operation Demo                    74
     3.10 Guided Scenario Learning                               75
-         3.10.1 Follow Step Guidance                            76
+         3.10.1 Follow Step Guidance                            75
     3.11 Vehicle Operation                                      78
          3.11.1 Perform Engine Start-up and Shutdown            78
          3.11.2 Operate Driving Control                         79
          3.11.3 Operate Lighting and Warning System             80
          3.11.4 View Vehicle Control Panel                      81
          3.11.5 Switch Camera Perspective                       82
-         3.11.6 Drive in Night Condition                        83
-         3.11.7 Drive in Rain or Fog                            84
-    3.12 Simulation Exercise Practice                           85
+         3.11.6 Drive in Night Condition                        82
+         3.11.7 Drive in Rain or Fog                            83
+         3.11.8 Simulate Airport Apron                          85
+         3.11.9 View Apron Map                                  85
+    3.12 Simulation Exercise Practice                           86
          3.12.1 Start Simulation Exercise                       86
          3.12.2 Perform Vehicle Check                           89
-         3.12.3 Transport Trailer                               90
-         3.12.4 Connect Towbar and Push Back Aircraft           91
-         3.12.5 Detect Collision and Operational Mistake        92
-         3.12.6 Handle Emergency Situation                      93
-         3.12.7 Perform Emergency Stop                          95
-         3.12.8 Record Session and Show Feedback                96
-         3.12.9 Follow Ground Crew Signals                      98
-    3.13 Training Results                                       99
-         3.13.1 View Practice History                           99
-         3.13.2 View Trainee Results                           100
-         3.13.3 Review Session Detail                          101
-4. Non-Functional Requirements                                 102
-    4.1 External Interfaces                                    102
-    4.2 Quality Attributes                                     104
-         4.2.1 Usability                                       104
-         4.2.2 Reliability                                     105
-         4.2.3 Performance                                     105
-         4.2.4 Security                                        106
-         4.2.5 Maintainability                                 107
-         4.2.6 Scalability and Extensibility                   107
+         3.12.3 Connect or Disconnect Dolly                     90
+         3.12.4 Tow or Push Dolly                               91
+         3.12.5 Connect or Disconnect Towbar                    92
+         3.12.6 Tow or Push Back Aircraft                       93
+         3.12.7 Detect Collision and Operational Mistake        93
+         3.12.8 Handle Emergency Situation                      95
+         3.12.9 Perform Emergency Stop                          97
+         3.12.10 Record Session and Show Feedback               98
+         3.12.11 Follow Ground Crew Signals                    100
+    3.13 Training Results                                      101
+         3.13.1 View Practice History                          101
+         3.13.2 View Trainee Results                           102
+         3.13.3 Review Session Detail                          103
+4. Non-Functional Requirements                                 104
+    4.1 External Interfaces                                    104
+    4.2 Quality Attributes                                     106
+         4.2.1 Usability                                       106
+         4.2.2 Reliability                                     107
 
                                                           3 | Page
-4.2.7 Portability and Compatibility  108
+4.2.3 Performance                    107
 
-5. Requirement Appendix              108
+4.2.4 Security                       108
 
-5.1 Business Rules                   108
+4.2.5 Maintainability                109
 
-5.2 Common Requirements              113
+4.2.6 Scalability and Extensibility  109
 
-5.3 Application Messages List        113
+4.2.7 Portability and Compatibility  110
 
-5.4 Other Requirements               117
+5. Requirement Appendix              110
+
+5.1 Business Rules                   110
+
+5.2 Common Requirements              115
+
+5.3 Application Messages List        115
+
+5.4 Other Requirements               119
 
 I. Record of Changes
 
@@ -149,14 +157,14 @@ I. Record of Changes
 
                            Version 7.0, aligned with the use case diagram v7.0 and the
                            conceptual ERD v7.0 agreed with the supervisor on 07/11/2026.
-                           Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
-                           Trainee and the Instructor are its specialisations and share Learn
-                           Vehicle Structure, Learn Operating Scenario, Practise Simulation
-                           Exercise and View Practice Results History, while Join Class and Do
-                           Assigned Exercise remain Trainee use cases. Table 5 now describes
 
                                      4 | Page
-                                                48 use cases: View Exercise Results removed (the results of a session
+                                                Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
+                                                Trainee and the Instructor are its specialisations and share Learn
+                                                Vehicle Structure, Learn Operating Scenario, Practise Simulation
+                                                Exercise and View Practice Results History, while Join Class and Do
+                                                Assigned Exercise remain Trainee use cases. Table 5 now describes
+                                                48 use cases: View Exercise Results removed (the results of a session
                                                 belong to 3.12.8 and Practise Simulation Exercise), UC-48 and UC-49
                                                 renumbered UC-47 and UC-48, Tow Baggage Dolly renamed Tow or
                                                 Push Dolly, View Real-time Feedback renamed View In-session
@@ -169,7 +177,18 @@ I. Record of Changes
                                                 training manager may publish it to the practice library (PUBLISHED,
                                                 practised without a class) or withdraw it; use case UC-49 Publish
                                                 Exercise added (49 use cases); 3.6.4, BR-19, Table 5, Table 7, Figures
-                                                2 and 5 updated.
+                                                2 and 5 updated. Participating entities (aircraft, ground vehicles,
+                                                personnel) are set by the development team in each scenario and
+                                                are not configurable: 3.5.3 Configure Apron Traffic and its wireframe
+                                                removed, 3.5.4 to 3.5.6 renumbered 3.5.3 to 3.5.5 and the figures
+                                                after Figure 25 renumbered. After the review: 3.9.4 View
+                                                Component Operation Demo, 3.11.8 Simulate Airport Apron and
+                                                3.11.9 View Apron Map added; 3.12.3 Transport Trailer split into
+                                                3.12.3 Connect or Disconnect Dolly and 3.12.4 Tow or Push Dolly,
+                                                3.12.4 Connect Towbar and Push Back Aircraft split into 3.12.5
+                                                Connect or Disconnect Towbar and 3.12.6 Tow or Push Back Aircraft,
+                                                following the use cases; 3.12.5 to 3.12.9 renumbered 3.12.7 to
+                                                3.12.11 (51 functions).
 *A - Added M - Modified D - Deleted
 
                                                                                                                   5 | Page
@@ -209,26 +228,25 @@ database.
 The system defines four roles. The Administrator prepares the system: user accounts and the role of
 each account, the published client releases and the audit log. The Instructor creates exercises from
 the predefined scenarios on the web portal, with their learning objective, reference procedure, start
-condition, steps, interacting objects, environment, optional emergency fault, detectable mistakes,
-completion conditions and feedback, test-runs them in the simulation client and submits them for
-approval; creates simple classes, which trainees join with a class code, and assigns approved
-exercises to them; demonstrates vehicles and procedures in the simulation; and reviews the session
-logs, mistakes and results of the trainees. The Training Manager can do everything an Instructor can
-and, in addition, prepares the simulation content - the vehicle information and its inspectable
-components, the predefined simulation scenarios and the simulation parameters (weather presets
-with rain intensity, fog density and visibility range, speed limits on the apron, apron traffic and the
-default scoring rules) - and reviews the exercises submitted by Instructors against the training
-manuals and approves or returns them; an approved exercise is READY: instructors assign it to their
-classes and the Training Manager may publish it to the practice library, where every trainee practises
-it without joining a class. The Trainee logs in through the launcher, joins the classes of their
-instructors with a class code, learns the structure of the two vehicles in a 360-degree view, learns
-each predefined scenario step by step with highlighted controls, practises the predefined exercises,
-completes the exercises assigned to them on the simulated apron, receives feedback on their
-mistakes during and after each session and reviews the practice results history. The Trainee and the
+condition, steps, environment, optional emergency fault, detectable mistakes, completion conditions
+and feedback, test-runs them in the simulation client and submits them for approval; creates simple
+classes, which trainees join with a class code, and assigns approved exercises to them; demonstrates
+vehicles and procedures in the simulation; and reviews the session logs, mistakes and results of the
+trainees. The Training Manager can do everything an Instructor can and, in addition, prepares the
+simulation content - the vehicle information and its inspectable components, the predefined
+simulation scenarios and the simulation parameters (weather presets with rain intensity, fog density
+and visibility range, speed limits on the apron and the default scoring rules) - and reviews the
+exercises submitted by Instructors against the training manuals and approves or returns them; an
+approved exercise is READY: instructors assign it to their classes and the Training Manager may
+publish it to the practice library, where every trainee practises it without joining a class. The Trainee
+logs in through the launcher, joins the classes of their instructors with a class code, learns the
+structure of the two vehicles in a 360-degree view, learns each predefined scenario step by step with
+highlighted controls, practises the predefined exercises, completes the exercises assigned to them on
+the simulated apron, receives feedback on their mistakes during and after each session and reviews
 
                                                                                                                   6 | Page
-Instructor share the simulation client use cases through the abstract actor Simulator User, which is
-not a role (2.1).
+the practice results history. The Trainee and the Instructor share the simulation client use cases
+through the abstract actor Simulator User, which is not a role (2.1).
 The simulation client offers a trainee four activities. Vehicle introduction shows the 3D model of each
 vehicle - its exterior, the cab interior and the external equipment such as the towbar and the dollies -
 with its highlighted components and controls, which the trainee can operate to see how they move,
@@ -334,10 +352,11 @@ Table 2. External entities and their interfaces to the system
 3 Training Manager         Human      camera) and emergency reports. Receives vehicle introduction
                                       content (3D vehicle, components, specifications), step
 4 Administrator            Human      guidance, exercise briefings, the simulation view (3D apron,
-                                      vehicle, HUD and dashboard under the time of day, weather
-                                      and apron traffic of the exercise), ground crew signals,
-                                      emergency alerts, real-time feedback on collisions and
-                                      violations, exercise results and the practice history.
+                                      vehicle, HUD and dashboard under the time of day and
+                                      weather of the exercise, with the participating entities of its
+                                      scenarios), ground crew signals, emergency alerts, real-time
+                                      feedback on collisions and violations, exercise results and the
+                                      practice history.
 
                                       Supplies credentials, exercise definitions (scenarios,
                                       conditions, evaluation rules, submissions), class assignments
@@ -349,11 +368,11 @@ Table 2. External entities and their interfaces to the system
 
                                       Supplies credentials, review decisions (approve, return with a
                                       reason, publish, retire), vehicle data (specifications and
-                                      components), scenario settings (steps, speed zones, apron
-                                      traffic, fault options) and simulation parameters (weather
-                                      presets, speed limits, scoring rules). Receives the submitted
-                                      exercises and the training results of all classes. Also exchanges
-                                      every Instructor data flow, which is not drawn again.
+                                      components), scenario settings (steps, speed zones, fault
+                                      options) and simulation parameters (weather presets, speed
+                                      limits, scoring rules). Receives the submitted exercises and the
+                                      training results of all classes. Also exchanges every Instructor
+                                      data flow, which is not drawn again.
 
                                       Supplies credentials, user accounts (with imports and roles)
                                       and client releases. Receives the audit log.
@@ -390,8 +409,8 @@ Table 3. Functional modules in scope
       Feedback and Evaluation  ten predefined exercises built from them for practice mode; instructors
                                create further exercises from the same scenarios, each defining its
 5 Exercise Management          learning objective, reference procedure, start condition, steps,
-      and Results              interacting objects, environment, optional emergency fault, detectable
-                               mistakes, completion conditions and feedback.
+      and Results              environment, optional emergency fault, detectable mistakes,
+                               completion conditions and feedback.
 6 Simulation and System
       Configuration            Detection of collisions, exceeding the configured speed limit, leaving
                                the assigned route and skipping a mandatory step, plus the reaction to
@@ -409,9 +428,8 @@ Table 3. Functional modules in scope
 
                                Vehicle information and components, predefined scenarios and
                                simulation parameters - weather presets (rain intensity, fog density and
-                               visibility range), apron traffic, speed limits and scoring rules - prepared
-                               by the training manager; client releases and the audit log kept by the
-                               administrator.
+                               visibility range), speed limits and scoring rules - prepared by the training
+                               manager; client releases and the audit log kept by the administrator.
 
 2. User Requirements
 
@@ -444,13 +462,13 @@ Table 4. System actors
                   Primary,
 2 Training        human          Performs every Instructor function and, in addition, prepares the
       Manager                    simulation content - vehicle information and components,
-                  Primary,       predefined scenarios, weather presets, apron traffic, speed limits
-3 Instructor      human          and scoring rules - reviews the exercises submitted by Instructors
-                                 against the training manuals, approves them or returns them with
-4 Trainee         Primary,       a reason, publishes ready exercises to the practice library, retires
-5 Simulator User  human          exercises and follows the results of all classes and trainees. Works
-                                 through the web administration portal and, to show a procedure
-                  Abstract,      to trainees, the simulation client.
+                  Primary,       predefined scenarios, weather presets, speed limits and scoring
+3 Instructor      human          rules - reviews the exercises submitted by Instructors against the
+                                 training manuals, approves them or returns them with a reason,
+4 Trainee         Primary,       publishes ready exercises to the practice library, retires exercises
+5 Simulator User  human          and follows the results of all classes and trainees. Works through
+                                 the web administration portal and, to show a procedure to
+                  Abstract,      trainees, the simulation client.
                   generalisatio
                   n              Access level: all Instructor permissions, plus the simulation
                                  content, exercise approval and the results of all classes.
@@ -509,9 +527,9 @@ operations, with the operations of the vehicle simulation drawn as use cases of 
 simulation scope is visible. Logging in, logging out and managing the personal profile are account
 functions available to every user (3.2.1 to 3.2.3) and are not drawn as use cases; logging in is the pre-
 condition of every use case. Functions that support a use case without being drawn - importing
-accounts, assigning roles, apron traffic, speed limits, launching the simulation client and the session
-detail - are specified in section 3 and named in Table 5 under the use case they serve. The use cases
-are presented together in a single use case diagram (Figure 2) and described in Table 5.
+accounts, assigning roles, speed limits, launching the simulation client and the session detail - are
+specified in section 3 and named in Table 5 under the use case they serve. The use cases are
+presented together in a single use case diagram (Figure 2) and described in Table 5.
 
 2.2.1 Diagram(s)
 Figure 2 shows the important functions, the four role actors and the abstract actor Simulator User.
@@ -522,12 +540,12 @@ is specialised by configuring the predefined scenarios, the weather and the scor
 Exercise includes Select Predefined Scenarios: an instructor never builds a scenario, but picks one or
 more of the scenarios the training manager prepared. Customize Scenario Settings extends Select
 Predefined Scenarios when the instructor changes the defaults of a chosen scenario - route, start
-and end point, required steps, apron traffic or fault - for this exercise only (condition {defaults
-changed}); the scenario itself is never changed. Arrange Scenario Sequence extends Create Exercise
-when the exercise chains several scenarios as ordered stages, and Create Exercise includes Select
-Exercise Condition, in which the instructor keeps the default conditions or sets the time of day, the
-weather, an emergency fault or the limits. The instructor also updates exercises, test-runs them in
-the simulation client (Test Run Exercise includes Run Simulation Session), submits them for review,
+and end point, required steps or fault - for this exercise only (condition {defaults changed}); the
+scenario itself is never changed. Arrange Scenario Sequence extends Create Exercise when the
+exercise chains several scenarios as ordered stages, and Create Exercise includes Select Exercise
+Condition, in which the instructor keeps the default conditions or sets the time of day, the weather,
+an emergency fault or the limits. The instructor also updates exercises, test-runs them in the
+simulation client (Test Run Exercise includes Run Simulation Session), submits them for review,
 manages simple classes, assigns approved exercises and views the results of the trainees. The
 Training Manager is drawn as a specialisation of the Instructor and inherits every Instructor use case;
 configuring the simulation content and approving, returning, retiring and publishing an exercise are
@@ -588,7 +606,7 @@ UC- View Audit Log                (3.3.1 to 3.3.3).
                                   role changes, imports, configuration changes, client
                                   releases, exercise decisions, class and assignment changes
                                   and exports - filtered by user, action and period, and
-                                  exports it; the log is read-only (3.5.6).
+                                  exports it; the log is read-only (3.5.5).
 
                                   15 | Page
 ID  Use Case             Actors     Use Case Description
@@ -618,9 +636,8 @@ UC- Update Vehicle    Training      The two vehicles of Release 1.0, the BLISS-F
 UC- Configure         Training      The training manager maintains the simulation content
                                     that the simulation runs and that instructors build
 07 Simulation Content Manager       exercises from: the predefined scenarios, the weather
-                                    presets and the scoring rules, together with the apron
-                                    traffic and the speed limits (3.4.3, 3.5.2 to 3.5.5).
-                                    Specialised by UC-08 to UC-10.
+                                    presets and the scoring rules, together with the speed
+                                    limits (3.4.3, 3.5.2 to 3.5.4). Specialised by UC-08 to UC-10.
 
 UC- Configure         Training      The nineteen predefined scenarios of Release 1.0 (Table
 08 Simulation         Manager       26) are created by the development team with the client
@@ -628,11 +645,14 @@ UC- Configure         Training      The nineteen predefined scenarios of Release
           Scenario                  objectives and steps. The training manager configures
                                     them - description and step instructions with manual
                                     references, speed zones within the system limits,
-                                    completion tolerances of the objectives, the apron traffic
-                                    and the fault options from the fault catalogue - and retires
-                                    or reactivates a scenario. Supporting functions: Configure
-                                    Apron Traffic and Configure Speed Limit (3.4.3, 3.5.3,
-                                    3.5.5). Specialisation of UC-07.
+                                    completion tolerances of the objectives and the fault
+                                    options from the fault catalogue - and retires or
+                                    reactivates a scenario. The participating entities of each
+                                    scenario (aircraft on the stands, other ground vehicles,
+                                    personnel and their signals) are set by the development
+                                    team with the scenario and cannot be changed.
+                                    Supporting function: Configure Speed Limit (3.4.3, 3.5.4).
+                                    Specialisation of UC-07.
 
 UC- Configure Weather Training      The training manager maintains the weather presets
                                     offered to exercises: clear, rain or fog with its intensity,
@@ -642,7 +662,7 @@ UC- Configure Weather Training      The training manager maintains the weather p
 UC- Configure Scoring Training      The training manager sets the default penalty, allowed
                                     range and critical flag of each mistake type, the default
 10 Rule               Manager       pass threshold and the time limit range used by every
-                                    exercise (3.5.4). Specialisation of UC-07.
+                                    exercise (3.5.3). Specialisation of UC-07.
 
 UC- Create Exercise   Instructor    The instructor creates an exercise from the predefined
 11                                  scenarios of one vehicle: name, learning objective and
@@ -664,25 +684,24 @@ UC- Customize          Instructor   options of each (3.6.1). Included by UC-11; 
                                     When the defaults of a chosen scenario do not fit the
 UC- Arrange Scenario Instructor     lesson, the instructor changes, for this exercise only, which
 14 Sequence                         of its routes, start and end points, which optional steps
-                                    become required, how much of its apron traffic and which
-UC- Select Exercise    Instructor   of its fault options are used; the scenario itself is never
-15 Condition                        changed (3.6.1). Extends UC-12 at the extension point
-                                    "defaults changed".
-UC- Update Exercise    Instructor
-16                                  When the exercise chains several scenarios, the instructor
-                                    orders them as the stages the trainee will perform, as
-UC- Submit Exercise for Instructor  many as the lesson needs, for example T-01 vehicle check,
-17 Review                           T-02 engine start-up and T-03 driving; each stage starts
-                                    where the previous one ended unless its own start
-UC- Assign Exercise    Instructor   condition says otherwise (3.6.1). Extends UC-11.
-18
-                                    The instructor sets the conditions of the exercise instead
-UC- Manage Class       Instructor   of the defaults: time of day, the weather preset of the
-19                     Instructor   exercise or of a stage and a sudden weather change, at
-                                    most one emergency fault per stage with its trigger, apron
-UC- View Trainee                    traffic, time limit, speed limit and pass threshold (3.6.1).
-20 Results                          Included by UC-11: the instructor keeps the default
-                                    conditions or changes them.
+                                    become required and which of its fault options are used;
+UC- Select Exercise    Instructor   the scenario itself is never changed (3.6.1). Extends UC-12
+15 Condition                        at the extension point "defaults changed".
+
+UC- Update Exercise    Instructor   When the exercise chains several scenarios, the instructor
+16                                  orders them as the stages the trainee will perform, as
+                                    many as the lesson needs, for example T-01 vehicle check,
+UC- Submit Exercise for Instructor  T-02 engine start-up and T-03 driving; each stage starts
+17 Review                           where the previous one ended unless its own start
+                                    condition says otherwise (3.6.1). Extends UC-11.
+UC- Assign Exercise    Instructor
+18                                  The instructor sets the conditions of the exercise instead
+                                    of the defaults: time of day, the weather preset of the
+UC- Manage Class       Instructor   exercise or of a stage and a sudden weather change, at
+19                     Instructor   most one emergency fault per stage with its trigger, time
+                                    limit, speed limit and pass threshold (3.6.1). Included by
+UC- View Trainee                    UC-11: the instructor keeps the default conditions or
+20 Results                          changes them.
 
                                     The instructor edits the instructor's own draft exercise, or
                                     duplicates an approved one; editing a returned or
@@ -772,7 +791,7 @@ UC- Interact with      Simulator
                                    The trainee operates a highlighted control or part - a
                                    switch, a lever, a door or the towbar - and sees how it
                                    moves and what it changes on the vehicle and the
-                                   dashboard (3.9.3). Extends UC-25 at the extension point
+                                   dashboard (3.9.4). Extends UC-25 at the extension point
                                    "component operated".
 
                                    18 | Page
@@ -798,13 +817,14 @@ UC- Start Up or Shut  Simulator  penalised; the run advances only when the step 
 
 UC- Control Vehicle   Simulator  The session on the simulated apron that every mode uses:
 37                    User       the vehicle starts at the start condition of the scenario or
-                                 stage under the time of day, weather and apron traffic it
-UC- Perform Ground    Simulator  sets, the step panel, HUD and route markers guide the
-38 Handling Task      User       trainee, and the session is scored, recorded and uploaded
-                                 - in every mode, instructor runs and test runs included.
-UC- Connect or        Simulator  Supporting function: Launch Simulation Client (3.8.2, 3.11,
-39 Disconnect Dolly   User       3.12.1, 3.12.8). Included by UC-21, UC-32 and UC-45;
-                                 extended by UC-35 to UC-38, UC-43 and UC-44.
+                                 stage under the time of day and weather it sets, with the
+UC- Perform Ground    Simulator  participating entities of the scenario, the step panel, HUD
+38 Handling Task      User       and route markers guide the trainee, and the session is
+                                 scored, recorded and uploaded - in every mode, instructor
+UC- Connect or        Simulator  runs and test runs included. Supporting function: Launch
+39 Disconnect Dolly   User       Simulation Client (3.8.2, 3.11, 3.12.1, 3.12.10). Included by
+                                 UC-21, UC-32 and UC-45; extended by UC-35 to UC-38,
+                                 UC-43 and UC-44.
 
                                  When the scenario includes the vehicle check, the trainee
                                  walks around the vehicle and, for the tug, the towbar,
@@ -822,13 +842,13 @@ UC- Connect or        Simulator  Supporting function: Launch Simulation Client (
                                  lights, beacon, horn and wipers, reads the control panel
                                  and switches camera views; at night and in rain or fog the
                                  visibility, friction and braking distance change (3.11.2 to
-                                 3.11.7). Extends UC-34.
+                                 3.11.9). Extends UC-34.
 
                                  When the scenario contains a ground handling task, the
                                  trainee performs it on the signals of the marshaller and
                                  the headset operator and never moves before the signal
-                                 (3.12.3, 3.12.4, 3.12.9). Extends UC-34; specialised by UC-
-                                 39 to UC-42.
+                                 (3.12.3 to 3.12.6, 3.12.11). Extends UC-34; specialised by
+                                 UC-39 to UC-42.
 
                                  The trainee reverses the F4D to a dolly, cargo cart or GPU
                                  trailer and couples it when stopped with the parking brake
@@ -842,19 +862,19 @@ UC- Tow or Push Dolly Simulator    The trainee tows the dolly or cart along the 
                                    within the zone limit, gives way to a taxiing aircraft,
 40                   User          approaches the ULD loader or belt loader at no more than
                                    5 km/h, stops at the required gap and reverses a dolly into
-UC- Connect or       Simulator     its parking bay (3.12.3). Specialisation of UC-38.
+UC- Connect or       Simulator     its parking bay (3.12.4). Specialisation of UC-38.
 
 41 Disconnect Towbar User          The trainee fits the towbar to the F16D, approaches the
                                    nose gear of the A320 below 5 km/h, aligns with the tow
 UC- Tow or Push Back Simulator     eye and connects the towbar with the parking brake on,
-                                   and disconnects and removes it after the task (3.12.4).
+                                   and disconnects and removes it after the task (3.12.5).
 42 Aircraft          User          Specialisation of UC-38.
 
 UC- Handle Emergency Simulator     After the release signal, the trainee pushes the A320 back
                                    along the guided route or tows it forward to a new
 43                   User          position at the limited speed and within the nose-gear
                                    angle limit, stops at the marked position and applies the
-UC- View In-session  Simulator     parking brake (3.12.4). Specialisation of UC-38.
+UC- View In-session  Simulator     parking brake (3.12.6). Specialisation of UC-38.
 44 Feedback          User
                                    When the exercise contains an emergency fault and its
 UC- Practise Simulation Simulator  trigger is reached - for example a brake failure, a sheared
@@ -862,14 +882,14 @@ UC- Practise Simulation Simulator  trigger is reached - for example a brake fail
 45 Exercise          User          on the route, or a warning light - the trainee recognises it,
                                    performs the emergency stop and the corrective actions in
 UC- Do Assigned      Trainee       order and reports the incident; the reaction time is
-46 Exercise                        measured (3.12.6, 3.12.7). Extends UC-34 at the extension
+46 Exercise                        measured (3.12.8, 3.12.9). Extends UC-34 at the extension
                                    point "fault triggered".
 UC- View Practice    Simulator
 47 Results History   User          When a collision or a violation - overspeed, leaving the
                                    route, a skipped or out-of-order step, a wrong stop
 UC- Join Class       Trainee       position, missing lights - is detected, the warning area and,
 48                                 for a critical mistake, the warning pop-up show it at once
-                                   with its explanation (3.12.5). Extends UC-34 at the
+                                   with its explanation (3.12.7). Extends UC-34 at the
                                    extension point "collision or violation".
 
                                    In practice mode the trainee opens one of the predefined
@@ -878,7 +898,7 @@ UC- Join Class       Trainee       position, missing lights - is detected, the w
                                    the session is scored and kept in the trainee's exercise
                                    enrollment and practice history but does not count for an
                                    assignment (3.12.1, BR-39). At the end of the session the
-                                   results are shown (3.12.8). Includes UC-34; included by
+                                   results are shown (3.12.10). Includes UC-34; included by
                                    UC-46.
 
                                    The trainee opens an exercise that an instructor has
@@ -1107,13 +1127,13 @@ Table 6. Screen descriptions
 
                                          Pop-up form to edit a predefined scenario: description,
                                          step instructions with manual references, speed zones,
-                                         completion tolerances, apron traffic and fault options;
-                                         code, vehicle, exercise group, routes, start points and the
-                                         order of the steps are read-only, set by the development
-                                         team.
+                                         completion tolerances and fault options; code, vehicle,
+                                         exercise group, routes, start points, participating entities
+                                         and the order of the steps are read-only, set by the
+                                         development team.
 
-                                         For the training manager: tabs Weather presets, Apron
-                                         traffic, Speed limits and Scoring rules.
+                                         For the training manager: tabs Weather presets, Speed
+                                         limits and Scoring rules.
 
                                          26 | Page
 #  Feature               Screen                                   Description
@@ -1130,11 +1150,11 @@ Table 6. Screen descriptions
 30 Exercise                             scenarios - one or more predefined scenarios of the
       Management  P-11 Class Editor     vehicle as ordered stages (add, remove, drag to reorder),
                                         and for each stage its start condition, route, steps,
-31 Class          W-11 Assignments      interacting objects, weather preset with an optional
-      Management  P-12 Assign Exercise  change and optional fault; (3) conditions - time of day,
-                  W-12 Trainee          time and speed limits, pass threshold; (4) evaluation
-32 Class          Results               rules and completion conditions of each stage with their
-      Management                        feedback messages; (5) review and Submit.
+31 Class          W-11 Assignments      weather preset with an optional change and optional
+      Management  P-12 Assign Exercise  fault; (3) conditions - time of day, time and speed limits,
+                  W-12 Trainee          pass threshold; (4) evaluation rules and completion
+32 Class          Results               conditions of each stage with their feedback messages;
+      Management                        (5) review and Submit.
                   W-13 Session Detail
 33 Class                                For the training manager: submitted exercises with
       Management                        author, vehicle, group, version and submission date,
@@ -1300,12 +1320,13 @@ Table 8. Non-screen functions
                   Exercise validation    Serves the client package to the launcher; the launcher
 8 Exercise                               verifies the checksum before installing it.
                   Approval workflow
-9 Exercise                               Delivers vehicles, components, maps, scenarios with
-10 Training Data  Session ingestion API  their objectives, steps, apron traffic and fault options,
-                                         and the simulation parameters (weather presets, speed
-11 Training Data  Automatic evaluation   limits, scoring rules) to the simulation client at start-up.
-
-12 Training Data  Result aggregation     Returns the open assignments of the trainee with the
+9 Exercise        Session ingestion API  Delivers vehicles, components, maps, scenarios with
+10 Training Data                         their objectives, steps, participating entities and fault
+                  Automatic evaluation   options, and the simulation parameters (weather
+11 Training Data                         presets, speed limits, scoring rules) to the simulation
+                  Result aggregation     client at start-up.
+12 Training Data
+                                         Returns the open assignments of the trainee with the
                                          configuration of each assigned exercise version, its
                                          status and best result, and the predefined and
                                          published exercises of practice mode with the trainee's
@@ -1418,7 +1439,7 @@ exercise of its scenario.
 
                                           A record of a security- or content-relevant action - time, user,
                                           role, action, target and a detail object that varies by action -
-                                          written by audit logging and read on W-14 (3.5.6); records are
+                                          written by audit logging and read on W-14 (3.5.5); records are
                                           never edited or deleted.
 
                                           A package of a desktop application published by an
@@ -1438,7 +1459,7 @@ exercise of its scenario.
 
                                           The apron area a scenario takes place on: code, name, routes,
                                           stands and start points, and the speed zones with their limit
-                                          per vehicle and vehicle state (3.5.5); created by the
+                                          per vehicle and vehicle state (3.5.4); created by the
                                           development team with the client release and shared by the
                                           scenarios that run on it.
 
@@ -1446,12 +1467,13 @@ exercise of its scenario.
                                           name, exercise group (VEHICLE_CHECK, BASIC_DRIVING,
                                           TRAILER_TRANSPORT, TOWBAR_CONNECTION, PUSHBACK),
                                           vehicle, map, the syllabus it follows with the section and
-                                          pages it is based on, apron traffic (the aircraft on each stand,
-                                          other vehicles and their density, personnel and their signals;
-                                          3.5.3), fault options (faults of the fault catalogue that may be
-                                          injected, each with its default trigger; BR-10), status and the
-                                          time of the last change. Created by the development team as
-                                          seed data and configured by the training manager.
+                                          pages it is based on, participating entities (the aircraft on each
+                                          stand, other ground vehicles, personnel and their signals; set
+                                          by the development team, read-only), fault options (faults of
+                                          the fault catalogue that may be injected, each with its default
+                                          trigger; BR-10), status and the time of the last change.
+                                          Created by the development team as seed data and
+                                          configured by the training manager.
 
                                           33 | Page
 #  Entity                 Store                                 Description
@@ -1484,7 +1506,7 @@ exercise of its scenario.
                                    The default scoring of one mistake type (collision, overspeed,
                                    route deviation, skipped or out-of-order step, wrong stop
                                    position, emergency reaction too slow, time limit exceeded)
-                                   set by the training manager (3.5.4): default penalty, allowed
+                                   set by the training manager (3.5.3): default penalty, allowed
                                    range and critical flag, together with the default pass
                                    threshold and time limit and their ranges.
 
@@ -1877,22 +1899,23 @@ Output          warning icon, because the model is shipped with the client and t
 
                 Validation failure: fields marked; form stays open.
 
-                Component list delivered to the client; used by 3.9.2, 3.9.3 and 3.10.1.
+                Component list delivered to the client; used by 3.9.2 to 3.9.4 and 3.10.1.
 
 3.4.3 Configure Simulation Scenario
 Function trigger: The training manager opens W-05 from the sidebar and presses Edit, Fault options,
 Retire or Reactivate on a row.
 
-Function description: Manages the predefined scenarios (UC-08). The nineteen scenarios of Release
-1.0 are created by the development team as seed data together with the client release that contains
-their apron area, routes, start points and step logic, so the portal has no Add scenario action; a new
-scenario arrives with a new client release (3.5.1). The training manager edits what does not need
-new client code: the description and the instruction and manual reference of each step, the speed
-zones within the system limits (3.5.5), the completion tolerances, the apron traffic that provides the
-interacting objects (3.5.3), and the fault options - the faults of the fault catalogue that may be
-injected in the scenario (BR-10). Retiring a scenario stops new exercises from being built on it.
-Instructors never edit scenarios; they select them and customise their settings inside an exercise
-(3.6.1).
+Function description: Manages the predefined scenarios (UC-08). The nineteen scenarios of
+Release 1.0 are created by the development team as seed data together with the client release
+that contains their apron area, routes, start points and step logic, so the portal has no Add
+scenario action; a new scenario arrives with a new client release (3.5.1). The participating entities
+of a scenario - the aircraft on its stands, other ground vehicles and personnel with their signals -
+are set by the development team in the scenario and are not configurable. The training manager
+edits what does not need new client code: the description and the instruction and manual
+reference of each step, the speed zones within the system limits (3.5.4), the completion tolerances
+and the fault options - the faults of the fault catalogue that may be injected in the scenario (BR-
+10). Retiring a scenario stops new exercises from being built on it. Instructors never edit scenarios;
+they select them and customise their settings inside an exercise (3.6.1).
 
 Screen layout:
 
@@ -1905,11 +1928,11 @@ Function details:  Figure 23. P-09 Scenario Editor (wireframe)
                                                                     49 | Page
          Item                                                Detail
 Input data
-                Code, vehicle, exercise group, route codes, start points and the order of the
-Validation      steps (read-only, set by the development team); description, step instructions
-Business rules  and manual references, speed zones (zone and limit, defaults from 3.5.5),
-                completion tolerances, apron traffic (3.5.3), fault options (zero or more faults of
-Normal flow     the fault catalogue with their default trigger), status (ACTIVE, RETIRED).
+                Code, vehicle, exercise group, route codes, start points, participating entities and
+Validation      the order of the steps (read-only, set by the development team); description,
+Business rules  step instructions and manual references, speed zones (zone and limit, defaults
+                from 3.5.4), completion tolerances, fault options (zero or more faults of the fault
+Normal flow     catalogue with their default trigger), status (ACTIVE, RETIRED).
 
 Abnormal cases  Required fields MSG-06; a zone limit cannot exceed the system speed limit of
 Output          the zone (MSG-07); a fault is listed at most once (MSG-08).
@@ -1934,9 +1957,9 @@ Output          the zone (MSG-07); a fault is listed at most once (MSG-08).
 3.5 Simulation and System Configuration
 Functions that control how the system and the simulation behave: the administrator publishes the
 client release on W-15 (UC-04, UC-05) and reads the audit log on W-14 (UC-03); the training manager
-sets the simulation parameters on the tabs of W-06 - weather presets (UC-09), apron traffic and
-speed limits (supporting functions of UC-08) and scoring rules (UC-10), which are part of Configure
-Simulation Content (UC-07).
+sets the simulation parameters on the tabs of W-06 - weather presets (UC-09), speed limits
+(supporting function of UC-08) and scoring rules (UC-10), which are part of Configure Simulation
+Content (UC-07).
 
 3.5.1 Manage Client Release
 Function trigger: The administrator opens W-15 from the sidebar and presses Upload new release,
@@ -2014,45 +2037,12 @@ Output             BR-33 a preset used by a READY or PUBLISHED exercise cannot b
 
                    WeatherPreset row, selectable in W-08.
 
-3.5.3 Configure Apron Traffic
-Function trigger: The training manager opens the Apron traffic tab of W-06 selects a scenario and
-presses Edit.
-
-                                                                                      52 | Page
-Function description: Defines the pre-programmed objects that move around the trainee's vehicle in
-a scenario (UC-08): the A320 parked on each stand of the route, other ground vehicles on the service
-roads, and personnel such as the marshaller and the headset operator with the signals they give. The
-traffic is stored with the scenario it belongs to (3.4.3); contact with any of these objects is detected
-as a collision (3.12.5). The same scenario gives every trainee the same traffic, so that results stay
-comparable (BR-35).
-
-Screen layout:
-
-Function details:  Figure 26. W-06 Simulation Settings - Apron traffic (wireframe)
-            Item
-                                                                   Detail
-  Input data          Scenario (required), route code, aircraft per stand (A320 or empty), other
-                      vehicles (density NONE, LOW, MEDIUM, HIGH), personnel (marshaller, headset
-  Validation          operator, ground staff; each with its position and the step at which it acts).
-  Business rules      Required fields MSG-06; every stand must belong to the selected route (MSG-
-                      07).
-  Normal flow         A change applies to sessions started after it; approved exercise versions keep the
-                      traffic they were approved with (BR-20). BR-16 a collision with the aircraft or a
-  Abnormal cases      person ends the session. Other vehicles keep to the speed limits of their area
-  Output              and give way at crossings. BR-35.
-                      1. Edit opens the editor for the selected scenario. 2. Training manager selects
-                      the route; its stands are listed. 3. Training manager sets the aircraft, vehicles and
-                      personnel and saves. 4. API validates and stores the apron traffic of the scenario.
-                      5. MSG-09; audit record TRAFFIC_SAVED.
-                      Stand not on the route: MSG-07.
-                      Apron traffic of the scenario, applied when the scenario runs.
-
-                   53 | Page
-3.5.4 Configure Scoring Rule
+3.5.3 Configure Scoring Rule
 Function trigger: The training manager opens the Scoring rules tab of W-06, edits the values and
 presses Save.
 
-Function description: Sets the default evaluation of exercises (UC-10): for each mistake type -
+                                                                                      52 | Page
+Function description: Sets the default evaluation of exercises (UC-10): for each mistake type -
 collision, overspeed, route deviation, skipped or out-of-order step, wrong stop position, emergency
 reaction too slow, time limit exceeded - the default penalty, the allowed penalty range an instructor
 may use, and whether it is critical; plus the default pass threshold (80) and default time limit of a
@@ -2061,7 +2051,7 @@ when they define the evaluation rules of an exercise (3.6.2).
 
 Screen layout:
 
-Function details:  Figure 27. W-06 Simulation Settings - Scoring rules (wireframe)
+Function details:  Figure 26. W-06 Simulation Settings - Scoring rules (wireframe)
             Item
                                                                    Detail
   Input data          Per mistake type: default penalty (0-100), minimum and maximum penalty,
@@ -2078,8 +2068,8 @@ Function details:  Figure 27. W-06 Simulation Settings - Scoring rules (wirefram
                       Value out of range: MSG-07.
                       Scoring rules used as defaults and limits by W-08.
 
-                                                                                                        54 | Page
-3.5.5 Configure Speed Limit
+                   53 | Page
+3.5.4 Configure Speed Limit
 Function trigger: The training manager opens the Speed limits tab of W-06, edits the values and
 presses Save.
 
@@ -2091,7 +2081,7 @@ on the HUD.
 
 Screen layout:
 
-Function details:  Figure 28. W-06 Simulation Settings - Speed limits (wireframe)
+Function details:  Figure 27. W-06 Simulation Settings - Speed limits (wireframe)
             Item
                                                                    Detail
   Input data         Per vehicle and zone or state: limit in km/h (1-40), source (manual section or
@@ -2106,8 +2096,8 @@ Function details:  Figure 28. W-06 Simulation Settings - Speed limits (wireframe
                      Value out of range: MSG-07.
                      Speed limits used by P-09, W-08 and the simulation client.
 
-                   55 | Page
-3.5.6 View Audit Log
+                   54 | Page
+3.5.5 View Audit Log
 Function trigger: The administrator opens W-14 from the sidebar.
 
 Function description: Shows who did what in the system (UC-03): every record written by the audit
@@ -2118,7 +2108,7 @@ change or a suspicious login.
 
 Screen layout:
 
-Function details:             Figure 29. W-14 Audit Log (wireframe)
+Function details:             Figure 28. W-14 Audit Log (wireframe)
             Item
                                                                 Detail
   Input data       Filters: user, action, target type, period (default the last 7 days); page size 50.
@@ -2133,7 +2123,7 @@ Function details:             Figure 29. W-14 Audit Log (wireframe)
                    No record matches: MSG-18. API unreachable: MSG-19.
                    Filtered audit records; CSV export.
 
-                   56 | Page
+                   55 | Page
 3.6 Exercise Management
 Functions of the web portal with which instructors build exercises from the predefined scenarios and
 the training manager approves them before they can be assigned (W-07 to W-09, P-10). Every
@@ -2147,47 +2137,46 @@ Edit, which opens W-08.
 
 Function description: Creates and edits an exercise from one or more predefined scenarios (UC-11
 to UC-16). The instructor does not build a scenario: the apron area, routes, start points, procedure
-steps, apron traffic and fault options of every scenario are predefined by the training manager
-(3.4.3), nineteen in Release 1.0 (Table 26). Creating an exercise is therefore three activities. Select
-Predefined Scenarios: the instructor picks the vehicle and then one or more ACTIVE scenarios of that
-vehicle, filtered by exercise group, and sees the route map, steps and fault options of each before
-choosing it - for example G-07, pushback of the A320 with the F16D along route PB-01. Arrange
-Scenario Sequence: the chosen scenarios become the ordered stages of the exercise, as many as the
-instructor needs; the instructor drags them into the order the trainee will perform them, for example
-T-01 vehicle check, T-02 engine start-up, T-03 driving forward and in reverse, and each stage starts
-where the previous one ended unless its own start condition says otherwise. Customize Scenario
-Settings (optional): the instructor changes the defaults of a chosen scenario within the options the
-scenario offers - which of its routes, start and end points, which optional steps become required,
-how much of its apron traffic, which of its faults - and the changes are stored in the exercise stage
-only, never in the scenario. Select Exercise Condition: the instructor adapts the chosen scenario to
-the lesson without changing the scenario itself. Step 1 sets the name, the learning objective and the
-reference procedure (manual and section). Step 2 picks the scenarios, arranges the stages and, for
-each stage, sets the start condition (start point, engine state, attached trailer or towbar), the route
-and end point among those of the scenario, the steps (taken from the scenario; the instructor can
-mark optional steps as required) and the interacting objects of the scenario's apron traffic. Step 2
-also sets, per stage, an optional emergency fault from the fault options of that stage's scenario with
-its trigger, and the weather of the stage: the preset it starts in (clear, rain or fog with its intensity and
-visibility, required) and optionally a sudden weather change during it - for example clear at the start
-and heavy rain once the vehicle passes the second bend of the route - with its trigger (time since the
-stage started, position on the route or step reached). Step 3 sets the conditions of the whole
-exercise: the time of day (day or night), the time limit, the speed limit and the pass threshold,
-prefilled with the defaults of 3.5.4 and 3.5.5. One scenario can thus give several exercises, for
-example the same pushback by day in clear weather and at night in heavy rain with a towbar shear
-pin fault. Steps 4 and 5 are 3.6.2 and 3.6.3.
+steps, participating entities and fault options of every scenario are predefined by the training
+manager (3.4.3), nineteen in Release 1.0 (Table 26). Creating an exercise is therefore three activities.
+Select Predefined Scenarios: the instructor picks the vehicle and then one or more ACTIVE scenarios
+of that vehicle, filtered by exercise group, and sees the route map, steps and fault options of each
+before choosing it - for example G-07, pushback of the A320 with the F16D along route PB-01.
+Arrange Scenario Sequence: the chosen scenarios become the ordered stages of the exercise, as
+many as the instructor needs; the instructor drags them into the order the trainee will perform
+them, for example T-01 vehicle check, T-02 engine start-up, T-03 driving forward and in reverse, and
+each stage starts where the previous one ended unless its own start condition says otherwise.
+Customize Scenario Settings (optional): the instructor changes the defaults of a chosen scenario
+within the options the scenario offers - which of its routes, start and end points, which optional steps
+become required, which of its faults - and the changes are stored in the exercise stage only, never in
+the scenario. Select Exercise Condition: the instructor adapts the chosen scenario to the lesson
+without changing the scenario itself. Step 1 sets the name, the learning objective and the reference
+procedure (manual and section). Step 2 picks the scenarios, arranges the stages and, for each stage,
+sets the start condition (start point, engine state, attached trailer or towbar), the route and end
+point among those of the scenario, the steps (taken from the scenario; the instructor can mark
+optional steps as required). Step 2 also sets, per stage, an optional emergency fault from the fault
+options of that stage's scenario with its trigger, and the weather of the stage: the preset it starts in
+(clear, rain or fog with its intensity and visibility, required) and optionally a sudden weather change
+during it - for example clear at the start and heavy rain once the vehicle passes the second bend of
+the route - with its trigger (time since the stage started, position on the route or step reached). Step
+3 sets the conditions of the whole exercise: the time of day (day or night), the time limit, the speed
+limit and the pass threshold, prefilled with the defaults of 3.5.3 and 3.5.4. One scenario can thus give
+several exercises, for example the same pushback by day in clear weather and at night in heavy rain
+with a towbar shear pin fault. Steps 4 and 5 are 3.6.2 and 3.6.3.
 
 Screen layout:
 
-                                                                                                                57 | Page
-               Figure 30. W-07 Exercises (wireframe)
+                                                                                                                56 | Page
+               Figure 29. W-07 Exercises (wireframe)
 
-Figure 31. W-08 Exercise Editor - step 1 Information (wireframe)
-                                                                                      58 | Page
-                   Figure 32. W-08 Exercise Editor - step 2 Scenarios (wireframe)
+Figure 30. W-08 Exercise Editor - step 1 Information (wireframe)
+                                                                                      57 | Page
+                   Figure 31. W-08 Exercise Editor - step 2 Scenarios (wireframe)
 
-Function details:  Figure 33. W-08 Exercise Editor - step 3 Environment (wireframe)
+Function details:  Figure 32. W-08 Exercise Editor - step 3 Environment (wireframe)
             Item                                                    Detail
 
-                                                                                     59 | Page
+                                                                                     58 | Page
          Item                                                Detail
 Input data
                 Name (required, unique), code (generated), learning objective (required),
@@ -2240,8 +2229,8 @@ and task completed within the time limit.
 
 Screen layout:
 
-                60 | Page
-                   Figure 34. W-08 Exercise Editor - step 4 Evaluation rules (wireframe)
+                59 | Page
+                   Figure 33. W-08 Exercise Editor - step 4 Evaluation rules (wireframe)
 
 Function details:
 
@@ -2253,7 +2242,7 @@ Business rules     feedback when missed). The rows are prefilled from the scenar
                    and the scoring rules.
 Normal flow
 Abnormal cases     At least one rule and one completion condition in every stage (MSG-49); penalty
-Output             within the range of 3.5.4 (MSG-64); a feedback message for every rule and
+Output             within the range of 3.5.3 (MSG-64); a feedback message for every rule and
                    condition (MSG-06).
 
                    BR-24 rule limits and sources: a value taken from the manual cites its section and
@@ -2278,19 +2267,19 @@ runs exercise validation and moves the version to PENDING, where it appears in t
 A version submitted by the training manager is approved at once (BR-19). Before submitting, the
 instructor can test-run the version in the simulation client (Test Run Exercise, UC-21): it opens like an
 
-                                                                                                                61 | Page
+                                                                                                                60 | Page
 assigned exercise and the run is scored and kept as a session of the instructor's TEST_RUN
 enrollment in that version (BR-30).
 
 Screen layout:
 
-                   Figure 35. W-08 Exercise Editor - step 5 Review (wireframe)
+                   Figure 34. W-08 Exercise Editor - step 5 Review (wireframe)
 
-                   Figure 36. W-07 Exercises (wireframe)
+                   Figure 35. W-07 Exercises (wireframe)
 
 Function details:
 
-                                                                                            62 | Page
+                                                                                            61 | Page
          Item                                                Detail
 Input data      The ExerciseVersion in DRAFT (a returned exercise is first saved as its next
 Validation      version); optional note to the reviewer.
@@ -2324,10 +2313,10 @@ from the library.
 
 Screen layout:
 
-                Figure 37. W-09 Approval Queue (wireframe)
+                Figure 36. W-09 Approval Queue (wireframe)
 
-                                                            63 | Page
-Function details:          Figure 38. P-10 Exercise Review (wireframe)
+                                                            62 | Page
+Function details:          Figure 37. P-10 Exercise Review (wireframe)
             Item
                                                                 Detail
   Input data       The PENDING ExerciseVersion; decision (APPROVE, RETURN, PUBLISH,
@@ -2353,7 +2342,7 @@ code, and assign approved exercises to them (W-10, W-11, P-11, P-12, P-15). They
 minimal: a class is only a list of trainees used for assignment, with no semesters, timetables, grade
 books or examinations.
 
-                   64 | Page
+                   63 | Page
 3.7.1 Manage Class
 Function trigger: The instructor opens W-10 and presses New class, or Edit or Archive on a row.
 Function description: Creates and maintains a simple class (UC-19): its name, description, class code
@@ -2363,10 +2352,10 @@ added by searching the trainee accounts or by pasting a list of user names, and 
 list.
 Screen layout:
 
-                                              Figure 39. W-10 Classes (wireframe)
+                                              Figure 38. W-10 Classes (wireframe)
 
-                                                                                                                65 | Page
-Function details:             Figure 40. P-11 Class Editor (wireframe)
+                                                                                                                64 | Page
+Function details:             Figure 39. P-11 Class Editor (wireframe)
             Item
                                                                 Detail
   Input data       Name (required, unique for the instructor), description, trainees (TRAINEE
@@ -2394,18 +2383,18 @@ Every trainee of the class then gets an exercise enrollment of type ASSIGNED and
 on S-04, and so does a trainee who joins the class later. The instructor can change the due date or
 cancel the assignment from W-11.
 
-                   66 | Page
+                   65 | Page
 Screen layout:
 
-                   Figure 41. W-11 Assignments (wireframe)
+                   Figure 40. W-11 Assignments (wireframe)
 
-Function details:          Figure 42. P-12 Assign Exercise (wireframe)
+Function details:          Figure 41. P-12 Assign Exercise (wireframe)
 
             Item                                                Detail
   Input data       Exercise (READY or PUBLISHED current version), class (one of the instructor's
                    classes), due date (optional, after now).
 
-                                                                                                     67 | Page
+                                                                                                     66 | Page
          Item                                                Detail
 Validation
 Business rules  Exercise and class required (MSG-06); due date in the future (MSG-31).
@@ -2435,9 +2424,9 @@ belongs to are listed in P-15.
 
 Screen layout:
 
-                Figure 43. S-01 Main Menu (screenshot)
-                                                                                        68 | Page
-Function details:              Figure 44. P-15 Join Class (screenshot)
+                Figure 42. S-01 Main Menu (screenshot)
+                                                                                        67 | Page
+Function details:              Figure 43. P-15 Join Class (screenshot)
             Item
                                                                 Detail
   Input data       Class code (required, six letters and digits, case-insensitive).
@@ -2468,7 +2457,7 @@ updates on L-02. The launcher checks its own version each time it starts, before
 Function description: Keeps the simulation client at the release published in UC-04. The launcher
 reads the installed version from the local manifest, asks the API for the published release and, if the
 
-                                                                                                                69 | Page
+                                                                                                                68 | Page
 versions differ, downloads the package, verifies its checksum and installs it, showing progress. A
 mandatory release blocks Launch until installed. The launcher updates itself in the same way: it asks
 GET /launcher/update for the published launcher release, verifies the signature of the package,
@@ -2476,7 +2465,7 @@ installs it and restarts (BR-45).
 
 Screen layout:
 
-Function details:          Figure 45. L-02 Launcher Home (screenshot)
+Function details:          Figure 44. L-02 Launcher Home (screenshot)
             Item
                                                                 Detail
   Input data       Installed version (local manifest), published ClientRelease (version, downloadUrl,
@@ -2499,7 +2488,7 @@ Function details:          Figure 45. L-02 Launcher Home (screenshot)
                    download: the package is discarded and MSG-82 is shown; the installed launcher
                    keeps working unless the release is mandatory.
 
-                                                                                                     70 | Page
+                                                                                                     69 | Page
          Item                                               Detail
 Output         Installed version updated; status line Up to date or Update required.
 
@@ -2516,9 +2505,9 @@ receives every approved exercise instead of assignments (BR-30).
 
 Screen layout:
 
-               Figure 46. L-02 Launcher Home (screenshot)
-                                                                                          71 | Page
-Function details:            Figure 47. S-01 Main Menu (screenshot)
+               Figure 45. L-02 Launcher Home (screenshot)
+                                                                                          70 | Page
+Function details:            Figure 46. S-01 Main Menu (screenshot)
             Item
                                                                 Detail
   Input data       Launch ticket, API base address, installed client version.
@@ -2545,7 +2534,7 @@ Screen layout:
                    keeps both running.
                    Simulation client running with synchronised content.
 
-                   72 | Page
+                   71 | Page
 3.9 3D Vehicle Exploration
 Functions of the simulation client that teach the vehicle itself: choosing a vehicle and inspecting its
 3D model, components and controls. Vehicle introduction is never scored.
@@ -2559,7 +2548,7 @@ S-03.
 
 Screen layout:
 
-Function details:         Figure 48. S-02 Vehicle Selection (screenshot)
+Function details:         Figure 47. S-02 Vehicle Selection (screenshot)
 
             Item                                                Detail
   Input data       Vehicle information from the local content cache.
@@ -2577,7 +2566,7 @@ Function trigger: The user presses Inspect on S-02.
 Function description: Opens the vehicle in a free walkaround view (UC-25 to UC-29) of its exterior,
 its cab interior and the external equipment used with it - the towbar for the F16D; the dolly, cargo
 
-                                                                                                 73 | Page
+                                                                                                 72 | Page
 cart and GPU trailer for the F4D. The user orbits with the mouse or right stick, pans, zooms and
 jumps to preset views (front, rear, left, right, cab interior, external equipment). Components and
 controls defined in 3.4.2 glow on hover; a list on the right allows selection by name. The technical
@@ -2586,7 +2575,7 @@ panel (View Technical Specifications).
 
 Screen layout:
 
-Function details:      Figure 49. S-03 3D Vehicle Inspection (screenshot)
+Function details:      Figure 48. S-03 3D Vehicle Inspection (screenshot)
             Item
                                                                 Detail
   Input data       Vehicle 3D model, specification sheet, guidelines, VehicleComponent list with
@@ -2605,17 +2594,13 @@ Function details:      Figure 49. S-03 3D Vehicle Inspection (screenshot)
 Function trigger: The user clicks a highlighted component on S-03 or an entry in the component list.
 
 Function description: Shows the information of one component or control in P-02 (UC-31): name,
-location, function and how it is operated, while the camera focuses on it and keeps it outlined.
-Operate lets the trainee interact with it (UC-30) - press a switch, move a lever, open a door or raise
-the towbar - and see its movement and its effect on the dashboard. View operation plays an
+location, function and how it is operated, while the camera focuses on it and keeps it outlined. View
+operation and Operate open the operation demo of the component (3.9.4).
 
-                                                                                                                74 | Page
-animation of how the component works, which the trainee can pause, stop and run at 0.5x to 2x
-speed.
+                   73 | Page
+Screen layout:
 
-Screen layout:
-
-Function details:  Figure 51. P-02 Component Information, detail view (screenshot)
+Function details:  Figure 49. P-02 Component Information, detail view (screenshot)
 
             Item                                                    Detail
   Input data           Selected VehicleComponent.
@@ -2627,6 +2612,40 @@ Function details:  Figure 51. P-02 Component Information, detail view (screensho
   Abnormal cases       None.
   Output               Component marked as seen locally.
 
+3.9.4 View Component Operation Demo
+Function trigger: The user presses View operation or Operate on P-02 for a component that has an
+operation demo.
+
+Function description: Shows how a component or control works (UC-30). View operation plays the
+animation of its operation - for example raising and lowering the towbar, opening the cab door,
+moving the gear lever or the tow hook latch - with its effect on the vehicle and the dashboard, and
+the trainee can pause, stop and run it at 0.5x to 2x speed. Operate lets the trainee perform the same
+movement - press a switch, move a lever, open a door or raise the towbar - and see the same result.
+The animations are part of the vehicle model delivered with the client release; the portal edits only
+the text of a component (3.4.2).
+
+Screen layout: P-02 with the operation player (Figure 49).
+
+                   74 | Page
+Function details:                                               Detail
+            Item   Selected VehicleComponent with its operation animation key; player inputs
+                   (play, pause, stop, speed) or the movement performed with the mouse.
+  Input data
+  Validation       View operation and Operate are shown only for components that have an
+  Business rules   operation animation in the vehicle model.
+  Normal flow
+                   The demo is learning content: it is not scored and not uploaded. Playback runs at
+  Abnormal cases   0.5x to 2x; the camera keeps the component in view during the animation.
+  Output
+                   1. Open a component on P-02. 2. Press View operation: the animation plays with
+                   its effect on the dashboard. 3. Pause, stop or change the speed. 4. Press Operate
+                   and perform the movement with the mouse. 5. Close returns to free orbit.
+
+                   Animation key not found in the model: the buttons are hidden and only the text
+                   of the component is shown.
+
+                   Component marked as demonstrated locally.
+
 3.10 Guided Scenario Learning
 The function of the simulation client that teaches a procedure before it is practised for a score:
 learning mode, in which a trainee opens one of the nineteen predefined scenarios from the scenario
@@ -2637,53 +2656,46 @@ LEARN enrollment. An instructor or the training manager opens the same scenarios
 approved exercises to show a procedure to trainees (BR-30); such a run is scored and kept like every
 other run.
 
-                   75 | Page
-3.10.1 Follow Step Guidance
+3.10.1 Follow Step Guidance
 Function trigger: The trainee presses Learn Scenarios on S-01, selects a scenario on S-09 and presses
 Learn.
+
 Function description: Runs a predefined scenario in learning mode (UC-32, UC-33) - for example the
 vehicle check, engine start-up, driving and steering, parking and shutdown, coupling a dolly, fitting
-the towbar or pushback - with the default start condition, route, steps and apron traffic of the
-scenario in daylight and clear weather. The step panel shows the instruction of the current step, the
-control to use is highlighted in the cabin and on the dashboard, indicators and warning messages are
-explained when they appear, and the exercise advances only when the step is performed correctly. A
-wrong action is explained, not penalised.
+the towbar or pushback - with the default start condition, route, steps and participating entities of
+the scenario in daylight and clear weather. The step panel shows the instruction of the current step,
+the control to use is highlighted in the cabin and on the dashboard, indicators and warning messages
+are explained when they appear, and the exercise advances only when the step is performed
+correctly. A wrong action is explained, not penalised.
+
 Screen layout:
 
-                                         Figure 52. S-09 Scenario Library (screenshot)
+                   75 | Page
+        Figure 50. S-09 Scenario Library (screenshot)
+Figure 51. S-05 Simulation (Learning banner) (screenshot)
 
-                                                                                                                76 | Page
-                   Figure 53. S-05 Simulation (Learning banner) (screenshot)
+                                                                                  76 | Page
+Function details:         Figure 52. S-06 Session Feedback (screenshot)
+            Item
+                                                                Detail
+  Input data       The predefined scenario with its map, objectives and steps - highlight keys,
+  Validation       instructions and default route; control inputs.
+  Business rules   Each action is compared with the expected step.
+                   BR-29 learning mode highlights the next step and its control, explains wrong
+  Normal flow      actions, never injects a fault and is scored; completing every step marks the
+                   scenario as learned in the practice history. BR-13 the steps follow the configured
+  Abnormal cases   order. Pause and restart are always allowed.
+  Output           1. S-05 loads with the Learning banner. 2. The first step is shown and its control
+                   highlighted. 3. Trainee performs the step; the panel ticks it and shows the next.
+                   4. After the last step S-06 lists the steps completed and MSG-60. 5. A LEARN
+                   session is recorded (3.12.10) and the scenario is marked Learned on S-09 and in
+                   the practice history.
+                   Wrong action: MSG-12 with the expected step. Input device disconnected: MSG-
+                   39. Connection lost: the run continues and the record is uploaded later (BR-32).
+                   LEARN session record (completed steps, duration); scenario marked as learned.
 
-                   Figure 54. S-06 Session Feedback (screenshot)
-
-Function details:
-
-                                                                              77 | Page
-         Item                                                Detail
-Input data
-Validation      The predefined scenario with its map, objectives and steps - highlight keys,
-Business rules  instructions and default route; control inputs.
-
-Normal flow     Each action is compared with the expected step.
-
-Abnormal cases  BR-29 learning mode highlights the next step and its control, explains wrong
-Output          actions, never injects a fault and is scored; completing every step marks the
-                scenario as learned in the practice history. BR-13 the steps follow the configured
-                order. Pause and restart are always allowed.
-
-                1. S-05 loads with the Learning banner. 2. The first step is shown and its control
-                highlighted. 3. Trainee performs the step; the panel ticks it and shows the next.
-                4. After the last step S-06 lists the steps completed and MSG-60. 5. A LEARN
-                session is recorded (3.12.8) and the scenario is marked Learned on S-09 and in
-                the practice history.
-
-                Wrong action: MSG-12 with the expected step. Input device disconnected: MSG-
-                39. Connection lost: the run continues and the record is uploaded later (BR-32).
-
-                LEARN session record (completed steps, duration); scenario marked as learned.
-
-3.11 Vehicle Operation
+                   77 | Page
+3.11 Vehicle Operation
 Functions that operate the vehicle on S-05 and simulate the conditions it is driven in. The same
 controls are used unchanged in learning mode, practice and assigned exercises and instructor runs;
 the scenario or exercise decides which actions are required steps and records them, its time of day
@@ -2701,29 +2713,30 @@ and ticks each one off as it is performed.
 
 Screen layout:
 
-                78 | Page
-                   Figure 55. S-05 Simulation - step panel and dashboard (screenshot)
+                   Figure 53. S-05 Simulation - step panel and dashboard (screenshot)
 
 Function details:
 
          Item                                                   Detail
-Input data         Vehicle start-up and shutdown checklist, control inputs.
-Validation
-Business rules     Each step must be the next expected step.
-
-Normal flow        BR-13 steps are performed in order; an out-of-order step is recorded as a
-Abnormal cases     STEP_ORDER mistake in an exercise (MSG-12) and does not advance the
-Output             checklist; the engine does not start until every pre-start step is done. In learning
+Input data
+Validation         Vehicle start-up and shutdown checklist, control inputs.
+Business rules
+                   Each step must be the next expected step.
+Normal flow
+                   BR-13 steps are performed in order; an out-of-order step is recorded as a
+                   STEP_ORDER mistake in an exercise (MSG-12) and does not advance the
+                   checklist; the engine does not start until every pre-start step is done. In learning
                    mode the next step is highlighted; in practice and assigned exercises it is not (BR-
                    27).
 
                    1. Panel shows the first step. 2. User performs it; the panel ticks it. 3. On ignition
                    the engine and dashboard come alive. 4. STEP_COMPLETED events recorded.
 
-                   Wrong step: MSG-12. Ignition with a step missing: engine does not start and
+                                                                                       78 | Page
+         Item                                                   Detail
+Abnormal cases     Wrong step: MSG-12. Ignition with a step missing: engine does not start and
                    MSG-12 names the step.
-
-                   STEP_COMPLETED and STEP_ORDER events.
+Output             STEP_COMPLETED and STEP_ORDER events.
 
 3.11.2 Operate Driving Control
 Function trigger: The engine is running on S-05 and the user moves the throttle, brake, steering or
@@ -2736,22 +2749,24 @@ of its physics profile and with the friction of the environment.
 
 Screen layout:
 
-                                                                                       79 | Page
-Function details:     Figure 56. S-05 Simulation - driving HUD (wireframe)
+Function details:     Figure 54. S-05 Simulation - driving HUD (wireframe)
             Item
                                                                 Detail
   Input data       Input device signals mapped on S-08; vehicle physics profile; environment
   Validation       friction.
   Business rules   Direction change only below 2 km/h; otherwise ignored with MSG-38.
-                   BR-14 speed limits per zone are enforced through 3.12.5. Driving against the
+                   BR-14 speed limits per zone are enforced through 3.12.7. Driving against the
   Normal flow      parking brake for more than 3 seconds is a procedure mistake. The F16D steering
                    mode can be changed only when stopped.
-  Abnormal cases   1. User selects a gear and releases the parking brake. 2. Inputs move the vehicle
-  Output           at the 50 Hz physics rate. 3. HUD shows speed, gear and steering angle. 4. Inputs
+                   1. User selects a gear and releases the parking brake. 2. Inputs move the vehicle
+                   at the 50 Hz physics rate. 3. HUD shows speed, gear and steering angle. 4. Inputs
                    are sampled into VEHICLE_ACTION events.
-                   Input device disconnected: MSG-39, the vehicle brakes to a stop and the session
+
+                                                                                                     79 | Page
+         Item                                                   Detail
+Abnormal cases     Input device disconnected: MSG-39, the vehicle brakes to a stop and the session
                    pauses until a device is detected.
-                   Vehicle state; VEHICLE_ACTION events.
+Output             Vehicle state; VEHICLE_ACTION events.
 
 3.11.3 Operate Lighting and Warning System
 Function trigger: The user presses a light control on S-05, or a step requires a light.
@@ -2762,8 +2777,7 @@ the dashboard.
 
 Screen layout:
 
-                   80 | Page
-                   Figure 57. S-05 Simulation - dashboard light indicators (wireframe)
+                   Figure 55. S-05 Simulation - dashboard light indicators (wireframe)
 
 Function details:
 
@@ -2779,7 +2793,8 @@ Abnormal cases     LIGHT_CHANGED event.
 Output             None.
                    LIGHT_CHANGED and LIGHTS events.
 
-3.11.4 View Vehicle Control Panel
+                                                                                        80 | Page
+3.11.4 View Vehicle Control Panel
 Function trigger: Continuously while S-05 is open, and when the trainee switches to the cabin or
 dashboard camera or points at a control.
 
@@ -2792,8 +2807,7 @@ mode the meaning of an indicator is explained when it changes.
 
 Screen layout:
 
-                                                                                        81 | Page
-                      Figure 58. S-05 Simulation - cabin dashboard, HUD and tooltips (wireframe)
+                      Figure 56. S-05 Simulation - cabin dashboard, HUD and tooltips (wireframe)
 Function details:
 
          Item                                                Detail
@@ -2803,7 +2817,7 @@ Business rules
                 None.
 Normal flow
                 A warning stays at least 3 seconds and, when critical, until acknowledged.
-Abnormal cases  Warnings from 3.12.5 and 3.12.6 use the same area. Tooltips are available in
+Abnormal cases  Warnings from 3.12.7 and 3.12.8 use the same area. Tooltips are available in
 Output          every mode and do not pause the exercise.
 
                 The dashboard and the HUD refresh ten times per second; the warning area
@@ -2814,7 +2828,8 @@ Output          every mode and do not pause the exercise.
 
                 None.
 
-3.11.5 Switch Camera Perspective
+                                                                                                  81 | Page
+3.11.5 Switch Camera Perspective
 Function trigger: The user presses a camera key (1-5) or the camera button on S-05.
 
 Function description: Changes the viewpoint (UC-37) between first-person cabin, third-person
@@ -2823,8 +2838,7 @@ so that blind spots and the tow point can be observed.
 
 Screen layout:
 
-                                                                                                  82 | Page
-Function details:   Figure 59. S-05 Simulation - camera overlay (wireframe)
+Function details:   Figure 57. S-05 Simulation - camera overlay (wireframe)
 
             Item                                                Detail
   Input data       Camera selection input; vehicle camera points.
@@ -2841,13 +2855,14 @@ Function trigger: An exercise or instructor run whose time of day is NIGHT.
 
 Function description: Simulates operation at night (UC-37): the ambient light drops to the night
 level, the apron floodlights, stand lights, vehicle headlights and beacons become the main light
-sources, and the visibility of markings, obstacles and ground crew depends on the lights the trainee
+
+                   82 | Page
+sources, and the visibility of markings, obstacles and ground crew depends on the lights the trainee
 switches on. The vehicle must not move until the headlights and the beacon are on.
 
 Screen layout:
 
-                   83 | Page
-Function details:    Figure 60. S-05 Simulation - night lighting (wireframe)
+Function details:    Figure 58. S-05 Simulation - night lighting (wireframe)
             Item
                                                                 Detail
   Input data       Time of day NIGHT of the exercise, visibility distance of the weather preset,
@@ -2855,7 +2870,7 @@ Screen layout:
   Business rules   None.
                    BR-21 the time of day is fixed for the session. Moving without headlights and
   Normal flow      beacon for more than 5 seconds records a LIGHTS mistake (MSG-40). Detection,
-                   speed limits and collision rules are unchanged (3.12.5).
+                   speed limits and collision rules are unchanged (3.12.7).
   Abnormal cases   1. S-05 loads with night lighting and apron floodlights. 2. Trainee switches on
   Output           headlights and beacon (3.11.3). 3. Trainee drives with the reduced visibility of
                    the night and of the weather preset. 4. Light changes are recorded with the
@@ -2870,14 +2885,15 @@ or a stage starts in or changes to such a preset.
 
 Function description: Simulates operation in adverse weather (UC-37). Rain applies the surface
 friction factor of the preset, so braking distance grows and wheels can slip, wets the windscreen so
-that the wipers are needed, and reduces visibility; fog limits the visibility distance so that the aircraft,
+
+                                                                                                                83 | Page
+that the wipers are needed, and reduces visibility; fog limits the visibility distance so that the aircraft,
 vehicles and ground crew appear only when close. Speed limits stay the same, so the trainee must
 slow down and brake earlier to stop within the target.
 
 Screen layout:
 
-                                                                                                                84 | Page
-Function details:  Figure 61. S-05 Simulation - rain and fog effects (wireframe)
+Function details:  Figure 59. S-05 Simulation - rain and fog effects (wireframe)
             Item
                                                                  Detail
   Input data        Weather preset (weather RAIN or FOG, intensity, visibility distance, friction
@@ -2900,15 +2916,78 @@ Screen layout:
                     Weather of each stage stored with the session; WEATHER_CHANGED, LIGHTS
                     and STOP_POSITION events.
 
+                   84 | Page
+3.11.8 Simulate Airport Apron
+Function trigger: A session starts on S-05 in any mode and the client loads the map of the scenario or
+stage.
+
+Function description: Simulates the apron area on which every session takes place (UC-34, UC-37):
+the map of the scenario with its stands and the parked A320, the service roads, lane markings, stop
+lines and signs, the speed zones, the loading equipment and the participating entities of the scenario
+- aircraft, ground vehicles and personnel - which the development team sets in the scenario (BR-35).
+The collision volumes of all objects are active, the speed limit of the current zone applies (3.5.4) and
+the HUD shows the zone the vehicle is in.
+
+Screen layout: S-05 driving HUD (Figure 54).
+
+Function details:
+
+         Item                                                Detail
+Input data
+                Map of the scenario (stands, routes, zones, markings), participating entities,
+Validation      speed limits per zone, time of day and weather of the stage, start point of the
+Business rules  stage.
+
+Normal flow     The vehicle starts at the start point of the scenario or of the stage (UC-13).
+
+Abnormal cases  BR-35 the participating entities behave the same way on every attempt. BR-14
+Output          the speed limit of the current zone applies. Leaving the route and contact with
+                any object are detected by 3.12.7.
+
+                1. The session starts and the map of the scenario loads with its participating
+                entities. 2. The vehicle is placed at the start point. 3. The trainee drives on the
+                apron; the HUD shows the current zone and its limit. 4. Zones and collision
+                volumes are evaluated continuously.
+
+                Map or asset missing in the installed client: the session does not start and the
+                launcher update is required (3.8.1).
+
+                Current zone and its limit on the HUD; collisions and route deviations reported
+                by 3.12.7.
+
+3.11.9 View Apron Map
+Function trigger: A session runs on S-05; the user presses M or the map button to open the full map.
+
+Function description: Shows the apron map (UC-37): a mini-map in a corner of the HUD and, on M, a
+full top-down map of the area with the position and heading of the vehicle, the route and the target
+of the current stage, the speed zones and the participating entities near the vehicle, so that the
+trainee finds the way on the apron.
+
+Screen layout: Mini-map on the S-05 driving HUD (Figure 54).
+
+Function details:
+
+         Item                                                Detail
+Input data      Map of the scenario, vehicle position and heading, route and target of the
+                current stage, speed zones.
+Validation      None.
+Business rules  The map shows only the route of the current stage. The session keeps running
+                while the full map is open; each opening is recorded with the session.
+
+                85 | Page
+         Item                                                Detail
+Normal flow     1. The mini-map shows the vehicle and the route. 2. The user presses M: the full
+                map opens. 3. The user presses M or Esc: back to driving.
+Abnormal cases  None.
+Output          MAP_OPENED events with the session.
+
 3.12 Simulation Exercise Practice
 Functions of the simulation client that run a practice or assigned exercise on S-05 and give the
 trainee real-time feedback and results; the operation, detection and recording functions also run in
 learning mode, where mistakes are explained instead of penalised. The airport operation is a
-
-                                                                                                                85 | Page
-property of the scenario of the exercise; the operation-specific procedures of the five exercise
-groups are specified in 3.12.2 to 3.12.4 (basic driving uses 3.11 alone), the detection, emergency and
-recording functions apply to every exercise, and 3.12.9 specifies the ground crew signals that trailer
+property of the scenario of the exercise; the operation-specific procedures of the five exercise
+groups are specified in 3.12.2 to 3.12.6 (basic driving uses 3.11 alone), the detection, emergency and
+recording functions apply to every exercise, and 3.12.11 specifies the ground crew signals that trailer
 transport and pushback exercises wait for.
 
 3.12.1 Start Simulation Exercise
@@ -2936,50 +3015,52 @@ the author's own version.
 
 Screen layout:
 
-Figure 62. S-10 Practice Exercises (wireframe)
+                86 | Page
+Figure 60. S-10 Practice Exercises (wireframe)
 
-                                                86 | Page
-Figure 63. S-04 Assigned Exercises (wireframe)
-
- Figure 64. P-03 Exercise Briefing (wireframe)
+Figure 61. S-04 Assigned Exercises (wireframe)
                                                                             87 | Page
-                   Figure 65. S-05 Simulation (Practice or Assigned banner) (wireframe)
+                   Figure 62. P-03 Exercise Briefing (wireframe)
+
+                   Figure 63. S-05 Simulation (Practice or Assigned banner) (wireframe)
 
 Function details:
 
          Item                                                   Detail
 Input data
-Validation         The predefined exercise with the trainee's exercise enrollment (practice) or the
-Business rules     trainee's ASSIGNED exercise enrollment (assigned) with the exercise version
+                   The predefined exercise with the trainee's exercise enrollment (practice) or the
+                   trainee's ASSIGNED exercise enrollment (assigned) with the exercise version
                    configuration (stages with their scenario, route, steps, fault, rules and
-Normal flow        completion conditions; environment and limits).
-
-Abnormal cases     Class exercise OPEN (assigned exercise) and version available in the local cache;
-Output             vehicle asset installed (MSG-34).
-
-                   BR-27 attempts are unlimited and each is a new session; after the due date an
-                   assigned attempt is marked late (MSG-58); BR-39 a practice session is scored but
-                   counts only in the practice history; no step highlighting; pause is allowed; leaving
-                   ends the session as ABORTED with score 0 after MSG-59. BR-21 the environment
-                   of the exercise and of each stage applies as configured, including a sudden
-                   weather change; the trainee cannot change it. BR-35 the interacting objects
-                   behave the same way on every attempt.
-
-                   1. S-10 lists the predefined and published exercises, or S-04 the assignments
-                   (MSG-57 when there is none). 2. Trainee opens P-03 and presses Start. 3. Client
-                   calls POST /sessions/start and the Training Session is created as IN_PROGRESS; S-
-                   05 loads with the Practice or Assigned banner. 4. Trainee performs the exercise
-                   (3.11, 3.12.2 to 3.12.7). 5. At the end 3.12.8 runs.
-
-                   Time limit exceeded: MSG-41, outcome FAILED. Restricted area entered: MSG-
-                   42. Connection lost or API unreachable at start: the session continues offline, is
-                   not shown as in progress and is uploaded later (BR-32).
-
-                   Training Session IN_PROGRESS; heartbeats with the current stage;
-                   WAYPOINT_REACHED events.
+                   completion conditions; environment and limits).
 
                                                                                          88 | Page
-3.12.2 Perform Vehicle Check
+         Item                                                Detail
+Validation
+Business rules  Class exercise OPEN (assigned exercise) and version available in the local cache;
+                vehicle asset installed (MSG-34).
+Normal flow
+                BR-27 attempts are unlimited and each is a new session; after the due date an
+Abnormal cases  assigned attempt is marked late (MSG-58); BR-39 a practice session is scored but
+Output          counts only in the practice history; no step highlighting; pause is allowed; leaving
+                ends the session as ABORTED with score 0 after MSG-59. BR-21 the environment
+                of the exercise and of each stage applies as configured, including a sudden
+                weather change; the trainee cannot change it. BR-35 the participating entities
+                behave the same way on every attempt.
+
+                1. S-10 lists the predefined and published exercises, or S-04 the assignments
+                (MSG-57 when there is none). 2. Trainee opens P-03 and presses Start. 3. Client
+                calls POST /sessions/start and the Training Session is created as IN_PROGRESS; S-
+                05 loads with the Practice or Assigned banner. 4. Trainee performs the exercise
+                (3.11, 3.12.2 to 3.12.9). 5. At the end 3.12.10 runs.
+
+                Time limit exceeded: MSG-41, outcome FAILED. Restricted area entered: MSG-
+                42. Connection lost or API unreachable at start: the session continues offline, is
+                not shown as in progress and is uploaded later (BR-32).
+
+                Training Session IN_PROGRESS; heartbeats with the current stage;
+                WAYPOINT_REACHED events.
+
+3.12.2 Perform Vehicle Check
 Function trigger: A scenario or exercise stage of the group VEHICLE_CHECK (T-01, G-01), in learning
 mode or scored, reaches its inspection step.
 
@@ -2993,7 +3074,8 @@ reported.
 
 Screen layout:
 
-                   Figure 66. S-05 Simulation - inspection checklist panel (wireframe)
+                89 | Page
+                   Figure 64. S-05 Simulation - inspection checklist panel (wireframe)
 
 Function details:
 
@@ -3004,8 +3086,8 @@ Business rules     marks of the trainee.
 
 Normal flow        An item can be marked once it has been looked at (component in view for at
                    least one second).
-
-                   BR-13 the checklist is performed in order; a skipped item is a STEP_MISSING
+Abnormal cases
+Output             BR-13 the checklist is performed in order; a skipped item is a STEP_MISSING
                    mistake. A seeded defect not reported is a mistake; recording the vehicle as
                    serviceable with the defect present is critical when the exercise rule says so.
 
@@ -3014,162 +3096,219 @@ Normal flow        An item can be marked once it has been looked at (component i
                    Report defect. 4. The trainee records the vehicle state and the exercise
                    continues or ends.
 
-                                                                                        89 | Page
-         Item                                                Detail
-Abnormal cases  Item marked without being viewed: MSG-12. Engine start before the check is
-                complete: the engine does not start and MSG-12 names the item.
-Output          INSPECTION_ITEM, DEFECT_REPORTED and STEP_MISSING events.
+                   Item marked without being viewed: MSG-12. Engine start before the check is
+                   complete: the engine does not start and MSG-12 names the item.
 
-3.12.3 Transport Trailer
+                   INSPECTION_ITEM, DEFECT_REPORTED and STEP_MISSING events.
+
+3.12.3 Connect or Disconnect Dolly
 Function trigger: A scenario or exercise stage of the group TRAILER_TRANSPORT (T-05 to T-10)
-reaches its coupling, towing or approach step.
+reaches its coupling or uncoupling step.
 
-Function description: Guides the F4D tractor (UC-39, UC-40) through reversing to the dolly, cargo
-cart or GPU trailer, coupling the tow hook, towing along the route to the ULD loader or the belt
-loader at the A320, and uncoupling at the destination with the required gap, 10 to 15 cm from the
-belt loader. Chain stability is monitored so that sharp turns at speed are penalised. The coupling is
-simplified and does not reproduce the dynamic accuracy of a dedicated training device.
+Function description: Guides the F4D tractor (UC-39) through reversing to the dolly, cargo cart or
+GPU trailer, stopping with the parking brake on and coupling the tow hook, and through uncoupling
+at the destination and securing the trailer. The coupling is simplified and does not reproduce the
+dynamic accuracy of a dedicated training device.
 
 Screen layout:
 
-                         Figure 67. S-05 Simulation - towing HUD and rear camera (wireframe)
+                                                                                                                90 | Page
+                         Figure 65. S-05 Simulation - towing HUD and rear camera (wireframe)
 Function details:
 
          Item                                                Detail
-Input data      Dolly or cart models with tow points, vehicle tow hook, chain length, towing
-                profile, stop target.
-Validation      Coupling accepted only below 2 km/h, within the towing profile and with the
-                parking brake on (MSG-16 otherwise).
-Business rules  BR-15 coupling. BR-14 20 km/h on the service road and 5 km/h near the aircraft.
-                A chain angle beyond the limit records CHAIN_UNSTABLE (MSG-44). Reversing
-                with a dolly requires the rear camera within the last 5 seconds. Stopping outside
-                the target is a STOP_POSITION mistake (MSG-45).
-
-                                                                                                  90 | Page
-         Item                                                Detail
-Normal flow     1. Reverse to the dolly, stop, parking brake, couple. 2. Tow along the route. 3.
-                Stop at the destination within tolerance, uncouple. 4. Operation complete.
+Input data      Dolly or cart models with tow points, vehicle tow hook, towing profile (connect
+Validation      distance and angle).
+Business rules
+                Coupling accepted only below 2 km/h, within the towing profile and with the
+Normal flow     parking brake on (MSG-16 otherwise).
 Abnormal cases
+Output          BR-15 coupling only when stopped with the parking brake on. Reversing to a
+                dolly requires the rear camera within the last 5 seconds. Uncoupling only when
+                stopped with the parking brake on.
+
+                1. Reverse to the dolly and stop. 2. Parking brake on, Couple: TOW_CONNECTED.
+                3. At the destination stop, parking brake on, Uncouple: TOW_DISCONNECTED.
+
                 Coupling refused: MSG-16. Collision with a dolly or equipment: COLLISION event.
-Output          Chain angle limit: MSG-44.
 
-                TOW_CONNECTED, CHAIN_UNSTABLE, STOP_POSITION and
-                TOW_DISCONNECTED events.
+                TOW_CONNECTED and TOW_DISCONNECTED events.
 
-3.12.4 Connect Towbar and Push Back Aircraft
+3.12.4 Tow or Push Dolly
+Function trigger: The trailer is coupled and the stage reaches its towing, approach or parking step.
+
+Function description: Guides the F4D tractor (UC-40) towing the dolly, cargo cart or GPU trailer
+along the service road within the zone limit, giving way to a taxiing aircraft, approaching the ULD
+loader or the belt loader at the A320 and stopping with the required gap, 10 to 15 cm from the belt
+loader, or reversing a dolly into its parking bay. Chain stability is monitored so that sharp turns at
+speed are penalised.
+
+Screen layout: S-05 with the towing HUD and rear camera (Figure 65).
+
+Function details:
+
+                                                                                              91 | Page
+         Item                                                Detail
+Input data      Coupled trailer, chain length, towing profile (speed and angle limits), route, stop
+Validation      target.
+Business rules
+                Towing starts only when the coupling is confirmed (TOW_CONNECTED).
+Normal flow
+Abnormal cases  BR-14 20 km/h on the service road and 5 km/h near the aircraft. A chain angle
+Output          beyond the limit records CHAIN_UNSTABLE (MSG-44). Stopping outside the
+                target is a STOP_POSITION mistake (MSG-45).
+
+                1. Release the parking brake and tow along the route. 2. Give way at crossings. 3.
+                Approach the loader or the bay and stop within the gap. 4. Operation complete.
+
+                Chain angle limit: MSG-44. Collision: COLLISION event. Stop outside the target:
+                MSG-45.
+
+                CHAIN_UNSTABLE and STOP_POSITION events.
+
+3.12.5 Connect or Disconnect Towbar
 Function trigger: A scenario or exercise stage of the group TOWBAR_CONNECTION or PUSHBACK (G-
-05 to G-09) reaches its operation step.
+05 to G-09) reaches its towbar step.
 
-Function description: Guides the F16D tug (UC-41, UC-42) through fitting the towbar to the tug,
+Function description: Guides the F16D tug (UC-41) through fitting the towbar to the tug,
 approaching the nose gear of the A320 with the towbar at no more than 5 km/h on the signals of the
-headset operator, aligning with the tow eye, connecting the towbar with the parking brake on,
-waiting for "brakes released, OK for pushback", pushing the aircraft back along the guided route - or
-towing it forward to a new position - at no more than 5 km/h within the nose-gear angle limit,
-stopping at the marked position, applying the parking brake and disconnecting. The tug-aircraft
-movement is simplified and does not reproduce the dynamic accuracy of a dedicated training device.
+headset operator, aligning with the tow eye and connecting the towbar with the parking brake on,
+and, after the task, applying the parking brake, disconnecting and removing the towbar.
 
 Screen layout:
 
-                 Figure 68. S-05 Simulation - towing HUD and connection-point camera (wireframe)
+                 Figure 66. S-05 Simulation - towing HUD and connection-point camera (wireframe)
+Function details:
+
+                                                                                                                92 | Page
+         Item                                                Detail
+Input data      A320 model with tow point, vehicle tow point and towing profile (connect
+Validation      distance and angle), headset operator signals.
+Business rules
+Normal flow     Connection accepted only below 2 km/h, within the towing profile and with the
+                parking brake on (MSG-16 otherwise).
+Abnormal cases
+Output          BR-14 5 km/h for the towbar approach. Correct contact while connecting is not a
+                collision. Disconnecting only when stopped with the parking brake on.
+
+                1. Fit the towbar. 2. Approach: the HUD shows distance and angle. 3. Stop,
+                parking brake, Connect: TOW_CONNECTED. 4. After the movement: parking
+                brake, Disconnect: TOW_DISCONNECTED; remove the towbar.
+
+                Connection refused: MSG-16. Aircraft collision: BR-16.
+
+                TOW_CONNECTED and TOW_DISCONNECTED events.
+
+3.12.6 Tow or Push Back Aircraft
+Function trigger: The towbar is connected and the headset operator gives the release signal.
+
+Function description: Guides the F16D tug (UC-42) after "brakes released, OK for pushback": pushing
+the aircraft back along the guided route - or towing it forward to a new position - at no more than 5
+km/h within the nose-gear angle limit, stopping at the marked position and applying the parking
+brake. The tug-aircraft movement is simplified and does not reproduce the dynamic accuracy of a
+dedicated training device.
+
+Screen layout: S-05 with the towing HUD and connection-point camera (Figure 66).
+
 Function details:
 
          Item                                                Detail
-Input data      A320 model with tow point, vehicle tow point and towing profile (connect
-                distance and angle, speed limit, angle limit), headset operator signals, stop
-                target.
+Input data      Connected aircraft, towing profile (speed limit, nose-gear angle limit), route,
+Validation      headset operator signals, stop target.
+Business rules
+                Movement starts only after the connection is confirmed and the release signal is
+Normal flow     given.
+Abnormal cases
+Output          BR-15 no pushing before the connection is confirmed and the signal is given. BR-
+                14 5 km/h for pushback. Exceeding the nose-gear angle records TOW_ANGLE
+                (MSG-43) and, above a second threshold, ends the session as FAILED. Stopping
+                outside the marked position is a STOP_POSITION mistake (MSG-45).
 
-                                                                                                  91 | Page
-         Item                                                Detail
-Validation
-Business rules  Connection accepted only below 2 km/h, within the towing profile and with the
-                parking brake on (MSG-16 otherwise).
-Normal flow
-                BR-15 no pushing before the connection is confirmed and the signal is given. BR-
-Abnormal cases  14 5 km/h for the towbar approach and pushback. Exceeding the nose-gear
-Output          angle records TOW_ANGLE (MSG-43) and, above a second threshold, ends the
-                session as FAILED. Correct contact while connecting is not a collision.
+                1. Wait for the signal and release the brake. 2. Push or tow along the route. 3.
+                Stop at the marked position. 4. Parking brake on.
 
-                1. Approach: HUD shows distance and angle. 2. Stop, parking brake, Connect:
-                TOW_CONNECTED. 3. Wait for the signal; release the brake and push along the
-                route. 4. Stop at the marked position. 5. Parking brake, Disconnect:
-                TOW_DISCONNECTED.
+                Pushing before the signal: STEP_ORDER mistake (MSG-12). Aircraft collision: BR-
+                16. Angle limit: MSG-43.
 
-                Connection refused: MSG-16. Pushing before the signal: STEP_ORDER mistake
-                (MSG-12). Aircraft collision: BR-16. Angle limit: MSG-43.
+                TOW_ANGLE and STOP_POSITION events.
 
-                TOW_CONNECTED, TOW_ANGLE, STOP_POSITION and TOW_DISCONNECTED
-                events.
-
-3.12.5 Detect Collision and Operational Mistake
+3.12.7 Detect Collision and Operational Mistake
 Function trigger: Continuously while a scenario or exercise runs on S-05; in learning mode a mistake
 is explained instead of penalised.
 
 Function description: Applies the evaluation rule table of the exercise to the vehicle state (UC-44)
 and raises, as real-time feedback, the warning and the event of each mistake: collision with the
 aircraft, vehicles, personnel, equipment or boundaries; speed above the limit of the zone; leaving the
-assigned route; skipped or out-of-order mandatory step; wrong stop position; missing lights or
+
+                                                                                                                93 | Page
+assigned route; skipped or out-of-order mandatory step; wrong stop position; missing lights or
 beacon.
 
 Screen layout:
 
-                Figure 69. S-05 Simulation - warning area (wireframe)
+                   Figure 67. S-05 Simulation - warning area (wireframe)
 
-                                                                       92 | Page
-Function details:   Figure 70. P-04 Warning / Emergency Event (wireframe)
-            Item
-                                                                Detail
-  Input data       Physics collision events, vehicle state, zone speed limits, route corridor, step
-  Validation       state, camera usage, the rules of the exercise version.
-  Business rules   None.
-                   BR-16 a collision with the aircraft or a person ends the session at once with
-  Normal flow      outcome FAILED (MSG-14). Overspeed is recorded once per continuous excess of
-                   more than 2 seconds (MSG-13). Leaving the route corridor for more than 10
-  Abnormal cases   seconds records OFF_ROUTE (MSG-36). A continuous violation is recorded once
-  Output           and re-armed when the state is valid again. The penalty and feedback come from
-                   the rule (BR-17, BR-24).
-                   1. The detector evaluates every physics step. 2. On a mistake: warning in the
-                   warning area, or P-04 for critical ones, and an event with time, position, speed,
-                   rule code and penalty.
-                   None.
-                   COLLISION, OVERSPEED, OFF_ROUTE, STEP_MISSING, STEP_ORDER,
-                   STOP_POSITION, LIGHTS events.
+                   Figure 68. P-04 Warning / Emergency Event (wireframe)
 
-3.12.6 Handle Emergency Situation
+Function details:
+
+                                                                          94 | Page
+         Item                                                Detail
+Input data
+Validation      Physics collision events, vehicle state, zone speed limits, route corridor, step
+Business rules  state, camera usage, the rules of the exercise version.
+
+Normal flow     None.
+
+Abnormal cases  BR-16 a collision with the aircraft or a person ends the session at once with
+Output          outcome FAILED (MSG-14). Overspeed is recorded once per continuous excess of
+                more than 2 seconds (MSG-13). Leaving the route corridor for more than 10
+                seconds records OFF_ROUTE (MSG-36). A continuous violation is recorded once
+                and re-armed when the state is valid again. The penalty and feedback come from
+                the rule (BR-17, BR-24).
+
+                1. The detector evaluates every physics step. 2. On a mistake: warning in the
+                warning area, or P-04 for critical ones, and an event with time, position, speed,
+                rule code and penalty.
+
+                None.
+
+                COLLISION, OVERSPEED, OFF_ROUTE, STEP_MISSING, STEP_ORDER,
+                STOP_POSITION, LIGHTS events.
+
+3.12.8 Handle Emergency Situation
 Function trigger: The exercise contains an emergency fault and its trigger (time, waypoint or step) is
 reached.
 
 Function description: Trains the reaction to an abnormal situation (UC-43): brake failure, towbar
 shear pin sheared, towbar disconnection, an obstacle or a person appearing on the route, or a
 technical warning light such as low oil pressure. P-04 announces the event; the trainee must bring
-
-                   93 | Page
-the vehicle to a safe stop, execute the required corrective actions in order and report the incident.
+the vehicle to a safe stop, execute the required corrective actions in order and report the incident.
 The system measures the reaction time and whether the steps were done in order.
 
 Screen layout:
 
-                   Figure 71. S-05 Simulation (wireframe)
+                95 | Page
+                   Figure 69. S-05 Simulation (wireframe)
 
-                   Figure 72. P-04 Warning / Emergency Event (wireframe)
+Function details:   Figure 70. P-04 Warning / Emergency Event (wireframe)
+            Item
+                                                                Detail
+  Input data       The fault of the exercise version (its type from the fault catalogue with the
+                   expected reaction steps and maximum reaction time, and its trigger), vehicle
+  Validation       state.
+                   None.
 
-Function details:
-
-                                                                          94 | Page
+                                                                                                     96 | Page
          Item                                                   Detail
-Input data
-                   The fault of the exercise version (its type from the fault catalogue with the
-Validation         expected reaction steps and maximum reaction time, and its trigger), vehicle
-Business rules     state.
-
-Normal flow        None.
-
-Abnormal cases     BR-10 only the fault of the exercise is injected. Reaction time is measured from
-Output             the event to the first correct step; reaction steps follow BR-13. Brake failure
+Business rules
+                   BR-10 only the fault of the exercise is injected. Reaction time is measured from
+Normal flow        the event to the first correct step; reaction steps follow BR-13. Brake failure
                    disables the service brake, so engine braking and the parking brake must be
-                   used. An obstacle or person must be stopped before; contact is critical (BR-16).
-
+Abnormal cases     used. An obstacle or person must be stopped before; contact is critical (BR-16).
+Output
                    1. Event injected: P-04 with alarm (MSG-15). 2. Trainee performs the reaction
-                   steps, including the emergency stop (3.12.7). 3. Trainee presses Report incident.
+                   steps, including the emergency stop (3.12.9). 3. Trainee presses Report incident.
                    4. EMERGENCY_HANDLED with reaction time; the exercise resumes or ends as
                    defined.
 
@@ -3179,7 +3318,7 @@ Output             the event to the first correct step; reaction steps follow BR
                    EMERGENCY_TRIGGERED, EMERGENCY_HANDLED or EMERGENCY_TIMEOUT
                    events.
 
-3.12.7 Perform Emergency Stop
+3.12.9 Perform Emergency Stop
 Function trigger: The user presses the emergency stop control at any time on S-05.
 
 Function description: Brings the vehicle to an immediate controlled stop and a safe state (UC-43):
@@ -3188,24 +3327,29 @@ first reaction to most emergency events and is available in every mode.
 
 Screen layout:
 
-                   Figure 73. S-05 Simulation (wireframe)
+                   Figure 71. S-05 Simulation (wireframe)
 
-Function details:
+Function details:                         Detail
 
-                                                           95 | Page
+            Item   Emergency stop input.
+  Input data       None.
+  Validation
+
+                                                           97 | Page
          Item                                                Detail
-Input data      Emergency stop input.
-Validation      None.
 Business rules  BR-22 using the emergency stop outside an emergency records an
                 EMERGENCY_STOP note, not a mistake. While coupled, the dolly chain or the
 Normal flow     aircraft is braked too.
-                1. User presses the control. 2. Vehicle brakes to a stop with hazard lights. 3. User
-Abnormal cases  selects neutral and parking brake. 4. EMERGENCY_STOP event.
+Abnormal cases
+Output          1. User presses the control. 2. Vehicle brakes to a stop with hazard lights. 3. User
+                selects neutral and parking brake. 4. EMERGENCY_STOP event.
+
                 Brake failure active: the stop uses the parking brake and engine braking; the
-Output          distance is longer.
+                distance is longer.
+
                 EMERGENCY_STOP event.
 
-3.12.8 Record Session and Show Feedback
+3.12.10 Record Session and Show Feedback
 Function trigger: A learning run or an exercise ends on S-05 (completed, failed or left).
 
 Function description: Builds the session record, shows the results and uploads the record (UC-34).
@@ -3219,8 +3363,8 @@ steps completed, the mistakes explained and the score.
 
 Screen layout:
 
-                96 | Page
-Function details:         Figure 74. S-06 Session Feedback (screenshot)
+                98 | Page
+Function details:         Figure 72. S-06 Session Feedback (screenshot)
             Item
                                                                 Detail
   Input data       Session header (user, mode, exercise enrollment - for a learning run the LEARN
@@ -3237,7 +3381,7 @@ Screen layout:
                    when the connection returns. BR-41 an in-progress session without a heartbeat
                    is closed as ABORTED unless its record arrives later.
 
-                   97 | Page
+                   99 | Page
          Item                                                   Detail
 Normal flow
                    1. Session ends; client builds the record and S-06 shows the feedback. 2. POST
@@ -3253,7 +3397,7 @@ Output             started offline. 3. API validates, evaluates and stores it an
                    Training Session with its session stages, step progress and violation events;
                    telemetry batches in jsonb; updated exercise enrollment.
 
-3.12.9 Follow Ground Crew Signals
+3.12.11 Follow Ground Crew Signals
 Function trigger: A trailer transport, towbar connection or pushback scenario or exercise reaches a
 step that waits for the marshaller or the headset operator.
 
@@ -3265,14 +3409,14 @@ the trainee must act only after the signal and stop at once on a stop signal.
 
 Screen layout:
 
-                   Figure 75. S-05 Simulation - ground crew and signal cue (wireframe)
+                   Figure 73. S-05 Simulation - ground crew and signal cue (wireframe)
 
 Function details:
 
          Item                                                   Detail
 Input data         Signal script of the scenario step (signal, crew position, trigger), vehicle state.
 
-                                                                                        98 | Page
+                                                                                        100 | Page
          Item                                                Detail
 Validation
 Business rules  None.
@@ -3304,10 +3448,10 @@ attempts and best score, and every session with its results and instructor comme
 
 Screen layout:
 
-                Figure 76. S-07 Practice History (wireframe)
+                Figure 74. S-07 Practice History (wireframe)
 
-                                                              99 | Page
-Function details:         Figure 77. S-06 Session Feedback (screenshot)
+                                                              101 | Page
+Function details:         Figure 75. S-06 Session Feedback (screenshot)
 
             Item                                                Detail
   Input data       Exercise enrollments and sessions of the trainee, merged with records saved
@@ -3327,13 +3471,13 @@ results of an assignment on W-11.
 Function description: Shows the results of trainees with filters by class, trainee, exercise, outcome
 and period (UC-20): for each trainee and exercise the attempts, best score, outcome, late flag and
 
-                                                                                                               100 | Page
+                                                                                                               102 | Page
 the most frequent mistakes, with summary tiles (trainees, pass rate per exercise, average score,
 most frequent mistake types) and export to PDF or CSV. Rows open W-13.
 
 Screen layout:
 
-Function details:          Figure 78. W-12 Trainee Results (wireframe)
+Function details:          Figure 76. W-12 Trainee Results (wireframe)
             Item
                                                                 Detail
   Input data       Filter values; ASSIGNED exercise enrollments and their sessions from the API.
@@ -3356,10 +3500,10 @@ timeline, the driven track and the mistakes on a top-down map of the route, each
 rule and feedback message, reaction times and the score breakdown, so that the instructor can
 explain the result; the instructor may add a comment, which the trainee sees in S-07.
 
-                   101 | Page
+                   103 | Page
 Screen layout:
 
-Function details:           Figure 79. W-13 Session Detail (wireframe)
+Function details:           Figure 77. W-13 Session Detail (wireframe)
 
             Item                                                Detail
   Input data       Training Session with its session stages, violation events and telemetry; exercise
@@ -3385,7 +3529,7 @@ verified as stated.
 AGVS has four kinds of external interface: the user interfaces of its three client products, the
 hardware interfaces of the workstation that runs the simulation, the software interfaces between
 
-                   102 | Page
+                   104 | Page
 the components, and the communication interface that carries every exchange between a client and
 the backend.
 
@@ -3435,7 +3579,7 @@ Table 12. Software interface requirements
 
 ID      Interface                          Requirement
 
-                                                        103 | Page
+                                                        105 | Page
    ID        Interface                                      Requirement
 NFR-06
         Launcher, backend  The launcher calls the backend REST API over HTTPS, downloads the
@@ -3490,7 +3634,7 @@ NFR-10  and detected mistake, so that the trainee never has to ask what is expec
         colour perception. Verification: the contrast of all screens is checked with a contrast-checking
         tool (at least 4.5:1).
 
-                                                104 | Page
+                                                106 | Page
 4.2.2 Reliability
 Table 15. Reliability requirements
 
@@ -3526,8 +3670,8 @@ Table 16. Performance requirements
 NFR-14  Frame rate
                          The simulation client sustains at least 60 frames per second on the
 NFR-15 Input latency     recommended workstation and 30 on the minimum workstation, with the
-NFR-16 Loading time      heaviest exercise (pushback at night in heavy rain with apron traffic)
-                         loaded. Verification: the Unity Profiler on the minimum and the
+NFR-16 Loading time      heaviest exercise (pushback at night in heavy rain with its participating
+                         entities) loaded. Verification: the Unity Profiler on the minimum and the
 NFR-17  API response     recommended workstation. Committed for Review 2.
         time
                          The delay between a control input and the corresponding vehicle response
@@ -3547,7 +3691,7 @@ NFR-17  API response     recommended workstation. Committed for Review 2.
                          Verification: a load test (for example with k6) against the staging
                          environment. Committed for Review 2.
 
-                                    105 | Page
+                                    107 | Page
    ID      Attribute                                          Requirement
 NFR-18  Portal page load
                           Every portal screen becomes interactive within 3 seconds on a 10 Mbit/s
@@ -3597,7 +3741,7 @@ NFR-24
         cross-site scripting, and this is verified by a security test before release. Verification: an
         OWASP ZAP baseline scan of the staging environment reports no High finding.
 
-                                 106 | Page
+                                 108 | Page
    ID                                                   Requirement
 NFR-25
         The launcher and the simulation client do not store the password and do not write the access
@@ -3648,7 +3792,7 @@ NFR-29
         inspected for the indexes and two backend instances behind a load balancer pass the API
         tests.
 
-                                                      107 | Page
+                                                      109 | Page
 4.2.7 Portability and Compatibility
 Table 20. Portability and compatibility requirements
 
@@ -3707,7 +3851,7 @@ BR-06
         An account is never deleted. It is deactivated, all its tokens are revoked, and its classes,
         exercises, assignments and sessions remain in history.
 
-                                                      108 | Page
+                                                      110 | Page
    ID                                                Rule Definition
 BR-07
 BR-08  The last ACTIVE administrator cannot be deactivated or have its role changed, so that
@@ -3751,7 +3895,7 @@ BR-16
        step is done.
 
        Vehicle speed is limited per zone and vehicle state. Default limits, taken from the manuals and
-       configured by the training manager in 3.5.5: for the F4D tractor 20 km/h on the service road
+       configured by the training manager in 3.5.4: for the F4D tractor 20 km/h on the service road
        and 5 km/h near the aircraft; for the F16D tug 25 km/h unladen and 5 km/h for the towbar
        approach and pushback. Where a manual gives a range, the lower value is used. A scenario
        zone and an exercise may lower a limit but never raise it. Exceeding a limit for more than 2
@@ -3766,7 +3910,7 @@ BR-16
        immediately with outcome FAILED, regardless of score. This rule is CRITICAL in every exercise
        and cannot be disabled.
 
-       109 | Page
+       111 | Page
    ID                                                 Rule Definition
 BR-17
         An exercise session is evaluated automatically on the server: each stage scores 100 minus the
@@ -3827,7 +3971,7 @@ BR-25
         receives its open assignments; a trainee removed from a class keeps the results already
         recorded. A class is archived, never deleted.
 
-        110 | Page
+        112 | Page
    ID                                                Rule Definition
 BR-26
 BR-27  Only a READY or PUBLISHED exercise version can be assigned, to a class, with an optional due
@@ -3881,16 +4025,16 @@ BR-36  Results are learning feedback in the simulation only. They do not replace
        decision is recorded on the version with reviewer, time and reason, and the author sees it on
        W-02 and W-07.
 
-       The interacting objects of a scenario - the A320, other vehicles and personnel - are pre-
-       programmed and behave the same way on every attempt, so that results of different trainees
-       and attempts are comparable.
+       The participating entities of a scenario - the A320, other vehicles and personnel - are set by
+       the development team in the scenario, cannot be configured, and behave the same way on
+       every attempt, so that results of different trainees and attempts are comparable.
 
        Permissions belong to the role, not to the individual account, and every account holds exactly
        one of the four roles. Assigning a role is recorded with the old and new role, revokes every
        token of the account and takes effect at its next login. The role of the last active administrator
        cannot be changed (BR-07).
 
-                                                                                                       111 | Page
+                                                                                                       113 | Page
    ID                                                Rule Definition
 BR-37
 BR-38  An exercise has one or more stages, with no upper limit, each built on one predefined
@@ -3951,7 +4095,7 @@ BR-45  training manager publishes from READY (UC-49), which a trainee practises 
        update while the simulation client is running. A rollback stops the release being offered but
        does not downgrade installed launchers, so a faulty launcher is corrected by a newer release.
 
-       112 | Page
+       114 | Page
 5.2 Common Requirements
 The following requirements apply to every screen and function unless a function states otherwise.
 
@@ -4011,7 +4155,7 @@ question before an action that cannot be undone), Error (modal error that stops 
 warning with the P-04 pop-up and alarm sound) and Status (status line of the launcher or result
 screen). Placeholders in braces are filled at run time.
 
-       113 | Page
+       115 | Page
 Table 23. Application messages
 
 # Message Messag                Context                 Content
@@ -4081,7 +4225,7 @@ screen). Placeholders in braces are filled at run time.
 21 MSG-21 Dialog      Access token expired or           Your session has expired. Please log in
                       rejected                          again.
 
-                                                                                         114 | Page
+                                                                                         116 | Page
 # Message Messag      Context                          Content
          code e Type
 
@@ -4153,7 +4297,7 @@ screen). Placeholders in braces are filled at run time.
 42 MSG-42  Warning    Vehicle entered a restricted     Restricted area. Leave the area
                       area                             immediately.
 
-                                                                                        115 | Page
+                                                                                        117 | Page
 # Message Messag              Context                 Content
          code e Type
 
@@ -4225,7 +4369,7 @@ screen). Placeholders in braces are filled at run time.
 62 MSG-62 Toast       Instructor comment added to a   Your instructor commented on
                       session                         {exercise}.
 
-                                                                                      116 | Page
+                                                                                      118 | Page
 # Message Messag      Context                           Content
          code e Type
 
@@ -4291,7 +4435,7 @@ screen). Placeholders in braces are filled at run time.
 This section records the assumptions the requirements depend on, the constraints imposed by the
 project and the reference training content of Release 1.0 - the nineteen predefined scenarios (Table
 
-                                                                                                               117 | Page
+                                                                                                               119 | Page
 26) and the ten predefined exercises built from them (Table 27), referenced from the initial training
 manuals of Vietjet Aviation Academy - followed by the terms used throughout the specification.
 
@@ -4353,7 +4497,7 @@ CO-02  ReactJS with TypeScript for the portal, ASP.NET Core Web API for the back
        The project is delivered by a team of four student developers within the capstone schedule;
        scope changes are recorded in the Record of Changes and approved by the supervisor.
 
-                       118 | Page
+                       120 | Page
    ID                                                    Constraint
 CO-03
        The documentation set follows the SDLC deliverables listed in the project register and uses
@@ -4413,7 +4557,7 @@ T-07 GPU trailer to the     F4D; trailer transport;    Approach from behind the 
                                                        trailer in the target bay beside the nose
                                                        (section 5.2.4).
 
-                                                       119 | Page
+                                                       121 | Page
 ID  Scenario                  Vehicle, group and       Procedure and main checks
 
                                 use
@@ -4480,7 +4624,7 @@ G-08 Towing the A320          F16D; pushback and       Tow the aircraft forward 
           position                                     limited speed, stop on the mark and apply the
                                                        parking brake (section 8.6).
 
-                                                                                          120 | Page
+                                                                                          122 | Page
 ID    Scenario    Vehicle, group and               Procedure and main checks
 
                                      use
@@ -4537,7 +4681,7 @@ D04   01, T-                                                        loader withi
       to fog:
       T-07
 
-                                                                    121 | Page
+                                                                    123 | Page
   ID  Exerci     Environment          Emergency fault     Key completion condition
 EX-   se and     Night, clear    Stage 4: WARNING_LIGHT
 D05   stages                     (low oil pressure)      Stop, hazard lights, engine off
@@ -4589,7 +4733,7 @@ D07   from                                               warmed up; steering mod
       (forwar
       d)
 
-                                                         122 | Page
+                                                         124 | Page
   ID    Exerci      Environment        Emergency fault       Key completion condition
         se and      Day, clear    Stage 2:
 EX-     stages                    SHEAR_PIN_SHEARED         No push before the signal; on
@@ -4643,7 +4787,7 @@ Dolly                 The rotating or flashing warning light on the roof of a gr
                       must be on while it moves on the apron.
 Beacon
 
-                                                            123 | Page
+                                                            125 | Page
            Term                                               Definition
 Ground crew signal
 HUD                   A hand signal of the marshaller or a spoken command of the headset operator
@@ -4654,18 +4798,17 @@ Exercise
 Exercise stage        warnings and the current step.
 Exercise version
 Evaluation rule       A predefined simulation situation maintained by the training manager:
-Completion condition  vehicle, exercise group, routes, steps, completion targets, interacting objects
-Approval              and fault options.
+Completion condition  vehicle, exercise group, routes, steps, completion targets, participating
+Approval              entities (set by the development team) and fault options.
 Class
 Assignment            One of the five prioritised kinds of exercise: vehicle check and familiarisation,
 Learning mode         basic driving control, trailer transport, towbar approach and connection,
 Instructor run        pushback along a route.
 Audit log
 Weather preset        A training task built from one or more scenarios by an instructor, or
-                      predefined by the development team for practice mode, with its learning
-                      objective, reference procedure, start condition, steps, interacting objects,
-                      environment, optional fault, evaluation rules, completion conditions and
-                      feedback.
+Fault catalogue       predefined by the development team for practice mode, with its learning
+                      objective, reference procedure, start condition, steps, environment, optional
+                      fault, evaluation rules, completion conditions and feedback.
 
                       One step of an exercise built on one predefined scenario; an exercise has one
                       or more stages performed in order in one session (BR-37).
@@ -4700,64 +4843,64 @@ Weather preset        A training task built from one or more scenarios by an ins
 
                       The read-only record of who did what in the system - logins, account and role
                       changes, configuration changes, releases, exercise decisions and exports
-                      (3.5.6, W-14).
+                      (3.5.5, W-14).
 
                       A named weather condition set by the training manager: weather (clear, rain
                       or fog), intensity, visibility distance and surface friction. Day or night is the
                       time of day of the exercise, not part of the preset.
 
-                      124 | Page
-           Term                                                Definition
-Fault catalogue
-                       The fixed set of emergency faults built into the simulation client - brake
-Apron traffic profile  failure, shear pin sheared, towbar disconnection, obstacle or person, warning
-Scoring rule           light - each with its expected reaction steps and maximum reaction time; a
-Critical mistake       scenario offers some of them as fault options and an exercise stage may inject
-Session                one (BR-10).
+                      The fixed set of emergency faults built into the simulation client - brake
+                      failure, shear pin sheared, towbar disconnection, obstacle or person, warning
+                      light - each with its expected reaction steps and maximum reaction time; a
+                      scenario offers some of them as fault options and an exercise stage may inject
+                      one (BR-10).
 
-Prototype value        The pre-programmed aircraft, vehicles and personnel that move around the
-JWT                    trainee in a scenario.
-Launch ticket
-                       A system-wide default for exercise evaluation: penalty and allowed range per
-ScriptableObject       mistake type, critical flag, and the ranges of the pass threshold and time limit.
-Content package
-PostgreSQL             A mistake that ends the session with outcome FAILED whatever the score,
-UUID                   such as a collision with the aircraft or a person.
-Telemetry
-Practice mode          One run of a scenario in learning mode or of an exercise version (practice,
-                       assigned, test run or demonstration), with its recorded events, telemetry,
-Class code             score and outcome.
+                                                                                                    126 | Page
+           Term                                                 Definition
+Participating entities  The aircraft, ground vehicles and personnel that take part in a scenario, with
+                        their positions, movements and signals; set by the development team in the
+Scoring rule            scenario and not configurable in the portal (BR-35).
+Critical mistake
+Session                 A system-wide default for exercise evaluation: penalty and allowed range per
+                        mistake type, critical flag, and the ranges of the pass threshold and time limit.
+Prototype value
+JWT                     A mistake that ends the session with outcome FAILED whatever the score,
+Launch ticket           such as a collision with the aircraft or a person.
 
-                       A limit or penalty proposed by the team for the simulation, as opposed to a
-                       value taken from the training manual; it is labelled as such wherever it is used.
+ScriptableObject        One run of a scenario in learning mode or of an exercise version (practice,
+Content package         assigned, test run or demonstration), with its recorded events, telemetry,
+PostgreSQL              score and outcome.
+UUID
+Telemetry               A limit or penalty proposed by the team for the simulation, as opposed to a
+Practice mode           value taken from the training manual; it is labelled as such wherever it is used.
 
-                       JSON Web Token: the signed token that carries the user's identity and role
-                       between the clients and the backend.
+Class code              JSON Web Token: the signed token that carries the user's identity and role
+                        between the clients and the backend.
 
-                       A single-use value, valid for 60 seconds, that the launcher passes to the
-                       simulation client at start-up; the client exchanges it for its own tokens, so no
-                       token appears on the command line.
+                        A single-use value, valid for 60 seconds, that the launcher passes to the
+                        simulation client at start-up; the client exchanges it for its own tokens, so no
+                        token appears on the command line.
 
-                       A Unity data asset used to configure vehicles, scenarios and warnings without
-                       code.
+                        A Unity data asset used to configure vehicles, scenarios and warnings without
+                        code.
 
-                       The vehicle, component, scenario and simulation parameter data
-                       synchronised to the simulation client.
+                        The vehicle, component, scenario and simulation parameter data
+                        synchronised to the simulation client.
 
-                       The relational database of AGVS, holding the data whose integrity is enforced
-                       by foreign keys and constraints.
+                        The relational database of AGVS, holding the data whose integrity is enforced
+                        by foreign keys and constraints.
 
-                       Universally unique identifier: the 128-bit value used as every primary key and
-                       as the session id generated by the client.
+                        Universally unique identifier: the 128-bit value used as every primary key and
+                        as the session id generated by the client.
 
-                       The driven track of a session: position, heading and speed sampled five times
-                       per second.
+                        The driven track of a session: position, heading and speed sampled five times
+                        per second.
 
-                       The mode of the simulation client in which a trainee performs a predefined
-                       exercise without step guidance; it is scored and kept in the practice history
-                       but does not count for an assignment (BR-39).
+                        The mode of the simulation client in which a trainee performs a predefined
+                        exercise without step guidance; it is scored and kept in the practice history
+                        but does not count for an assignment (BR-39).
 
-                       The six-character code of a class with which a trainee joins it (BR-40).
+                        The six-character code of a class with which a trainee joins it (BR-40).
 
-                       125 | Page
+                        127 | Page
 
