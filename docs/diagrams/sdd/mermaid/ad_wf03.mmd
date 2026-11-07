@@ -1,0 +1,27 @@
+---
+title: WF-03 Learn a Vehicle and Follow a Scenario
+---
+flowchart LR
+  subgraph Trainee
+    s((start))
+    A["Sign in on the Launcher"]
+    D1{"Explore the vehicle?"}
+    X["Explore the vehicle: part info and demos"]
+    L["Learn the operation: open a scenario"]
+    F["Follow the guided step"]
+    R["Read the feedback"]
+    e(((end)))
+  end
+  subgraph System
+    U["Open Unity with a single-use ticket"]
+    M["Show the main menu"]
+    S["Start a LEARN session"]
+    D2{"Last step done?"}
+    K["Score and keep the run"]
+  end
+  s --> A --> U --> M --> D1
+  D1 -->|Yes| X --> L
+  D1 -->|No| L
+  L --> S --> F --> D2
+  D2 -->|No: next step| F
+  D2 -->|Yes| K --> R --> e

@@ -1,0 +1,524 @@
+CAPSTONE PROJECT REPORT
+
+   Report 1 – Project Introduction
+
+            – Ho Chi Minh City, November 2026 –
+Table of Contents
+
+I. Record of Changes ....................................................................................................................... 3
+II. Project Introduction....................................................................................................................5
+
+    1. Overview......................................................................................................................................5
+         1.1 Project Information ............................................................................................................. 5
+         1.2 Project Team........................................................................................................................5
+
+    2. Product Background.....................................................................................................................5
+    3. Existing Systems...........................................................................................................................6
+
+         3.1 Blue Quadrant Airside Driving Simulator.............................................................................6
+              3.1.1 Strengths....................................................................................................................6
+              3.1.2 Gap.............................................................................................................................6
+              3.1.3 What AGVS Adopts and Fixes.....................................................................................6
+
+         3.2 AirportSim ........................................................................................................................... 7
+              3.2.1 Strengths....................................................................................................................7
+              3.2.2 Gap.............................................................................................................................7
+              3.2.3 What AGVS Adopts and Fixes.....................................................................................7
+
+         3.3 Comparison and Reference Table........................................................................................7
+    4. Business Opportunity...................................................................................................................8
+    5. Software Product Vision...............................................................................................................9
+    6. Project Scope & Limitations.........................................................................................................9
+
+         6.1 Major Features....................................................................................................................9
+         6.2 Limitations & Exclusions....................................................................................................12
+I. Record of Changes
+
+Date  A* In charge    Change Description
+
+      M, D
+
+21/09/2026 M Duy      Database layer changed from MongoDB storage to PostgreSQL
+                      plus MongoDB in the release summary.
+
+25/9/2026 M Hoang Modify 3. Existing Systems, add a system called Blue Quadrant
+
+26/09/2026 M Duy      Aligned with SRS v2.0: training model changed to classes
+                      joined with a join code, learning paths of milestones and
+                      lessons, milestone assessments and an instructor-set final
+                      exam (exam codes and scenario assignment removed); normal
+                      and fault scenario modes; major features rewritten as FE-01 to
+                      FE-13 mapped to SRS 3.2 to 3.14; major features redrawn as a
+                      mind map (Figure 1) on a landscape page; LI-2, LI-4 and LI-5
+                      updated; scenario practice without a class added to FE-09 and
+                      Figure 1.
+
+02/10/2026 M Duy      Version 1.3, aligned with the Review 1 presentation and SRS
+                      v2.1: 2. Product Background adds the context (passenger
+                      growth) and the five problems of real-vehicle training with
+                      their sources; 3. Existing Systems rewritten around Blue
+                      Quadrant and AirportSim (strengths, gap, what AGVS adopts
+                      and what it fixes) with a new comparison table, Aveo Orion
+                      removed; section 6 lists three applications and the backend;
+                      FE-03, FE-04 (Simulation and system configuration:
+                      environment presets, fault library, apron traffic, scoring rules),
+                      FE-09 (Free Practice with a chosen fault, basic record), FE-10
+                      (Airside Academy), FE-11, LI-1 and LI-5 (connection loss)
+                      updated; LI-8 added; Figure 1 redrawn (55 functions).
+
+09/10/2026 M Duy      Version 5.0, aligned with the Review 1 minutes and the
+                      supervisor's decisions of 07/10/2026 (direction 1): Training
+                      Manager role added for learning-path design; classes, join
+                      codes and the class final exam replaced by Coursera-style
+                      courses that trainees browse and enrol in with the enrolment
+                      code of each course, with a course team (lead instructor and
+                      co-instructors) and a final milestone; customer stated as
+                      aviation training organisations and curriculum referenced
+                      from the Vietjet Aviation Academy manuals M-095 and M-
+                      096; vehicle scope fixed to the BLISS-FOX F4D tractor and
+                      BLISS-FOX F16D towbar aircraft tug with A320/A321 and
+                      twelve scenarios; sections 2 to 5, FE-02 to FE-13, LI-1, LI-2, LI-4
+                      and LI-5 updated; Figure 1 redrawn (58 functions).
+
+10/10/2026 M Duy      Version 5.0: simulation mode Free Practice renamed Free
+                      Airside; vehicle introduction available in both simulation
+                      modes (Free Airside and Airside Academy): 2. Product
+                      Background, 3.3, 5. Software Product Vision, FE-09, FE-10, FE-
+                      12 and Figure 1.
+
+16/10/2026 M Duy      Version 6.0, aligned with the project register (16/10/2026)
+                      and the revised Review 1 minutes (simulation direction): 2.
+22/10/2026 M Duy  Product Background rewritten (growth of air traffic, the
+                  bottleneck of real-vehicle practice, AGVS as a 3D simulation
+23/10/2026 M Duy  system that supports teaching and learning); 3.1.2, 3.1.3,
+24/10/2026 M Duy  3.2.2, 3.2.3, Table 3.3 and the design conclusion updated; 4.
+                  Business Opportunity and 5. Software Product Vision
+24/10/2026 M Duy  rewritten; courses, learning paths, milestones, quizzes, Free
+25/10/2026 M Duy  Airside and the A321 removed; section 6 rewritten as FE-01 to
+                  FE-12 (49 functions, SRS v6.0 sections 3.2 to 3.13, with driving
+                  at night, in rain or fog and ground crew signals as simulation
+                  functions) and LI-1 to LI-8; Figure 1 redrawn without notes
+                  inside the figure.
+
+                  Version 6.1, aligned with the agreed use case diagram
+                  (Usecase v6, 22/10/2026) and SRS v6.1: the trainee learns the
+                  vehicle structure (exterior, cab interior, external equipment,
+                  technical specifications), learns each of the nineteen
+                  predefined scenarios step by step in learning mode, practises
+                  the ten predefined exercises in practice mode, does the
+                  exercises assigned by an instructor and joins a class with a
+                  class code; guided mode removed from exercises. Updated: 2.
+                  Product Background, Table 3.3, the design conclusion, 4.
+                  Business Opportunity, 5. Software Product Vision, FE-03, FE-
+                  05, FE-06, FE-08, FE-09, FE-11, FE-12, LI-1 and LI-5; Figure 1
+                  redrawn with Join Class and the renamed functions (50
+                  functions).
+
+                  Version 6.1: the maximum of ten stages per exercise removed
+                  in FE-05 - an exercise chains as many predefined scenarios of
+                  one vehicle as the instructor needs.
+
+                  Version 6.2, aligned with the agreed use case diagram
+                  (Usecase v7, 24/10/2026), the conceptual ERD of 24/10/2026
+                  and SRS v6.2: the training manager prepares the vehicles,
+                  scenarios and simulation parameters and the administrator
+                  keeps the accounts, client releases and audit log; roles have
+                  fixed permissions; the security policy and the fault library are
+                  no longer configured in the portal (emergency faults form a
+                  fixed catalogue in the client); exercises are test-run by their
+                  author and assigned to classes only. Updated: 4. Business
+                  Opportunity, FE-02, FE-03, FE-04, FE-05, FE-06 and FE-09;
+                  Figure 1 redrawn without Manage Role and Permission,
+                  Configure Security Policy and Manage Fault Library (47
+                  functions).
+
+                  Version 6.2 aligned with the agreed conceptual ERD
+                  (24/10/2026): every simulation run - learning, practice,
+                  assigned, demonstration and test run - is scored and kept (FE-
+                  09); assignments are recorded as exercise enrollments and
+                  scenarios refer to their syllabus (SRS 3.1.5).
+
+                  Version 6.3: database layer reduced to PostgreSQL only
+                  (MongoDB removed); session telemetry and the audit log are
+                  stored in PostgreSQL. Updated: 1. Product Overview.
+25/10/2026 M Duy  Version 6.5, version number aligned with SRS v6.5 (launch
+                  ticket and single launcher session, login decisions, exercises
+                  without a stored vehicle or default weather, learning runs
+                  through learning exercises); no change to the content of this
+                  report.
+
+01/11/2026 M Duy  Version 6.7, version number aligned with Reports 2 to 4 and
+                  SRS v6.7; input devices limited to keyboard and mouse
+                  (limitation LI-3 and the comparison with existing systems); no
+                  other change to the content of this report except limitation LI-
+                  3 (hosting arranged by the team). Version 6.7: feature groups
+                  aligned on 01/11/2026 with the twelve groups of Report 1
+                  section 6.1, simulation first: 6.1 Major Features and Figure 1
+                  rewritten; FE-01 to FE-06 are the simulation features, FE-07 to
+                  FE-12 the management features, and FE identifiers in the
+                  revision entries above use the previous numbering. The 47
+                  functions are unchanged.
+
+07/11/2026 M Duy  Version 7.0, version number aligned with SRS v7.0 (use case
+                  diagram v7.0 and conceptual ERD v7.0 agreed with the
+                  supervisor on 07/11/2026); limitation LI-3: the virtual private
+                  server, the domain name and the HTTPS certificates are
+                  rented from Hisoft. FE-08: approved exercises are ready to
+                  assign and can be published by the Training Manager to the
+                  practice library. No other change to the content of this report.
+
+*A - Added M - Modified D - Deleted
+II. Project Introduction
+
+1. Overview
+
+1.1 Project Information
+    • Project name: Build an Airport Ground Vehicle Simulation System
+    • Project code: AGVS
+    • Group name: AGVS
+    • Software type: Desktop simulation and launcher with a web administration portal and
+         backend services
+
+1.2 Project Team       Role        Email                        Mobile
+ Full Name             Supervisor  anndh2@fe.edu.vn            0906782333
+ Ngo Dang Ha An        Leader      duyctse180149@fpt.edu.vn    0968383145
+ Cao Thanh Duy         Member      anhntse180663@fpt.edu.vn    0337279741
+ Hoang Nguyen Thai An  Member      hoangtmse180606@fpt.edu.vn  0905265266
+ Thai Minh Hoang       Member      lanhnqse181864@fpt.edu.vn   0357587845
+ Nguyen Quang Lanh
+
+2. Product Background
+
+Air travel keeps growing. Vietnamese airports handled 83.5 million passengers in 2025, up 10.7% on
+the previous year and a record high (VnExpress International, Vietnam aviation 2025 results). Airports
+handle more flights with shorter turnaround times, and every on-time departure relies on ground
+support vehicles: baggage tractors carry baggage and cargo between the terminal and the aircraft,
+and towbar aircraft tugs push back and reposition aircraft on the apron. As traffic grows, airports need
+more qualified operators who can drive these vehicles safely on a crowded, time-critical apron, where
+one mistake can damage an aircraft or injure ground staff. This puts pressure on aviation training
+organisations, such as aviation training academies and the training centres of ground-handling
+companies, to train more operators, faster, without lowering safety standards: before working near
+aircraft, every trainee must understand the vehicle, follow operating procedures exactly and respond
+correctly when something goes wrong.
+
+Today, training combines classroom theory with practice on real equipment, and the practice is the
+bottleneck. Costly and scarce practice time: each session takes a vehicle, fuel, an apron area, an aircraft
+and an instructor away from live operations, so each trainee gets only a few short sessions. Safety risk:
+inexperienced trainees operate close to aircraft, equipment and people, and 32% of the ground-
+handling incident reports analysed by Muecklich et al. (Transportation Engineering, 2023) occurred
+during pushback or towing, the operations the trainee is learning. Abnormal situations cannot be
+rehearsed: operating errors, a brake failure, a sheared towbar shear pin, a towbar disconnection or
+poor visibility cannot be staged safely and repeatedly. Little repeatability or feedback: no two sessions
+on the apron are the same, mistakes are judged only by the instructor's eye, and almost no data on
+each trainee's progress is recorded.
+
+Theory is no easier. The manuals describe the vehicle structure, controls and procedures with text, 2D
+drawings and photos, so trainees have to imagine where each component is, how each control
+behaves and how the tractor, trailer, towbar and aircraft move together. Procedures with many
+ordered steps, such as start-up or towbar connection, are hard to memorise without performing them;
+many trainees see the real cab layout for the first time on the apron, and instructors have few visual
+tools to demonstrate a procedure before practice begins.
+
+AGVS fills this gap with a 3D simulation system that supports teaching and learning for two vehicles:
+the BLISS-FOX F4D baggage tractor and the BLISS-FOX F16D towbar aircraft tug. Trainees explore each
+vehicle in a 360-degree view with its components and controls, learn each of the nineteen predefined
+scenarios - from the vehicle check, start-up and shutdown to towing a dolly and pushing back an
+aircraft - step by step with guidance, practise the ten predefined exercises, and complete the exercises
+assigned to them on a simulated apron - by day or night, in rain or fog, with moving vehicles, personnel
+and an A320, and, when the exercise includes one, an emergency such as a brake failure, a sheared
+towbar shear pin, a towbar disconnection, an obstacle or a person on the route or a technical warning
+light. After every exercise the trainee receives feedback on each mistake and can repeat it as often as
+needed, with no risk to people or aircraft. Instructors build exercises from predefined scenarios,
+grounded in the training manuals and with testable completion conditions, assign them to simple
+classes that trainees join with a class code, demonstrate vehicles and procedures in the simulation
+and review the session logs and results, while a Training Manager approves each exercise before it
+can be assigned. Results are learning feedback in the simulation only; AGVS does not replace practice
+on the real apron and does not certify operators. The intended users are aviation training organisations
+that train ground-vehicle operators, such as aviation training academies and the training centres of
+ground-handling companies.
+
+3. Existing Systems
+
+Two existing systems were selected because they represent the two approaches found in airport
+ground-vehicle simulation: a professional airside driving simulator (Blue Quadrant) and a commercial
+ground-handling simulation game (AirportSim). This review relies on information published by the
+vendors. For each system it records its strengths, its gap against the training need of AGVS, what
+AGVS adopts from it and what AGVS fixes.
+
+3.1 Blue Quadrant Airside Driving Simulator
+Blue Quadrant's Airside Driving Simulator is an airport-safety training solution for new and existing
+airside drivers. It addresses runway, taxiway and apron hazards and is presented as a tool for testing
+drivers for an Airport Driving Permit. Its users include trainees, instructors and airport operators.
+Official source: https://www.blue-quadrant.com/Simulator
+
+3.1.1 Strengths
+         OEM cockpit controls. The simulator can be fitted with optional OEM controls, so the cockpit
+         the trainee drives is close to the real vehicle.
+         Range of vehicle types. The published catalogue covers a broad range of airside vehicles and
+         equipment beyond the tractor and towbar aircraft tug of AGVS Release 1.0.
+         Standardised evaluation. The simulator is presented as a tool for testing drivers for an
+         Airport Driving Permit, so every driver is evaluated against the same hazards and rules.
+         Airport-specific familiarisation. AutoCAD-based airport customisation, language options and
+         OEM controls show how a simulator can become more relevant to a particular operator.
+
+3.1.2 Gap
+         Training tied to on-site cockpit rigs. Training runs on dedicated simulator cockpits installed
+         at the airport, which adds hardware, installation and maintenance and limits practice to the
+         place and time where a rig is available.
+         No exercises, guided practice or feedback described. Public material mentions driver testing
+         but describes no instructor-built exercises grounded in documented procedures, no step-by-
+         step guided exercises and no record of the mistakes and progress of each trainee.
+3.1.3 What AGVS Adopts and Fixes
+         Adopts. Keyboard and mouse controls on a standard PC; every trainee evaluated against the
+         same rules for the same exercise.
+         Fixes. AGVS runs on any standard Windows PC and adds guided exercises, exercises built
+         from the training manuals and approved by a training manager, and feedback on every
+         mistake after each session.
+
+3.2 AirportSim
+AirportSim is a commercial airport ground-handling simulation game developed by MS GAMES and
+MK STUDIOS. It is intended for simulation-game players and supports activities such as follow-me
+driving, marshalling, refuelling, baggage handling and jetway operation. It offers real airport
+environments, licensed vehicles, weather settings, scenarios and co-operative play.
+
+Official source: https://store.steampowered.com/app/1715280/AirportSim/
+
+3.2.1 Strengths
+         Detailed licensed vehicles. AirportSim offers detailed 3D models of licensed ground support
+         equipment.
+         Convincing visual environment. Airport layouts, stands, markings, gates and weather help
+         make operational context legible to learners.
+         Mission-based modes. Scenario and challenge modes give the player missions to complete
+         under varying airports and weather, which illustrates how an operation can be broken into
+         clear tasks.
+
+3.2.2 Gap
+         An entertainment game. AirportSim is sold on Steam as a simulation game; its points and
+         leaderboard exist for fun, not to measure the competence of an operator.
+         No training or evaluation features. Public material describes no instructor or training
+         manager role, no exercises grounded in training manuals, no procedure-based evaluation
+         and no record of trainee results.
+         Vehicle introduction is not structured for learning. Detailed vehicle models are visible, but
+         public material does not show a guided component-inspection module with names, locations
+         and operating descriptions.
+
+3.2.3 What AGVS Adopts and Fixes
+         Adopts. Realistic 3D vehicles, with a 360-degree inspector in which every component can be
+         selected to show its name and function; mission-style scenarios on the apron with weather,
+         lighting and moving traffic.
+
+         Fixes. AGVS is built as a teaching tool: every exercise has a learning objective, a reference
+         procedure and testable completion conditions, mistakes are detected and explained after
+         each session, and instructors review the session logs of their trainees.
+
+3.3 Comparison and Reference Table
+The comparison below summarises the two systems against AGVS. It supports a focused Release 1.0
+rather than a claim to replicate the commercial scope of the reviewed products.
+
+  Criterion             Blue Quadrant                      AirportSim                            AGVS
+Primary focus
+               Airside driver safety training  Airport ground-handling        3D simulation that supports teaching
+  Strengths    and permit testing              simulation game for            and learning of airport ground vehicle
+                                               entertainment                  operation
+               OEM cockpit controls; wide
+                                               Detailed licensed GSE models;  Adopts consistent evaluation rules,
+Criterion          Blue Quadrant                    AirportSim                     AGVS
+
+                   range of vehicle types;          mission-based scenario and     realistic 3D vehicles with a 360-
+                   standardised evaluation          challenge modes                degree inspector and mission-style
+                                                                                   scenarios with weather and traffic
+
+                                                                                   Fixes: runs on any standard PC;
+
+                   Training tied to on-site cockpit Entertainment game with        guided exercises, exercises approved
+
+Gap                rigs; no exercises, guided       points and leaderboard; no     against the manuals, mistake
+
+                   practice or feedback described training or evaluation features detection with feedback and
+
+                                                                                   instructor review built in
+
+Vehicle scope      Broad range of airside vehicles  Rich turnaround tasks and      Release 1.0: BLISS-FOX F4D tractor
+                   and equipment                    licensed vehicles              and BLISS-FOX F16D towbar aircraft
+                                                                                   tug with an A320 in one apron area;
+                                                                                   nineteen predefined scenarios and
+                                                                                   ten predefined exercises; extensible
+                                                                                   vehicle profiles
+
+Not taken over in  Airport replication from         Multiplayer; licensed vehicle  No claim of regulatory certification;
+   Release 1.0     AutoCAD drawings; OEM            brands                         no examinations or learning
+                   cockpit integration                                             management
+
+Reference sources: Blue Quadrant, Airside Driving Simulators (https://www.blue-
+quadrant.com/Simulator); Steam, AirportSim
+(https://store.steampowered.com/app/1715280/AirportSim/).
+
+Design conclusion: AGVS takes the standard driving controls and consistent evaluation of a
+professional simulator, and the realistic vehicles and mission-style scenarios of a simulation game,
+and closes their gaps: it runs on a standard PC and builds guided exercises, exercises grounded in the
+training manuals, mistake detection with feedback and instructor review into the product. Release
+1.0 focuses on vehicle introduction, step-by-step learning of predefined scenarios, practice exercises,
+approved exercises assigned to simple classes, emergency situations and feedback, while keeping
+airport replication, specialist OEM hardware, multiplayer, examinations and regulatory certification
+outside the committed scope.
+
+4. Business Opportunity
+
+The business opportunity lies in giving training organisations a controlled stage between classroom
+theory and live practice: vehicle introduction, guided procedures, repeatable exercises and feedback
+on every mistake. Classroom materials alone cannot demonstrate the interplay between steering,
+braking, towing and visibility during a task, and practice on real vehicles is constrained by equipment
+availability, operating areas and safety. A configurable simulator lets an organisation give every trainee
+the same exercise - including night operation, rain, fog and emergency situations - as often as needed
+and under the same evaluation rules.
+
+AGVS is a focused solution because it connects the training manuals, the simulation and the
+instructor's review in one workflow. Administrators prepare accounts and client releases, and the
+training manager prepares the vehicles, scenarios and simulation parameters; instructors turn the
+procedures of the manuals into exercises, assign them to simple classes, demonstrate them and
+review the results; the training manager approves every exercise before trainees see it; and trainees
+learn the scenarios step by step, practise and learn from the feedback. Anticipated benefits include
+less reliance on real equipment for initial familiarisation, more opportunities for repetitive practice
+and consistent records of mistakes. These are intended benefits; the available materials do not offer
+quantified savings, market size estimates or evidence of commercial demand, so the first release aims
+to demonstrate a complete workflow within the resources of the capstone project.
+5. Software Product Vision
+
+For aviation training organisations that need to prepare ground vehicle operators before live practice,
+AGVS is a 3D simulation system with a desktop launcher and a web portal that connects vehicle
+introduction, step-by-step learning of predefined scenarios, practice exercises, exercises built from
+the training manuals and approved by a training manager, practice on a simulated apron with
+emergencies and adverse conditions, and feedback on every mistake. It enables trainees to build
+familiarity through repeatable practice while giving instructors a consistent record of procedures,
+mistakes, reaction times and results.
+
+The first release delivers this workflow for two vehicle models, the BLISS-FOX F4D tractor and the
+BLISS-FOX F16D towbar aircraft tug, with an A320 aircraft in one limited apron area, using supplied 3D
+assets and operating procedures referenced from the initial training manuals of Vietjet Aviation
+Academy (VJC-VJAA-M-095 and VJC-VJAA-M-096). Results are learning feedback in the simulation
+only; AGVS is not an official assessment, certificate or licence, and this report does not claim regulatory
+certification or automatic permission to operate real airport equipment.
+
+6. Project Scope & Limitations
+
+Release 1.0 covers three applications - a Unity 6 simulation client, a Tauri desktop launcher and a
+ReactJS and TypeScript web administration portal - backed by an ASP.NET Core Web API with
+PostgreSQL storage. The system serves the Administrator, Training Manager, Instructor and Trainee
+roles. The planned delivery runs from 07 September to 26 November 2026 over 70 working days. The
+process includes six stages and three implementation iterations.
+
+6.1 Major Features
+The following feature identifiers summarise the product scope. Each item maps to the SRS sections
+given in brackets so that later requirements can be traced to this introduction.
+
+FE-01: Tractor simulation. Operate the BLISS-FOX F4D: start-up and shutdown, steering, acceleration,
+        braking, gear selection and reversing, lights and warning systems, dashboard indicators and
+        camera views, which the F16D uses in the same way; couple dollies, cargo carts and GPU
+        trailers, tow them along the route to the loader and park. (SRS 3.11.1 to 3.11.5, 3.12.3)
+
+FE-02: Pushback simulation. Operate the BLISS-FOX F16D: fit the towbar, approach the nose gear of
+        the A320, connect, push back and tow forward along a route, following the signals of the
+        marshaller and the headset operator, which also guide the F4D. (SRS 3.12.4, 3.12.9)
+
+FE-03: 3D airport environment. One limited apron area with an A320 and pre-programmed apron
+        traffic; drive by day or at night under apron floodlights and in rain or fog with reduced
+        visibility and longer braking distance. (SRS 3.11.6, 3.11.7)
+
+FE-04: 3D vehicle exploration. Select a vehicle, explore its exterior, cab interior and external
+        equipment in a 360-degree view with its technical specifications, inspect and operate
+        highlighted components and controls with their names, locations, functions and operation,
+        and watch operation animations. (SRS 3.9)
+
+FE-05: Guided scenario learning. In learning mode trainees open any of the predefined scenarios and
+        follow it step by step with highlighted controls, explained indicators and warnings and with a
+        score for the steps performed and the mistakes made; instructors and training managers
+        open every activity of the simulation client to demonstrate vehicles and procedures, and test-
+        run their own exercises - every run is scored and kept. (SRS 3.10)
+
+FE-06: Simulation exercise practice. Practise predefined or assigned exercises in the 3D simulation
+        without step guidance: perform the vehicle check, complete each stage, react to injected
+        emergencies with an emergency stop and measured reaction time, and get collisions,
+        overspeed, wrong routes and skipped steps detected and scored on the server, with real-time
+        feedback on every collision or violation and the results after each session. (SRS 3.12.1, 3.12.2,
+        3.12.5 to 3.12.8)
+
+FE-07:  Simulation configuration. Maintain the specifications and inspectable components of the
+        BLISS-FOX F4D and F16D linked to the supplied 3D assets, and the nineteen predefined
+        scenarios in five exercise groups - vehicle check, basic driving control, trailer transport,
+        towbar approach and connection, pushback or towing along a route - and the ten predefined
+        exercises built from them, with their routes, steps, interacting objects, fault options and
+        speed zones; each of the nineteen scenarios is also delivered as a learning exercise; vehicles
+        and scenarios are created by the development team and managed by the training manager,
+        who also configures the weather presets (rain intensity, fog density and visibility range),
+        apron traffic, speed limits and scoring rules. The emergency faults (brake failure, shear pin
+        sheared, towbar disconnection, obstacle or person, warning light) form a fixed catalogue in
+        the simulation client. (SRS 3.4, 3.5.2 to 3.5.5)
+
+FE-08:  Exercise management. Instructors do not build scenarios: they select one or more predefined
+        scenarios of one vehicle, arrange them as ordered stages, as many as the lesson needs, and
+        configure them as an exercise - learning objective, reference procedure, start condition,
+        steps, interacting objects, environment, optional emergency fault, evaluation rule table and
+        completion conditions with feedback - test-run them in the simulation client and submit them
+        for review; the Training Manager approves them, which makes them ready to assign, returns
+        them with a reason, publishes ready exercises to the practice library that every trainee can
+        use without a class, or retires them. (SRS 3.6)
+
+FE-09: Class management. Create simple classes of trainees, which trainees join with a class code,
+        and assign approved exercises to a class with an optional due date. (SRS 3.7)
+
+FE-10: Training results. Trainees review their own practice history; instructors and the training
+        manager review trainee results and the detail of each session and export them. (SRS 3.13)
+
+FE-11: Account management. Log in and log out with role-based permissions, view the profile and
+        change the password; create, maintain and deactivate accounts, assign each account one of
+        the four roles and with it the permissions fixed for that role, import trainee accounts in bulk
+        from a CSV or Excel file, and read the audit log. (SRS 3.2, 3.3, 3.5.6)
+
+FE-12: Launcher. Check and update the installed client and launch the simulation client for trainees,
+        instructors and training managers; the administrator publishes and withdraws client releases.
+        (SRS 3.8, 3.5.1)
+                                                   Figure 1. Major features of the Airport Ground Vehicle Simulation System
+
+Notation: The centre is the system, the twelve rounded boxes are the feature groups FE-01 to FE-12 and the leaves are their 47 functions, named as in the
+SRS.
+6.2 Limitations & Exclusions
+LI-1: Vehicle coverage. Release 1.0 includes two vehicle types with one model each: the BLISS-FOX
+
+        F4D tractor (manual M-095) and the BLISS-FOX F16D towbar aircraft tug (manual M-096),
+        with one A320 aircraft type, one limited apron area, nineteen predefined scenarios and ten
+        predefined exercises. Other aircraft types such as the A321, other models and other vehicle
+        types are extension points and are not delivered.
+
+LI-2: External training assets. The project owner supplies 3D models with named component
+        meshes. Operating procedures, speed limits and emergency reactions are referenced from
+        the initial training manuals of Vietjet Aviation Academy (VJC-VJAA-M-095 and VJC-VJAA-M-
+        096) and validated by the training organisation that adopts AGVS; values proposed by the
+        team are labelled as prototype values. Exercises are written by its instructors and approved
+        by its training manager.
+
+LI-3: Hardware and deployment. The training organisation supplies suitable workstations. The
+        project team rents the virtual private server (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8 GB RAM,
+        70 GB disk, Ubuntu 24.04 LTS, IPv4) and the domain name with its subdomains and HTTPS
+        certificates from Hisoft. The simulation client is controlled with keyboard and mouse only; no
+        vendor-specific cockpit hardware integration is in scope.
+
+LI-4: Evaluation scope. Exercise results are learning feedback in the simulation only; they are not
+        an official assessment, certificate or licence. Official assessment, on-the-job training and
+        CAAV licensing remain with the training organisation.
+
+LI-5: Training management. Management is limited to accounts, exercises with their approval,
+        simple classes joined with a class code, assignments, session logs and results. Semesters,
+        timetables, learning paths, examinations, grade books and certificates are excluded.
+
+LI-6: Simulation validity. Trailer coupling, towbar connection and tug-aircraft movement are
+        simplified and do not have the dynamic accuracy of a dedicated training device; training
+        quality depends on the supplied models and the approved exercises, and the training
+        organisation decides how results relate to live operations.
+
+LI-7: Delivery constraints. The four-member team will deliver within the baseline capstone
+        schedule. Scope changes require documented review and supervisor approval; extensions
+        must not be treated as committed first-release features.
+
+LI-8: Multiplayer. One trainee operates one vehicle per session; co-operative or multi-user sessions
+        are excluded. Other vehicles, personnel and aircraft on the apron are pre-programmed traffic.
+

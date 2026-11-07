@@ -1,0 +1,10 @@
+---
+title: State machine of a User Account
+---
+stateDiagram-v2
+    [*] --> MUST_CHANGE : create or import / reset password
+    MUST_CHANGE --> ACTIVE : change password at first login
+    ACTIVE --> LOCKED : 5 failed logins in 15 min (BR-01)
+    LOCKED --> ACTIVE : 15 min elapsed
+    ACTIVE --> INACTIVE : deactivate (Admin)
+    INACTIVE --> ACTIVE : reactivate (Admin)

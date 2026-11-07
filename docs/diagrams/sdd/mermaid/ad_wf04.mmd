@@ -1,0 +1,30 @@
+---
+title: WF-04 Practise and Get Scored
+---
+flowchart LR
+  subgraph Trainee["Trainee"]
+    s((start))
+    ch["Choose a practice or assigned exercise"]
+    per["Perform the stage and handle any emergency"]
+    rv["Review score and mistakes"]
+  end
+  subgraph Instructor["Instructor"]
+    ir["Review the result"]
+    e(((end)))
+  end
+  subgraph System["System"]
+    st["Start the session and load the exercise"]
+    fb["Show in-session feedback on mistakes"]
+    last{"Last stage done?"}
+    sc["Score on the server: PASSED or FAILED"]
+  end
+  s --> ch
+  ch --> st
+  st --> per
+  per --> fb
+  fb --> last
+  last -->|No: next stage| per
+  last -->|Yes| sc
+  sc --> rv
+  rv --> ir
+  ir --> e

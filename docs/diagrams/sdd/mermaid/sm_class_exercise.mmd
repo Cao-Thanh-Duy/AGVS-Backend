@@ -1,0 +1,8 @@
+---
+title: State machine of a Class Exercise (assignment)
+---
+stateDiagram-v2
+    [*] --> OPEN : assign approved version
+    OPEN --> OPEN : change due date
+    OPEN --> CANCELLED : cancel assignment
+    CANCELLED --> [*]

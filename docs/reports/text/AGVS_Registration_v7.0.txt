@@ -1,0 +1,475 @@
+                          CAPSTONE PROJECT REGISTER
+
+     Class:               Duration time: from 07/09/2026 To      26/11/2026
+
+     (*) Profession: <Software Engineer>      Specialty: <ES>    <SE> X <JS
+     (*) Kinds of person make registers:      Lecturer X         Students
+
+     1. Register information for supervisor (if have)
+
+                          Full name                    Phone           E-Mail              Title
+                                                                 anndh2@fe.edu.vn          Mr.
+     Supervisor 1         Ngô Đăng Hà An            0906782333
+                                                                                                  Role in
+     2. Register information for students (if have)                                                Group
+
+No.        Full name      Student code        Phone              E-mail
+
+Student 1 Cao Thành Duy  SE180149            0968383145         duyctse180149@fpt.edu.vn  Leader
+
+Student 2  Hoàng Nguyễn  SE180663            0337279741       anhntse180663@fpt.edu.vn    Member
+Student 3      Thái An    SE180606            0905265266      hoangtmse180606@fpt.edu.vn   Member
+                          SE181864            0357587845       lanhnqse181864@fpt.edu.vn   Member
+             Thái Minh
+                Hoàng
+
+Student 4  Nguyễn Quang
+                 Lanh
+
+     3. Register Content of Capstone Project
+     (*) 3.1. Capstone Project name:
+
+     11.14-BM/DH/HDCV/FU 1/0
+English: Build an Airport Ground Vehicle Simulation System.
+Vietnamese: Xây dựng hệ thống mô phỏng phương tiện mặt đất tại sân bay.
+Abbreviation: AGVS.
+
+a) Project Context
+
+Air travel keeps growing. Vietnamese airports handled 83.5 million passengers in 2025, up 10.7% on
+the previous year and a record high. Airports handle more flights with shorter turnaround times, and
+every on-time departure relies on ground support vehicles: baggage tractors carry baggage and cargo
+between the terminal and the aircraft, and towbar aircraft tugs push back and reposition aircraft on the
+apron. As traffic grows, airports need more qualified operators who can drive these vehicles safely on
+a crowded, time-critical apron, where one mistake can damage an aircraft or injure ground staff.
+
+This puts pressure on aviation training organisations, such as aviation training academies and the
+training centres of ground-handling companies. They must train more operators, faster, without
+lowering safety standards: before working near aircraft, every trainee must understand the vehicle,
+follow operating procedures exactly and respond correctly when something goes wrong.
+
+Today, training combines classroom theory with practice on real equipment, and the practice is the
+bottleneck:
+
+    ● Costly and scarce practice time: each session takes a vehicle, fuel, an apron area, an
+         aircraft and an instructor away from live operations, so each trainee gets only a few
+         short sessions.
+
+    ● Safety risk: inexperienced trainees operate close to aircraft, equipment and people; 32%
+         of the ground-handling incident reports analysed by Muecklich et al. (Transportation
+         Engineering, 2023) occurred during pushback or towing, the operations the trainee is
+         learning.
+
+    ● Abnormal situations cannot be rehearsed: operating errors, a brake failure, a sheared
+         towbar shear pin, a towbar disconnection or poor visibility cannot be staged safely and
+         repeatedly, so trainees often meet them for the first time during real operations.
+
+    ● Little repeatability or feedback: no two sessions on the apron are the same, mistakes are
+         judged only by the instructor's eye, and almost no data on each trainee's progress is
+         recorded.
+
+Theory is no easier. The manuals describe the vehicle structure, controls and procedures with text, 2D
+drawings and photos, so trainees have to imagine where each component is, how each control behaves
+and how the tractor, trailer, towbar and aircraft move together. Procedures with many ordered steps,
+such as start-up or towbar connection, are hard to memorise without performing them; many trainees
+see the real cab layout for the first time on the apron, and instructors have few visual tools to
+demonstrate a procedure before practice begins.
+
+AGVS (Airport Ground Vehicle Simulation System) fills this gap with a 3D simulation system that
+supports teaching and learning for two vehicles: the BLISS-FOX F4D baggage tractor and the BLISS-
+
+11.14-BM/DH/HDCV/FU 1/0
+FOX F16D towbar aircraft tug. Trainees explore each vehicle in a 360-degree view with its
+components and controls, learn each of the nineteen predefined scenarios step by step with guidance,
+practise the ten predefined exercises and complete the exercises assigned to their class on a simulated
+apron - by day or night, in rain or fog, with moving vehicles, personnel and an A320, and with an
+emergency when the exercise includes one - and receive feedback on every mistake, with no risk to
+people or aircraft. Instructors build exercises from the predefined scenarios, test-run them, assign
+them to simple classes that trainees join with a class code, demonstrate vehicles and procedures in the
+simulation and review the results; a Training Manager prepares the simulation content and approves
+each exercise before it can be assigned. Every run is scored and kept. Results are learning feedback in
+the simulation only; AGVS does not replace practice on the real apron and does not certify operators.
+
+b) Rationale for Building the System
+
+    - Support for instructors and training management: Provides visual tools to demonstrate
+    each vehicle and procedure in the simulation client; instructors build exercises from
+    predefined scenarios and test-run them, the Training Manager approves every exercise
+    against the training manuals before it can be assigned, and the results of every trainee and
+    class are recorded.
+
+    - Safe and repeatable practice: Trainees learn each predefined scenario step by step, then
+    practise the predefined and assigned exercises - vehicle check, start-up and shutdown,
+    driving, baggage dolly coupling and towing, towbar connection, pushback and forward
+    towing - as often as they need, independent of the availability of real vehicles, aircraft and
+    apron areas.
+
+    - Emergency response training: An exercise can include an emergency fault from a fixed
+    catalogue - brake failure, sheared towbar shear pin, towbar disconnection, an obstacle or a
+    person on the route, or a technical warning light. The trainee must bring the vehicle to a
+    safe stop, follow the required sequence of actions and report the incident; the system
+    measures the reaction time and evaluates the response. Such situations cannot be staged
+    safely with real vehicles.
+
+    - Configurable environmental conditions: The Training Manager prepares weather presets
+    (rain intensity, fog density and visibility range), apron traffic, speed limits and scoring rules;
+    instructors select the time of day, the weather and an optional fault for each exercise, so the
+    same exercise can be practised at different levels of difficulty.
+
+    - Feedback on errors: Collisions, overspeed, leaving the assigned route and skipped
+    mandatory steps are detected and shown in real time, and every mistake is explained to the
+    trainee after each session.
+
+    - Alignment with training materials: Vehicle content, scenarios and exercises are referenced
+    from the initial training manuals of Vietjet Aviation Academy (VJC-VJAA-M-095 for the
+    F4D and VJC-VJAA-M-096 for the F16D), each with a learning objective and testable
+    completion criteria.
+
+    - Focused scope: Release 1.0 is limited to two vehicles, one A320 aircraft type, one limited
+    apron area, one trainee per session, nineteen predefined scenarios and ten predefined
+
+11.14-BM/DH/HDCV/FU 1/0
+    exercises, so that the simulation and the evaluation of results can be delivered and verified
+    within the capstone schedule.
+
+c) Proposed Solutions & Functional Requirements
+
+3D Vehicle and Apron Simulation:
+
+         • Simulate the BLISS-FOX F4D tractor and the BLISS-FOX F16D towbar aircraft tug in one
+         limited apron area.
+
+         • Implement start-up and shutdown, steering, acceleration, braking, gear selection and
+         reversing, lights and warning systems, dashboard indicators and multiple camera views, with
+         keyboard and mouse.
+
+         • Simplified simulation of coupling and towing baggage dollies, cargo carts and GPU trailers,
+         towbar connection, pushback and forward towing of an A320, without the dynamic accuracy
+         of a dedicated training device.
+
+         • Pre-programmed moving vehicles, personnel and aircraft on the apron, with the signals of
+         the marshaller and the headset operator.
+
+         • Day or night lighting with apron floodlights, and rain or fog with configurable intensity,
+         visibility and longer braking distance.
+
+3D Vehicle Exploration and Guided Scenario Learning:
+
+         • Interactive 360-degree view of the exterior, the cab interior and the external equipment of
+         each vehicle, with highlighted components and controls that can be operated, their names,
+         locations, functions and technical specifications referenced from the training manuals, and
+         operation animations.
+
+         • Learning mode: the trainee opens any of the nineteen predefined scenarios and performs it
+         step by step with instructions, highlighted controls, explained dashboard indicators and
+         warning messages.
+
+         • Learning runs are scored on the steps performed and the mistakes made; instructors and
+         training managers open the same activities to demonstrate vehicles and procedures to trainees.
+
+Predefined Exercises:
+
+         • Nineteen predefined scenarios in five prioritised groups - vehicle check and familiarisation,
+         basic driving control, trailer transport, towbar approach and connection, and pushback or
+         towing along a route - and ten predefined exercises built from them for practice mode; each of
+         the nineteen scenarios is also delivered as a learning exercise.
+
+         • Instructors create further exercises by selecting one or more predefined scenarios of one
+         vehicle and arranging them as ordered stages; scenarios and vehicles are created by the
+         development team and are never changed by an exercise.
+
+         • Each exercise defines its learning objective, reference procedure, start condition, steps,
+         interacting objects, environment, optional emergency fault, detectable mistakes, completion
+         conditions and feedback.
+
+         • Instructors test-run their exercises in the simulation client and submit them for review; the
+         Training Manager approves them, returns them with a reason or retires them; an approved
+
+11.14-BM/DH/HDCV/FU 1/0
+         exercise is ready to assign to classes, and the Training Manager can publish it to the practice
+         library, where every trainee practises it without joining a class.
+Mistake Detection, Feedback and Evaluation:
+
+         • Detect collisions, exceeding the configured speed limit, leaving the assigned route and
+         skipping a mandatory step, and measure the reaction to an injected emergency.
+         • Define an evaluation rule table per exercise: trigger event, detection method, severity,
+         feedback message and completion condition.
+         • Evaluate completion against testable criteria: correct sequence, correct route and position,
+         simulated safety conditions and task completion.
+         • Show real-time feedback on every collision or violation and the results after each session;
+         every run - learning, practice, assigned exercise, test run and demonstration - is scored and
+         kept as learning feedback only.
+Exercise Management and Results:
+
+         • Manage user accounts with one of four roles whose permissions are fixed, and import
+         trainee accounts in bulk from a CSV or Excel file.
+         • Create simple classes that trainees join with a class code, and assign approved exercises to a
+         class with an optional due date.
+         • Record simulation session logs and results; trainees review their practice history, instructors
+         and the Training Manager review and export the results and the detail of each session.
+Simulation and System Configuration:
+
+         • The Training Manager maintains the vehicle information and components and the
+         predefined scenarios, and configures weather presets, apron traffic, speed limits and scoring
+         rules.
+         • The Administrator publishes and withdraws client releases of the simulation client and of
+         the desktop launcher itself, which the launcher checks and installs, and reads the audit log; a
+         public landing page presents the product and offers the launcher download.
+
+d) System Roles & Responsibilities
+
+Administrator:
+
+         • Create, update and deactivate user accounts, assign each account one of the four roles and
+         import trainee accounts in bulk.
+         • Publish and withdraw client releases of the simulation client and the desktop launcher.
+         • View the audit log.
+         Access Level: User accounts, client releases and the audit log; does not configure the
+         simulation content and does not author, approve or assign exercises.
+
+Training Manager:
+
+         • Perform every Instructor function.
+
+11.14-BM/DH/HDCV/FU 1/0
+         • Prepare the simulation content: update vehicle information and components, configure the
+         predefined scenarios, the weather presets, apron traffic, speed limits and scoring rules.
+         • Review the exercises submitted by Instructors against the training manuals; approve them,
+         return them with a reason or retire them, and publish ready exercises to the practice library.
+         • Follow the results of all classes and trainees.
+         Access Level: All Instructor permissions, plus the simulation content, exercise approval
+         and the results of all classes.
+
+Instructor:
+
+         • Create and update exercises from predefined scenarios, arrange the scenarios as ordered
+         stages and select the exercise conditions (time of day, weather, emergency fault, limits).
+         • Test-run exercises in the simulation client and submit them for review.
+         • Create simple classes, share their class codes with trainees and assign approved exercises to
+         classes.
+         • Use the simulation client like a trainee - learn the vehicle structure and the predefined
+         scenarios, practise exercises and review their own practice results history - to demonstrate
+         vehicles and procedures; these runs are scored and kept like every other run. Instructors and
+         trainees share these functions through the abstract actor Simulator User; the system keeps four
+         roles.
+         • Review session logs, mistakes and results of trainees.
+         Access Level: The exercises and classes the Instructor manages, the approved exercises
+         shared by all staff and the results of the Instructor's trainees.
+
+Trainee:
+
+         • Log in through the desktop launcher, which checks and updates the client, and start the
+         simulation client.
+         • Join a class with its class code.
+         • Learn the structure of the BLISS-FOX F4D and F16D in a 360-degree view: exterior, cab
+         interior and external equipment, components, controls and technical specifications.
+         • Learn the nineteen predefined scenarios step by step in learning mode: vehicle check,
+         engine start-up and shutdown, driving, lights, cameras and the control panel.
+         • Practise the ten predefined exercises and complete the exercises assigned to their class:
+         drive by day or night and in rain or fog, couple and tow baggage dollies, connect the towbar,
+         push back and tow an A320 and follow the signals of the ground crew.
+         • Handle emergency faults with an emergency stop and receive in-session feedback on
+         collisions, overspeed, wrong routes and skipped steps.
+         • Review the results of each session and the personal practice results history.
+         Access Level: Personal information, the classes joined, the scenario library, the
+         predefined and assigned exercises, the simulation and their own results.
+
+11.14-BM/DH/HDCV/FU 1/0
+(*) 3.2. Main Proposal Content (Results & Deliverables)
+
+a) Theory and Practice (Documentation)
+
+The project applies an iterative and incremental process derived from the Software Development Life
+Cycle (SDLC) - six stages with three construction iterations - and UML 2.0 to analyse, design,
+implement, test and deploy the system. The delivery documentation includes:
+
+         • Report 1 - Project Introduction
+         • Report 2 - Project Management Plan and baseline schedule
+         • User Requirement Specification (URS)
+         • Report 3 - Software Requirement Specification (SRS): 12 feature groups, 47 functions and
+         49 use cases
+         • Training Basis: sample exercise specifications for each vehicle, evaluation rule tables and a
+         learning objective - simulation function - evaluation criteria mapping matrix
+         • Software Design Description (SDS): software architecture, PostgreSQL data model, REST
+         API contract (OpenAPI 3.0) and UI/UX mock-ups of 42 screens and pop-ups
+         • Detailed Design (UML Diagrams)
+         • System Implementation Report
+         • Testing Documentation
+         • Installation Guide
+         • User Manual
+         • Source Code
+         • Deployable Software Packages
+b) Technology Stack & Architecture
+
+Server-side Technologies:
+
+         • Server Application: ASP.NET Core Web API on .NET 10
+         • Authentication: JWT Authentication with password hashing; permissions fixed per role
+         • Database Management System: PostgreSQL 17 with Entity Framework Core (relational
+         data, session logs and telemetry), accessed only by the backend
+         • Deployment: Docker container images for the backend and PostgreSQL on a virtual private
+         server rented from Hisoft, with the domain name and the HTTPS certificates from Hisoft
+Client-side Technologies:
+
+         • Simulation Client: Unity 6 Engine with URP and the Unity Input System (keyboard and
+         mouse)
+         • Desktop Launcher: Tauri v2 (Rust host) with update check, self-update from a signed
+         package and SHA-256 package verification
+         • Web Administration Portal: ReactJS, TypeScript
+c) Products
+
+11.14-BM/DH/HDCV/FU 1/0
+         • AGVS Simulation Client (Desktop Application) for trainees, instructors and training
+         managers
+
+         • Desktop Launcher Application
+
+         • Web Administration Portal for Administrator, Training Manager and Instructor, and the
+         public landing page with the launcher download (Web Application)
+
+         • Backend Web Services (ASP.NET Core Web API)
+
+         • Database Layer (PostgreSQL)
+
+         • Comprehensive Project Documentation Suite
+
+d) Proposed Task Packages
+
+    ○ Task Package 1: Develop the AGVS simulation client using Unity 6: the BLISS-FOX F4D
+    and F16D models, the limited apron area with an A320, vehicle introduction, learning mode
+    with step guidance on the nineteen predefined scenarios, practice of the ten predefined
+    exercises and of assigned exercises, vehicle operation by day and night and in rain or fog,
+    emergency faults, ground crew signals, mistake detection, real-time feedback and results.
+
+    ○ Task Package 2: Develop the Desktop Launcher using Tauri v2 for user authentication,
+    client and launcher self-update with version management, and launching the simulation
+    client.
+
+    ○ Task Package 3: Develop the Web Administration Portal using ReactJS and TypeScript
+    for accounts and roles with bulk import, client releases and the audit log, vehicle
+    information, scenarios and simulation parameters, exercises and their review, simple classes
+    with class codes, assignments and results.
+
+    ○ Task Package 4: Develop the Backend Web API using ASP.NET Core with PostgreSQL:
+    authentication and fixed role permissions, data management, communication with the three
+    applications, session logs, telemetry and the evaluation of every run on the server.
+
+    ○ Task Package 5: Prepare the training basis from VJC-VJAA-M-095 and M-096
+    (scenarios, exercise specifications, evaluation rule tables and mapping matrix), then
+    integrate, test, build and deploy the system and prepare all required project documents.
+
+4. Other comment (propose all relative thing if have).
+
+             Supervisor (If have)   HCM, date …… ……. /20….
+              (Sign and full name)    On behalf of Registers
+                                         (Sign and full name)
+11.14-BM/DH/HDCV/FU 1/0
+SWP490 · CAPSTONE PROJECT · REVIEW 2 · BM03
+
+Registration Form – Record of Changes
+
+1. Project Information         FA26SE148
+                               Build an Airport Ground Vehicle Simulation System (AGVS)
+ Project code                  GFA26SE170 - Cao Thành Duy (Leader, SE180149), Hoàng Nguyễn Thái An (SE180663),
+ Project name                  Thái Minh Hoàng (SE180606), Nguyễn Quang Lanh (SE181864)
+ Team                          Mr. Ngô Đăng Hà An (anndh2@fe.edu.vn)
+                               v6.7 (01/11/2026)
+ Supervisor                    v7.0 (07/11/2026)
+ Current registration version  v1.0
+ Proposed version              07/11/2026
+ Version
+ Date
+
+2. Changes
+
+☐ No changes to the current registration form
+
+No. Section    Current content                 Proposed content                Reason                 Proposed by
+
+1  3.2 a) Report 12 feature groups, 47         12 feature groups, 47           Use case diagram Cao Thành
+
+   3 deliverable functions and 49 use cases functions and 49 use cases v7.0 (07/11/2026): Duy
+
+                                               (View Exercise Results          the results of a
+
+                                               removed, Publish Exercise session are shown at
+
+                                               added)                          its end (SRS 3.12.8);
+
+                                                                               approved exercises
+
+                                                                               can be published to
+
+                                                                               the practice library
+
+2  3.1 d)      Approve, return or retire the An approved exercise is           Reuse approved         Cao Thành
+
+   Training    exercises submitted by          ready to assign to classes, exercises outside          Duy
+
+   Manager; c) Instructors                     and the Training Manager classes (team
+
+   Predefined                                  can publish it to the practice decision,
+
+   Exercises                                   library, where every trainee 07/11/2026)
+
+                                               practises it without joining a
+
+                                               class
+
+3  3.1 d)      Demonstrate vehicles and Use the simulation client like Supervisor review of Cao Thành
+
+   Instructor procedures in the simulation a trainee (learn the vehicle the use case                  Duy
+
+               client                          structure and the scenarios, diagram: instructors
+
+                                               practise exercises, review need the same
+
+                                               their own practice results simulator functions;
+
+                                               history) to demonstrate;        the abstract actor
+
+                                               shared with trainees through removes duplicated
+
+                                               the abstract actor Simulator associations
+
+                                               User; four roles kept
+
+4  3.1 d)      Receive real-time feedback;     Receive in-session feedback;    Names aligned with     Cao Thành
+               review the results of each      review the results of each      the use cases of       Duy
+   Trainee     exercise and the personal       session and the personal        diagram v7.0
+               practice history                practice results history
+
+5  3.2 b)      Docker container images for Docker container images on Hosting constraint Cao Thành
+
+   Deployment the backend and PostgreSQL a VPS rented from Hisoft (6 confirmed by the                 Duy
+
+                                               vCPU Xeon X5650, 8 GB           team on 07/11/2026
+
+                                               RAM, 70 GB, Ubuntu 24.04),
+
+                                               with the domain name and
+
+                                                                               SWP490 · BM03 Record of Changes · Page 1
+No. Section     Current content       Proposed content         Reason  Proposed by
+
+                                      HTTPS certificates from
+                                      Hisoft
+
+3. Decision at Review 2 (completed by reviewers)
+
+No.  Decision (Accepted / Adjusted /  Reviewer note
+
+     Rejected)
+
+1
+
+2
+
+3
+
+4
+
+5
+
+                                                               SWP490 · BM03 Record of Changes · Page 2
+

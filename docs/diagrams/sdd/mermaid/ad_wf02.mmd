@@ -1,0 +1,23 @@
+---
+title: WF-02 Run a Class and Assign an Exercise
+---
+flowchart LR
+  subgraph Instructor
+    s((start))
+    A["Create a class"]
+    D["Assign a READY or PUBLISHED exercise"]
+    e(((end)))
+  end
+  subgraph Trainee
+    J["Join with the class code"]
+    S["See the assigned exercise"]
+  end
+  subgraph System
+    G["Generate the class code"]
+    V{"Code valid?"}
+    M["Add the trainee to the class"]
+    O["Open the exercise for the class"]
+  end
+  s --> A --> G --> J --> V
+  V -->|No| J
+  V -->|Yes| M --> D --> O --> S --> e
