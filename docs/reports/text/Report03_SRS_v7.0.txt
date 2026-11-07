@@ -6,596 +6,173 @@ Report 3 – Software Requirement Specification
 
                                      1 | Page
 Table of Contents                                             4
-                                                            13
-I. Record of Changes                                        13
-II. Software Requirement Specification                      19
-                                                            19
-    1. Product Overview                                     21
-    2. User Requirements                                    21
-                                                            22
-         2.1 Actors                                         28
-         2.2 Use Cases                                      28
-                                                            28
-              2.2.1 Diagram(s)                              31
-              2.2.2 Descriptions                            35
-    3. Functional Requirements                              36
-         3.1 System Functional Overview                     38
-              3.1.1 Screens Flow                            43
-              3.1.2 Screen Descriptions                     43
-              3.1.3 Screen Authorization                    45
-              3.1.4 Non-Screen Functions                    46
-              3.1.5 Entity Relationship Diagram             48
-         3.2 Authentication and Account                     48
-              3.2.1 Log In                                  49
-              3.2.2 Log Out                                 51
-              3.2.3 View Profile and Change Password        52
-         3.3 User Management                                52
-              3.3.1 Manage User Account                     53
-              3.3.2 Import User Accounts                    55
-              3.3.3 Assign User Role                        57
-         3.4 Vehicle and Scenario Management                57
-              3.4.1 Manage Vehicle Information              58
-              3.4.2 Manage Vehicle Component                59
-              3.4.3 Configure Simulation Scenario           61
-         3.5 Simulation and System Configuration            62
-              3.5.1 Manage Client Release                   63
-              3.5.2 Manage Weather Preset                   64
-              3.5.3 Configure Apron Traffic                 64
-              3.5.4 Configure Scoring Rule                  67
-              3.5.5 Configure Speed Limit                   68
-              3.5.6 View Audit Log                          70
-         3.6 Exercise Management                            71
+                                                              6
+I. Record of Changes                                          6
+II. Software Requirement Specification                      12
+                                                            12
+    1. Product Overview                                     14
+    2. User Requirements                                    14
+                                                            15
+         2.1 Actors                                         21
+         2.2 Use Cases                                      21
+                                                            21
+              2.2.1 Diagram(s)                              24
+              2.2.2 Descriptions                            28
+    3. Functional Requirements                              29
+         3.1 System Functional Overview                     31
+              3.1.1 Screens Flow                            36
+              3.1.2 Screen Descriptions                     36
+              3.1.3 Screen Authorization                    38
+              3.1.4 Non-Screen Functions                    39
+              3.1.5 Entity Relationship Diagram             41
+         3.2 Authentication and Account                     41
+              3.2.1 Log In                                  42
+              3.2.2 Log Out                                 44
+              3.2.3 View Profile and Change Password        45
+         3.3 User Management                                45
+              3.3.1 Manage User Account                     46
+              3.3.2 Import User Accounts                    48
+              3.3.3 Assign User Role                        50
+         3.4 Vehicle and Scenario Management                50
+              3.4.1 Manage Vehicle Information              51
+              3.4.2 Manage Vehicle Component                52
+              3.4.3 Configure Simulation Scenario           54
+         3.5 Simulation and System Configuration            55
+              3.5.1 Manage Client Release                   56
+              3.5.2 Manage Weather Preset                   57
+              3.5.3 Configure Apron Traffic                 57
+              3.5.4 Configure Scoring Rule                  60
+              3.5.5 Configure Speed Limit                   61
+              3.5.6 View Audit Log                          63
+         3.6 Exercise Management                            64
               3.6.1 Manage Exercise
               3.6.2 Define Evaluation Rules           2 | Page
               3.6.3 Submit Exercise for Review
               3.6.4 Review Exercise
          3.7 Class Management
-         3.7.1 Manage Class                                     72
-         3.7.2 Assign Exercise                                  73
-         3.7.3 Join Class                                       75
-    3.8 Launcher                                                76
-         3.8.1 Check and Update Client Version                  76
-         3.8.2 Launch Simulation Client                         78
-    3.9 3D Vehicle Exploration                                  80
-         3.9.1 Select Vehicle                                   80
-         3.9.2 Inspect Vehicle in 360-Degree View               80
-         3.9.3 View Component Information                       81
-    3.10 Guided Scenario Learning                               82
-         3.10.1 Follow Step Guidance                            83
-    3.11 Vehicle Operation                                      85
-         3.11.1 Perform Engine Start-up and Shutdown            85
-         3.11.2 Operate Driving Control                         86
-         3.11.3 Operate Lighting and Warning System             87
-         3.11.4 View Vehicle Control Panel                      88
-         3.11.5 Switch Camera Perspective                       89
-         3.11.6 Drive in Night Condition                        90
-         3.11.7 Drive in Rain or Fog                            91
-    3.12 Simulation Exercise Practice                           92
-         3.12.1 Start Simulation Exercise                       93
-         3.12.2 Perform Vehicle Check                           96
-         3.12.3 Transport Trailer                               97
-         3.12.4 Connect Towbar and Push Back Aircraft           98
-         3.12.5 Detect Collision and Operational Mistake        99
-         3.12.6 Handle Emergency Situation                     100
-         3.12.7 Perform Emergency Stop                         102
-         3.12.8 Record Session and Show Feedback               103
-         3.12.9 Follow Ground Crew Signals                     105
-    3.13 Training Results                                      106
-         3.13.1 View Practice History                          106
-         3.13.2 View Trainee Results                           107
-         3.13.3 Review Session Detail                          108
-4. Non-Functional Requirements                                 109
-    4.1 External Interfaces                                    109
-    4.2 Quality Attributes                                     111
-         4.2.1 Usability                                       111
-         4.2.2 Reliability                                     112
-         4.2.3 Performance                                     112
-         4.2.4 Security                                        113
-         4.2.5 Maintainability                                 114
-         4.2.6 Scalability and Extensibility                   114
+         3.7.1 Manage Class                                     65
+         3.7.2 Assign Exercise                                  66
+         3.7.3 Join Class                                       68
+    3.8 Launcher                                                69
+         3.8.1 Check and Update Client Version                  69
+         3.8.2 Launch Simulation Client                         71
+    3.9 3D Vehicle Exploration                                  73
+         3.9.1 Select Vehicle                                   73
+         3.9.2 Inspect Vehicle in 360-Degree View               73
+         3.9.3 View Component Information                       74
+    3.10 Guided Scenario Learning                               75
+         3.10.1 Follow Step Guidance                            76
+    3.11 Vehicle Operation                                      78
+         3.11.1 Perform Engine Start-up and Shutdown            78
+         3.11.2 Operate Driving Control                         79
+         3.11.3 Operate Lighting and Warning System             80
+         3.11.4 View Vehicle Control Panel                      81
+         3.11.5 Switch Camera Perspective                       82
+         3.11.6 Drive in Night Condition                        83
+         3.11.7 Drive in Rain or Fog                            84
+    3.12 Simulation Exercise Practice                           85
+         3.12.1 Start Simulation Exercise                       86
+         3.12.2 Perform Vehicle Check                           89
+         3.12.3 Transport Trailer                               90
+         3.12.4 Connect Towbar and Push Back Aircraft           91
+         3.12.5 Detect Collision and Operational Mistake        92
+         3.12.6 Handle Emergency Situation                      93
+         3.12.7 Perform Emergency Stop                          95
+         3.12.8 Record Session and Show Feedback                96
+         3.12.9 Follow Ground Crew Signals                      98
+    3.13 Training Results                                       99
+         3.13.1 View Practice History                           99
+         3.13.2 View Trainee Results                           100
+         3.13.3 Review Session Detail                          101
+4. Non-Functional Requirements                                 102
+    4.1 External Interfaces                                    102
+    4.2 Quality Attributes                                     104
+         4.2.1 Usability                                       104
+         4.2.2 Reliability                                     105
+         4.2.3 Performance                                     105
+         4.2.4 Security                                        106
+         4.2.5 Maintainability                                 107
+         4.2.6 Scalability and Extensibility                   107
 
                                                           3 | Page
-4.2.7 Portability and Compatibility  115
+4.2.7 Portability and Compatibility  108
 
-5. Requirement Appendix              115
+5. Requirement Appendix              108
 
-5.1 Business Rules                   115
+5.1 Business Rules                   108
 
-5.2 Common Requirements              120
+5.2 Common Requirements              113
 
-5.3 Application Messages List        120
+5.3 Application Messages List        113
 
-5.4 Other Requirements               124
+5.4 Other Requirements               117
 
 I. Record of Changes
 
      Date     A*      In                              Change Description
-21/09/2026  M, D   charge
-                           Database layer changed from MongoDB only to PostgreSQL
-            M     Duy      (relational data) plus MongoDB (unstructured data): 1.
-                           Product Overview, Table 1, 3.1.4, 3.1.5 (Figures 12-13, Table
-21/09/2026 A      Duy      9), 3.5.1, 3.11.1, 3.11.4, NFR-14, NFR-34, NFR-53, NFR-60,
-                           NFR-63, CO-01.
-21/09/2026 A      Duy
-                           Entities ScenarioConfig and SessionTelemetry added to the
-21/09/2026 M Duy           data model (Table 9, rows 20-21).
-21/09/2026 M Duy
-22/09/2026 M Duy           Figure 2 (system components and their interfaces) added with
-                           PostgreSQL and MongoDB as separate nodes; Figures 1, 12
-26/09/2026 M Duy           and 13 redrawn (UUID keys, «collection» stereotype, dashed
-                           references, clearer labels); BR-18a added to Table 21; glossary
-26/09/2026 D      Duy      terms PostgreSQL, MongoDB, UUID and Telemetry added.
+31/10/2026  M, D   charge
+                           Version 6.6, aligned with the API contract and the code: every run
+            M     Duy      belongs to an exercise enrollment (3.12.1; Figure 6: the relationship
+                           Exercise Enrollment - Training Session is now mandatory); Learning
+01/11/2026 M      Duy      mode in the glossary is scored (BR-29); MongoDB removed from
+                           NFR-34, AD-04, 3.12.8 and CO-01; Remember me in 3.2.1; telemetry
+07/11/2026 M      Duy      sent in batches (NFR-19, BR-18a, Table 8 row 10, 3.12.8); resource
+                           names of NFR-18 follow the contract; three-layer backend and
+                           module assemblies (NFR-55, NFR-57); .NET 10 and PostgreSQL 17
+                           (NFR-14, NFR-67); W-00 Landing Page added for the presentation
+                           and the launcher download (Table 6, Figure 4, AD-03); the launcher
+                           updates itself from a signed package and launcher releases are
+                           published on W-15 (UC-04, Table 6, Table 8 row 18, Table 9, 3.5.1,
+                           3.8.1, BR-45, MSG-81, MSG-82); user interface in Vietnamese (NFR-
+                           04); refresh token in 3.2.1; message types Confirmation and Error
+                           defined in 5.3.
 
-                           Include relationships UC-09 to UC-08, UC-35 to UC-34 and UC-
-                           36 to UC-35 replaced with preconditions in 2.2.1, Table 5 and
-                           Figures 5 and 8; UC-05, UC-09 and UC-11 descriptions aligned
-                           with their actors; UC-33 row moved after UC-32.
+                           Version 6.7: the simulation client is controlled with keyboard and
+                           mouse only; gamepad and steer Version 6.7: section names aligned
+                           with the feature groups of Report 1 section 6.1 (3.7 Class
+                           Management, 3.9 3D Vehicle Exploration, 3.10 Guided Scenario
+                           Learning, 3.12 Simulation Exercise Practice, 3.13 Training Results);
+                           section numbers, the 47 functions and the UI labels unchanged;
+                           3.9.3 adds the operation animation already built in the client.ing
+                           wheel support removed. Updated: 2.1 Actors, S-08 Settings, NFR-06,
+                           the remapping requirement and the scope assumptions. Non-
+                           functional requirements reduced from 69 to 30: interface
+                           descriptions merged, requirements that cannot be measured within
+                           the project removed (availability, MTBF, MTTR, capacity, backup,
+                           defect rate, usability trial, extensibility), and a verification method
+                           stated for every remaining requirement; NFR numbers in earlier
+                           revision rows refer to the previous numbering. AD-04 (hosting
+                           arranged by the team) and the client package limit of NFR-06 (4 GB)
+                           updated. Screen layouts added to section 3: screenshots of the
+                           screens already built and wireframes of the screens not built yet
+                           (Figures 7 to 79); every figure caption states which it is.
 
-                           Consistency corrections: product name in section 1, Table 8
-                           row 6 (session ingestion), NFR-19, NFR-65 and AD-04; column
-                           widths of Table 9 and of this table.
-
-                           Use case diagrams in section 2.2.1 (former Figures 3-8)
-                           merged into one use case diagram (Figure 3) covering all 41
-                           use cases, the three actors, every actor linked to Log In and
-                           Log Out, and the include/extend relationships; lead-in text
-                           updated and Figures 9-13 renumbered 4-8.
-
-                           Version 2.0. Sections 1 and 2 rewritten around the training
-                           model agreed with the supervisor: classes joined with a join
-                           code, learning path made of milestones and lessons (theory
-                           content, theory quiz, practical scenario), milestone
-                           assessments and a final exam set by the instructor; Tables 1 to
-                           5 and Figures 1 and 2 redrawn; one overview use case
-                           diagram.
-
-                           Scenario assignment, instructor session evaluation, and the
-                           separate examination module with exam codes (former
-                           sections 3.6.2, 3.11.5, 3.12 and 3.13) removed; replaced by
+                           Version 7.0, aligned with the use case diagram v7.0 and the
+                           conceptual ERD v7.0 agreed with the supervisor on 07/11/2026.
+                           Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
+                           Trainee and the Instructor are its specialisations and share Learn
+                           Vehicle Structure, Learn Operating Scenario, Practise Simulation
+                           Exercise and View Practice Results History, while Join Class and Do
+                           Assigned Exercise remain Trainee use cases. Table 5 now describes
 
                                      4 | Page
-26/09/2026 A  Duy  the learning path, milestone assessments and the final exam
-                   of a class.
-26/09/2026 M Duy
-                   Added: bulk account import, announcements, join code
-26/09/2026 M Duy   management, group progress monitoring and attempt reset,
-26/09/2026 M Duy   learning library with PDF reader, learning path authoring
-                   (paths, lessons, milestone assessments), final exam, Figure 5
-26/09/2026 A  Duy  (learning progression), BR-19 to BR-35, MSG-49 to MSG-72.
-
-02/10/2026 M Duy   Airport operations (pushback, towing, baggage and cargo,
-                   parking) no longer drawn as separate use cases: the operation
-02/10/2026 A  Duy  is a property of the scenario (27 use cases). Scenarios
-                   configured only by the administrator with fault options; the
-                   instructor chooses the scenario and its normal or fault mode
-                   for each lesson, milestone assessment and final exam (UC-05,
-                   UC-26, UC-27, 3.4.3, 3.6.4, 3.6.5, 3.12, 3.13.1, BR-10, Table 9,
-                   Figures 2, 6 and 7).
-
-                   Figure 1 (context diagram) redrawn with one arrow per data
-                   flow between each actor and the system; former Figure 2
-                   (system components and their interfaces) removed from
-                   section 1 and Figures 3 to 8 renumbered 2 to 7.
-
-                   Section 3 reorganised in the order the system is prepared and
-                   used (3.2 to 3.14); screens renumbered (Table 6, Figures 3 and
-                   4); authorization matrix, non-screen functions and data model
-                   updated (Table 9, Figures 6 and 7: 21 PostgreSQL tables, 5
-                   MongoDB collections); sections 4 and 5 aligned.
-
-                   Added: use case View Learning Path (UC-20; UC-20 to UC-27
-                   renumbered UC-21 to UC-28, 28 use cases); scenario practice
-                   without a class (3.10.8, UC-18 extended by UC-26, BR-35);
-                   conditions written on every extend relationship in Figure 2;
-                   Log In stated as the pre-condition of every other use case
-                   (2.2.1); screens S-02, S-07, P-04, P-06, S-08, Figure 3, BR-21,
-                   NFR-09, NFR-29 and glossary aligned. Figure 1 and Table 2:
-                   data flows named as data, credentials of every entity and the
-                   trainee's vehicle, scenario and environment selection added.
-
-                   Version 2.1, aligned with the Review 1 presentation. Two
-                   simulation modes: Free Practice (any vehicle, any published
-                   scenario, time of day, weather and fault chosen by the
-                   trainee; no class required; saved as a basic record that is not
-                   scored and is visible only to the trainee) and Airside Academy
-                   (learning path, milestone assessments, final exam). Updated:
-                   section 1, Tables 1 to 9, UC-05, UC-06, UC-18, UC-19, UC-26,
-                   UC-27, screens P-04, P-06, S-01, S-02, S-08, W-06, sections
-                   3.10, 3.11, 3.12, BR-10, BR-17, BR-21, BR-35, glossary; Figures
-                   1 to 4, 6 and 7 redrawn.
-
-                   Added: simulation configuration by the administrator (feature
-                   renamed Simulation and System Configuration, UC-06
-                   renamed Configure Simulation and System Setting): 3.5.4
-                   Manage Environment Preset, 3.5.5 Manage Fault Library, 3.5.6
-                   Configure Apron Traffic and 3.5.7 Configure Scoring Rule on
-
-                                                                                         5 | Page
-02/10/2026 M Duy  new tabs of W-06; entities EnvironmentPreset, FaultDefinition
-09/10/2026 M Duy  and ApronTrafficProfile (Table 9, Figure 6); BR-36 to BR-38;
-                  MSG-73 to MSG-76; glossary entries.
-09/10/2026 M Duy
-09/10/2026 M Duy  Connection loss: the activity in progress pauses, its progress is
-                  saved locally and synchronised when the connection returns,
-                  and the trainee resumes it; assessments resume with the
-                  remaining server time (3.11.3, 3.11.4, 3.12.1, 3.12.8, 3.13.2,
-                  NFR-09, NFR-12, NFR-29, BR-02, BR-36). Capacity and growth
-                  targets aligned with the presentation (NFR-41, NFR-65).
-
-                  Version 5.0, aligned with the Review 1 decisions (direction 1).
-                  Sections 1 and 2 rewritten: four roles with the new Training
-                  Manager, who designs and publishes learning paths and
-                  milestone assessments; Coursera-style courses with a course
-                  type, a course team (lead instructor and co-instructors) and an
-                  enrolment code per course with which trainees enrol in an
-                  open course, replacing classes and join codes; final milestone
-                  in place of the class final exam; pass rules (80% for lesson quiz,
-                  lesson practical and milestone assessment, unlimited lesson
-                  retakes, three attempts per round, four-hour lock, extra
-                  attempts granted by an instructor); vehicle scope BLISS-FOX
-                  F4D tractor and BLISS-FOX F16D towbar aircraft tug with A320
-                  and A321 and twelve scenarios; curriculum referenced from
-                  the Vietjet Aviation Academy manuals VJC-VJAA-M-095 and
-                  M-096. Tables 1 to 5 and Figures 1 and 2 redrawn; the single
-                  use case diagram (Figure 2) lists the important functions and
-                  decomposes every management use case into its operations
-                  as specialisations; Log In and View Profile are account
-                  functions (3.2.1, 3.2.3) and are no longer drawn or listed as
-                  use cases; 29 use cases, Manage Trainee Group, Manage Final
-                  Exam, Join Trainee Group and Take Final Exam removed;
-                  feature Vehicle Familiarisation renamed Vehicle Introduction
-                  in the whole document.
-
-                  Version 5.0, section 3.1: Figures 3 to 7 redrawn (screen flows,
-                  learning progression with attempt rounds and the four-hour
-                  lock, data model); Table 6 now lists 51 screens and pop-ups (P-
-                  01 Enrol in Course, W-10, W-11, P-14 and P-15 for the Training
-                  Manager, W-12 Courses, P-16 Course Editor, W-13 Course
-                  Detail, W-14 Lesson Contents, P-17 Lesson Content Editor,
-                  new P-19 Add Course Instructor and P-20 Grant Extra
-                  Attempt; W-14 Final Exams and P-17 Final Exam Editor
-                  removed); Table 7 has a Training Manager column; Table 8
-                  adds attempt control and enrolment code validation; Table 9
-                  replaces TraineeGroup, GroupMember and PathEnrollment
-                  with Course, CourseInstructor and CourseEnrolment (24
-                  PostgreSQL tables, 5 MongoDB collections).
-
-                  Version 5.0, sections 3.2 to 3.14 reorganised into 58 functions:
-                  3.6 Learning Path Design (Training Manager), 3.7 Training
-                  Content Authoring with the new 3.7.3 Manage Lesson
-                  Content, 3.8 Course Management (3.8.1 Manage Course, new
-                  3.8.2 Manage Course Team, 3.8.3 Manage Enrolment Code,
-
-                                                                                        6 | Page
-09/10/2026 M Duy   3.8.4 Monitor Course Progress, new 3.8.5 Grant Extra
-                   Attempt), 3.9.1 Enrol in Course, new 3.12.3 Do Practice
-10/10/2026 M Duy   Activity, 3.12.4 Take Lesson Quiz, 3.12.5 Take Milestone
-                   Assessment with attempt rounds and the final milestone, new
-16/10/2026 M  Duy  3.13.3 Perform Pre-operation Inspection; former 3.13 Final
-                   Exam removed; sections 3.9 to 3.14 renumbered and cross-
-                   references updated.
-
-                   Version 5.0, sections 4 and 5: NFR-01, 10, 18, 21, 22, 25, 44,
-                   47, 48 and 54; BR-10 to BR-12, BR-14 (speed limits of the F4D
-                   and F16D), BR-19 to BR-21, BR-24 to BR-28 (80% thresholds,
-                   rounds of three attempts, four-hour lock, extra attempts, total
-                   of theory and practical points), BR-30 (course completion), BR-
-                   32, BR-35 and BR-38; CR-05, CR-06; MSG-30, 49 to 52, 55, 56,
-                   59 to 61, 66 to 68, 72 and 76; AD-02, AD-05, AD-08 to AD-10;
-                   glossary; Table 27 (twelve scenarios) and Table 28 (two
-                   sample learning paths) added to 5.4.
-
-                   Version 5.0: simulation mode Free Practice renamed Free
-                   Airside (session mode FREE_AIRSIDE); vehicle introduction
-                   made a function of both simulation modes - from S-02 in Free
-                   Airside and from S-04 for the vehicle of the course in Airside
-                   Academy; Vehicle Explorer removed from S-01. 1. Product
-                   Overview, Table 1, 2.2.1, Table 5 (UC-17), 3.1.1 (Figures 3 and
-                   5), 3.1.2 (S-01 to S-04), 3.10, 3.11, 3.12.1, sections 4 and 5,
-                   glossary.
-
-                   Version 6.0, aligned with the project register (16/10/2026) and the
-                   revised Review 1 minutes (simulation direction). Sections 1 and 2
-                   rewritten: AGVS positioned as a 3D simulation system that supports
-                   teaching and learning; four roles - Administrator (system and
-                   simulation configuration), Instructor (exercises configured from
-                   predefined scenarios, simple classes, assignments, showing
-                   procedures in the simulation client, results), Training Manager
-                   (every Instructor function plus exercise approval) and Trainee
-                   (vehicle introduction, assigned exercises - scored or in guided mode -
-                   with feedback, training record); scope fixed to the BLISS-FOX F4D
-                   and F16D, one A320 aircraft type, one apron area, one trainee per
-                   session and eight predefined scenarios in five exercise groups;
-                   Tables 1 to 5 and Figures 1 and 2 redrawn; 33 use cases, the vehicle
-                   simulation operations (vehicle check, viewing the control panel,
-                   engine start-up and shutdown, driving, driving at night and in rain or
-                   fog, lights, cameras, baggage dolly towing, towbar connection,
-                   pushback, ground crew signals, emergency stop) drawn as Trainee
-                   use cases on an arc around the actor, each specialisation with its
-                   own generalisation line; Manage Client Release added (Upload New
-                   Client Release, Roll Back Client Release), Configure System Setting
-                   made of Configure Security Policy, Manage Role and Permission and
-                   View Audit Log, Assign User Role added to Manage User Account,
-                   Configure Speed Limit added to Configure Simulation Parameter,
-                   Create Exercise detailed with Select Predefined Scenario, Arrange
-                   Scenario Sequence and Configure Exercise Condition, extended by
-                   Customize Scenario Settings (an exercise may chain one to ten
-                   scenarios of one vehicle as ordered stages), Run Demonstration
-                   replaced by instructor runs of the same activities, Follow Guided
-                   Lesson replaced by Follow Step Guidance extending Practise
-                   Assigned Exercise (guided mode of an exercise), and Create Scenario
-
-                                                                                         7 | Page
-16/10/2026 D  Duy  and Add Vehicle removed (scenarios and vehicles are created by the
-                   development team).
-16/10/2026 A  Duy
-                   Removed with the Coursera-style training model: courses, course
-22/10/2026 M  Duy  teams and enrolment codes, learning paths, milestones, lessons,
-                   practice activities, lesson quizzes, milestone assessments and the
-22/10/2026 M  Duy  final milestone, question bank, learning material library,
-                   announcements, extra attempts, Free Airside and the learning
-                   progression figure (former sections 3.5.2, 3.6 to 3.8, 3.9.1, 3.9.2,
-                   3.11.1, 3.11.2, 3.11.8, 3.12, 3.13.6, related BRs, MSGs and entities).
-
-                   Added: 3.6 Exercise Management (Manage Exercise, Define
-                   Evaluation Rules, Submit Exercise for Approval, Review Exercise), 3.7
-                   Class and Assignment (Manage Class, Assign Exercise), 3.10 Step
-                   Guidance (guided mode of an exercise), 3.12 Exercise Practice with
-                   the emergency faults of the register (brake failure, shear pin
-                   sheared, towbar disconnection, obstacle or person, warning light)
-                   and 3.13 Results and Reporting; 49 functions in 3.2 to 3.13, including
-                   3.3.3 Assign User Role, 3.3.4 Manage Role and Permission (roles
-                   created by the administrator from a fixed catalogue of 19
-                   permissions), 3.5.1 Manage Client Release, 3.5.2 Configure Security
-                   Policy, 3.5.7 Configure Speed Limit, 3.5.8 View Audit Log, 3.11.6
-                   Drive in Night Condition, 3.11.7 Drive in Rain or Fog and 3.12.9
-                   Follow Ground Crew Signals; Figure 5 (life cycle of an exercise
-                   version); Tables 6 to 9 and Figures 3, 4, 6 and 7 redrawn (39 screens
-                   and pop-ups including W-14 Audit Log, W-15 Role Management and
-                   P-14 Role Editor; Table 7 lists the permission codes and their default
-                   assignment to the system roles; 21 PostgreSQL tables including Role,
-                   Permission and RolePermission, 4 MongoDB collections); sections 4
-                   and 5 rewritten (BR-01 to BR-38, MSG-01 to MSG-76, Weather
-                   Preset separated from the time of day (timeOfDay: DAY or NIGHT) of
-                   the exercise, scenarios T-01 to T-04 and G-01 to G-04, eleven sample
-                   exercises, one of them multi-stage). Explanatory notes moved out of
-                   the figures into the text under each figure. Every data flow of Figure
-                   1 is named as a noun phrase and every use case of Figure 2 as a verb
-                   phrase.
-
-                   Version 6.1, aligned with the agreed use case diagram (Usecase v6,
-                   22/10/2026): section 2.2 rewritten - Figure 2 replaced and Table 5
-                   now describes 47 use cases (UC-01 to UC-47). The administrator use
-                   cases are drawn as single operations (Create and Update User
-                   Account, Update Vehicle Information, Configure Simulation
-                   Scenario, Configure Weather, Configure Fault, Configure Scoring
-                   Rule, Upload New and Roll Back Client Release); Create Exercise
-                   includes Select Predefined Scenarios (extended by Customize
-                   Scenario Settings) and is extended by Arrange Scenario Sequence
-                   and Select Exercise Condition; Submit Exercise for Review; Approve,
-                   Return and Retire Exercise for the Training Manager; the trainee
-                   learns the vehicle structure (exterior, cab interior, external
-                   equipment, technical specifications, interacting with components),
-                   learns operating scenarios with step guidance, practises simulation
-                   exercises, does assigned exercises, sees real-time feedback, exercise
-                   results and the practice history and joins a class; the vehicle
-                   operations are drawn as extensions of Run Simulation Session.
-                   Section 1, 2.1, Tables 1 to 4 and every use case reference in section 3
-                   updated; functions that are not drawn are named as supporting
-                   functions of the use case they serve.
-
-                   Version 6.1: the simulation client has three modes for a trainee -
-
-                                                                                         8 | Page
-22/10/2026 A  Duy  learning mode (each predefined scenario performed with step
-                   guidance, not scored), practice mode (the predefined exercises,
-23/10/2026 M  Duy  scored and kept in the practice history, not counted in assignments)
-                   and assigned exercises (shown only after an instructor assigns
-23/10/2026 M  Duy  them); guided mode removed from exercises. Updated: 3.1.1 (Figure
-                   3), Table 6 (S-01, S-03, S-04, S-05, S-06, P-04, W-07, W-10, P-11; S-07
-24/10/2026 M  Duy  renamed Practice History; new S-09 Scenario Library, S-10 Practice
-                   Exercises and P-15 Join Class: 42 screens and pop-ups), Tables 7 to 9
-24/10/2026 M  Duy  and Figure 7 (TrainingClass.classCode, Exercise.isPredefined,
-                   TrainingSession mode LEARN, PRACTICE or ASSIGNED with
-                   scenarioId; ExerciseVersion.guidedMode removed), 3.6.1, 3.7, 3.8.2,
-                   3.9, 3.10, 3.11, 3.12 and 3.13; 3.6.3 renamed Submit Exercise for
-                   Review, 3.12.1 renamed Start Simulation Exercise and 3.13.1
-                   renamed View Practice History.
-
-                   Added: 3.7.3 Join Class (a trainee joins a class with its class code; 50
-                   functions), BR-39 (practice mode), BR-40 (class code), MSG-77, MSG-
-                   78, a class code validation row in Table 8 and the glossary terms
-                   Practice mode and Class code; Table 26 replaced by the nineteen
-                   predefined scenarios of the scenario catalogue of 17/10/2026 (T-01
-                   to T-10 for the F4D, G-01 to G-09 for the F16D) and Table 27 by the
-                   ten predefined exercises EX-D01 to EX-D10 built from them; BR-10,
-                   BR-17, BR-25, BR-27, BR-29, BR-30, MSG-50, MSG-60, AD-05, AD-09
-                   and the glossary aligned.
-
-                   Version 6.1: the maximum of ten stages per exercise removed - an
-                   exercise chains as many predefined scenarios of one vehicle as the
-                   instructor needs, at least one. Updated: Table 5 (UC-13), Table 6 (W-
-                   08), Table 9 (ExerciseStage), Figure 7, 3.6.1, BR-23, BR-37, MSG-71
-                   and the glossary.
-
-                   Version 6.1: Figure 1 redrawn as a level-0 context diagram: the
-                   system as one process, the four roles as external entities and 34
-                   high-level data flows, each arrow carrying exactly one data flow
-                   named as a noun phrase, with the simulation flows shown
-                   separately (simulation view, vehicle control inputs, ground crew
-                   signals, emergency alerts and reports, real-time feedback, instructor
-                   demonstration, vehicle data, scenario settings and simulation
-                   parameters); Table 2 and the notation under Figure 1 aligned.
-
-                   Version 6.2, aligned with the agreed use case diagram (Usecase v7,
-                   24/10/2026) and the conceptual ERD of 24/10/2026: the Training
-                   Manager prepares the simulation content (Update Vehicle
-                   Information and Configure Simulation Content, specialised by
-                   Configure Simulation Scenario, Configure Weather and Configure
-                   Scoring Rule); the Administrator keeps the accounts, the client
-                   releases and the audit log (View Audit Log drawn as a use case); the
-                   Instructor is drawn as a specialisation of the Trainee to demonstrate
-                   in the simulation client and adds Test Run Exercise; exercises are
-                   assigned to classes only. Updated: section 1 (Tables 1 to 3, Figure 1),
-                   2.1 (Table 4), 2.2 (Figure 2 replaced; Table 5 now describes 49 use
-                   cases, UC-01 to UC-49, renumbered by actor), 3.1 (Figures 4 and 5,
-                   Tables 6 to 8: W-06 Simulation Settings, W-15 Client Releases, 41
-                   screens and pop-ups, permissions fixed per role), 3.3, 3.4, 3.5, 3.6.3,
-                   3.7, 3.12, 3.13, sections 4 and 5 and the glossary.
-
-                   Version 6.2: 3.1.5 rewritten for the conceptual ERD - Figures 6 and 7
-                   replaced by one conceptual ERD (Figure 6) and Table 9 now
-                   describes 25 entities: Map, Scenario Objective and Scenario Step
-                   replace ScenarioConfig; Evaluation Rule and Score Rule replace the
-
-                                                                                         9 | Page
-24/10/2026 D  Duy  rules held in jsonb and the scoring settings; the review decision is
-                   kept on each Exercise Version (a version is reviewed once; a
-24/10/2026 A  Duy  returned version is corrected as the next version) instead of
-                   ExerciseReview; Class, Class Exercise and Assigned Exercise replace
-24/10/2026 M  Duy  TrainingClass, Assignment and AssignmentTrainee; Exercise
-                   Enrollment added for practice mode; Session Stage, Session Step
-24/10/2026 M  Duy  Progress and Violation Event replace the stage results and
-                   SessionEvent; the telemetry track and the audit log stay in
-25/10/2026 M  Duy  MongoDB.
-
-25/10/2026 M  Duy  Removed: use case Configure Fault; functions 3.3.4 Manage Role
-                   and Permission, 3.5.2 Configure Security Policy and 3.5.4 Manage
-                   Fault Library (47 functions; 3.5.3 to 3.5.8 renumbered 3.5.2 to 3.5.6);
-                   pop-up P-14 Role Editor; entities Permission, RolePermission,
-                   FaultDefinition, ApronTrafficProfile, SystemSetting, ScenarioConfig
-                   and SessionEvent (permissions are fixed per role, the security policy
-                   is server configuration, apron traffic belongs to the scenario, speed
-                   limits to the map, emergency faults form a fixed catalogue in the
-                   client); MSG-70 and MSG-73 to MSG-75; assignment to selected
-                   trainees.
-
-                   Version 6.2: in-progress sessions - a learning run, practice or
-                   assigned exercise session is registered as IN_PROGRESS when it
-                   starts and kept current by heartbeats, so that instructors see who is
-                   practising which exercise (3.12.1, 3.12.8, W-12 in Table 6, Table 8
-                   rows 10 and 17, Training Session in Table 9, BR-41); Figure 1 redrawn
-                   with the four external entities at the corners and orthogonal data
-                   flows.
-
-                   Version 6.2: instructor runs and test runs are kept as unscored
-                   Training Sessions (modes INSTRUCTOR_RUN and TEST_RUN) linked
-                   to the exercise version through the new relationship Exercise
-                   Version - Training Session "is test-run in" (0..1); BR-30, Table 9 and
-                   Figure 6 updated.
-
-                   Version 6.2 aligned with the agreed conceptual ERD and Usecase v7
-                   (24/10/2026): Assigned Exercise removed - an assignment is
-                   recorded as an Exercise Enrollment of type ASSIGNED (types
-                   PRACTICE, ASSIGNED, TEST_RUN, DEMO); a Training Session belongs
-                   to at most one exercise enrollment and a learning run to none; every
-                   run - learning, practice, assigned, test run and demonstration - is
-                   scored and kept; Syllabus added (the training manual a scenario
-                   follows, reference only). Updated 3.1.5 (Figure 6, Table 9), Tables 3,
-                   5, 6, 8, 3.6-3.13, BR-26, BR-29, BR-30, BR-41 and the glossary.
-
-                   Version 6.3: database layer reduced to PostgreSQL only (MongoDB
-                   removed); the telemetry track and the audit log details are stored in
-                   jsonb columns and a session is ingested in one transaction. Updated:
-                   1. Product Overview, Table 1, 3.1.5 and Table 9, session ingestion
-                   and backup (Table 8), BR-18a, NFR on architecture, scalability,
-                   deployment and data portability, the data consistency constraint,
-                   CO-01 and the glossary (MongoDB removed).
-
-                   Version 6.4: the launcher starts the simulation client with a single-
-                   use launch ticket instead of the access token, stays open in the tray
-                   while the client runs and shows its status; quitting during a session
-                   asks for confirmation (MSG-79) and aborts the session; an
-                   unexpected launcher stop does not stop the client (BR-42). BR-02
-                   restated as an 8-hour login session with 15-minute access tokens
-                   and a rotating refresh token. Updated: 3.2.1, 3.2.2, 3.8.2, Table 6 (L-
-
-                                                                                       10 | Page
-25/10/2026 M  Duy  02), NFR-11, NFR-12, security requirements, BR-02, message list
-                   (MSG-79) and glossary (Launch ticket).
-25/10/2026 M  Duy
-                   Version 6.4 (login): one launcher session per account (BR-43, MSG-
-31/10/2026 M  Duy  80); Remember me on L-01 (BR-44); the account lock counts failed
-                   logins of the portal and the launcher together (BR-01); no self-
-01/11/2026 M  Duy  service password recovery, the administrator issues a temporary
-                   password; the portal keeps its refresh token in an HttpOnly
-                   SameSite=Strict cookie and is served from the same domain as the
-                   API. Updated: 3.2.1, Table 6 (L-01), BR-01, security requirements,
-                   message list.
-
-                   Version 6.5, aligned with the conceptual ERD v2 kept unchanged: an
-                   exercise no longer stores a vehicle (it is the vehicle of its stages, BR-
-                   37); an exercise version no longer has a default weather preset,
-                   every stage chooses its starting preset (BR-21); a learning run is a run
-                   of the learning exercise of its scenario (purpose LEARN, nineteen
-                   seeded, one stage each) under a LEARN exercise enrollment and is
-                   scored like every run. Updated: Table 9 (Exercise, Exercise Version,
-                   Exercise Stage, Exercise Enrollment, Training Session, Session Stage),
-                   3.6.1, Table 6 (W-08), learning mode, Table 8 (result aggregation),
-                   session record, BR-21 and BR-39.
-
-                   Version 6.6, aligned with the API contract and the code: every run
-                   belongs to an exercise enrollment (3.12.1; Figure 6: the relationship
-                   Exercise Enrollment - Training Session is now mandatory); Learning
-                   mode in the glossary is scored (BR-29); MongoDB removed from
-                   NFR-34, AD-04, 3.12.8 and CO-01; Remember me in 3.2.1; telemetry
-                   sent in batches (NFR-19, BR-18a, Table 8 row 10, 3.12.8); resource
-                   names of NFR-18 follow the contract; three-layer backend and
-                   module assemblies (NFR-55, NFR-57); .NET 10 and PostgreSQL 17
-                   (NFR-14, NFR-67); W-00 Landing Page added for the presentation
-                   and the launcher download (Table 6, Figure 4, AD-03); the launcher
-                   updates itself from a signed package and launcher releases are
-                   published on W-15 (UC-04, Table 6, Table 8 row 18, Table 9, 3.5.1,
-                   3.8.1, BR-45, MSG-81, MSG-82); user interface in Vietnamese (NFR-
-                   04); refresh token in 3.2.1; message types Confirmation and Error
-                   defined in 5.3.
-
-                   Version 6.7: the simulation client is controlled with keyboard and
-                   mouse only; gamepad and steer Version 6.7: section names aligned
-                   with the feature groups of Report 1 section 6.1 (3.7 Class
-                   Management, 3.9 3D Vehicle Exploration, 3.10 Guided Scenario
-                   Learning, 3.12 Simulation Exercise Practice, 3.13 Training Results);
-                   section numbers, the 47 functions and the UI labels unchanged;
-                   3.9.3 adds the operation animation already built in the client.ing
-                   wheel support removed. Updated: 2.1 Actors, S-08 Settings, NFR-06,
-                   the remapping requirement and the scope assumptions. Non-
-                   functional requirements reduced from 69 to 30: interface
-                   descriptions merged, requirements that cannot be measured within
-                   the project removed (availability, MTBF, MTTR, capacity, backup,
-                   defect rate, usability trial, extensibility), and a verification method
-                   stated for every remaining requirement; NFR numbers in earlier
-                   revision rows refer to the previous numbering. AD-04 (hosting
-                   arranged by the team) and the client package limit of NFR-06 (4 GB)
-                   updated. Screen layouts added to section 3: screenshots of the
-                   screens already built and wireframes of the screens not built yet
-                   (Figures 7 to 79); every figure caption states which it is.
-
-                                                                                       11 | Page
-07/11/2026 M  Duy  Version 7.0, aligned with the use case diagram v7.0 and the
-                   conceptual ERD v7.0 agreed with the supervisor on 07/11/2026.
-                   Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
-                   Trainee and the Instructor are its specialisations and share Learn
-                   Vehicle Structure, Learn Operating Scenario, Practise Simulation
-                   Exercise and View Practice Results History, while Join Class and Do
-                   Assigned Exercise remain Trainee use cases. Table 5 now describes
-                   48 use cases: View Exercise Results removed (the results of a session
-                   belong to 3.12.8 and Practise Simulation Exercise), UC-48 and UC-49
-                   renumbered UC-47 and UC-48, Tow Baggage Dolly renamed Tow or
-                   Push Dolly, View Real-time Feedback renamed View In-session
-                   Feedback, View Practice History renamed View Practice Results
-                   History, Select Exercise Condition included by Create Exercise.
-                   Figures 2 and 6 replaced by the v7.0 diagrams; the conceptual ERD
-                   keeps its 25 entities. Hosting assumption: virtual private server,
-                   domain name and HTTPS certificates rented from Hisoft. Exercise life
-                   cycle: an approved version is READY (assignable to classes) and the
-                   training manager may publish it to the practice library (PUBLISHED,
-                   practised without a class) or withdraw it; use case UC-49 Publish
-                   Exercise added (49 use cases); 3.6.4, BR-19, Table 5, Table 7, Figures
-                   2 and 5 updated.
-
+                                                48 use cases: View Exercise Results removed (the results of a session
+                                                belong to 3.12.8 and Practise Simulation Exercise), UC-48 and UC-49
+                                                renumbered UC-47 and UC-48, Tow Baggage Dolly renamed Tow or
+                                                Push Dolly, View Real-time Feedback renamed View In-session
+                                                Feedback, View Practice History renamed View Practice Results
+                                                History, Select Exercise Condition included by Create Exercise.
+                                                Figures 2 and 6 replaced by the v7.0 diagrams; the conceptual ERD
+                                                keeps its 25 entities. Hosting assumption: virtual private server,
+                                                domain name and HTTPS certificates rented from Hisoft. Exercise life
+                                                cycle: an approved version is READY (assignable to classes) and the
+                                                training manager may publish it to the practice library (PUBLISHED,
+                                                practised without a class) or withdraw it; use case UC-49 Publish
+                                                Exercise added (49 use cases); 3.6.4, BR-19, Table 5, Table 7, Figures
+                                                2 and 5 updated.
 *A - Added M - Modified D - Deleted
 
-                                     12 | Page
+                                                                                                                  5 | Page
 II. Software Requirement Specification
 
 1. Product Overview
@@ -649,7 +226,7 @@ each predefined scenario step by step with highlighted controls, practises the p
 completes the exercises assigned to them on the simulated apron, receives feedback on their
 mistakes during and after each session and reviews the practice results history. The Trainee and the
 
-                                                                                                                13 | Page
+                                                                                                                  6 | Page
 Instructor share the simulation client use cases through the abstract actor Simulator User, which is
 not a role (2.1).
 The simulation client offers a trainee four activities. Vehicle introduction shows the 3D model of each
@@ -683,15 +260,15 @@ session; training management is kept to accounts, exercises with their approval,
 assignments, session logs and results, without semesters, timetables, learning paths, examinations or
 certificates. Figure 1 shows the system in its context.
 
-                                                                                                                14 | Page
+                                                                                                                  7 | Page
 Figure 1. Context diagram of the Airport Ground Vehicle Simulation System
 
-                                                                           15 | Page
+                                                                           8 | Page
 Notation: The circle is the system and the rectangles are the external entities; the diagram is level 0, so the system is one process with no internal processes or data stores;
 each arrow carries exactly one high-level data flow, named as a noun phrase and pointing in the direction of the flow, and Table 2 lists what each flow contains. The
 Training Manager also exchanges every data flow of the Instructor, which is not drawn again.
 
-                                                                                                                                                                                    16 | Page
+                                                                                                                                                                                      9 | Page
 Table 1. Product scope summary
 
             Item                                                  Content
@@ -748,7 +325,7 @@ Table 2. External entities and their interfaces to the system
 
 # External entity         Type  Exchange with the system
 
-                                                               17 | Page
+                                                               10 | Page
 # External entity             Type                      Exchange with the system
 1 Trainee                  Human
                                       Supplies credentials, the class code of a class to join, training
@@ -804,7 +381,7 @@ Table 3. Functional modules in scope
                            mistakes made; instructors open the same scenarios to show them to
                            trainees.
 
-                                      18 | Page
+                                      11 | Page
 #  Module                                                  Capabilities in scope
 
 3 Predefined Exercises         Nineteen predefined scenarios in five prioritised groups - vehicle check
@@ -862,7 +439,7 @@ Table 4. System actors
                                configure the simulation content and does not author, approve or
                                assign exercises.
 
-                               19 | Page
+                               12 | Page
 #  Actor              Type                          Description and access level
                   Primary,
 2 Training        human          Performs every Instructor function and, in addition, prepares the
@@ -922,7 +499,7 @@ the Instructor a training manager, can use the simulation client to show a vehic
 trainees; such instructor runs are scored and kept like every other run (BR-30). Simulator User is not
 a system role: no account holds it and the system keeps the four roles of Table 7. Joining a class and
 
-                                                                                                                20 | Page
+                                                                                                                13 | Page
 doing an assigned exercise remain Trainee use cases. Exercises created by a Training Manager are
 approved when they are submitted, because the Training Manager is the approving role (BR-19).
 
@@ -974,7 +551,7 @@ rain or fog), Perform Ground Handling Task, specialised by Connect or Disconnect
 Dolly, Connect or Disconnect Towbar and Tow or Push Back Aircraft, and Handle Emergency when an
 emergency fault is triggered - and View In-session Feedback extends it when a collision or a violation
 
-                                                                                                                21 | Page
+                                                                                                                14 | Page
 is detected. Simulator User also views the practice results history; only the Trainee does assigned
 exercises and joins a class with its class code. Because the Instructor is a specialisation of Simulator
 User, an instructor, and through the Instructor a training manager, performs the same activities in
@@ -1013,7 +590,7 @@ UC- View Audit Log                (3.3.1 to 3.3.3).
                                   and exports - filtered by user, action and period, and
                                   exports it; the log is read-only (3.5.6).
 
-                                  22 | Page
+                                  15 | Page
 ID  Use Case             Actors     Use Case Description
 
 UC- Upload New Client Administrato The administrator publishes a new version of the
@@ -1075,7 +652,7 @@ UC- Create Exercise   Instructor    The instructor creates an exercise from the 
                                     with their feedback; it is saved as a draft (3.6.1, 3.6.2).
                                     Includes UC-12 and UC-15; extended by UC-14.
 
-                                                                                          23 | Page
+                                                                                          16 | Page
 ID  Use Case              Actors                        Use Case Description
                        Instructor
 UC- Select Predefined               The instructor picks one or more ACTIVE scenarios of the
@@ -1137,7 +714,7 @@ UC- View Trainee                    traffic, time limit, speed limit and pass th
                                     score breakdown and lets the instructor add a comment
                                     (3.13.2, 3.13.3).
 
-                                    24 | Page
+                                    17 | Page
 ID  Use Case              Actors                       Use Case Description
                        Instructor
 UC- Test Run Exercise              Before submitting an exercise, the instructor opens the
@@ -1198,7 +775,7 @@ UC- Interact with      Simulator
                                    dashboard (3.9.3). Extends UC-25 at the extension point
                                    "component operated".
 
-                                   25 | Page
+                                   18 | Page
 ID  Use Case             Actors                      Use Case Description
 
 UC- View Component    Simulator  When the trainee selects a highlighted component or
@@ -1258,7 +835,7 @@ UC- Connect or        Simulator  Supporting function: Launch Simulation Client (
                                  on, or uncouples it at the destination and secures it
                                  (3.12.3). Specialisation of UC-38.
 
-                                 26 | Page
+                                 19 | Page
 ID  Use Case         Actors                            Use Case Description
 
 UC- Tow or Push Dolly Simulator    The trainee tows the dolly or cart along the service road
@@ -1320,7 +897,7 @@ UC- Join Class       Trainee       position, missing lights - is detected, the w
                                    becomes a member of the class and from then on receives
                                    its assignments (3.7.3).
 
-                                   27 | Page
+                                   20 | Page
 ID  Use Case             Actors                      Use Case Description
 
 UC- Publish Exercise  Training   The training manager publishes a READY exercise to the
@@ -1347,7 +924,7 @@ one of them.
 
 3.1.1 Screens Flow
 
-                                 28 | Page
+                                 21 | Page
 The first diagram shows the path through the launcher and the simulation client. The launcher authenticates the user and brings the client up to date before
 handing over to the simulation client. From the main menu a trainee reaches the vehicle introduction, the scenario library of learning mode, the practice
 exercises, the assigned exercises, the practice history and Join Class; an instructor or training manager reaches the vehicle introduction, the scenario library
@@ -1359,7 +936,7 @@ Notation: Rectangles are screens and ovals are pop-ups; L = launcher, S = simula
 the action that triggers it; a dashed arrow is a return path. S-10, S-07 and P-15 are trainee screens; an instructor or training manager sees S-04 with every approved
 exercise, and their runs are recorded like a trainee's. A learning run starts from S-09 directly, without a briefing.
 
-                                                                                                                                                                                    29 | Page
+                                                                                                                                                                                    22 | Page
 The second diagram shows the web administration portal. Every feature screen is reached from the
 dashboard through the sidebar, so the diagram draws the navigation from W-02 once and groups the
 screens by the role that uses them.
@@ -1371,7 +948,7 @@ only by the Training Manager. Authorisation per screen is given in Table 7.
 The third diagram shows the life cycle of an exercise version from its creation by an instructor to its
 use by trainees. It is the single reference for the approval rules used in sections 3.6 and 3.7: only a
 
-                                                                                                                30 | Page
+                                                                                                                23 | Page
 READY or PUBLISHED version can be assigned, a returned version is kept as it is and its corrections
 are saved as the next version, which is submitted again, and editing an approved exercise creates a
 new DRAFT version while the approved one stays in use for the assignments that already refer to it.
@@ -1416,7 +993,7 @@ Table 6. Screen descriptions
                                        towbar aircraft tug) as cards with a rotating 3D preview
                                        and their main specifications; Inspect opens S-03.
 
-                                       31 | Page
+                                       24 | Page
 #  Feature         Screen                 Description
 
 6 3D Vehicle       S-03 3D Vehicle        Free 360-degree walkaround of the exterior, the cab
@@ -1478,7 +1055,7 @@ Table 6. Screen descriptions
 15 Navigation      S-08 Settings          Input mapping for keyboard and mouse, graphics quality
                                           and audio.
 
-                                                       32 | Page
+                                                       25 | Page
 #  Feature                Screen                                   Description
                    W-01 Login
 16 Authentication  W-02 Dashboard        Web portal sign-in for the Administrator, the Training
@@ -1538,7 +1115,7 @@ Table 6. Screen descriptions
                                          For the training manager: tabs Weather presets, Apron
                                          traffic, Speed limits and Scoring rules.
 
-                                         33 | Page
+                                         26 | Page
 #  Feature               Screen                                   Description
                   W-07 Exercises
 27 Exercise                             Exercises with code, name, vehicle, group, version,
@@ -1597,7 +1174,7 @@ Table 6. Screen descriptions
                                         and feedback message, reaction times, score breakdown
                                         and the instructor comment.
 
-                                        34 | Page
+                                        27 | Page
 #  Feature                 Screen                                          Description
                     W-14 Audit Log
 37 System Settings                               Read-only list of audit records with time, user, role,
@@ -1654,7 +1231,7 @@ versions opened by staff to demonstrate or
 test-run them, scored and kept as sessions
 (EXERCISE_DEMONSTRATE)
 
-                                                                                     35 | Page
+                                                                                     28 | Page
      Screen / Activity (permission)            Administr   Training  Instructo  Trainee
                                                    ator   Manager          r
 W-01 Login, W-02 Dashboard, P-13 Profile
@@ -1709,7 +1286,7 @@ Table 8. Non-screen functions
                                                ownership does not allow the operation, independently
                                                of what the UI shows (BR-11, BR-12).
 
-                                                                                36 | Page
+                                                                                29 | Page
 # Feature          System Function                                Description
 3 Account         Account import
 4 Client Update   processing             Parses an uploaded CSV or Excel file, validates every
@@ -1771,7 +1348,7 @@ Table 8. Non-screen functions
                                          their own enrollment, which appears only in the
                                          practice history (BR-39, BR-30).
 
-                                         37 | Page
+                                         30 | Page
 # Feature          System Function                                Description
 13 Reporting      Result export
 14 System         Audit logging          Aggregates results by class, trainee, exercise and period
@@ -1811,7 +1388,7 @@ audit log entry - is kept in jsonb columns of the same database. Every primary k
 gives the conceptual model - the entities and their relationships, without attributes - and Table 9
 describes each entity.
 
-                                         38 | Page
+                                         31 | Page
                                               Figure 6. Conceptual entity relationship diagram of the Airport Ground Vehicle Simulation System
 Notation: Crow's foot notation of a conceptual model, so attributes are not drawn. A bar is one, a circle is zero and a crow's foot is many, so each end of a line gives the
 minimum and maximum, and each line is labelled with the relationship read from its first entity. Class Member, Class Exercise, Exercise Enrollment and Session Step
@@ -1820,7 +1397,7 @@ one or more stages, each on one scenario; enrollments, and through them sessions
 results. Every run is a Training Session: every run belongs to the exercise enrollment of the user who ran it, and a learning run uses the LEARN enrollment of the learning
 exercise of its scenario.
 
-                                                                                                                                                                                    39 | Page
+                                                                                                                                                                                    32 | Page
 Table 9. Entity descriptions
 
 #       Entity                   Store                                 Description
@@ -1876,7 +1453,7 @@ exercise of its scenario.
                                           time of the last change. Created by the development team as
                                           seed data and configured by the training manager.
 
-                                          40 | Page
+                                          33 | Page
 #  Entity                 Store                                 Description
                        PostgreSQL
 9 Syllabus                         A training manual the scenarios are based on - code (VJC-
@@ -1935,7 +1512,7 @@ exercise of its scenario.
                                    (BR-19). A READY or PUBLISHED version and its stages are
                                    immutable.
 
-                                   41 | Page
+                                   34 | Page
 #  Entity                  Store                                 Description
                         PostgreSQL
 16 Exercise Stage                   One stage of an exercise version, one or more per version, all
@@ -1993,7 +1570,7 @@ exercise of its scenario.
                                     sampled five times per second - is stored in PostgreSQL in
                                     batches keyed by session id and sequence.
 
-                                    42 | Page
+                                    35 | Page
 #  Entity              Store                                 Description
                     PostgreSQL
 23 Session Stage                One stage as it was run in a session (the single stage of a
@@ -2027,7 +1604,7 @@ Screen layout:
 
                     Figure 7. L-01 Login (screenshot)
 
-                                                       43 | Page
+                                                       36 | Page
 Function details:                 Figure 8. W-01 Login (wireframe)
             Item
                                                                 Detail
@@ -2054,7 +1631,7 @@ Screen layout:
                    JWT access token and refresh token; user display name and role shown in the
                    header.
 
-                   44 | Page
+                   37 | Page
 3.2.2 Log Out
 Function trigger: The user presses Log Out on L-02 or in the portal header, or the access token
 expires.
@@ -2065,7 +1642,7 @@ Screen layout:
 
                                           Figure 9. L-02 Launcher Home (screenshot)
 
-                                                                                                                45 | Page
+                                                                                                                38 | Page
 Function details:            Figure 10. W-02 Dashboard (wireframe)
 
             Item                                                Detail
@@ -2088,7 +1665,7 @@ every role and is not drawn as a use case.
 
 Screen layout:
 
-                   46 | Page
+                   39 | Page
                    Figure 11. P-01 Profile (launcher) (wireframe)
 
 Function details:           Figure 12. P-13 Profile (portal) (wireframe)
@@ -2099,7 +1676,7 @@ Function details:           Figure 12. P-13 Profile (portal) (wireframe)
   Validation       New password must follow BR-05 (MSG-24) and differ from the current one;
                    confirmation must match (MSG-06).
 
-                                                                                                     47 | Page
+                                                                                                     40 | Page
          Item                                                Detail
 Business rules  A user cannot change their own name, user name or role; these are managed in
                 3.3.1. Changing the password revokes every other token of the user.
@@ -2131,7 +1708,7 @@ Screen layout:
 
                 Figure 13. W-03 User Management (wireframe)
 
-                                                             48 | Page
+                                                             41 | Page
 Function details:         Figure 14. P-06 Create / Edit User (wireframe)
             Item
                                                                 Detail
@@ -2161,7 +1738,7 @@ Function description: Creates many trainee accounts in one operation from a CSV 
 01), so that trainees never register themselves. The administrator downloads the template, uploads
 the file, sees every row with its validation result in P-07 and confirms.
 
-                                                                                                                49 | Page
+                                                                                                                42 | Page
 Screen layout:
 
                    Figure 15. W-03 User Management (wireframe)
@@ -2172,7 +1749,7 @@ Function details:          Figure 16. P-07 Import Accounts (wireframe)
   Input data       File (.csv or .xlsx, at most 5 MB and 2,000 rows) with the columns fullName,
                    userName and email.
 
-                                                                                                     50 | Page
+                                                                                                     43 | Page
          Item                                                Detail
 Validation
 Business rules  Header row must match the template (MSG-28). Each row is checked like 3.3.1.
@@ -2202,7 +1779,7 @@ backend checks the permissions of the role on every request (BR-12).
 Screen layout:
 
                 Figure 17. W-03 User Management (wireframe)
-                                                                                             51 | Page
+                                                                                             44 | Page
 Function details:         Figure 18. P-06 Create / Edit User (wireframe)
             Item
                                                                 Detail
@@ -2232,7 +1809,7 @@ or presses Retire or Reactivate on a vehicle.
 Function description: Maintains the information of the two vehicles of Release 1.0 (UC-06). The
 BLISS-FOX F4D and F16D are created by the development team as seed data, together with their
 
-                                                                                                                52 | Page
+                                                                                                                45 | Page
 code, category, 3D model and physics profile in the simulation client, so the portal has no Add
 vehicle action. The training manager edits the name, manufacturer, the structured specification
 sheet referenced from the training manual and the operating guidelines, and can retire a vehicle -
@@ -2269,7 +1846,7 @@ Output             shown exactly as entered, so units are part of the value.
 Function trigger: The training manager opens the Components tab of a vehicle on W-04 and presses
 Add component or Edit on a row.
 
-                                                                                                                53 | Page
+                                                                                                                46 | Page
 Function description: Defines the components and controls that the 360-degree inspection
 highlights and describes (UC-06, UC-31) and that learning mode highlights. Each component links a
 name, location, function and operating description to a highlight key, the name of the mesh in the
@@ -2283,7 +1860,7 @@ Screen layout:
 
 Function details:
 
-                                                                                    54 | Page
+                                                                                    47 | Page
          Item                                                Detail
 Input data      Name (required), location (required, for example cabin left, rear chassis),
                 function (required), operation (rich text), highlight key (required, unique within
@@ -2319,13 +1896,13 @@ Instructors never edit scenarios; they select them and customise their settings 
 
 Screen layout:
 
-                55 | Page
+                48 | Page
                    Figure 22. W-05 Scenario Management (wireframe)
 
 Function details:  Figure 23. P-09 Scenario Editor (wireframe)
             Item                                       Detail
 
-                                                                    56 | Page
+                                                                    49 | Page
          Item                                                Detail
 Input data
                 Code, vehicle, exercise group, route codes, start points and the order of the
@@ -2374,7 +1951,7 @@ return to it at their next check. The tab lists every release with its version, 
 
 Screen layout:
 
-                57 | Page
+                50 | Page
 Function details:          Figure 24. W-15 Client Releases (wireframe)
             Item
                                                                 Detail
@@ -2404,7 +1981,7 @@ stages (UC-09): the weather (clear, rain or fog) with its intensity - rain inten
 visibility range and the surface friction factor that the client applies to rain, fog, braking distance and
 grip. Day or night is not part of a preset: it is the time of day of the exercise (3.6.1), so any preset can
 
-                                                                                                                58 | Page
+                                                                                                                51 | Page
 be used by day or at night. An exercise uses one preset as its default and a stage may start in or
 change to another (3.6.1).
 
@@ -2441,7 +2018,7 @@ Output             BR-33 a preset used by a READY or PUBLISHED exercise cannot b
 Function trigger: The training manager opens the Apron traffic tab of W-06 selects a scenario and
 presses Edit.
 
-                                                                                      59 | Page
+                                                                                      52 | Page
 Function description: Defines the pre-programmed objects that move around the trainee's vehicle in
 a scenario (UC-08): the A320 parked on each stand of the route, other ground vehicles on the service
 roads, and personnel such as the marshaller and the headset operator with the signals they give. The
@@ -2470,7 +2047,7 @@ Function details:  Figure 26. W-06 Simulation Settings - Apron traffic (wirefram
                       Stand not on the route: MSG-07.
                       Apron traffic of the scenario, applied when the scenario runs.
 
-                   60 | Page
+                   53 | Page
 3.5.4 Configure Scoring Rule
 Function trigger: The training manager opens the Scoring rules tab of W-06, edits the values and
 presses Save.
@@ -2501,7 +2078,7 @@ Function details:  Figure 27. W-06 Simulation Settings - Scoring rules (wirefram
                       Value out of range: MSG-07.
                       Scoring rules used as defaults and limits by W-08.
 
-                                                                                                        61 | Page
+                                                                                                        54 | Page
 3.5.5 Configure Speed Limit
 Function trigger: The training manager opens the Speed limits tab of W-06, edits the values and
 presses Save.
@@ -2529,7 +2106,7 @@ Function details:  Figure 28. W-06 Simulation Settings - Speed limits (wireframe
                      Value out of range: MSG-07.
                      Speed limits used by P-09, W-08 and the simulation client.
 
-                   62 | Page
+                   55 | Page
 3.5.6 View Audit Log
 Function trigger: The administrator opens W-14 from the sidebar.
 
@@ -2556,7 +2133,7 @@ Function details:             Figure 29. W-14 Audit Log (wireframe)
                    No record matches: MSG-18. API unreachable: MSG-19.
                    Filtered audit records; CSV export.
 
-                   63 | Page
+                   56 | Page
 3.6 Exercise Management
 Functions of the web portal with which instructors build exercises from the predefined scenarios and
 the training manager approves them before they can be assigned (W-07 to W-09, P-10). Every
@@ -2600,17 +2177,17 @@ pin fault. Steps 4 and 5 are 3.6.2 and 3.6.3.
 
 Screen layout:
 
-                                                                                                                64 | Page
+                                                                                                                57 | Page
                Figure 30. W-07 Exercises (wireframe)
 
 Figure 31. W-08 Exercise Editor - step 1 Information (wireframe)
-                                                                                      65 | Page
+                                                                                      58 | Page
                    Figure 32. W-08 Exercise Editor - step 2 Scenarios (wireframe)
 
 Function details:  Figure 33. W-08 Exercise Editor - step 3 Environment (wireframe)
             Item                                                    Detail
 
-                                                                                     66 | Page
+                                                                                     59 | Page
          Item                                                Detail
 Input data
                 Name (required, unique), code (generated), learning objective (required),
@@ -2663,7 +2240,7 @@ and task completed within the time limit.
 
 Screen layout:
 
-                67 | Page
+                60 | Page
                    Figure 34. W-08 Exercise Editor - step 4 Evaluation rules (wireframe)
 
 Function details:
@@ -2701,7 +2278,7 @@ runs exercise validation and moves the version to PENDING, where it appears in t
 A version submitted by the training manager is approved at once (BR-19). Before submitting, the
 instructor can test-run the version in the simulation client (Test Run Exercise, UC-21): it opens like an
 
-                                                                                                                68 | Page
+                                                                                                                61 | Page
 assigned exercise and the run is scored and kept as a session of the instructor's TEST_RUN
 enrollment in that version (BR-30).
 
@@ -2713,7 +2290,7 @@ Screen layout:
 
 Function details:
 
-                                                                                            69 | Page
+                                                                                            62 | Page
          Item                                                Detail
 Input data      The ExerciseVersion in DRAFT (a returned exercise is first saved as its next
 Validation      version); optional note to the reviewer.
@@ -2749,7 +2326,7 @@ Screen layout:
 
                 Figure 37. W-09 Approval Queue (wireframe)
 
-                                                            70 | Page
+                                                            63 | Page
 Function details:          Figure 38. P-10 Exercise Review (wireframe)
             Item
                                                                 Detail
@@ -2776,7 +2353,7 @@ code, and assign approved exercises to them (W-10, W-11, P-11, P-12, P-15). They
 minimal: a class is only a list of trainees used for assignment, with no semesters, timetables, grade
 books or examinations.
 
-                   71 | Page
+                   64 | Page
 3.7.1 Manage Class
 Function trigger: The instructor opens W-10 and presses New class, or Edit or Archive on a row.
 Function description: Creates and maintains a simple class (UC-19): its name, description, class code
@@ -2788,7 +2365,7 @@ Screen layout:
 
                                               Figure 39. W-10 Classes (wireframe)
 
-                                                                                                                72 | Page
+                                                                                                                65 | Page
 Function details:             Figure 40. P-11 Class Editor (wireframe)
             Item
                                                                 Detail
@@ -2817,7 +2394,7 @@ Every trainee of the class then gets an exercise enrollment of type ASSIGNED and
 on S-04, and so does a trainee who joins the class later. The instructor can change the due date or
 cancel the assignment from W-11.
 
-                   73 | Page
+                   66 | Page
 Screen layout:
 
                    Figure 41. W-11 Assignments (wireframe)
@@ -2828,7 +2405,7 @@ Function details:          Figure 42. P-12 Assign Exercise (wireframe)
   Input data       Exercise (READY or PUBLISHED current version), class (one of the instructor's
                    classes), due date (optional, after now).
 
-                                                                                                     74 | Page
+                                                                                                     67 | Page
          Item                                                Detail
 Validation
 Business rules  Exercise and class required (MSG-06); due date in the future (MSG-31).
@@ -2859,7 +2436,7 @@ belongs to are listed in P-15.
 Screen layout:
 
                 Figure 43. S-01 Main Menu (screenshot)
-                                                                                        75 | Page
+                                                                                        68 | Page
 Function details:              Figure 44. P-15 Join Class (screenshot)
             Item
                                                                 Detail
@@ -2891,7 +2468,7 @@ updates on L-02. The launcher checks its own version each time it starts, before
 Function description: Keeps the simulation client at the release published in UC-04. The launcher
 reads the installed version from the local manifest, asks the API for the published release and, if the
 
-                                                                                                                76 | Page
+                                                                                                                69 | Page
 versions differ, downloads the package, verifies its checksum and installs it, showing progress. A
 mandatory release blocks Launch until installed. The launcher updates itself in the same way: it asks
 GET /launcher/update for the published launcher release, verifies the signature of the package,
@@ -2922,7 +2499,7 @@ Function details:          Figure 45. L-02 Launcher Home (screenshot)
                    download: the package is discarded and MSG-82 is shown; the installed launcher
                    keeps working unless the release is mandatory.
 
-                                                                                                     77 | Page
+                                                                                                     70 | Page
          Item                                               Detail
 Output         Installed version updated; status line Up to date or Update required.
 
@@ -2940,7 +2517,7 @@ receives every approved exercise instead of assignments (BR-30).
 Screen layout:
 
                Figure 46. L-02 Launcher Home (screenshot)
-                                                                                          78 | Page
+                                                                                          71 | Page
 Function details:            Figure 47. S-01 Main Menu (screenshot)
             Item
                                                                 Detail
@@ -2968,7 +2545,7 @@ Screen layout:
                    keeps both running.
                    Simulation client running with synchronised content.
 
-                   79 | Page
+                   72 | Page
 3.9 3D Vehicle Exploration
 Functions of the simulation client that teach the vehicle itself: choosing a vehicle and inspecting its
 3D model, components and controls. Vehicle introduction is never scored.
@@ -3000,7 +2577,7 @@ Function trigger: The user presses Inspect on S-02.
 Function description: Opens the vehicle in a free walkaround view (UC-25 to UC-29) of its exterior,
 its cab interior and the external equipment used with it - the towbar for the F16D; the dolly, cargo
 
-                                                                                                 80 | Page
+                                                                                                 73 | Page
 cart and GPU trailer for the F4D. The user orbits with the mouse or right stick, pans, zooms and
 jumps to preset views (front, rear, left, right, cab interior, external equipment). Components and
 controls defined in 3.4.2 glow on hover; a list on the right allows selection by name. The technical
@@ -3032,7 +2609,7 @@ location, function and how it is operated, while the camera focuses on it and ke
 Operate lets the trainee interact with it (UC-30) - press a switch, move a lever, open a door or raise
 the towbar - and see its movement and its effect on the dashboard. View operation plays an
 
-                                                                                                                81 | Page
+                                                                                                                74 | Page
 animation of how the component works, which the trainee can pause, stop and run at 0.5x to 2x
 speed.
 
@@ -3060,7 +2637,7 @@ LEARN enrollment. An instructor or the training manager opens the same scenarios
 approved exercises to show a procedure to trainees (BR-30); such a run is scored and kept like every
 other run.
 
-                   82 | Page
+                   75 | Page
 3.10.1 Follow Step Guidance
 Function trigger: The trainee presses Learn Scenarios on S-01, selects a scenario on S-09 and presses
 Learn.
@@ -3075,14 +2652,14 @@ Screen layout:
 
                                          Figure 52. S-09 Scenario Library (screenshot)
 
-                                                                                                                83 | Page
+                                                                                                                76 | Page
                    Figure 53. S-05 Simulation (Learning banner) (screenshot)
 
                    Figure 54. S-06 Session Feedback (screenshot)
 
 Function details:
 
-                                                                              84 | Page
+                                                                              77 | Page
          Item                                                Detail
 Input data
 Validation      The predefined scenario with its map, objectives and steps - highlight keys,
@@ -3124,7 +2701,7 @@ and ticks each one off as it is performed.
 
 Screen layout:
 
-                85 | Page
+                78 | Page
                    Figure 55. S-05 Simulation - step panel and dashboard (screenshot)
 
 Function details:
@@ -3159,7 +2736,7 @@ of its physics profile and with the friction of the environment.
 
 Screen layout:
 
-                                                                                       86 | Page
+                                                                                       79 | Page
 Function details:     Figure 56. S-05 Simulation - driving HUD (wireframe)
             Item
                                                                 Detail
@@ -3185,7 +2762,7 @@ the dashboard.
 
 Screen layout:
 
-                   87 | Page
+                   80 | Page
                    Figure 57. S-05 Simulation - dashboard light indicators (wireframe)
 
 Function details:
@@ -3215,7 +2792,7 @@ mode the meaning of an indicator is explained when it changes.
 
 Screen layout:
 
-                                                                                        88 | Page
+                                                                                        81 | Page
                       Figure 58. S-05 Simulation - cabin dashboard, HUD and tooltips (wireframe)
 Function details:
 
@@ -3246,7 +2823,7 @@ so that blind spots and the tow point can be observed.
 
 Screen layout:
 
-                                                                                                  89 | Page
+                                                                                                  82 | Page
 Function details:   Figure 59. S-05 Simulation - camera overlay (wireframe)
 
             Item                                                Detail
@@ -3269,7 +2846,7 @@ switches on. The vehicle must not move until the headlights and the beacon are o
 
 Screen layout:
 
-                   90 | Page
+                   83 | Page
 Function details:    Figure 60. S-05 Simulation - night lighting (wireframe)
             Item
                                                                 Detail
@@ -3299,7 +2876,7 @@ slow down and brake earlier to stop within the target.
 
 Screen layout:
 
-                                                                                                                91 | Page
+                                                                                                                84 | Page
 Function details:  Figure 61. S-05 Simulation - rain and fog effects (wireframe)
             Item
                                                                  Detail
@@ -3328,7 +2905,7 @@ Functions of the simulation client that run a practice or assigned exercise on S
 trainee real-time feedback and results; the operation, detection and recording functions also run in
 learning mode, where mistakes are explained instead of penalised. The airport operation is a
 
-                                                                                                                92 | Page
+                                                                                                                85 | Page
 property of the scenario of the exercise; the operation-specific procedures of the five exercise
 groups are specified in 3.12.2 to 3.12.4 (basic driving uses 3.11 alone), the detection, emergency and
 recording functions apply to every exercise, and 3.12.9 specifies the ground crew signals that trailer
@@ -3361,11 +2938,11 @@ Screen layout:
 
 Figure 62. S-10 Practice Exercises (wireframe)
 
-                                                93 | Page
+                                                86 | Page
 Figure 63. S-04 Assigned Exercises (wireframe)
 
  Figure 64. P-03 Exercise Briefing (wireframe)
-                                                                            94 | Page
+                                                                            87 | Page
                    Figure 65. S-05 Simulation (Practice or Assigned banner) (wireframe)
 
 Function details:
@@ -3401,7 +2978,7 @@ Output             vehicle asset installed (MSG-34).
                    Training Session IN_PROGRESS; heartbeats with the current stage;
                    WAYPOINT_REACHED events.
 
-                                                                                         95 | Page
+                                                                                         88 | Page
 3.12.2 Perform Vehicle Check
 Function trigger: A scenario or exercise stage of the group VEHICLE_CHECK (T-01, G-01), in learning
 mode or scored, reaches its inspection step.
@@ -3437,7 +3014,7 @@ Normal flow        An item can be marked once it has been looked at (component i
                    Report defect. 4. The trainee records the vehicle state and the exercise
                    continues or ends.
 
-                                                                                        96 | Page
+                                                                                        89 | Page
          Item                                                Detail
 Abnormal cases  Item marked without being viewed: MSG-12. Engine start before the check is
                 complete: the engine does not start and MSG-12 names the item.
@@ -3468,7 +3045,7 @@ Business rules  BR-15 coupling. BR-14 20 km/h on the service road and 5 km/h nea
                 with a dolly requires the rear camera within the last 5 seconds. Stopping outside
                 the target is a STOP_POSITION mistake (MSG-45).
 
-                                                                                                  97 | Page
+                                                                                                  90 | Page
          Item                                                Detail
 Normal flow     1. Reverse to the dolly, stop, parking brake, couple. 2. Tow along the route. 3.
                 Stop at the destination within tolerance, uncouple. 4. Operation complete.
@@ -3501,7 +3078,7 @@ Input data      A320 model with tow point, vehicle tow point and towing profile 
                 distance and angle, speed limit, angle limit), headset operator signals, stop
                 target.
 
-                                                                                                  98 | Page
+                                                                                                  91 | Page
          Item                                                Detail
 Validation
 Business rules  Connection accepted only below 2 km/h, within the towing profile and with the
@@ -3537,7 +3114,7 @@ Screen layout:
 
                 Figure 69. S-05 Simulation - warning area (wireframe)
 
-                                                                       99 | Page
+                                                                       92 | Page
 Function details:   Figure 70. P-04 Warning / Emergency Event (wireframe)
             Item
                                                                 Detail
@@ -3565,7 +3142,7 @@ Function description: Trains the reaction to an abnormal situation (UC-43): brak
 shear pin sheared, towbar disconnection, an obstacle or a person appearing on the route, or a
 technical warning light such as low oil pressure. P-04 announces the event; the trainee must bring
 
-                   100 | Page
+                   93 | Page
 the vehicle to a safe stop, execute the required corrective actions in order and report the incident.
 The system measures the reaction time and whether the steps were done in order.
 
@@ -3577,7 +3154,7 @@ Screen layout:
 
 Function details:
 
-                                                                          101 | Page
+                                                                          94 | Page
          Item                                                   Detail
 Input data
                    The fault of the exercise version (its type from the fault catalogue with the
@@ -3615,7 +3192,7 @@ Screen layout:
 
 Function details:
 
-                                                           102 | Page
+                                                           95 | Page
          Item                                                Detail
 Input data      Emergency stop input.
 Validation      None.
@@ -3642,7 +3219,7 @@ steps completed, the mistakes explained and the score.
 
 Screen layout:
 
-                103 | Page
+                96 | Page
 Function details:         Figure 74. S-06 Session Feedback (screenshot)
             Item
                                                                 Detail
@@ -3660,7 +3237,7 @@ Screen layout:
                    when the connection returns. BR-41 an in-progress session without a heartbeat
                    is closed as ABORTED unless its record arrives later.
 
-                   104 | Page
+                   97 | Page
          Item                                                   Detail
 Normal flow
                    1. Session ends; client builds the record and S-06 shows the feedback. 2. POST
@@ -3695,7 +3272,7 @@ Function details:
          Item                                                   Detail
 Input data         Signal script of the scenario step (signal, crew position, trigger), vehicle state.
 
-                                                                                        105 | Page
+                                                                                        98 | Page
          Item                                                Detail
 Validation
 Business rules  None.
@@ -3729,7 +3306,7 @@ Screen layout:
 
                 Figure 76. S-07 Practice History (wireframe)
 
-                                                              106 | Page
+                                                              99 | Page
 Function details:         Figure 77. S-06 Session Feedback (screenshot)
 
             Item                                                Detail
@@ -3750,7 +3327,7 @@ results of an assignment on W-11.
 Function description: Shows the results of trainees with filters by class, trainee, exercise, outcome
 and period (UC-20): for each trainee and exercise the attempts, best score, outcome, late flag and
 
-                                                                                                               107 | Page
+                                                                                                               100 | Page
 the most frequent mistakes, with summary tiles (trainees, pass rate per exercise, average score,
 most frequent mistake types) and export to PDF or CSV. Rows open W-13.
 
@@ -3779,7 +3356,7 @@ timeline, the driven track and the mistakes on a top-down map of the route, each
 rule and feedback message, reaction times and the score breakdown, so that the instructor can
 explain the result; the instructor may add a comment, which the trainee sees in S-07.
 
-                   108 | Page
+                   101 | Page
 Screen layout:
 
 Function details:           Figure 79. W-13 Session Detail (wireframe)
@@ -3808,7 +3385,7 @@ verified as stated.
 AGVS has four kinds of external interface: the user interfaces of its three client products, the
 hardware interfaces of the workstation that runs the simulation, the software interfaces between
 
-                   109 | Page
+                   102 | Page
 the components, and the communication interface that carries every exchange between a client and
 the backend.
 
@@ -3858,7 +3435,7 @@ Table 12. Software interface requirements
 
 ID      Interface                          Requirement
 
-                                                        110 | Page
+                                                        103 | Page
    ID        Interface                                      Requirement
 NFR-06
         Launcher, backend  The launcher calls the backend REST API over HTTPS, downloads the
@@ -3913,7 +3490,7 @@ NFR-10  and detected mistake, so that the trainee never has to ask what is expec
         colour perception. Verification: the contrast of all screens is checked with a contrast-checking
         tool (at least 4.5:1).
 
-                                                111 | Page
+                                                104 | Page
 4.2.2 Reliability
 Table 15. Reliability requirements
 
@@ -3970,7 +3547,7 @@ NFR-17  API response     recommended workstation. Committed for Review 2.
                          Verification: a load test (for example with k6) against the staging
                          environment. Committed for Review 2.
 
-                                    112 | Page
+                                    105 | Page
    ID      Attribute                                          Requirement
 NFR-18  Portal page load
                           Every portal screen becomes interactive within 3 seconds on a 10 Mbit/s
@@ -4020,7 +3597,7 @@ NFR-24
         cross-site scripting, and this is verified by a security test before release. Verification: an
         OWASP ZAP baseline scan of the staging environment reports no High finding.
 
-                                 113 | Page
+                                 106 | Page
    ID                                                   Requirement
 NFR-25
         The launcher and the simulation client do not store the password and do not write the access
@@ -4071,7 +3648,7 @@ NFR-29
         inspected for the indexes and two backend instances behind a load balancer pass the API
         tests.
 
-                                                      114 | Page
+                                                      107 | Page
 4.2.7 Portability and Compatibility
 Table 20. Portability and compatibility requirements
 
@@ -4130,7 +3707,7 @@ BR-06
         An account is never deleted. It is deactivated, all its tokens are revoked, and its classes,
         exercises, assignments and sessions remain in history.
 
-                                                      115 | Page
+                                                      108 | Page
    ID                                                Rule Definition
 BR-07
 BR-08  The last ACTIVE administrator cannot be deactivated or have its role changed, so that
@@ -4189,7 +3766,7 @@ BR-16
        immediately with outcome FAILED, regardless of score. This rule is CRITICAL in every exercise
        and cannot be disabled.
 
-       116 | Page
+       109 | Page
    ID                                                 Rule Definition
 BR-17
         An exercise session is evaluated automatically on the server: each stage scores 100 minus the
@@ -4250,7 +3827,7 @@ BR-25
         receives its open assignments; a trainee removed from a class keeps the results already
         recorded. A class is archived, never deleted.
 
-        117 | Page
+        110 | Page
    ID                                                Rule Definition
 BR-26
 BR-27  Only a READY or PUBLISHED exercise version can be assigned, to a class, with an optional due
@@ -4313,7 +3890,7 @@ BR-36  Results are learning feedback in the simulation only. They do not replace
        token of the account and takes effect at its next login. The role of the last active administrator
        cannot be changed (BR-07).
 
-                                                                                                       118 | Page
+                                                                                                       111 | Page
    ID                                                Rule Definition
 BR-37
 BR-38  An exercise has one or more stages, with no upper limit, each built on one predefined
@@ -4374,7 +3951,7 @@ BR-45  training manager publishes from READY (UC-49), which a trainee practises 
        update while the simulation client is running. A rollback stops the release being offered but
        does not downgrade installed launchers, so a faulty launcher is corrected by a newer release.
 
-       119 | Page
+       112 | Page
 5.2 Common Requirements
 The following requirements apply to every screen and function unless a function states otherwise.
 
@@ -4434,7 +4011,7 @@ question before an action that cannot be undone), Error (modal error that stops 
 warning with the P-04 pop-up and alarm sound) and Status (status line of the launcher or result
 screen). Placeholders in braces are filled at run time.
 
-       120 | Page
+       113 | Page
 Table 23. Application messages
 
 # Message Messag                Context                 Content
@@ -4504,7 +4081,7 @@ screen). Placeholders in braces are filled at run time.
 21 MSG-21 Dialog      Access token expired or           Your session has expired. Please log in
                       rejected                          again.
 
-                                                                                         121 | Page
+                                                                                         114 | Page
 # Message Messag      Context                          Content
          code e Type
 
@@ -4576,7 +4153,7 @@ screen). Placeholders in braces are filled at run time.
 42 MSG-42  Warning    Vehicle entered a restricted     Restricted area. Leave the area
                       area                             immediately.
 
-                                                                                        122 | Page
+                                                                                        115 | Page
 # Message Messag              Context                 Content
          code e Type
 
@@ -4648,7 +4225,7 @@ screen). Placeholders in braces are filled at run time.
 62 MSG-62 Toast       Instructor comment added to a   Your instructor commented on
                       session                         {exercise}.
 
-                                                                                      123 | Page
+                                                                                      116 | Page
 # Message Messag      Context                           Content
          code e Type
 
@@ -4714,7 +4291,7 @@ screen). Placeholders in braces are filled at run time.
 This section records the assumptions the requirements depend on, the constraints imposed by the
 project and the reference training content of Release 1.0 - the nineteen predefined scenarios (Table
 
-                                                                                                               124 | Page
+                                                                                                               117 | Page
 26) and the ten predefined exercises built from them (Table 27), referenced from the initial training
 manuals of Vietjet Aviation Academy - followed by the terms used throughout the specification.
 
@@ -4776,7 +4353,7 @@ CO-02  ReactJS with TypeScript for the portal, ASP.NET Core Web API for the back
        The project is delivered by a team of four student developers within the capstone schedule;
        scope changes are recorded in the Record of Changes and approved by the supervisor.
 
-                       125 | Page
+                       118 | Page
    ID                                                    Constraint
 CO-03
        The documentation set follows the SDLC deliverables listed in the project register and uses
@@ -4836,7 +4413,7 @@ T-07 GPU trailer to the     F4D; trailer transport;    Approach from behind the 
                                                        trailer in the target bay beside the nose
                                                        (section 5.2.4).
 
-                                                       126 | Page
+                                                       119 | Page
 ID  Scenario                  Vehicle, group and       Procedure and main checks
 
                                 use
@@ -4903,7 +4480,7 @@ G-08 Towing the A320          F16D; pushback and       Tow the aircraft forward 
           position                                     limited speed, stop on the mark and apply the
                                                        parking brake (section 8.6).
 
-                                                                                          127 | Page
+                                                                                          120 | Page
 ID    Scenario    Vehicle, group and               Procedure and main checks
 
                                      use
@@ -4960,7 +4537,7 @@ D04   01, T-                                                        loader withi
       to fog:
       T-07
 
-                                                                    128 | Page
+                                                                    121 | Page
   ID  Exerci     Environment          Emergency fault     Key completion condition
 EX-   se and     Night, clear    Stage 4: WARNING_LIGHT
 D05   stages                     (low oil pressure)      Stop, hazard lights, engine off
@@ -5012,7 +4589,7 @@ D07   from                                               warmed up; steering mod
       (forwar
       d)
 
-                                                         129 | Page
+                                                         122 | Page
   ID    Exerci      Environment        Emergency fault       Key completion condition
         se and      Day, clear    Stage 2:
 EX-     stages                    SHEAR_PIN_SHEARED         No push before the signal; on
@@ -5066,7 +4643,7 @@ Dolly                 The rotating or flashing warning light on the roof of a gr
                       must be on while it moves on the apron.
 Beacon
 
-                                                            130 | Page
+                                                            123 | Page
            Term                                               Definition
 Ground crew signal
 HUD                   A hand signal of the marshaller or a spoken command of the headset operator
@@ -5129,7 +4706,7 @@ Weather preset        A training task built from one or more scenarios by an ins
                       or fog), intensity, visibility distance and surface friction. Day or night is the
                       time of day of the exercise, not part of the preset.
 
-                      131 | Page
+                      124 | Page
            Term                                                Definition
 Fault catalogue
                        The fixed set of emergency faults built into the simulation client - brake
@@ -5182,5 +4759,5 @@ Class code             score and outcome.
 
                        The six-character code of a class with which a trainee joins it (BR-40).
 
-                       132 | Page
+                       125 | Page
 

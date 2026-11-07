@@ -6,166 +6,63 @@ CAPSTONE PROJECT REPORT
 Table of Contents
 
 I. Record of Changes ....................................................................................................................... 3
-II. Project Introduction....................................................................................................................5
+II. Project Introduction....................................................................................................................4
 
-    1. Overview......................................................................................................................................5
-         1.1 Project Information ............................................................................................................. 5
-         1.2 Project Team........................................................................................................................5
+    1. Overview......................................................................................................................................4
+         1.1 Project Information ............................................................................................................. 4
+         1.2 Project Team........................................................................................................................4
 
-    2. Product Background.....................................................................................................................5
-    3. Existing Systems...........................................................................................................................6
+    2. Product Background.....................................................................................................................4
+    3. Existing Systems...........................................................................................................................5
 
-         3.1 Blue Quadrant Airside Driving Simulator.............................................................................6
-              3.1.1 Strengths....................................................................................................................6
-              3.1.2 Gap.............................................................................................................................6
+         3.1 Blue Quadrant Airside Driving Simulator.............................................................................5
+              3.1.1 Strengths....................................................................................................................5
+              3.1.2 Gap.............................................................................................................................5
               3.1.3 What AGVS Adopts and Fixes.....................................................................................6
 
-         3.2 AirportSim ........................................................................................................................... 7
-              3.2.1 Strengths....................................................................................................................7
-              3.2.2 Gap.............................................................................................................................7
-              3.2.3 What AGVS Adopts and Fixes.....................................................................................7
+         3.2 AirportSim ........................................................................................................................... 6
+              3.2.1 Strengths....................................................................................................................6
+              3.2.2 Gap.............................................................................................................................6
+              3.2.3 What AGVS Adopts and Fixes.....................................................................................6
 
-         3.3 Comparison and Reference Table........................................................................................7
-    4. Business Opportunity...................................................................................................................8
-    5. Software Product Vision...............................................................................................................9
-    6. Project Scope & Limitations.........................................................................................................9
+         3.3 Comparison and Reference Table........................................................................................6
+    4. Business Opportunity...................................................................................................................7
+    5. Software Product Vision...............................................................................................................8
+    6. Project Scope & Limitations.........................................................................................................8
 
-         6.1 Major Features....................................................................................................................9
-         6.2 Limitations & Exclusions....................................................................................................12
+         6.1 Major Features....................................................................................................................8
+         6.2 Limitations & Exclusions....................................................................................................11
 I. Record of Changes
 
-Date  A* In charge    Change Description
+Date  A* In charge                   Change Description
 
       M, D
 
-21/09/2026 M Duy      Database layer changed from MongoDB storage to PostgreSQL
-                      plus MongoDB in the release summary.
+25/10/2026 M Duy      Version 6.5, version number aligned with SRS v6.5 (launch
+                      ticket and single launcher session, login decisions, exercises
+                      without a stored vehicle or default weather, learning runs
+                      through learning exercises); no change to the content of this
+                      report.
 
-25/9/2026 M Hoang Modify 3. Existing Systems, add a system called Blue Quadrant
+01/11/2026 M Duy      Version 6.7, version number aligned with Reports 2 to 4 and
+                      SRS v6.7; input devices limited to keyboard and mouse
+                      (limitation LI-3 and the comparison with existing systems); no
+                      other change to the content of this report except limitation LI-
+                      3 (hosting arranged by the team). Version 6.7: feature groups
+                      aligned on 01/11/2026 with the twelve groups of Report 1
+                      section 6.1, simulation first: 6.1 Major Features and Figure 1
+                      rewritten; FE-01 to FE-06 are the simulation features, FE-07 to
+                      FE-12 the management features, and FE identifiers in the
+                      revision entries above use the previous numbering. The 47
+                      functions are unchanged.
 
-26/09/2026 M Duy      Aligned with SRS v2.0: training model changed to classes
-                      joined with a join code, learning paths of milestones and
-                      lessons, milestone assessments and an instructor-set final
-                      exam (exam codes and scenario assignment removed); normal
-                      and fault scenario modes; major features rewritten as FE-01 to
-                      FE-13 mapped to SRS 3.2 to 3.14; major features redrawn as a
-                      mind map (Figure 1) on a landscape page; LI-2, LI-4 and LI-5
-                      updated; scenario practice without a class added to FE-09 and
-                      Figure 1.
-
-02/10/2026 M Duy      Version 1.3, aligned with the Review 1 presentation and SRS
-                      v2.1: 2. Product Background adds the context (passenger
-                      growth) and the five problems of real-vehicle training with
-                      their sources; 3. Existing Systems rewritten around Blue
-                      Quadrant and AirportSim (strengths, gap, what AGVS adopts
-                      and what it fixes) with a new comparison table, Aveo Orion
-                      removed; section 6 lists three applications and the backend;
-                      FE-03, FE-04 (Simulation and system configuration:
-                      environment presets, fault library, apron traffic, scoring rules),
-                      FE-09 (Free Practice with a chosen fault, basic record), FE-10
-                      (Airside Academy), FE-11, LI-1 and LI-5 (connection loss)
-                      updated; LI-8 added; Figure 1 redrawn (55 functions).
-
-09/10/2026 M Duy      Version 5.0, aligned with the Review 1 minutes and the
-                      supervisor's decisions of 07/10/2026 (direction 1): Training
-                      Manager role added for learning-path design; classes, join
-                      codes and the class final exam replaced by Coursera-style
-                      courses that trainees browse and enrol in with the enrolment
-                      code of each course, with a course team (lead instructor and
-                      co-instructors) and a final milestone; customer stated as
-                      aviation training organisations and curriculum referenced
-                      from the Vietjet Aviation Academy manuals M-095 and M-
-                      096; vehicle scope fixed to the BLISS-FOX F4D tractor and
-                      BLISS-FOX F16D towbar aircraft tug with A320/A321 and
-                      twelve scenarios; sections 2 to 5, FE-02 to FE-13, LI-1, LI-2, LI-4
-                      and LI-5 updated; Figure 1 redrawn (58 functions).
-
-10/10/2026 M Duy      Version 5.0: simulation mode Free Practice renamed Free
-                      Airside; vehicle introduction available in both simulation
-                      modes (Free Airside and Airside Academy): 2. Product
-                      Background, 3.3, 5. Software Product Vision, FE-09, FE-10, FE-
-                      12 and Figure 1.
-
-16/10/2026 M Duy      Version 6.0, aligned with the project register (16/10/2026)
-                      and the revised Review 1 minutes (simulation direction): 2.
-22/10/2026 M Duy  Product Background rewritten (growth of air traffic, the
-                  bottleneck of real-vehicle practice, AGVS as a 3D simulation
-23/10/2026 M Duy  system that supports teaching and learning); 3.1.2, 3.1.3,
-24/10/2026 M Duy  3.2.2, 3.2.3, Table 3.3 and the design conclusion updated; 4.
-                  Business Opportunity and 5. Software Product Vision
-24/10/2026 M Duy  rewritten; courses, learning paths, milestones, quizzes, Free
-25/10/2026 M Duy  Airside and the A321 removed; section 6 rewritten as FE-01 to
-                  FE-12 (49 functions, SRS v6.0 sections 3.2 to 3.13, with driving
-                  at night, in rain or fog and ground crew signals as simulation
-                  functions) and LI-1 to LI-8; Figure 1 redrawn without notes
-                  inside the figure.
-
-                  Version 6.1, aligned with the agreed use case diagram
-                  (Usecase v6, 22/10/2026) and SRS v6.1: the trainee learns the
-                  vehicle structure (exterior, cab interior, external equipment,
-                  technical specifications), learns each of the nineteen
-                  predefined scenarios step by step in learning mode, practises
-                  the ten predefined exercises in practice mode, does the
-                  exercises assigned by an instructor and joins a class with a
-                  class code; guided mode removed from exercises. Updated: 2.
-                  Product Background, Table 3.3, the design conclusion, 4.
-                  Business Opportunity, 5. Software Product Vision, FE-03, FE-
-                  05, FE-06, FE-08, FE-09, FE-11, FE-12, LI-1 and LI-5; Figure 1
-                  redrawn with Join Class and the renamed functions (50
-                  functions).
-
-                  Version 6.1: the maximum of ten stages per exercise removed
-                  in FE-05 - an exercise chains as many predefined scenarios of
-                  one vehicle as the instructor needs.
-
-                  Version 6.2, aligned with the agreed use case diagram
-                  (Usecase v7, 24/10/2026), the conceptual ERD of 24/10/2026
-                  and SRS v6.2: the training manager prepares the vehicles,
-                  scenarios and simulation parameters and the administrator
-                  keeps the accounts, client releases and audit log; roles have
-                  fixed permissions; the security policy and the fault library are
-                  no longer configured in the portal (emergency faults form a
-                  fixed catalogue in the client); exercises are test-run by their
-                  author and assigned to classes only. Updated: 4. Business
-                  Opportunity, FE-02, FE-03, FE-04, FE-05, FE-06 and FE-09;
-                  Figure 1 redrawn without Manage Role and Permission,
-                  Configure Security Policy and Manage Fault Library (47
-                  functions).
-
-                  Version 6.2 aligned with the agreed conceptual ERD
-                  (24/10/2026): every simulation run - learning, practice,
-                  assigned, demonstration and test run - is scored and kept (FE-
-                  09); assignments are recorded as exercise enrollments and
-                  scenarios refer to their syllabus (SRS 3.1.5).
-
-                  Version 6.3: database layer reduced to PostgreSQL only
-                  (MongoDB removed); session telemetry and the audit log are
-                  stored in PostgreSQL. Updated: 1. Product Overview.
-25/10/2026 M Duy  Version 6.5, version number aligned with SRS v6.5 (launch
-                  ticket and single launcher session, login decisions, exercises
-                  without a stored vehicle or default weather, learning runs
-                  through learning exercises); no change to the content of this
-                  report.
-
-01/11/2026 M Duy  Version 6.7, version number aligned with Reports 2 to 4 and
-                  SRS v6.7; input devices limited to keyboard and mouse
-                  (limitation LI-3 and the comparison with existing systems); no
-                  other change to the content of this report except limitation LI-
-                  3 (hosting arranged by the team). Version 6.7: feature groups
-                  aligned on 01/11/2026 with the twelve groups of Report 1
-                  section 6.1, simulation first: 6.1 Major Features and Figure 1
-                  rewritten; FE-01 to FE-06 are the simulation features, FE-07 to
-                  FE-12 the management features, and FE identifiers in the
-                  revision entries above use the previous numbering. The 47
-                  functions are unchanged.
-
-07/11/2026 M Duy  Version 7.0, version number aligned with SRS v7.0 (use case
-                  diagram v7.0 and conceptual ERD v7.0 agreed with the
-                  supervisor on 07/11/2026); limitation LI-3: the virtual private
-                  server, the domain name and the HTTPS certificates are
-                  rented from Hisoft. FE-08: approved exercises are ready to
-                  assign and can be published by the Training Manager to the
-                  practice library. No other change to the content of this report.
+07/11/2026 M Duy      Version 7.0, version number aligned with SRS v7.0 (use case
+                      diagram v7.0 and conceptual ERD v7.0 agreed with the
+                      supervisor on 07/11/2026); limitation LI-3: the virtual private
+                      server, the domain name and the HTTPS certificates are
+                      rented from Hisoft. FE-08: approved exercises are ready to
+                      assign and can be published by the Training Manager to the
+                      practice library. No other change to the content of this report.
 
 *A - Added M - Modified D - Deleted
 II. Project Introduction

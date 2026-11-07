@@ -7,103 +7,61 @@ Report 4 – Software Design Document
                                                                                                     1 | Page
 Table of Contents
 
-I. Record of Changes...............................................................................................................................3
-II. Software Design Document................................................................................................................4
+I. Record of Changes...............................................................................................................................4
+II. Software Design Document................................................................................................................5
 
-   1. System Design.................................................................................................................................4
-      1.1 System Architecture..................................................................................................................4
-      1.2 Package Diagram.......................................................................................................................6
+   1. System Design.................................................................................................................................5
+      1.1 System Architecture..................................................................................................................5
+      1.2 Package Diagram.......................................................................................................................7
 
-   2. Database Design ........................................................................................................................... 10
-   3. Detailed Design.............................................................................................................................17
+   2. Database Design ........................................................................................................................... 11
+   3. Detailed Design.............................................................................................................................18
 
-      3.1 Authentication and Account...................................................................................................18
-      3.2 User Management..................................................................................................................23
-      3.3 Vehicle and Scenario Management........................................................................................27
-      3.4 Simulation and System Configuration.....................................................................................30
-      3.5 Exercise Management.............................................................................................................33
-      3.6 Class Management..................................................................................................................37
-      3.7 Launcher ................................................................................................................................. 41
-      3.8 3D Vehicle Exploration............................................................................................................46
-      3.9 Guided Scenario Learning.......................................................................................................49
-      3.10 Vehicle Operation.................................................................................................................52
-      3.11 Simulation Exercise Practice.................................................................................................55
-      3.12 Training Results.....................................................................................................................62
-   4. Feature Traceability......................................................................................................................67
-      4.1 Transport Trailer (FE-01).........................................................................................................67
-      4.2 Connect Towbar and Push Back Aircraft (FE-02) .................................................................... 68
-      4.3 Apron Environment (FE-03)....................................................................................................69
-   5. Main Business Flows (Activity Diagrams)......................................................................................70
-      5.1 Overall Business Flow ............................................................................................................. 70
-      5.2 WF-01 Prepare and Approve an Exercise................................................................................71
-      5.3 WF-02 Run a Class and Assign an Exercise..............................................................................72
-      5.4 WF-03 Learn a Vehicle and Follow a Scenario........................................................................72
-      5.5 WF-04 Practise and Get Scored .............................................................................................. 73
-   6. State Machine Diagrams...............................................................................................................73
-      6.1 Exercise Version......................................................................................................................73
-      6.2 Training Session......................................................................................................................74
-      6.3 Exercise Enrollment ................................................................................................................ 74
-      6.4 Class Exercise..........................................................................................................................75
-      6.5 Class........................................................................................................................................75
+      3.1 Authentication and Account...................................................................................................65
+      3.2 User Management..................................................................................................................65
+      3.3 Vehicle and Scenario Management........................................................................................65
+      3.4 Simulation and System Configuration.....................................................................................65
+      3.5 Exercise Management.............................................................................................................65
+      3.6 Class Management..................................................................................................................65
+      3.7 Launcher ................................................................................................................................. 65
+      3.8 3D Vehicle Exploration............................................................................................................65
+      3.9 Guided Scenario Learning.......................................................................................................65
+      3.10 Vehicle Operation.................................................................................................................65
+      3.11 Simulation Exercise Practice.................................................................................................65
+      3.12 Training Results.....................................................................................................................65
+   4. Feature Traceability......................................................................................................................65
+      4.1 Transport Trailer (FE-01).........................................................................................................65
+      4.2 Connect Towbar and Push Back Aircraft (FE-02) .................................................................... 66
+      4.3 Apron Environment (FE-03)....................................................................................................67
+   5. Main Business Flows (Activity Diagrams)......................................................................................69
+      5.1 Overall Business Flow ............................................................................................................. 69
+      5.2 WF-01 Prepare and Approve an Exercise................................................................................70
+      5.3 WF-02 Run a Class and Assign an Exercise..............................................................................71
+      5.4 WF-03 Learn a Vehicle and Follow a Scenario........................................................................71
+      5.5 WF-04 Practise and Get Scored .............................................................................................. 72
+   6. State Machine Diagrams...............................................................................................................72
+      6.1 Exercise Version......................................................................................................................72
+      6.2 Training Session......................................................................................................................73
+      6.3 Exercise Enrollment ................................................................................................................ 73
+      6.4 Class Exercise..........................................................................................................................74
+      6.5 Class........................................................................................................................................74
 
                                                                                                                   2 | Page
-   6.6 User Account...........................................................................................................................75
-   6.7 Client Release..........................................................................................................................76
-7. Technology Declaration................................................................................................................77
-   7.1 Third-party Services................................................................................................................77
-   7.2 Development Technologies .................................................................................................... 77
-   7.3 Source Code and DevOps........................................................................................................78
-   7.4 Deployment Environments.....................................................................................................78
-   7.5 AI Tools ................................................................................................................................... 79
+   6.6 User Account...........................................................................................................................74
+   6.7 Client Release..........................................................................................................................75
+7. Technology Declaration................................................................................................................76
+   7.1 Third-party Services................................................................................................................76
+   7.2 Development Technologies .................................................................................................... 76
+   7.3 Source Code and DevOps........................................................................................................77
+   7.4 Deployment Environments.....................................................................................................77
+   7.5 AI Tools ................................................................................................................................... 78
 
                                                                                                                3 | Page
 I. Record of Changes
 
-  Date       A*   In charge                    Change Description
+  Date       A*   In charge           Change Description
             M, D
-31/10/202  A      Duy        Version 6.5, first issue of the Software Design Document, aligned with
-6
-                             SRS v6.5, Use Case v7, Conceptual ERD v2, Physical ERD v1, API
-
-                             contract 1.0.0-contract.4 and the Agent-Rules of the four repositories.
-
-31/10/202 A       Duy        1. System Design: system architecture (Figure 1, Table 1) and
-6
-                             package diagrams of the backend, web application, desktop launcher
-
-                             and simulation client (Figures 2 to 5, Tables 2 to 5).
-
-31/10/202 A       Duy        2. Database Design: conceptual, logical and physical entity
-6
-                             relationship diagrams (Figures 6 to 8), file descriptions (Table 6) and
-
-                             descriptions of the PostgreSQL tables (Table 7).
-
-31/10/202 A       Duy        3. Detailed Design: twelve sections matching SRS sections 3.2 to
-6
-                             3.13, each with a class diagram, class specifications and sequence
-
-                             diagrams.
-
-31/10/202 M       Duy        Version 6.6, aligned with SRS v6.6 and Physical ERD v2:
-6
-                             system_settings removed and its values moved to score_rules,
-
-                             session columns added to users, refresh_tokens and launch_tickets,
-
-                             training_sessions.enrollment_id made NOT NULL, telemetry batches
-
-                             and the transaction of BR-18a restated, the Manager policy excludes
-
-                             the Administrator, provisional scoring follows BR-17 and BR-29,
-
-                             implementation status added to 1.1; W-00 Landing Page named, and
-
-                             launcher self-update designed (BR-45), with a signature column on
-
-                             client_releases.
-
-01/11/202 M       Duy        Version 6.7, aligned with SRS v6.7: input devices limited to keyboard
+01/11/202  M      Duy        Version 6.7, aligned with SRS v6.7: input devices limited to keyboard
 6
                              and mouse (system architecture description and the input devices
 
@@ -134,8 +92,8 @@ II. Software Design Document....................................................
 02/11/202 M       Duy        Version 6.7 update: section 4 Feature Traceability maps FE-01 to FE-
 6
                              12 to the design (Table 20) and adds the sequence diagrams of
-
-                             Transport Trailer, Connect Towbar and Push Back Aircraft, and Apron
+07/11/202 M
+6                            Transport Trailer, Connect Towbar and Push Back Aircraft, and Apron
 
                              Environment (Figures 44 to 46); Vehicle Operation follows the
 
@@ -145,11 +103,8 @@ II. Software Design Document....................................................
 
                              guard or activation bar overlaps.
 
-                                                                                              4 | Page
-  Date       A*   In charge          Change Description
-            M, D
-07/11/202  M      Duy        Version 7.0, aligned with SRS v7.0 (use case diagram v7.0 and
-6
+                  Duy        Version 7.0, aligned with SRS v7.0 (use case diagram v7.0 and
+
                              conceptual ERD v7.0 agreed with the supervisor on 07/11/2026): use
 
                              case references renumbered after View Exercise Results was removed
@@ -180,7 +135,7 @@ II. Software Design Document....................................................
 
 *A - Added M - Modified D - Deleted
 
-                                                                                            5 | Page
+                                                                                            4 | Page
 II. Software Design Document
 
 1. System Design
@@ -219,7 +174,7 @@ Table 1. Components of the system architecture
 
 No Component  Type                              Description
 
-                                                             6 | Page
+                                                             5 | Page
 No Component              Type                                  Description
 01 Simulation Client  Sub-system
                                    Unity 6000.6.5f1, URP 17.6, Windows x64. Core of AGVS:
@@ -288,7 +243,7 @@ on W-15 is planned. The backend code base, authentication, launch tickets, the a
 hour login session, the single launcher session, password change, the health check and the two read
 routes of releases are implemented (tasks CB-1.1, 1.1 and 1.21), and the API contract is frozen (task
 
-                                   7 | Page
+                                   6 | Page
 0.3). The other modules of the contract are planned. The tables attempts, assignments and
 scoring_parameters, the column users.class_id and the old TrainingMode enumeration still exist in
 the code and are removed when their modules are rebuilt on Conceptual ERD v2 (tasks 0.2, 1.3 and
@@ -331,7 +286,7 @@ No  Package                                              Description
                         Document transformers for the generated /openapi/v1.json (bearer
                         security scheme).
 
-                                                                          8 | Page
+                                                                          7 | Page
 No      Package                                            Description
 
 05 AGVS.BLL.Modules       Business logic by module: Auth, Users, Releases, Audit, Vehicles,
@@ -379,7 +334,7 @@ No      Package                                            Description
                           classes (W-10, P-11), assignments (W-11, P-12) and results (W-12,
                           W-13).
 
-                                                                          9 | Page
+                                                                          8 | Page
 No         Package                                             Description
 
 04 shared                     Components used by at least two features, generic hooks, formatting
@@ -422,7 +377,7 @@ No         Package                                             Description
                               Constants, AGVS icons, formatting and tauri.ts, the bridge to the
                               window and to the Rust commands.
 
-                                                                       10 | Page
+                                                                       9 | Page
 No      Package                                             Description
 
 07 api                     The axios instance shared by the features.
@@ -460,7 +415,7 @@ No      Package                                             Description
                            VehicleKind, IDrivableVehicle, F4DCabinLogic, FlatTyre and
                            PlanarMirror; the F4D and F16D driving controllers are added here.
 
-                                                                        11 | Page
+                                                                        10 | Page
 No  Package                                         Description
 
 05 AGVS.Scenarios  ScenarioDefinition, StepEngine with LearnStep, F4DEngineStartLesson
@@ -498,17 +453,17 @@ diagrams, which can be zoomed in, are kept in the repository under docs/diagrams
 AGVS_Conceptual_ERD_v7.0, AGVS_Logical_ERD_v7.0 and AGVS_Physical_ERD_v7.0 (.png and
 editable .drawio). Tables with a dashed border are technical tables.
 
-                   12 | Page
+                   11 | Page
 Figure 6. Conceptual entity relationship diagram of the AGVS database
-                                                                                                                           13 | Page
+                                                                                                                           12 | Page
 Figure 7. Logical entity relationship diagram of the AGVS database
 
-                                                                    14 | Page
+                                                                    13 | Page
                                                       Figure 8. Physical entity relationship diagram of the AGVS database (PostgreSQL 17)
 Notation: PK is a primary key, FK a foreign key, UK a unique key and U a member of a composite unique key; NN is NOT NULL. A crow's foot marks the many
 end of a relationship and a circle an optional end.
 
-                                                                                                                                                                                    15 | Page
+                                                                                                                                                                                    14 | Page
 File Descriptions
 AGVS also keeps data outside the database. Table 6 lists the files, where they are stored and what they
 contain.
@@ -573,7 +528,7 @@ No        Table                                                   Description
                              - Primary keys: id
                              - Foreign keys: user_id (users)
 
-                                                             16 | Page
+                                                             15 | Page
 No  Table                                                    Description
 
 04 launch_tickets       Technical table of single-use launch tickets: SHA-256 hash, 60-second
@@ -637,7 +592,7 @@ No        Table                                                   Description
                         - Primary keys: step_id
                         - Foreign keys: objective_id (scenario_objectives)
 
-                        17 | Page
+                        16 | Page
 No  Table                                                  Description
 
 14 weather_presets    A weather condition offered to stages: name, weather (CLEAR, RAIN, FOG),
@@ -720,7 +675,7 @@ No        Table                                                   Description
                       - Foreign keys: class_id (classes), version_id (exercise_versions),
                       assigned_by (users)
 
-                      18 | Page
+                      17 | Page
 No  Table             Description
 
 23 exercise_enrollments A user's record of one version: type (LEARN, PRACTICE, ASSIGNED,
@@ -792,7 +747,7 @@ reference sequence for these create and update operations, and later features re
 repeating it. Every API call is checked against the permission of the operation, and every failure returns
 the standard error body; these two steps are drawn only where they change the flow.
 
-                                                                                          19 | Page
+                                                                                          18 | Page
 3.1 Authentication and Account
 
 Implements SRS 3.2 (Log In, Log Out, View Profile and Change Password) and the session rules BR-01,
@@ -801,12 +756,12 @@ drawn as use cases, and logging in is the pre-condition of every use case. The b
 implemented (tasks CB-1.1 and 1.21); the launcher login uses mock data until its task connects it to
 the API.
 
-                                                                                                                20 | Page
+                                                                                                                19 | Page
 3.1.1 Class Diagram
 
                      Figure 9. Class diagram of Authentication and Account
 
-                                                                            21 | Page
+                                                                            20 | Page
 3.1.2 Class Specifications
 
 Table 8. Class specifications of Authentication and Account
@@ -848,20 +803,20 @@ The same operation serves both products; the client field decides which roles ar
 the refresh token is returned. Five failures within 15 minutes, counted together for the portal and the
 launcher, lock the account for 15 minutes.
 
-                                                                                             22 | Page
+                                                                                             21 | Page
                                              Figure 10. Sequence diagram of Log In
 3.1.4 Refresh Access Token
 The access token lasts 15 minutes. Every refresh returns a new token and revokes the old one; sending
 a replaced token again is treated as theft and revokes every session of the user. The session never
 extends beyond 8 hours (BR-02).
 
-                                                                                                                23 | Page
+                                                                                                                22 | Page
                                    Figure 11. Sequence diagram of Refresh Access Token
 3.1.5 Log Out and Change Password
 Changing the password sets token_valid_after, so every other session is rejected at its next request
 while the current one receives new tokens.
 
-                                                                                                                24 | Page
+                                                                                                                23 | Page
                               Figure 12. Sequence diagram of Log Out and Change Password
 
 3.2 User Management
@@ -870,12 +825,12 @@ Implements SRS 3.3 (Manage User Account, Import User Accounts, Assign User Role)
 UC-02, on W-03, P-06 and P-07. Accounts are never deleted (BR-06), the last active administrator is
 protected (BR-07) and a role change revokes every token of the account (BR-36).
 
-                                                                                                                25 | Page
+                                                                                                                24 | Page
 3.2.1 Class Diagram
 
                      Figure 13. Class diagram of User Management
 
-                                                                  26 | Page
+                                                                  25 | Page
 3.2.2 Class Specifications
 
 Table 9. Class specifications of User Management
@@ -913,7 +868,7 @@ apply.
 
                             Figure 14. Sequence diagram of Create User Account
 
-                                                                                        27 | Page
+                                                                                        26 | Page
 3.2.4 Import User Accounts
 Nothing is created until the administrator confirms the preview.
 
@@ -926,12 +881,12 @@ Scenario) for UC-06 and UC-08, on W-04, P-08, W-05 and P-09, for the Training Ma
 scenarios are seeded by the development team with the client release; codes, routes, start points and
 the order of the steps are read-only (BR-08, BR-09).
 
-                                                                                                                28 | Page
+                                                                                                                27 | Page
 3.3.1 Class Diagram
 
                      Figure 16. Class diagram of Vehicle and Scenario Management
 
-                                                                                  29 | Page
+                                                                                  28 | Page
 3.3.2 Class Specifications
 
 Table 10. Class specifications of Vehicle and Scenario Management
@@ -961,19 +916,19 @@ difference here is the optimistic version check (CR-08) and the read-only fields
 
                          Figure 17. Sequence diagram of Configure Simulation Scenario
 
-                                                                                        30 | Page
+                                                                                        29 | Page
 3.4 Simulation and System Configuration
 
 Implements SRS 3.5: Manage Client Release (UC-04, UC-05) and View Audit Log (UC-03) for the
 Administrator; Manage Weather Preset, Configure Apron Traffic, Configure Scoring Rule and Configure
 Speed Limit (UC-07, UC-09, UC-10) for the Training Manager on W-06.
 
-                                                                                                                31 | Page
+                                                                                                                30 | Page
 3.4.1 Class Diagram
 
                      Figure 18. Class diagram of Simulation and System Configuration
 
-                                                                                      32 | Page
+                                                                                      31 | Page
 3.4.2 Class Specifications
 
 Table 11. Class specifications of Simulation and System Configuration
@@ -1007,7 +962,7 @@ No  Class                     Layer                       Responsibility        
 The configuration operations of W-06 and the audit log list follow the pattern of Figure 14.
 
                   Figure 19. Sequence diagram of Upload and Roll Back Client Release
-                                                                                                          33 | Page
+                                                                                                          32 | Page
 3.5 Exercise Management
 
 Implements SRS 3.6 (Manage Exercise, Define Evaluation Rules, Submit Exercise for Review, Review
@@ -1015,12 +970,12 @@ Exercise) for UC-11 to UC-17, UC-22 to UC-24 and UC-49, on W-07, W-08, W-09 and 
 ExerciseVersionWorkflow is the single place that applies the life cycle of Figure 5 of the SRS, so an API
 call can never skip a state (BR-19, NFR-22).
 
-                                                                                                                34 | Page
+                                                                                                                33 | Page
 3.5.1 Class Diagram
 
                      Figure 20. Class diagram of Exercise Management
 
-                                                                      35 | Page
+                                                                      34 | Page
 3.5.2 Class Specifications
 
 Table 12. Class specifications of Exercise Management
@@ -1058,13 +1013,13 @@ Covers Select Predefined Scenarios, Customize Scenario Settings, Arrange Scenari
 Select Exercise Condition, which are steps of the same editor. Duplicate Exercise copies an approved
 exercise into a new DRAFT through the same path.
 
-                                                                                     36 | Page
+                                                                                     35 | Page
                                  Figure 21. Sequence diagram of Create or Update Exercise
 3.5.4 Submit and Review Exercise
 Retire Exercise follows the same path with RetireAsync and MSG-61 when assignments are open. A
 version is decided once; a RETURNED version is final and the corrections become the next version.
 
-                                                                                                                37 | Page
+                                                                                                                36 | Page
                                Figure 22. Sequence diagram of Submit and Review Exercise
 
 3.6 Class Management
@@ -1074,12 +1029,12 @@ assignment is a Class Exercise; there is no separate Assigned Exercise entity, a
 it as an Exercise Enrollment of type ASSIGNED (BR-26). EnrollmentService is the one place that creates
 enrollments.
 
-                                                                                                                38 | Page
+                                                                                                                37 | Page
 3.6.1 Class Diagram
 
                      Figure 23. Class diagram of Class Management
 
-                                                                   39 | Page
+                                                                   38 | Page
 3.6.2 Class Specifications
 
 Table 13. Class specifications of Class Management
@@ -1115,7 +1070,7 @@ CANCELLED and keeps its sessions.
 
                                Figure 24. Sequence diagram of Assign Exercise
 
-                                                                                            40 | Page
+                                                                                            39 | Page
 3.6.4 Join Class
 Runs in the simulation client on P-15, which is the screen the SRS assigns to it.
 
@@ -1127,12 +1082,12 @@ Implements SRS 3.8 (Check and Update Client Version, Launch Simulation Client), 
 function that opens every simulation use case, with BR-03 and BR-42 to BR-44. The interface is React;
 everything that needs system rights is a Rust command.
 
-                                                                                                                41 | Page
+                                                                                                                40 | Page
 3.7.1 Class Diagram
 
                      Figure 26. Class diagram of the Launcher
 
-                                                               42 | Page
+                                                               41 | Page
 3.7.2 Class Specifications
 
 Table 14. Class specifications of Launcher
@@ -1179,20 +1134,20 @@ A mandatory release locks Launch until it is installed (BR-03). The launcher upd
 at start and before login, from a signed package (BR-45); it never installs an update while the
 simulation client is running.
 
-                                                                                          43 | Page
+                                                                                          42 | Page
                             Figure 27. Sequence diagram of Check and Update Client Version
 3.7.4 Update the Launcher
 The launcher checks for its own release at start, before login, without a token. The private signing key
 stays outside the repositories.
 
-                                                                                                                44 | Page
+                                                                                                                43 | Page
                                    Figure 28. Sequence diagram of Update the Launcher
 3.7.5 Launch Simulation Client
 The ticket is valid for 60 seconds and is used once. The client receives tokens of client type simulator
 that share the launcher session, so a login on another computer ends both (BR-43). If the launcher
 stops unexpectedly, the client keeps running with its own tokens.
 
-                                                                                                                45 | Page
+                                                                                                                44 | Page
                                  Figure 29. Sequence diagram of Launch Simulation Client
 
 3.8 3D Vehicle Exploration
@@ -1201,12 +1156,12 @@ Implements SRS 3.9 (Select Vehicle, Inspect Vehicle in 360-Degree View, View Com
 Information) for UC-25 to UC-31. It runs in the client without a server call and creates no session.
 PartInfo content is authored as ScriptableObject assets and delivered with the client.
 
-                                                                                                                46 | Page
+                                                                                                                45 | Page
 3.8.1 Class Diagram
 
                      Figure 30. Class diagram of 3D Vehicle Exploration
 
-                                                                         47 | Page
+                                                                         46 | Page
 3.8.2 Class Specifications
 
 Table 15. Class specifications of 3D Vehicle Exploration
@@ -1246,7 +1201,7 @@ Covers Explore Vehicle Exterior, Explore Cab Interior, Explore External Equipmen
 Specifications, Interact with Components and View Component Information, which differ only in the
 selected zone and part.
 
-                                                                                                 48 | Page
+                                                                                                 47 | Page
                            Figure 31. Sequence diagram of Inspect Vehicle in 360-Degree View
 
 3.9 Guided Scenario Learning
@@ -1256,12 +1211,12 @@ learning exercise of its scenario (purpose LEARN, nineteen seeded, one stage eac
 enrollment. It injects no fault and is scored as BR-29 requires. T-02 is implemented as the first lesson;
 the record is stored locally until the session API exists.
 
-                                                                                                                49 | Page
+                                                                                                                48 | Page
 3.9.1 Class Diagram
 
                      Figure 32. Class diagram of Guided Scenario Learning
 
-                                                                           50 | Page
+                                                                           49 | Page
 3.9.2 Class Specifications
 
 Table 16. Class specifications of Guided Scenario Learning
@@ -1300,7 +1255,7 @@ No          Class             Layer                       Responsibility        
 The run advances only when a step is performed correctly; a wrong action is explained and recorded.
 The other eighteen lessons follow this structure with their own steps.
 
-                                                                                         51 | Page
+                                                                                         50 | Page
                                  Figure 33. Sequence diagram of Learn Operating Scenario
 
 3.10 Vehicle Operation
@@ -1313,12 +1268,12 @@ the service road under the bridges and the A320 at its real size - and day, nigh
 are already available. The F4D is driven by TractorController (task CB-4.3); the F16D controller follows
 in task CB-4.2.
 
-                                                                                                                52 | Page
+                                                                                                                51 | Page
 3.10.1 Class Diagram
 
                       Figure 34. Class diagram of Vehicle Operation
 
-                                                                     53 | Page
+                                                                     52 | Page
 3.10.2 Class Specifications
 
 Table 17. Class specifications of Vehicle Operation
@@ -1360,7 +1315,7 @@ The F16D uses the same flow with its own order (G-02, G-04). Driving, lights and
 continuous input to the vehicle controller and have no separate sequence; the speed limit comes from
 ApronMap.SpeedLimitAt.
 
-                                                                                        54 | Page
+                                                                                        53 | Page
                         Figure 35. Sequence diagram of Perform Engine Start-up and Shutdown
 
 3.11 Simulation Exercise Practice
@@ -1373,15 +1328,15 @@ The client detects and gives feedback at once, but the server recomputes the sco
 events, and a score sent by the client is never trusted (BR-17, NFR-26). This feature has two class
 diagrams: one for the client and one for the server.
 
-                                                                                                                55 | Page
+                                                                                                                54 | Page
 3.11.1 Class Diagram
 
                       Figure 36. Class diagram of Simulation Exercise Practice in the simulation client
 
-                                                                                                         56 | Page
+                                                                                                         55 | Page
 Figure 37. Class diagram of Simulation Exercise Practice on the backend
 
-                                                                         57 | Page
+                                                                         56 | Page
 3.11.2 Class Specifications
 
 Table 18. Class specifications of Simulation Exercise Practice
@@ -1459,24 +1414,24 @@ No            Class           Layer                    Responsibility           
 The session id is generated by the client, so a retry never duplicates a session (NFR-11). Telemetry
 batches arrive during the run; repeated batches are ignored.
 
-                                                                                         58 | Page
+                                                                                         57 | Page
                                  Figure 38. Sequence diagram of Start Simulation Exercise
 3.11.4 Detect Mistake and Handle Emergency
 Perform Vehicle Check, Transport Trailer, Connect Towbar and Push Back Aircraft and Follow Ground
 Crew Signals feed the same detector with their own steps and rules, so they share this sequence.
 
-                                                                                                                59 | Page
+                                                                                                                58 | Page
                          Figure 39. Sequence diagram of Detect Mistake and Handle Emergency
 3.11.5 Record Session and Show Feedback
 The client shows its provisional result at once and the final result when the server answers. Everything
 is committed in one transaction.
 
-                                                                                                                60 | Page
+                                                                                                                59 | Page
                            Figure 40. Sequence diagram of Record Session and Show Feedback
 3.11.6 In-progress Session Timeout
 Non-screen function 17 of Table 8 of the SRS.
 
-                                                                                                                61 | Page
+                                                                                                                60 | Page
                                Figure 41. Sequence diagram of In-progress Session Timeout
 
 3.12 Training Results
@@ -1486,10 +1441,10 @@ and UC-47, on S-07, W-12 and W-13, with Result export (Table 8 of the SRS). Resu
 feedback only (BR-28). ResultAccessPolicy keeps the rule of who may see what in one place (BR-11,
 NFR-22).
 
-                                                                                                                62 | Page
+                                                                                                                61 | Page
 3.12.1 Class Diagram
                                                                               Figure 42. Class diagram of Training Results
-                                                                                                                                                                                    63 | Page
+                                                                                                                                                                                    62 | Page
 3.12.2 Class Specifications
 
 Table 19. Class specifications of Training Results
@@ -1524,9 +1479,9 @@ View Practice History follows the same path through GET /me/history with the tra
 Export Results uses ResultExportService with the same query. A session is immutable, so only the
 comment can change (BR-18).
 
-                                                                                         64 | Page
+                                                                                         63 | Page
 Figure 43. Sequence diagram of View Trainee Results and Review Session Detail
-                                                                                              65 | Page
+                                                                                              64 | Page
 4. Feature Traceability
 
 Report 1 groups the product into twelve feature groups, FE-01 to FE-12, and the SRS specifies the
@@ -1601,7 +1556,7 @@ Implements SRS 3.12.3 for the F4D. TowingConnection accepts the coupling only wi
 of BR-15, and the dolly train is limited to four dollies and 12.2 m without the drawbar (M-095 §5.1 j).
 While towing, ApronMap gives the speed limit of the zone the tractor is in and MistakeDetector
 
-                                                                                               66 | Page
+                                                                                               65 | Page
 watches speed, route and trailer swing. TractorController and ApronMap are implemented; coupling
 is task CB-4.3 part 2.
 
@@ -1615,7 +1570,7 @@ The tug waits 7.5 m before the nose (M-096 §8.2.2), connects the towbar only wh
 marshaller and headset signals, which are the same on every attempt (BR-35). The F16D controller,
 TowingConnection and GroundCrewSignalController are planned (task CB-4.2).
 
-                                                                                                                67 | Page
+                                                                                                                66 | Page
                         Figure 45. Sequence diagram of Connect Towbar and Push Back Aircraft
 
 4.3 Apron Environment (FE-03)
@@ -1625,9 +1580,9 @@ by an editor tool, so zones, stands, routes and markings come from one source. A
 ApronWeather already switch day and night, fog and wet surface; EnvironmentController, which
 applies the weather preset of a stage and its change during the stage (BR-21, MSG-76), is planned.
 
-                                                                                                                68 | Page
+                                                                                                                67 | Page
 Figure 46. Sequence diagram of Apron Environment by Night, in Rain or Fog
-                                                                                            69 | Page
+                                                                                            68 | Page
 5. Main Business Flows (Activity Diagrams)
 
 This section gives the activity diagrams of the main business flows of the whole system: first the overall
@@ -1651,7 +1606,7 @@ vehicle, joins a class when an exercise is assigned and practises; the server sc
 and the trainee and the instructor review the results. Workflows WF-01 to WF-04 detail the parts of
 this flow.
 
-                                                                                                                70 | Page
+                                                                                                                69 | Page
                              Figure 47. Activity diagram of the overall business flow of AGVS
 
 5.2 WF-01 Prepare and Approve an Exercise
@@ -1661,7 +1616,7 @@ the training manager may test-run it and approves it, which makes the version RE
 publish, or returns it with a reason, in which case the instructor edits it and submits the next version.
 Actors: Instructor, Training Manager. Features: F-07 Simulation configuration, F-08 Exercise
 
-                                                                                                                71 | Page
+                                                                                                                70 | Page
 management. Entity: Exercise Version (Figure 52). Design: section 3.5, Figures 21 and 22. Owner:
 Nguyen Quang Lanh.
 
@@ -1686,7 +1641,7 @@ the last one, and the system scores and keeps the run. Actor: Trainee, and every
 Features: F-03, F-04, F-05, F-12. Entity: Training Session (Figure 53). Design: sections 3.7 to 3.9, Figures
 30 and 32. Owner: Hoang Nguyen Thai An.
 
-                                                                                                                72 | Page
+                                                                                                                71 | Page
                       Figure 50. Activity diagram of WF-03 Learn a Vehicle and Follow a Scenario
 
 5.5 WF-04 Practise and Get Scored
@@ -1721,7 +1676,7 @@ and the training manager may publish it to the practice library (PUBLISHED), whe
 practises it without joining a class, or withdraw it back to READY. A READY or PUBLISHED version is
 immutable and can be assigned until it is retired; editing it creates the next version as DRAFT.
 
-                                                                                                                73 | Page
+                                                                                                                72 | Page
                                        Figure 52. State machine of an Exercise Version
 
 6.2 Training Session
@@ -1740,7 +1695,7 @@ assigned to the class. The first finished session moves it to PASSED or NOT_PASS
 session moves NOT_PASSED to PASSED, and further runs only update the attempt count and the best
 score.
 
-                                                                                                                74 | Page
+                                                                                                                73 | Page
                                      Figure 54. State machine of an Exercise Enrollment
 
 6.4 Class Exercise
@@ -1765,7 +1720,7 @@ An account created, imported or reset by the administrator must change its passw
 Five failed logins within 15 minutes lock it for 15 minutes on the portal and the launcher (BR-01); the
 administrator deactivates and reactivates accounts, which are never deleted.
 
-                                                                                                                75 | Page
+                                                                                                                74 | Page
                                           Figure 57. State machine of a User Account
 
 6.7 Client Release
@@ -1824,7 +1779,7 @@ No  Entity            Transition                     Triggering function        
 15 Exercise           NOT_STARTED → PASSED           3.12.8 Record Session; 3.1.4 TC-ST-13
           Enrollment                                 result aggregation
 
-                                                                                                  76 | Page
+                                                                                                  75 | Page
 No  Entity                            Transition       Triggering function          Test case
                                                                  (SRS)            TC-ST-14
 16 Exercise               NOT_STARTED → NOT_PASSED                                TC-ST-15
@@ -1890,7 +1845,7 @@ Simulation client
                    Unity Input System, Unity Test Framework (EditMode     3D vehicles, apron, scenarios,
                    and PlayMode)                                          scoring, telemetry
 
-                                                                                  77 | Page
+                                                                                  76 | Page
        Layer                    Technology and version                               Used for
 Desktop launcher                                                         Login, update, self-update and
 Web application   Tauri 2 (Rust host), React 19.3, TypeScript 5.9, Vite  launch of the client
@@ -1952,7 +1907,7 @@ Staging           MinIO and Seq; Unity Editor;    Build the images, docker
                   environment of Defense 1.1
                   with seeded data
 
-                                                                              78 | Page
+                                                                              77 | Page
 Environmen                  Where                 How it is deployed                   Rollback
         t
               Hisoft VPS, main domain: web      Same scripts as staging,      Previous image tag and
@@ -1985,5 +1940,5 @@ Claude Code   Claude Opus 5.5,   Implementation and  diagrams generated from the
 No real data of partners, personal data, passwords or API keys are given to an AI tool; test data are
 simulated (Review 2 guideline, section 10).
 
-                                                                              79 | Page
+                                                                              78 | Page
 
