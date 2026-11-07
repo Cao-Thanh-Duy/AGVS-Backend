@@ -9,5 +9,5 @@ public class Scenario : BaseEntity
     public Vehicle Vehicle { get; set; } = null!;
     public bool IsChallenge { get; set; }
     public string? Description { get; set; }
-    public ICollection<ScoringParameter> ScoringParameters { get; set; } = [];
+    public uint RowVersion { get; set; }
 }

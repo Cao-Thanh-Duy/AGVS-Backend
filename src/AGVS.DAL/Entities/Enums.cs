@@ -32,20 +32,28 @@ public enum Weather
     Fog,
 }
 
-/// <summary>6 chế độ luyện tập trong Unity.</summary>
-public enum TrainingMode
-{
-    Guided,
-    Assigned,
-    Challenge,
-    FreeDrive,
-    Showcase360,
-    InstructorDemo,
-}
-
 /// <summary>Ứng dụng được phát hành: bộ cài Launcher (trang Web cho tải, Launcher tự cập nhật, BR-45) hoặc bản build Unity (Launcher cập nhật).</summary>
 public enum ReleaseApp
 {
     Launcher,
     Simulator,
+}
+
+/// <summary>Trạng thái tài khoản (users.status): chỉ ACTIVE mới đăng nhập được.</summary>
+public enum UserStatus
+{
+    Active,
+    Inactive,
+}
+
+public enum ClassStatus
+{
+    Active,
+    Archived,
+}
+
+public enum ReleaseStatus
+{
+    Published,
+    Withdrawn,
 }

@@ -8,12 +8,12 @@ namespace AGVS.DAL.Repositories;
 internal sealed class UserRepository(AgvsDbContext db) : IUserRepository
 {
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
-        db.Users.Include(u => u.Class).FirstOrDefaultAsync(u => u.Id == id, ct);
+        db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
 
     public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default)
     {
         var normalized = username.Trim().ToLowerInvariant();
-        return db.Users.Include(u => u.Class).FirstOrDefaultAsync(u => u.Username == normalized, ct);
+        return db.Users.FirstOrDefaultAsync(u => u.Username == normalized, ct);
     }
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Users.AnyAsync(ct);
@@ -32,7 +32,7 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRepository
 {
     public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken ct = default) =>
-        db.RefreshTokens.Include(t => t.User).ThenInclude(u => u.Class).FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
+        db.RefreshTokens.Include(t => t.User).FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
 
     public Task RevokeAllForUserAsync(Guid userId, DateTimeOffset now, CancellationToken ct = default) =>
         db.RefreshTokens
@@ -50,7 +50,7 @@ internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRe
 internal sealed class LaunchTicketRepository(AgvsDbContext db) : ILaunchTicketRepository
 {
     public Task<LaunchTicket?> GetByHashAsync(string ticketHash, CancellationToken ct = default) =>
-        db.LaunchTickets.Include(t => t.User).ThenInclude(u => u.Class).FirstOrDefaultAsync(t => t.TicketHash == ticketHash, ct);
+        db.LaunchTickets.Include(t => t.User).FirstOrDefaultAsync(t => t.TicketHash == ticketHash, ct);
 
     public void Add(LaunchTicket ticket) => db.LaunchTickets.Add(ticket);
 }
@@ -58,7 +58,7 @@ internal sealed class LaunchTicketRepository(AgvsDbContext db) : ILaunchTicketRe
 internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
 {
     public Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default) =>
-        db.Releases.AsNoTracking().Where(r => r.App == app).OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
+        db.Releases.AsNoTracking().Where(r => r.App == app && r.Status == ReleaseStatus.Published).OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Releases.AnyAsync(ct);
 

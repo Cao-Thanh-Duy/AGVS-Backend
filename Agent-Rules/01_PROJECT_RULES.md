@@ -174,9 +174,7 @@ Thêm một module mới (vd. `Exercises`):
 
 - **Chỉ dùng PostgreSQL** (chốt 25/10/2026): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
 - Bảng đích = 25 thực thể của Conceptual ERD v2 (Physical ERD v2) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
-  `session_telemetry`. Không có `system_settings`: ngưỡng đạt, giới hạn thời gian, dung sai quá tốc là các dòng
-  `PASS_THRESHOLD`, `TIME_LIMIT_MIN`, `OVERSPEED_TOLERANCE_SEC` của `score_rules` (`rule_key`, `default_value`, `min_value`, `max_value`). Code CB-1.1 còn bảng cũ (`classes` kiểu cũ, `scoring_parameters`,
-  `exercises`, `assignments`, `attempts`) — làm lại theo ERD khi làm module tương ứng (task 0.2, 1.3, 2.2–2.4).
+  `session_telemetry`. Không có `system_settings`: ngưỡng đạt, giới hạn thời gian, dung sai quá tốc là các dòng `PASS_THRESHOLD`, `TIME_LIMIT_MIN`, `OVERSPEED_TOLERANCE_SEC` của `score_rules`. Physical ERD hiện hành là **v2** (`AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`). Code đã khớp ERD ở `users` (status, role_id → `roles`, xmin làm row_version), `classes`, `client_releases`, tên cột khoá chính (`user_id`…); còn bảng cũ `exercises`, `vehicles`, `scenarios` thiếu nhiều cột — làm lại theo ERD khi làm module tương ứng (task 1.3, 1.8, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
 - **Bài tập (SRS v6.5)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
   Exercise Version **không có thời tiết mặc định** (mỗi stage bắt buộc `start_weather_preset_id`); `purpose`
   LEARN (19 bài học, mỗi scenario 1 bài 1 stage) · PRACTICE (10 bài luyện tập) · CUSTOM. Bài LEARN/PRACTICE seed sẵn,
