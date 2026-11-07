@@ -27,8 +27,9 @@ towbar) và **BLISS-FOX F4D** (xe đầu kéo). Backend là API **dùng chung** 
 | Launcher (Tauri)   | Trainee, Instructor, TrainingManager      | `/launcher/update` (công khai), đăng nhập (`client=launcher`), `/client/version`, xin vé mở Unity |
 | Unity              | như Launcher (mở bằng vé)                 | đổi vé lấy token, `/client/content`, `/client/exercises`, `/sessions/*` |
 
-Nguồn nghiệp vụ: **SRS v6.6** + Use case v7 + **Conceptual ERD v2** (bản sửa 31/10: mọi phiên bắt buộc thuộc một enrollment) ở
-`AGVS_Material`; thiết kế bảng đích: `AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`.
+Nguồn nghiệp vụ: **baseline v7.0** chốt với GVHD 07/11/2026 — phiếu đăng ký v7.0, **SRS v7.0** (Report 3), **SDD v7.0**
+(Report 4), **Use case v7.0** (49 UC, actor trừu tượng Simulator User) và **ERD v7.0** (Conceptual/Logical/Physical, 25 thực thể).
+Bản sao trong repo: `docs/reports/` (PDF + text) và `docs/diagrams/`; bản gốc ở `AGVS_Material`. Mọi phiên vẫn bắt buộc thuộc một enrollment.
 
 ## 2. Công nghệ
 
@@ -173,12 +174,16 @@ Thêm một module mới (vd. `Exercises`):
 ## 8. Dữ liệu
 
 - **Chỉ dùng PostgreSQL** (chốt 25/10/2026): không MongoDB. Dữ liệu dày/đổi dạng để ở cột `jsonb`.
-- Bảng đích = 25 thực thể của Conceptual ERD v2 (Physical ERD v2) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
-  `session_telemetry`. Không có `system_settings`: ngưỡng đạt, giới hạn thời gian, dung sai quá tốc là các dòng `PASS_THRESHOLD`, `TIME_LIMIT_MIN`, `OVERSPEED_TOLERANCE_SEC` của `score_rules`. Physical ERD hiện hành là **v2** (`AGVS_Material/Diagram/ERD/Physical/AGVS_Physical_ERD_v2`). Code đã khớp ERD ở `users` (status, role_id → `roles`, xmin làm row_version), `classes`, `client_releases`, tên cột khoá chính (`user_id`…); còn bảng cũ `exercises`, `vehicles`, `scenarios` thiếu nhiều cột — làm lại theo ERD khi làm module tương ứng (task 1.3, 1.8, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
-- **Bài tập (SRS v6.5)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
+- Bảng đích = 25 thực thể của ERD v7.0 (`docs/diagrams/erd/AGVS_Physical_ERD_v7.0`) + bảng kỹ thuật `refresh_tokens`, `launch_tickets`,
+  `session_telemetry`. Không có `system_settings`: ngưỡng đạt, giới hạn thời gian, dung sai quá tốc là các dòng `PASS_THRESHOLD`, `TIME_LIMIT_MIN`, `OVERSPEED_TOLERANCE_SEC` của `score_rules`. Physical ERD hiện hành là **v7.0** (cùng nội dung bảng với bản v2 trước đó). Code đã khớp ERD ở `users` (status, role_id → `roles`, xmin làm row_version), `classes`, `client_releases`, tên cột khoá chính (`user_id`…); còn bảng cũ `exercises`, `vehicles`, `scenarios` thiếu nhiều cột — làm lại theo ERD khi làm module tương ứng (task 1.3, 1.8, 2.2–2.4). Đã xoá `scoring_parameters`, `assignments`, `attempts`, `users.class_id`, enum `TrainingMode` (migration `DropLegacyTablesAddTempPassword`).
+- **Bài tập (SRS v7.0)**: Exercise **không lưu xe** (xe = xe của scenario các stage, mọi stage cùng xe — BR-37);
   Exercise Version **không có thời tiết mặc định** (mỗi stage bắt buộc `start_weather_preset_id`); `purpose`
   LEARN (19 bài học, mỗi scenario 1 bài 1 stage) · PRACTICE (10 bài luyện tập) · CUSTOM. Bài LEARN/PRACTICE seed sẵn,
-  APPROVED, chỉ đọc.
+  PUBLISHED, chỉ đọc.
+- **Vòng đời Exercise Version (BR-19, SDD §6.1)**: DRAFT → PENDING (nộp; tác giả là Training Manager → READY ngay);
+  PENDING → READY (duyệt) hoặc RETURNED (trả lại); READY ⇄ PUBLISHED (Training Manager publish / withdraw, UC-49);
+  READY hoặc PUBLISHED → RETIRED. READY và PUBLISHED đều giao được cho lớp; PUBLISHED thì mọi học viên luyện được
+  không cần vào lớp (enrollment PRACTICE).
 - **Phiên tập**: "attempt" đổi thành **training session** (`/sessions/...`, `sessionId` do client sinh). **Mọi phiên
   đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).

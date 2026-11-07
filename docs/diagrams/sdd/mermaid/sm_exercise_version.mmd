@@ -1,0 +1,18 @@
+---
+title: State machine of an Exercise Version
+---
+stateDiagram-v2
+    [*] --> DRAFT : create exercise or edit a later version (Instructor)
+    DRAFT --> DRAFT : save draft
+    DRAFT --> PENDING : submit [complete, BR-23]
+    PENDING --> READY : approve (TM)
+    PENDING --> RETURNED : return [reason given] (TM)
+    DRAFT --> READY : submit [author is TM] (BR-19)
+    READY --> PUBLISHED : publish to the practice library (TM)
+    PUBLISHED --> READY : withdraw (TM)
+    READY --> READY : assign to a class (Instructor)
+    PUBLISHED --> PUBLISHED : assign to a class; practise without a class (Trainee)
+    READY --> RETIRED : retire (TM)
+    PUBLISHED --> RETIRED : retire (TM)
+    RETURNED --> [*] : corrections saved as next version
+    RETIRED --> [*]

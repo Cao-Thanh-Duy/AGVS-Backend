@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.5
+  version: 1.0.0-contract.6
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
 
-    Nguồn nghiệp vụ: SRS v6.2 (Report 03), Use case v7 và Conceptual ERD v2 (24/10/2026). File này là **nguồn chuẩn**
+    Nguồn nghiệp vụ: phiếu đăng ký v7.0, SRS v7.0 (Report 03), SDD v7.0 (Report 04), Use case v7.0 (49 UC) và ERD v7.0
+    (chốt với GVHD 07/11/2026; bản sao ở `docs/reports/`, `docs/diagrams/`). File này là **nguồn chuẩn**
     (design-first): Web/Launcher/Unity code và mock theo file này; Backend cài đặt cho khớp, `/openapi/v1.json` sinh
     từ code phải trùng các đường dẫn, field và mã lỗi ở đây. Đổi hợp đồng → sửa file này trước, tăng `info.version`,
     ghi vào `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".
@@ -750,7 +751,7 @@ paths:
       tags: [Scenarios]
       operationId: setScenarioStatus
       summary: Ngừng dùng / dùng lại kịch bản
-      description: Kịch bản đang dùng trong bài APPROVED không ngừng dùng được (`IN_USE`, MSG-66).
+      description: Kịch bản đang dùng trong bài READY hoặc PUBLISHED không ngừng dùng được (`IN_USE`, MSG-66).
       x-permission: SCENARIO_MANAGE
       requestBody:
         required: true
@@ -826,7 +827,7 @@ paths:
       tags: [SimulationSettings]
       operationId: updateWeatherPreset
       summary: Sửa / ngừng dùng thời tiết dựng sẵn
-      description: Preset đang dùng trong bài APPROVED không ngừng dùng được (BR-33, `IN_USE`, MSG-65).
+      description: Preset đang dùng trong bài READY hoặc PUBLISHED không ngừng dùng được (BR-33, `IN_USE`, MSG-65).
       x-permission: SIMULATION_MANAGE
       requestBody:
         required: true
@@ -920,7 +921,7 @@ paths:
       tags: [Exercises]
       operationId: listExercises
       summary: Danh sách bài tập (W-07)
-      description: Instructor thấy bài của mình và bài APPROVED của mọi người (EXERCISE_VIEW_ALL); Training Manager thấy tất cả.
+      description: Instructor thấy bài của mình và bài READY, PUBLISHED của mọi người (EXERCISE_VIEW_ALL); Training Manager thấy tất cả.
       x-permission: EXERCISE_AUTHOR
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -978,8 +979,8 @@ paths:
       operationId: saveExerciseDraft
       summary: Lưu bản nháp (Save draft trên W-08)
       description: |
-        Bản mới nhất là DRAFT → ghi đè bản đó. Là RETURNED hoặc APPROVED → tạo phiên bản DRAFT kế tiếp (BR-20, MSG-53);
-        bản APPROVED vẫn được giao cho tới khi bản mới được duyệt. PENDING → `INVALID_STATE`. Instructor chỉ sửa bài của
+        Bản mới nhất là DRAFT → ghi đè bản đó. Là RETURNED, READY hoặc PUBLISHED → tạo phiên bản DRAFT kế tiếp (BR-20, MSG-53);
+        bản READY/PUBLISHED vẫn được giao cho tới khi bản mới được duyệt. PENDING → `INVALID_STATE`. Instructor chỉ sửa bài của
         mình (BR-12); bài định sẵn chỉ đọc (BR-39).
       x-permission: EXERCISE_AUTHOR
       requestBody:
@@ -1002,7 +1003,7 @@ paths:
     post:
       tags: [Exercises]
       operationId: duplicateExercise
-      summary: Nhân bản một bài APPROVED thành bài DRAFT mới của tôi
+      summary: Nhân bản một bài READY hoặc PUBLISHED thành bài DRAFT mới của tôi
       x-permission: EXERCISE_VIEW_ALL
       requestBody:
         required: true
@@ -1068,7 +1069,7 @@ paths:
       tags: [Exercises]
       operationId: submitExerciseVersion
       summary: Nộp phiên bản DRAFT để duyệt (SRS 3.6.3)
-      description: DRAFT → PENDING; người nộp là Training Manager → APPROVED ngay (BR-19). Thiếu nội dung → 422 `EXERCISE_INCOMPLETE` với details.
+      description: DRAFT → PENDING; người nộp là Training Manager → READY ngay (BR-19). Thiếu nội dung → 422 `EXERCISE_INCOMPLETE` với details.
       x-permission: EXERCISE_AUTHOR
       requestBody:
         content:
@@ -1091,7 +1092,7 @@ paths:
       tags: [Exercises]
       operationId: reviewExerciseVersion
       summary: Duyệt hoặc trả lại phiên bản PENDING (SRS 3.6.4)
-      description: RETURN bắt buộc lý do ≥ 10 ký tự (MSG-51). Ghi người duyệt, thời gian, lý do; báo tác giả (BR-34).
+      description: APPROVE → READY (giao được cho lớp); RETURN → RETURNED, bắt buộc lý do ≥ 10 ký tự (MSG-51). Ghi người duyệt, thời gian, lý do; báo tác giả (BR-34).
       x-permission: EXERCISE_REVIEW
       requestBody:
         required: true
@@ -1107,12 +1108,46 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercise-versions/{versionId}/publish:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: publishExerciseVersion
+      summary: Đưa bài READY vào thư viện luyện tập (SRS 3.6.4, UC-49)
+      description: READY → PUBLISHED (BR-19). Mọi học viên luyện được bài, không cần vào lớp (enrollment loại PRACTICE); bài vẫn giao được cho lớp. Không phải READY → 422 `INVALID_STATE`. Audit `EXERCISE_PUBLISHED`.
+      x-permission: EXERCISE_REVIEW
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /exercise-versions/{versionId}/withdraw:
+    parameters: [{ $ref: '#/components/parameters/VersionId' }]
+    post:
+      tags: [Exercises]
+      operationId: withdrawExerciseVersion
+      summary: Rút bài khỏi thư viện luyện tập (SRS 3.6.4, UC-49)
+      description: PUBLISHED → READY (BR-19). Bài giao cho lớp không đổi; kết quả luyện tập đã có vẫn giữ. Không phải PUBLISHED → 422 `INVALID_STATE`. Audit `EXERCISE_WITHDRAWN`.
+      x-permission: EXERCISE_REVIEW
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExerciseVersionSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
   /exercise-versions/{versionId}/retire:
     parameters: [{ $ref: '#/components/parameters/VersionId' }]
     post:
       tags: [Exercises]
       operationId: retireExerciseVersion
-      summary: Ngừng dùng một phiên bản APPROVED (đóng các bài giao đang mở của nó, MSG-61)
+      summary: Ngừng dùng một phiên bản READY hoặc PUBLISHED (đóng các bài giao đang mở, gỡ khỏi thư viện luyện tập, MSG-61)
       x-permission: EXERCISE_REVIEW
       requestBody:
         content:
@@ -1360,8 +1395,8 @@ paths:
     post:
       tags: [Assignments]
       operationId: assignExercise
-      summary: Giao bài APPROVED cho lớp (SRS 3.7.2)
-      description: Giao đúng phiên bản APPROVED hiện tại của bài (BR-26, MSG-55); tạo enrollment ASSIGNED cho mọi học viên của lớp.
+      summary: Giao bài READY hoặc PUBLISHED cho lớp (SRS 3.7.2)
+      description: Giao đúng phiên bản READY/PUBLISHED hiện tại của bài (BR-26, MSG-55); tạo enrollment ASSIGNED cho mọi học viên của lớp.
       x-permission: CLASS_MANAGE_OWN
       requestBody:
         required: true
@@ -1440,9 +1475,9 @@ paths:
       operationId: getClientExercises
       summary: Bài tập của người dùng trong Unity (Table 8 #7)
       description: |
-        Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập, kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
-        trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài APPROVED để trình diễn) + `testRun` (phiên bản DRAFT,
-        RETURNED, APPROVED của chính mình để chạy thử) — BR-30.
+        Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập định sẵn + các bài PUBLISHED của thư viện luyện tập, không cần vào lớp — UC-49; kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
+        trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài READY hoặc PUBLISHED để trình diễn) + `testRun` (phiên bản DRAFT,
+        RETURNED, READY của chính mình để chạy thử) — BR-30.
       x-permission: CLIENT_ACCESS
       responses:
         '200':
@@ -1809,7 +1844,7 @@ components:
     BusinessRule:
       description: |
         Vi phạm quy tắc nghiệp vụ; `code` là một trong `BusinessErrorCode` (vd. `LAST_ADMIN`, `IN_USE`,
-        `INVALID_STATE`, `EXERCISE_INCOMPLETE`, `EXERCISE_NOT_APPROVED`, `CLASS_CODE_INVALID`, `ALREADY_MEMBER`).
+        `INVALID_STATE`, `EXERCISE_INCOMPLETE`, `EXERCISE_NOT_READY`, `CLASS_CODE_INVALID`, `ALREADY_MEMBER`).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1852,12 +1887,12 @@ components:
         - LAST_ACTIVE_VEHICLE        # MSG-27
         - VERSION_NOT_GREATER        # MSG-29
         - NO_PREVIOUS_RELEASE        # rollback khi không có bản trước
-        - IN_USE                     # MSG-65, MSG-66 (preset/kịch bản dùng trong bài APPROVED)
+        - IN_USE                     # MSG-65, MSG-66 (preset/kịch bản dùng trong bài READY/PUBLISHED)
         - INVALID_STATE              # thao tác không hợp với trạng thái hiện tại (vd. sửa bản PENDING)
         - EXERCISE_INCOMPLETE        # BR-23, MSG-49
         - OUT_OF_RANGE               # BR-24, MSG-54, MSG-64
         - STAGES_VEHICLE_MISMATCH    # BR-37, MSG-71
-        - EXERCISE_NOT_APPROVED      # BR-26, MSG-55
+        - EXERCISE_NOT_READY         # BR-26, MSG-55: chỉ giao bài READY/PUBLISHED
         - CLASS_EMPTY                # MSG-18 khi giao bài
         - CLASS_CODE_INVALID         # BR-40, MSG-77
         - ALREADY_MEMBER             # MSG-78
@@ -2085,7 +2120,7 @@ components:
       type: string
       enum: [LOGIN, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET, USER_CREATED, USER_UPDATED, USER_DEACTIVATED, ROLE_ASSIGNED,
         USERS_IMPORTED, RELEASE_PUBLISHED, RELEASE_ROLLED_BACK, VEHICLE_SAVED, SCENARIO_SAVED, TRAFFIC_SAVED, PRESET_SAVED,
-        SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_RETIRED,
+        SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_PUBLISHED, EXERCISE_WITHDRAWN, EXERCISE_RETIRED,
         CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED, RESULTS_EXPORTED]
     AuditLogEntry:
       type: object
@@ -2436,7 +2471,7 @@ components:
 
     # ------------------------------------------------------------------ exercises
     TimeOfDay: { type: string, enum: [DAY, NIGHT] }
-    ExerciseVersionStatus: { type: string, enum: [DRAFT, PENDING, APPROVED, RETURNED, RETIRED] }
+    ExerciseVersionStatus: { type: string, enum: [DRAFT, PENDING, READY, PUBLISHED, RETURNED, RETIRED] }
     EvaluationRule:
       type: object
       required: [kind, triggerEvent, detectionMethod, severity, penalty, feedbackMessage, source]
@@ -2638,7 +2673,7 @@ components:
       type: object
       required: [exerciseId]
       properties:
-        exerciseId: { type: string, format: uuid, description: Giao phiên bản APPROVED hiện tại của bài }
+        exerciseId: { type: string, format: uuid, description: Giao phiên bản READY/PUBLISHED hiện tại của bài }
         dueAt: { type: string, format: date-time, nullable: true }
     Assignment:
       type: object

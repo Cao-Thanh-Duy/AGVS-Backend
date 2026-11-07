@@ -1,6 +1,6 @@
 namespace AGVS.DAL.Entities;
 
-/// <summary>Lớp học, do một Instructor phụ trách (Physical ERD v2: classes). Học viên vào lớp qua class_members (module lớp học).</summary>
+/// <summary>Lớp học, do một Instructor phụ trách (Physical ERD v7.0: classes). Học viên vào lớp qua class_members (module lớp học).</summary>
 public class TrainingClass : BaseEntity
 {
     /// <summary>Mã 6 ký tự A-Z0-9 để học viên tham gia lớp.</summary>

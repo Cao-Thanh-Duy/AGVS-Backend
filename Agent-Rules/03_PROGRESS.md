@@ -19,6 +19,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.6 — baseline v7.0 (UC-49):** trạng thái READY/PUBLISHED thay APPROVED; `publish`/`withdraw`; `EXERCISE_NOT_READY`.
+  Web W-07/W-08/W-09 thêm nút Publish/Withdraw và trạng thái Ready/Published; Unity đọc bài PUBLISHED trong `predefined`.
 - [ ] **contract.5 — Launcher tự cập nhật (SRS v6.6, BR-45):** Launcher dùng `GET /launcher/update`; Web W-15 thêm `app`, `signature`.
 - [ ] **0.3 — hợp đồng chính thức `docs/api/openapi.yaml`** (bảng đầy đủ ở `docs/api/README.md`):
   - Web: trỏ `mock` + `gen:api` sang `../AGVS-Backend/docs/api/openapi.yaml`, bỏ `mock/openapi.yaml` tạm.
@@ -45,6 +47,16 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-07 · 0.4 · Tài liệu trong repo khớp baseline v7.0
+
+**Đã làm**: `docs/reports/` (phiếu đăng ký v7.0, Report 1–4 v7.0 dạng PDF + text cho agent đọc); `docs/diagrams/` (Use case
+v7.0, ERD v7.0 ba mức, state machine + activity của SDD §5–6 gồm nguồn Mermaid); openapi `1.0.0-contract.6`; Agent-Rules 01 §1, §8.
+**Quyết định** (Duy chốt 07/11): bài duyệt xong là READY, Training Manager publish thành PUBLISHED (thư viện luyện tập) hoặc withdraw.
+**Kiểm tra**: redocly lint không thêm lỗi so với contract.5; build + test không đổi (không sửa code chạy).
+**Thay đổi hợp đồng API**: có — contract.6, README.
+**Ảnh hưởng Agent-Rules**: 01 §1, §8; 03.
+**Gợi ý cho người làm tiếp**: phần code còn thiếu so với v7.0 đã thành issue trên GitHub (nhãn `review-2-gap`).
 
 ### 2026-11-01 · 0.2 · Khớp Physical ERD v2: users, roles, classes, client_releases, row_version
 

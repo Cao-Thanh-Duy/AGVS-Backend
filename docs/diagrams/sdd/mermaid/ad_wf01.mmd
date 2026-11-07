@@ -1,0 +1,33 @@
+---
+title: WF-01 Prepare and Approve an Exercise
+---
+flowchart LR
+  subgraph Instructor
+    s((start))
+    A["Create the exercise from scenarios"]
+    D1{"Test-run?"}
+    B["Test-run the exercise"]
+    D2{"Needs changes?"}
+    C["Edit the exercise"]
+    E["Submit for approval"]
+    R["Edit using the return reason"]
+  end
+  subgraph TrainingManager["Training Manager"]
+    D3{"Test-run?"}
+    F["Test-run the exercise"]
+    D4{"Approve?"}
+  end
+  subgraph System
+    G["Version READY to assign or publish"]
+    e(((end)))
+  end
+  s --> A --> D1
+  D1 -->|Yes| B --> D2
+  D2 -->|Yes| C --> D1
+  D2 -->|No| E
+  D1 -->|No| E
+  E --> D3
+  D3 -->|Yes| F --> D4
+  D3 -->|No| D4
+  D4 -->|Yes| G --> e
+  D4 -->|No| R --> D1
