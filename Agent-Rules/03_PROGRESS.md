@@ -44,6 +44,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-01 · 0.2 · Khớp Physical ERD v2: users, roles, classes, client_releases, row_version
+
+**Đã làm**: `users.status` (enum `UserStatus`, `IsActive` còn là thuộc tính tiện lợi không lưu), bảng `roles` (4 dòng seed, `users.role_id` FK; trong C# vẫn là enum `UserRole`), `row_version` = cột hệ thống `xmin` cho users/vehicles/scenarios/classes; `classes` theo ERD (class_code char(6), description, joining_open, status, instructor_id bắt buộc); `releases` → `client_releases` (+ status, withdrawn_at, signature, published_at); đổi tên cột khoá chính (user_id, class_id, vehicle_id, scenario_id, release_id). Migration `AlignPhysicalErdV2` (có SQL chuyển dữ liệu role/status cũ). Seed lớp demo đổi mã `K18A01` (đúng 6 ký tự A-Z0-9).
+**Quyết định**: migration tự sinh bị sửa tay: bỏ cột `xmin` (cột hệ thống Postgres, không tạo được), thêm SQL chuyển `role` (chữ) → `role_id` (uuid) và `is_active` → `status`.
+**Kiểm tra**: build 0 warning · test 26/26 · format sạch · `has-pending-model-changes` sạch. **Đã chạy migration trên Postgres 17 (Docker) với DB cũ có dữ liệu: users/role/status/classes/client_releases chuyển đúng; login 4 vai trò, /me, launch-ticket, chặn Admin→Launcher và Trainee→Portal đều đúng.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §1, §8.
+**Còn lệch ERD v2**: `exercises`/`vehicles`/`scenarios` thiếu nhiều cột; `client_releases.published_by`, `release_notes` text; các bảng của module chưa làm (exercise_versions, class_members, training_sessions…).
+
 ### 2026-11-01 · 0.2 · Dọn bảng cũ, thêm `users.temp_password_expires_at`
 
 **Đã làm**: xoá entity + bảng `scoring_parameters`, `assignments`, `attempts`, cột `users.class_id`, `exercises.mode`, enum `TrainingMode`; thêm `users.temp_password_expires_at` (Physical ERD v2). Các cột phiên đăng nhập khác (`launcher_session_id`, `launcher_session_started_at`, `refresh_tokens.session_id/session_started_at`, `launch_tickets.session_id/session_started_at`) đã có từ 1.21. Migration `DropLegacyTablesAddTempPassword`.

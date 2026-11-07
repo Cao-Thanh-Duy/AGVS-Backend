@@ -9,4 +9,5 @@ public class Vehicle : BaseEntity
     public VehicleKind Kind { get; set; }
     public string? Description { get; set; }
     public ICollection<Scenario> Scenarios { get; set; } = [];
+    public uint RowVersion { get; set; }
 }

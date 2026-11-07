@@ -58,7 +58,7 @@ internal sealed class LaunchTicketRepository(AgvsDbContext db) : ILaunchTicketRe
 internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
 {
     public Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default) =>
-        db.Releases.AsNoTracking().Where(r => r.App == app).OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
+        db.Releases.AsNoTracking().Where(r => r.App == app && r.Status == ReleaseStatus.Published).OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Releases.AnyAsync(ct);
 

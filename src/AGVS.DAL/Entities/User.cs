@@ -8,7 +8,14 @@ public class User : BaseEntity
     public required string FullName { get; set; }
     public string? Email { get; set; }
     public UserRole Role { get; set; }
-    public bool IsActive { get; set; } = true;
+    /// <summary>users.status: ACTIVE / INACTIVE.</summary>
+    public UserStatus Status { get; set; } = UserStatus.Active;
+
+    public bool IsActive
+    {
+        get => Status == UserStatus.Active;
+        set => Status = value ? UserStatus.Active : UserStatus.Inactive;
+    }
 
     /// <summary>Tài khoản mới / mật khẩu tạm → phải đổi mật khẩu trước khi làm việc khác (BR-05).</summary>
     public bool MustChangePassword { get; set; }
@@ -29,6 +36,9 @@ public class User : BaseEntity
     public DateTimeOffset? LauncherSessionStartedAt { get; set; }
 
     public DateTimeOffset? LastLoginAt { get; set; }
+
+    /// <summary>Khoá tương tranh (cột hệ thống xmin của Postgres) — sửa đồng thời → CONCURRENT_EDIT.</summary>
+    public uint RowVersion { get; set; }
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
 }

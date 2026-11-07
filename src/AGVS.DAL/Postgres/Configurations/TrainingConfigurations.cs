@@ -9,6 +9,8 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
 {
     public void Configure(EntityTypeBuilder<Vehicle> b)
     {
+        b.KeyColumn("vehicle_id");
+        b.UseRowVersion(x => x.RowVersion);
         b.Property(x => x.Code).HasMaxLength(16);
         b.HasIndex(x => x.Code).IsUnique();
         b.Property(x => x.Name).HasMaxLength(64);
@@ -20,6 +22,8 @@ internal sealed class ScenarioConfiguration : IEntityTypeConfiguration<Scenario>
 {
     public void Configure(EntityTypeBuilder<Scenario> b)
     {
+        b.KeyColumn("scenario_id");
+        b.UseRowVersion(x => x.RowVersion);
         b.Property(x => x.Code).HasMaxLength(48);
         b.HasIndex(x => x.Code).IsUnique();
         b.Property(x => x.Name).HasMaxLength(128);
@@ -42,6 +46,10 @@ internal sealed class ReleaseConfiguration : IEntityTypeConfiguration<Release>
 {
     public void Configure(EntityTypeBuilder<Release> b)
     {
+        b.ToTable("client_releases");
+        b.KeyColumn("release_id");
+        b.Property(x => x.ReleasedAt).HasColumnName("published_at");
+        b.Property(x => x.Status).HasMaxLength(16);
         b.Property(x => x.Version).HasMaxLength(32);
         b.Property(x => x.FileName).HasMaxLength(160);
         b.Property(x => x.DownloadUrl).HasMaxLength(512);
