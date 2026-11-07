@@ -1535,7 +1535,7 @@ paths:
     post:
       tags: [Sessions]
       operationId: submitSessionRecord
-      summary: Nộp bản ghi phiên khi kết thúc (SRS 3.12.8, BR-17, BR-18a)
+      summary: Nộp bản ghi phiên khi kết thúc (SRS 3.12.10, BR-17, BR-18a)
       description: |
         Hoàn tất phiên IN_PROGRESS cùng `sessionId`, hoặc tạo mới khi phiên chạy offline. Backend kiểm tra phiên bản bài
         và bài giao thuộc về người dùng, **chấm lại điểm trên server** từ sự kiện + quy tắc đánh giá (không tin điểm client),
