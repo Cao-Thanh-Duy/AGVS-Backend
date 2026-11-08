@@ -1,30 +1,45 @@
 ---
-title: WF-04 Practise and Get Scored
+title: WF-04 Practise an Exercise and Get Scored
 ---
 flowchart LR
-  subgraph Trainee["Trainee"]
+  subgraph TR["Trainee"]
     s((start))
     ch["Choose a practice or assigned exercise"]
-    per["Perform the stage and handle any emergency"]
+    per["Perform the stage, handle emergencies"]
+    lv{"Leave before the end?"}
     rv["Review score and mistakes"]
   end
-  subgraph Instructor["Instructor"]
+  subgraph INS["Instructor"]
     ir["Review the result"]
     e(((end)))
   end
-  subgraph System["System"]
-    st["Start the session and load the exercise"]
-    fb["Show in-session feedback on mistakes"]
+  subgraph SYS["System"]
+    st["Start the session: IN_PROGRESS"]
+    ab["ABORTED, score 0 (BR-17)"]
+    fb["Record mistakes, show feedback"]
     last{"Last stage done?"}
-    sc["Score on the server: PASSED or FAILED"]
+    net{"Connection available? (BR-32)"}
+    save["Keep the record locally, upload later"]
+    sc["Score on the server"]
+    pas{"Passed? (BR-17)"}
+    sto["Store the result, update enrollment"]
   end
   s --> ch
   ch --> st
   st --> per
-  per --> fb
+  per --> lv
+  lv -->|Yes| ab
+  lv -->|No| fb
   fb --> last
   last -->|No: next stage| per
-  last -->|Yes| sc
-  sc --> rv
+  last -->|Yes| net
+  net -->|Yes| sc
+  net -->|No| save
+  save -->|when back online| sc
+  sc --> pas
+  pas -->|Yes: PASSED| sto
+  pas -->|No: FAILED| sto
+  ab --> sto
+  sto --> rv
   rv --> ir
   ir --> e

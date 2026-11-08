@@ -2,26 +2,40 @@
 title: WF-03 Learn a Vehicle and Follow a Scenario
 ---
 flowchart LR
-  subgraph Trainee
+  subgraph TR["Trainee"]
     s((start))
-    A["Sign in on the Launcher"]
-    D1{"Explore the vehicle?"}
-    X["Explore the vehicle: part info and demos"]
-    L["Learn the operation: open a scenario"]
-    F["Follow the guided step"]
-    R["Read the feedback"]
+    sign["Sign in on the Launcher"]
+    exq{"Explore the vehicle?"}
+    exp["Explore parts and demos"]
+    lrn["Open a scenario in learning mode"]
+    step["Perform the guided step"]
+    rd["Read the feedback"]
     e(((end)))
   end
-  subgraph System
-    U["Open Unity with a single-use ticket"]
-    M["Show the main menu"]
-    S["Start a LEARN session"]
-    D2{"Last step done?"}
-    K["Score and keep the run"]
+  subgraph SYS["System"]
+    tk{"Valid ticket and version? (BR-03)"}
+    open["Open Unity and show the main menu"]
+    st["Start a LEARN session"]
+    ok{"Step correct? (BR-13)"}
+    expl["Explain the wrong action (BR-29)"]
+    last{"Last step done?"}
+    sc["Score the run: COMPLETED"]
   end
-  s --> A --> U --> M --> D1
-  D1 -->|Yes| X --> L
-  D1 -->|No| L
-  L --> S --> F --> D2
-  D2 -->|No: next step| F
-  D2 -->|Yes| K --> R --> e
+  s --> sign
+  sign --> tk
+  tk -->|No: client not started| sign
+  tk -->|Yes| open
+  open --> exq
+  exq -->|Yes| exp
+  exp --> lrn
+  exq -->|No| lrn
+  lrn --> st
+  st --> step
+  step --> ok
+  ok -->|No| expl
+  expl -->|step does not advance| step
+  ok -->|Yes| last
+  last -->|No: next step| step
+  last -->|Yes| sc
+  sc --> rd
+  rd --> e
