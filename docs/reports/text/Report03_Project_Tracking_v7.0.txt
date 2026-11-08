@@ -139,11 +139,11 @@ Exercise not implemented; Join Class in
                                                                                                                                         Known Gap G-05, AGVS-Backend#43, due
 the client is a placeholder (SR-21)                                                                                                     16/11/2026
 
-4 WF-04 Practise and Get Scored not        No scored session can be stored; NFR-11 and High     DuyCT   07/11/2026
+4 WF-04 Practise an Exercise and Get No scored session can be stored; NFR-11 and High           DuyCT   07/11/2026
 
-implemented: no /sessions endpoints or NFR-26 untestable
+Scored not implemented: no /sessions NFR-26 untestable
 
-server evaluation (SR-22)
+endpoints or server evaluation (SR-22)
 
 5 Five of the six NFRs committed for       Defense 1.1 quality targets at risk        High      DuyCT   07/11/2026
 
@@ -155,7 +155,7 @@ load-test script; no coverage gate in CI
 
 6 Audit logging not implemented, even for NFR-23 not met; W-14 has no data            High      DuyCT   07/11/2026              Open    Known Gap G-06, AGVS-Backend#24, due
                                                                                                 DuyCT   07/11/2026              Open    12/11/2026
-     login, logout and password change (SR-                                                     AnHNT   07/11/2026              Open
+     login, logout and password change (SR-                                                     LanhNQ  07/11/2026              Open
                                                                                                 LanhNQ  07/11/2026              Open    AGVS-Backend#38, due 16/11/2026
 28)
                                                                                                                                         Unity Profiler each iteration; k6 on staging before
@@ -234,33 +234,36 @@ FE-05 Guided       Follow Step Guidance AI self-review   StepEngine deducts fixe
 Scenario Learning                        (BM02), DuyCT   Score Rule defaults of BR-29 (SR-33)
 PROJECT Q&A
 
-Date        Question                                                                  By          Priority  Status  Note (answer, other notes)
-                                                                                      Team                          No: PostgreSQL 17 only, telemetry and audit stored as jsonb.
-25/10/2026 Keep MongoDB for telemetry next to PostgreSQL?                                         Medium    Closed
-                                                                                      Team        Medium    Closed  No: keyboard and mouse only (NFR-03); no hardware in the budget.
-01/11/2026 Support steering wheel, pedals and gamepad?                                            High      Closed
-                                                                                      PhuongLHK                     Not added (team and supervisor): AGVS supports practical training and training units keep
-07/11/2026 Review 2 council: add a Course entity to group exercises in order?                     High      Closed  their own courses and programmes; a Course would raise open design questions (Course
-                                                                                                  High      Closed  in a class? exercise bound to a course? one vehicle per course? enrolment and course
-07/11/2026 How do the Trainee and the Instructor share the simulation use cases?      Supervisor  Medium    Closed  score?); an exercise already orders its stages and a class groups exercises. Optional
-07/11/2026 What happens to an exercise after approval?                                Team        High      Closed  fallback if the reviewers insist: an order on class exercises.
-07/11/2026 Where is the system hosted?                                                Supervisor                    Abstract actor Simulator User; Training Manager specialises Instructor; still four roles (use
-07/11/2026 Review 2 council: how far can scenarios be customised?                     PhuongLHK   High      Closed  case diagram v7.0).
-                                                                                                  Medium    Closed  It becomes READY (assignable); the Training Manager may publish it to the practice
-07/11/2026  Review 2 council: must vehicle data edited on the web match the           PhuongLHK   High      Closed  library (PUBLISHED, no class needed) or withdraw it (UC-49).
-            simulation?                                                                           High      Closed  Hisoft VPS (6 vCPU Xeon X5650, 8 GB RAM, 70 GB, Ubuntu 24.04) with Hisoft domain,
-07/11/2026  Are participating entities (NPC, aircraft) configurable?                  Reviewer                      DNS and HTTPS.
-07/11/2026                                                                            PhuongLHK   High      Open    Training Manager configures scenario data (UC-07, UC-08 to UC-10); instructors
-            Review 2 council: is Scene Management (vehicle, area, condition, camera)                                customise per exercise (UC-13, UC-15) within ranges; new scenarios come with a client
-07/11/2026  covered?                                                                  Reviewer                      release.
-            Pushback, apron map and component demo functions missing from the                                       Only data (specifications, components text, speed limits) is editable and synced at start-
-            feature list?                                                                                           up; models, animations and physics come with the client build.
-                                                                                                                    No: set by the development team in each scenario; 3.5.3 Configure Apron Traffic removed.
-07/11/2026 Defense 1.1 targets (workflows, demo scenarios, test cases) proposed in Team
-                Design Brief Appendix A - confirmed by the reviewers?                                               Yes: an exercise stage is a scene - map and preset start point chosen in UC-13, vehicle of
-                                                                                                                    the scenario, conditions of UC-15, preset cameras.
-                                                                                                                    Added: Connect or Disconnect Towbar, Tow or Push Back Aircraft, Connect or
-                                                                                                                    Disconnect Dolly, Tow or Push Dolly, Simulate Airport Apron, View Apron Map, View
-                                                                                                                    Component Operation Demo (51 functions).
-                                                                                                                    To be recorded in the Review 2 Commitment (BM04).
+Date        Question                                                           By              Priority  Status  Note (answer, other notes)
+                                                                               Team                              No: PostgreSQL 17 only, telemetry and audit stored as jsonb.
+25/10/2026 Keep MongoDB for telemetry next to PostgreSQL?                                      Medium    Closed
+                                                                               Team                      Closed  No: keyboard and mouse only (NFR-03); no hardware in the budget.
+01/11/2026 Support steering wheel, pedals and gamepad?                                         Medium    Closed
+                                                                               PhuongLH                          Not added (team and supervisor): AGVS supports practical training and training units keep
+04/11/2026 Review 2 council: add a Course entity to group exercises in order?  K               High      Closed  their own courses and programmes; a Course would raise open design questions (Course
+                                                                                                         Closed  in a class? exercise bound to a course? one vehicle per course? enrolment and course
+07/11/2026 How do the Trainee and the Instructor share the simulation use cases? Supervisor High         Closed  score?); an exercise already orders its stages and a class groups exercises. Optional
+                                                                                                         Closed  fallback if the reviewers insist: an order on class exercises.
+07/11/2026 What happens to an exercise after approval?                         Team High                         Abstract actor Simulator User; Training Manager specialises Instructor; still four roles (use
+                                                                                                         Closed  case diagram v7.0).
+07/11/2026 Where is the system hosted?                                         Supervisor Medium         Closed  It becomes READY (assignable); the Training Manager may publish it to the practice
+                                                                                                         Closed  library (PUBLISHED, no class needed) or withdraw it (UC-49).
+04/11/2026 Review 2 council: how far can scenarios be customised?              PhuongLH High             Closed  Hisoft VPS (6 vCPU Xeon X5650, 8 GB RAM, 70 GB, Ubuntu 24.04) with Hisoft domain,
+                                                                                                                 DNS and HTTPS.
+                                                                               K                         Open    Training Manager configures scenario data (UC-07, UC-08 to UC-10); instructors
+                                                                                                                 customise per exercise (UC-13, UC-15) within ranges; new scenarios come with a client
+04/11/2026  Review 2 council: must vehicle data edited on the web match the    PhuongLH        High              release.
+            simulation?                                                        K                                 Only data (specifications, components text, speed limits) is editable and synced at start-
+04/11/2026  Are participating entities (NPC, aircraft) configurable?           Reviewer        Medium            up; models, animations and physics come with the client build.
+04/11/2026                                                                                     High              No: set by the development team in each scenario; 3.5.3 Configure Apron Traffic removed.
+            Review 2 council: is Scene Management (vehicle, area, condition, camera) PhuongLH
+04/11/2026                                                                                     High              Yes: an exercise stage is a scene - map and preset start point chosen in UC-13, vehicle of
+            covered?                                                           K                                 the scenario, conditions of UC-15, preset cameras.
+                                                                                                                 Added: Connect or Disconnect Towbar, Tow or Push Back Aircraft, Connect or
+            Pushback, apron map and component demo functions missing from the Reviewer                           Disconnect Dolly, Tow or Push Dolly, Simulate Airport Apron, View Apron Map, View
+                                                                                                                 Component Operation Demo (51 functions).
+            feature list?                                                                                        To be recorded in the Review 2 Commitment (BM04).
+
+07/11/2026 Defense 1.1 targets (workflows, demo scenarios, test cases) proposed in Team        High
+                Design Brief Appendix A - confirmed by the reviewers?
 

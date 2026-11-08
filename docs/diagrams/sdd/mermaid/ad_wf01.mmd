@@ -2,32 +2,43 @@
 title: WF-01 Prepare and Approve an Exercise
 ---
 flowchart LR
-  subgraph Instructor
+  subgraph INS["Instructor"]
     s((start))
-    A["Create the exercise from scenarios"]
-    D1{"Test-run?"}
-    B["Test-run the exercise"]
-    D2{"Needs changes?"}
-    C["Edit the exercise"]
-    E["Submit for approval"]
-    R["Edit using the return reason"]
+    cre["Create the exercise from scenarios"]
+    tr{"Test-run?"}
+    run["Test-run the exercise"]
+    sub["Submit for approval"]
+    fix["Complete the missing items"]
+    edit["Edit using the return reason"]
   end
-  subgraph TrainingManager["Training Manager"]
-    D3{"Test-run?"}
-    F["Test-run the exercise"]
-    D4{"Approve?"}
+  subgraph TM["Training Manager"]
+    tr2{"Test-run?"}
+    run2["Test-run the exercise"]
+    app{"Approve? (BR-34)"}
+    pub{"Publish? (BR-19)"}
   end
-  subgraph System
-    G["Version READY to assign or publish"]
+  subgraph SYS["System"]
+    comp{"Complete? (BR-23)"}
+    ready["Version READY to assign"]
+    lib["Version PUBLISHED in the library"]
     e(((end)))
   end
-  s --> A --> D1
-  D1 -->|Yes| B --> D2
-  D2 -->|Yes| C --> D1
-  D2 -->|No| E
-  D1 -->|No| E
-  E --> D3
-  D3 -->|Yes| F --> D4
-  D3 -->|No| D4
-  D4 -->|Yes| G --> e
-  D4 -->|No| R --> D1
+  s --> cre
+  cre --> tr
+  tr -->|Yes| run
+  run --> sub
+  tr -->|No| sub
+  sub --> comp
+  comp -->|No: MSG-49, stays DRAFT| fix
+  fix --> sub
+  comp -->|Yes: PENDING| tr2
+  tr2 -->|Yes| run2
+  run2 --> app
+  tr2 -->|No| app
+  app -->|No: RETURNED, reason ≥ 10 chars| edit
+  edit --> tr
+  app -->|Yes: READY| ready
+  ready --> pub
+  pub -->|Yes| lib
+  lib --> e
+  pub -->|No| e

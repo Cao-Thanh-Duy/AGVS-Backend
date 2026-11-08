@@ -353,7 +353,7 @@ d) Proposed Task Packages
                               (Sign and full name)
 
 11.14-BM/DH/HDCV/FU 1/0
-SWP490 · CAPSTONE PROJECT · REVIEW 2 · BM03
+SEP490 · CAPSTONE PROJECT · REVIEW 2 · BM03
 
 Registration Form – Record of Changes
 
@@ -362,7 +362,7 @@ Registration Form – Record of Changes
  Project code                  GFA26SE170 - Cao Thành Duy (Leader, SE180149), Hoàng Nguyễn Thái An (SE180663),
  Project name                  Thái Minh Hoàng (SE180606), Nguyễn Quang Lanh (SE181864)
  Team                          Mr. Ngô Đăng Hà An (anndh2@fe.edu.vn)
-                               v6.7 (01/11/2026)
+                               v1.3 (02/10/2026, presented at Review 1)
  Supervisor                    v7.0 (07/11/2026)
  Current registration version  v1.0
  Proposed version              07/11/2026
@@ -373,96 +373,213 @@ Registration Form – Record of Changes
 
 ☐ No changes to the current registration form
 
-No. Section    Current content                 Proposed content                Reason                  Proposed by
+No. Section    Current content                 Proposed content                 Reason             Proposed by
 
-1  3.2 a) Report 12 feature groups, 47         12 feature groups, 51           Use case diagram Cao Thành
+1  3.1 d) System Three roles: Administrator, Four roles: Training Manager Review 1 comment Review 1
 
-   3 deliverable functions and 49 use cases functions and 49 use cases v7.0 (07/11/2026): Duy
+   Roles       Instructor and Trainee; the added - performs every               1: separate        council (Mr.
 
-                                               (View Exercise Results          the results of a
+               Administrator also              Instructor function, prepares curriculum design Lâm Hữu
 
-                                               removed, Publish Exercise session are shown at
+               configures the simulation the simulation content and from teaching with a Khánh
 
-                                               added; Configure Apron          its end (SRS 3.12.10);
+                                               approves and publishes           Training Manager Phương, Mr.
 
-                                               Traffic removed:                approved exercises
+                                               exercises; Administrator         role; use case     Đỗ Tấn
 
-                                               participating entities are set can be published to
+                                               keeps accounts, client           diagram v7.0       Nhàn);
 
-                                               by the development team in the practice library
+                                               releases and the audit log;                         supervisor
 
-                                               each scenario; View
+                                               Trainee and Instructor share                        decision of
 
-                                               Component Operation
+                                               the simulation client through                       07/10/2026
 
-                                               Demo, Simulate Airport
+                                               the abstract actor Simulator
 
-                                               Apron and View Apron Map
+                                               User
 
-                                               added; trailer and towbar
+2  3.1 c)      Classes joined with a join Simple classes that trainees Review 1 comment Cao Thành
 
-                                               functions split as in the use
+   Exercise    code; learning paths of         join with a class code;          5: do not turn the Duy
 
-                                               cases)
+   Management milestones and lessons with exercises built from                  system into an
 
-2  3.1 d)      Approve, return or retire the An approved exercise is           Reuse approved          Cao Thành
+   and Results theory quizzes, milestone predefined scenarios are               academic-
 
-   Training    exercises submitted by          ready to assign to classes, exercises outside           Duy
+               assessments and a final         assigned to a whole class; no management
 
-   Manager; c) Instructors                     and the Training Manager classes (team
+               exam set by the instructor learning paths, quizzes,              system; revised
 
-   Predefined                                  can publish it to the practice decision,
+                                               milestones, final exam,          Review 1 minutes
 
-   Exercises                                   library, where every trainee 07/11/2026)
+                                               semesters or grade books (simulation
 
-                                               practises it without joining a
+                                                                                direction,
 
-                                               class
+                                                                                16/10/2026)
 
-3  3.1 d)      Demonstrate vehicles and Use the simulation client like Supervisor review of Cao Thành
+3  3.1 c) 3D   Two modes: Free Practice Learning mode (each of the Review 1 comments Cao Thành
 
-   Instructor procedures in the simulation a trainee (learn the vehicle the use case                   Duy
+   Vehicle     (vehicle, scenario, weather nineteen predefined                  2 and 4: practice tied Duy
 
-               client                          structure and the scenarios, diagram: instructors
+   Exploration and fault chosen by the         scenarios step by step),         to the curriculum
 
-                                               practise exercises, review need the same
+   and Guided trainee, not scored) and         practice mode (ten               and to evaluation
 
-                                               their own practice results simulator functions;
+   Scenario    Airside Academy (learning predefined exercises and the criteria; scenario
 
-                                               history) to demonstrate;        the abstract actor
+   Learning;   path)                           practice library) and            catalogue of
 
-                                               shared with trainees through removes duplicated
+   Predefined                                  assigned exercises; every run 17/10/2026
 
-                                               the abstract actor Simulator associations
+   Exercises                                   - learning, practice, assigned,
 
-                                               User; four roles kept
+                                               test run and demonstration -
 
-4  3.1 d)      Receive real-time feedback;     Receive in-session feedback;    Names aligned with      Cao Thành
-               review the results of each      review the results of each      the use cases of        Duy
-   Trainee     exercise and the personal       session and the personal        diagram v7.0
+                                               is scored and kept
 
-                                                                               SWP490 · BM03 Record of Changes · Page 1
-No. Section     Current content       Proposed content            Reason                 Proposed by
+4  3.1 a)      Two vehicle types; aircraft BLISS-FOX F4D and F16D, Review 1 comment Review 1
 
-                practice history      practice results history
+   Context; b) types, weather conditions, one A320 aircraft type, one 3: fix the scope with council (Mr.
 
-5    3.2 b)     Docker container images for Docker container images on Hosting constraint Cao Thành
+                                                                                SEP490 · BM03 Record of Changes · Page 1
+No. Section       Current content              Proposed content               Reason              Proposed by
 
-     Deployment the backend and PostgreSQL a VPS rented from Hisoft (6 confirmed by the  Duy
+   Focused        number of scenarios and      limited apron area, day or     concrete documents  Lâm Hữu
+   scope          interaction between objects  night, clear, rain or fog                          Khánh
+                  not fixed                    presets, nineteen predefined                       Phương, Mr.
+                                               scenarios in five groups, ten                      Đỗ Tấn
+                                               predefined exercises, one                          Nhàn);
+                                               trainee per session;                               supervisor
+                                               participating entities pre-                        decision of
+                                               programmed in each                                 07/10/2026
+                                               scenario
 
-                                      vCPU Xeon X5650, 8 GB       team on 07/11/2026
+5  3.1 b)         Training content not tied to Scenarios and exercises        Review 1 comments Review 1
 
-                                      RAM, 70 GB, Ubuntu 24.04),
+   Alignment a documented curriculum; referenced from the VJAA 2 and 4:                           council (Mr.
 
-                                      with the domain name and
+   with training completion criteria not       manuals VJC-VJAA-M-095 documented                  Lâm Hữu
 
-                                      HTTPS certificates from
+   materials; c) defined                       and M-096, each with a         curriculum and      Khánh
 
-                                      Hisoft
+   Mistake                                     learning objective;            evaluation criteria Phương, Mr.
+
+   Detection,                                  evaluation rule table per                          Đỗ Tấn
+
+   Feedback                                    exercise (trigger, detection,                      Nhàn);
+
+   and                                         severity, feedback,                                supervisor
+
+   Evaluation                                  completion condition), score                       decision of
+
+                                               100 minus penalties, pass                          07/10/2026
+
+                                               threshold, critical mistakes
+
+                                               and speed limits per zone
+
+                                               from the manuals
+
+6  3.1 c)         Instructors author lessons Instructors create exercises Use case diagram Cao Thành
+
+   Predefined                                  from predefined scenarios v7.0 (07/11/2026); Duy (agreed
+
+   Exercises; d)                               (ordered stages, scenario reuse of approved with the
+
+   Instructor,                                 settings for the exercise      exercises outside   supervisor)
+
+   Training                                    only, conditions), test-run classes
+
+   Manager                                     and submit them; the
+
+                                               Training Manager approves
+
+                                               (READY), returns or retires
+
+                                               them and can publish a
+
+                                               READY exercise to the
+
+                                               practice library (PUBLISHED)
+
+7  3.1 c)         The Administrator manages The Training Manager              Use case diagram Cao Thành
+
+   Simulation environment presets, a fault configures weather presets, and conceptual ERD Duy
+
+   and System library, apron traffic and       speed limits and scoring       of 24/10/2026;
+
+   Configuration scoring rules                 rules; emergency faults form Review 2 comments
+
+                                               a fixed catalogue in the       on scenario
+
+                                               client; the participating      customisation
+
+                                               entities of each scenario are (04/11/2026)
+
+                                               set by the development
+
+                                               team and are not
+
+                                               configurable; an apron map
+
+                                               shows the vehicle, the route
+
+                                               and the speed zones
+
+8  3.2 a) Report 55 functions and 28 use       12 feature groups, 51          Use case diagram    Cao Thành
+                                               functions and 49 use cases;    v7.0 (07/11/2026)   Duy (agreed
+   3 deliverable cases                         functions follow the use       and Review 2        with the
+                                               cases (for example Connect     comments            supervisor);
+                                               or Disconnect Towbar, Tow      (04/11/2026)        Review 2
+                                               or Push Back Aircraft,                             council (Mr.
+                                               Simulate Airport Apron,                            Lâm Hữu
+                                               View Apron Map, View                               Khánh
+                                               Component Operation                                Phương)
+                                               Demo)
+
+9  3.1 d)         The launcher checks the      The launcher updates itself Login and launcher Cao Thành
+
+   Trainee; 3.2 client version and starts the from a signed package,          decisions of 25/10 Duy
+
+                                                                              SEP490 · BM03 Record of Changes · Page 2
+No. Section     Current content                 Proposed content               Reason              Proposed by
+
+     b) Client-side client; keyboard, mouse or  checks every package with      and 31/10/2026; no
+                        gamepad                 SHA-256 and starts the client  input hardware in
+                                                with a single-use launch       the budget
+                                                ticket; one launcher session   (01/11/2026)
+                                                per account; keyboard and
+                                                mouse only; a public landing
+                                                page offers the launcher
+                                                download
+
+10 3.2 b) Server- ASP.NET Core with             ASP.NET Core on .NET 10 One database to            Cao Thành
+
+     side       PostgreSQL for relational       with PostgreSQL 17 only;       operate on a small Duy
+
+     Technologies data and MongoDB for          telemetry and audit details server (25/10/2026)
+
+                telemetry and the audit log stored as jsonb
+
+11 3.2 b)       Docker container images for Docker container images on Hosting constraint Cao Thành
+
+     Deployment the backend and the             a VPS rented from Hisoft (6 confirmed by the       Duy
+
+                databases                       vCPU Xeon X5650, 8 GB          team on 07/11/2026
+
+                                                RAM, 70 GB, Ubuntu 24.04),
+
+                                                with the domain name and
+
+                                                HTTPS certificates from
+
+                                                Hisoft
 
 3. Decision at Review 2 (completed by reviewers)
 
-No.  Decision (Accepted / Adjusted /  Reviewer note
+No.  Decision (Accepted / Adjusted /            Reviewer note
 
      Rejected)
 
@@ -476,5 +593,17 @@ No.  Decision (Accepted / Adjusted /  Reviewer note
 
 5
 
-                                                                  SWP490 · BM03 Record of Changes · Page 2
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+                                                                               SEP490 · BM03 Record of Changes · Page 3
 
