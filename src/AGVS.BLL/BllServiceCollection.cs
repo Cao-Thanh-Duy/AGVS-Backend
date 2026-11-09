@@ -3,6 +3,7 @@ using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Releases;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
+using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Users;
 using AGVS.DAL;
 
@@ -38,6 +39,7 @@ public static class BllServiceCollection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserImportService, UserImportService>();
         services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<DevSeedService>();
         return services;
     }

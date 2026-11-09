@@ -42,4 +42,7 @@ public static class AuditActions
     public const string UsersImported = "USERS_IMPORTED";
     public const string VehicleSaved = "VEHICLE_SAVED";
     public const string ScenarioSaved = "SCENARIO_SAVED";
+    public const string PresetSaved = "PRESET_SAVED";
+    public const string ScoringRuleChanged = "SCORING_RULE_CHANGED";
+    public const string SpeedLimitChanged = "SPEED_LIMIT_CHANGED";
 }

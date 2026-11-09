@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, IUnitOfWork
+public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -17,6 +17,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<Scenario> Scenarios { get; } = [];
     /// <summary>Stage của các phiên bản bài tập (đặt sẵn Version để kiểm tra READY/PUBLISHED).</summary>
     public List<ExerciseStage> Stages { get; } = [];
+    public List<WeatherPreset> Presets { get; } = [];
+    public List<ScoreRule> ScoreRules { get; } = [];
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
@@ -142,6 +144,32 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<HashSet<string>> FaultCodesUsedByApprovedAsync(Guid scenarioId, CancellationToken ct = default) =>
         Task.FromResult(Stages.Where(st => st.ScenarioId == scenarioId && st.FaultCode != null && Approved.Contains(st.Version.Status)).Select(st => st.FaultCode!).ToHashSet());
+
+    // ───────────────────────────── ISettingsRepository
+
+    public Task<List<WeatherPreset>> ListPresetsAsync(CatalogStatus? status, CancellationToken ct = default) =>
+        Task.FromResult(Presets.Where(p => status == null || p.Status == status).ToList());
+
+    public Task<WeatherPreset?> GetPresetAsync(Guid presetId, CancellationToken ct = default) =>
+        Task.FromResult(Presets.FirstOrDefault(p => p.Id == presetId));
+
+    public Task<bool> PresetNameInUseAsync(string name, Guid? exceptPresetId, CancellationToken ct = default) =>
+        Task.FromResult(Presets.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase) && p.Id != exceptPresetId));
+
+    public void Add(WeatherPreset preset) => Presets.Add(preset);
+
+    public Task<int> CountApprovedVersionsUsingPresetAsync(Guid presetId, CancellationToken ct = default) =>
+        Task.FromResult(Stages.Where(st => (st.StartWeatherPresetId == presetId || st.ChangeWeatherPresetId == presetId) && Approved.Contains(st.Version.Status))
+            .Select(st => st.Version).Distinct().Count());
+
+    public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) => Task.FromResult(ScoreRules.ToList());
+
+    public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) => Task.FromResult(Maps.ToList());
+
+    public Task<List<Scenario>> ListActiveScenariosForUpdateAsync(CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.Where(s => s.Status == CatalogStatus.Active).Select(Link).ToList());
+
+    public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) => Task.FromResult(Vehicles.Select(v => v.Code).ToList());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
