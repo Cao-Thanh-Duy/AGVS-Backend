@@ -61,6 +61,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · EX (#50) · Trang bài luyện tập EX04-F4D-GPUDemSuongMu
+
+**Đã làm**: điền trang `EX04-F4D-GPUDemSuongMu` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu,
+trạng thái vào bài (như S07-F4D nhưng đèn cốt và đèn xoay đang tắt), đạt khi ≥ 80/100 và không lỗi Nghiêm trọng, 5 / 12 phút, 5 km/h;
+stage 1 (S07-F4D-RoMoocGPU): đêm, trời quang đổi sang Sương mù dày khi qua vạch đỏ; bước khác kịch bản gốc; GROUND_CONTROL_STOP chèn ở
+đầu cánh, 6 bước xử lý; bảng 21 lỗi (16 lỗi của S07, tách lỗi đèn, thêm 4 lỗi sự cố) kèm `rule_key`.
+**Quyết định**: trigger sự cố theo vị trí (đầu cánh) thay cho mặc định TIME 60 giây của seed để sự cố luôn rơi lúc xe đang chạy trong
+sương mù; bắt bật đèn từ đầu bài vì là ban đêm (M-095 ch.7 lưu ý 1); đi tiếp khi chưa có lệnh = Nghiêm trọng; lệnh tiếp tục sau 20 giây
+(giá trị thử nghiệm).
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang EX04-F4D đổi, 10 trang giữ thứ tự và tên; XML đọc được.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · G-02 (#39, test trước #80) + BE-08 (#93) · Bài tập: soạn bài và vòng đời phiên bản
 
 **Đã làm**: 13 endpoint: `GET/POST /exercises`, `GET /exercises/{id}`, `PUT /exercises/{id}/draft`, `POST /exercises/{id}/duplicate`,
