@@ -70,6 +70,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-10 · 1.6 · Refresh không có token trả 401 thay vì 400
+
+**Đã làm**: `AuthService.RefreshAsync` coi token rỗng (Portal tải trang khi chưa đăng nhập, không có cookie `agvs_rt`) là
+`AUTH_REFRESH_INVALID` 401, không qua validator nữa (trước đó trả 400 `VALIDATION_FAILED`). Phát hiện khi thử Web PR #34 (WEB-01) với
+Backend thật: mỗi lần mở trang khi đã đăng xuất, console trình duyệt có một lỗi 400.
+**Quyết định**: kiểm tra ở BLL, không ở endpoint (endpoint không chứa nghiệp vụ). Token quá 256 ký tự vẫn 400 như cũ.
+**Kiểm tra**: build 0 warning · test 120/120 (2 mới) · format sạch · gọi thử với Postgres: không token 401, token sai 401, cookie hợp lệ 200.
+**Thay đổi hợp đồng API**: không — `openapi.yaml` vốn chỉ có 200 / 401 cho `/auth/refresh`, nay code khớp.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-10 · BE-09 (2.19, #94) · API nội dung và bài tập cho Unity
 
 **Đã làm**: `GET /client/content` (CLIENT_ACCESS = mọi vai trò trừ Admin): xe ACTIVE kèm bộ phận, bản đồ, giáo trình, kịch bản ACTIVE của xe ACTIVE (mục tiêu, bước, sự cố cho phép,

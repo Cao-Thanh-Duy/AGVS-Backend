@@ -158,6 +158,18 @@ public class AuthServiceTests
         Assert.NotNull(_store.Tokens[0].ReplacedByHash);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Refresh_khong_co_token_tra_AUTH_REFRESH_INVALID_khong_phai_VALIDATION_FAILED(string token)
+    {
+        // Portal tải trang khi chưa đăng nhập: không có cookie agvs_rt → 401 theo hợp đồng, không phải 400
+        var ex = await Assert.ThrowsAsync<AppException>(() => _sut.RefreshAsync(new RefreshRequest(token)));
+
+        Assert.Equal(ErrorCodes.AuthRefreshInvalid, ex.Code);
+        Assert.Equal(AppErrorKind.Unauthorized, ex.Kind);
+    }
+
     [Fact]
     public async Task Dung_lai_refresh_token_cu_thu_hoi_moi_phien()
     {
