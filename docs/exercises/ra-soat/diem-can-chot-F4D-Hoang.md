@@ -1,6 +1,6 @@
-# Các điểm cần chốt sau khi điền S01, S02, S04, S06 (xe F4D)
+# Các điểm cần chốt sau khi điền S01, S02, S04, S06, S07 (xe F4D)
 
-Ngày 09/11/2026. PR: #103 (S01-F4D-KiemTraXe, Closes #59), #104 (S02-F4D-KhoiDong, Closes #60), #105 (S04-F4D-DungDoTatMay, Closes #62), #106 (S06-F4D-XeHangBangChuyen, Closes #64), repo Cao-Thanh-Duy/AGVS-Backend.
+Ngày 09/11/2026. PR: #103 (S01-F4D-KiemTraXe, Closes #59), #104 (S02-F4D-KhoiDong, Closes #60), #105 (S04-F4D-DungDoTatMay, Closes #62), #106 (S06-F4D-XeHangBangChuyen, Closes #64), #108 (S07-F4D-RoMoocGPU, Closes #65), repo Cao-Thanh-Duy/AGVS-Backend.
 Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo (`docs/reports/`), seed BE-02 (`ReferenceData.cs`), 19-kich-ban-AGVS.md (16/10). **Chưa đối chiếu bộ docx "Final of Final"**.
 
 ## A. Chặn việc merge (cần Duy)
@@ -52,6 +52,22 @@ Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo 
 | S6-6 | §5.1 n) yêu cầu tàu bay đã tắt đèn chống va chạm mới tiếp cận; S06 đặt sẵn tàu bay đã sẵn sàng nên lỗi 1 chỉ xảy ra nếu sau này kịch bản cho đèn còn sáng lúc đầu (như EX05-F4D ở S05). | Giữ lỗi để dùng lại; thực thể không cấu hình được (contract.7). |
 | S6-7 | Kịch bản cần nhiều tài nguyên Unity: moóc HH-HL, xe băng chuyền có hoạt cảnh áp vào tàu bay, nhân viên xi-nhan có tín hiệu tay, 2 nhân viên bốc xếp. | Kiểm tra với người làm Unity xem đã có model chưa. |
 | S6-8 | §8.2.1 thực hành cả "moóc không có hàng và có hàng"; trang chỉ dùng moóc có hàng. | Đề xuất của nhóm; chưa có tùy chọn có / không hàng. |
+
+## D3. S07-F4D-RoMoocGPU (PR #108, Closes #65)
+
+| # | Không đồng nhất / chưa rõ | Đang ghi trên trang / đề xuất |
+| --- | --- | --- |
+| S7-1 | Mức lỗi "tiếp cận khi đèn chống va chạm còn sáng": 19-kich-ban (T-07) để **Nghiêm trọng**, trang S06 (#106) để **Nặng**. Cùng một quy tắc §5.1 n) nhưng hai trang hai mức. | S07 để Nghiêm trọng 25. Đề xuất sửa S06 lên Nghiêm trọng cho khớp (Claude sửa được trong #106 nếu nhóm đồng ý). |
+| S7-2 | 19-kich-ban cho Instructor chọn đèn chống va chạm "tắt" hoặc "còn sáng rồi mới tắt", nhưng contract.7 (07/11) không cho chỉnh thực thể. EX04-F4D (SRS Table 27) lại cần bước "chờ đèn tắt". | Cố định: đèn nháy khoảng 20 giây đầu bài rồi tắt, bài nào cũng tập bước chờ. |
+| S7-3 | Tốc độ 5 km/h: §5.2.4 không ghi tốc độ, SRS Table 26 dòng S07 cũng không. | Lấy theo BR-14 (vùng 5 km/h gần tàu bay của F4D trong seed) và §5.2.2. |
+| S7-4 | Vị trí ô GPU chỉ ghi "~ 3m" (ngoài càng trước, cách trục giữa), không có dung sai, không nói bên trái hay bên phải trục tàu bay. | Dung sai thử nghiệm 0,5 m / 1 m, 10° / 15°. Bên đặt ô chọn theo sơ đồ phục vụ A320 khi dựng bản đồ (§5.1 n) gạch 3), cần học viện xác nhận. |
+| S7-5 | SRS Table 26 viết "chèn bánh, tắt động cơ và đèn chống va chạm", đọc như học viên phải làm. Thực ra là điều kiện của **tàu bay** trước khi được tiếp cận (§5.1 n) gạch 1). | Trang ghi là trạng thái tàu bay đặt sẵn. Nên sửa câu chữ SRS: "tiếp cận khi tàu bay đã dừng, đã chèn bánh, đã tắt động cơ và đèn chống va chạm". |
+| S7-6 | §5.1 n) gạch 4 bắt buộc có người hướng dẫn khi tiếp cận tàu bay; SRS Table 26 và 19-kich-ban dòng T-07 không có người hướng dẫn. | Thêm nhân viên vận hành thiết bị cấp điện làm người hướng dẫn (§5.2.4 "phối hợp với nhân viên vận hành thiết bị cấp điện"); lỗi tiếp cận khi chưa có tín hiệu, không dừng trong 3 giây. |
+| S7-7 | Sự cố: 19-kich-ban (16/10) liệt kê 13 sự cố cho T-07 theo thư viện 20 mã cũ; seed BE-02 chỉ cho GROUND_CONTROL_STOP, OBSTACLE (danh mục SRS v7.0). | Theo seed. Bỏ danh sách cũ. |
+| S7-8 | `PARKING_BRAKE` trong seed mặc định 5; trang S06, S07 để "không cài phanh tay khi dừng" là Nặng 10. | Gộp vào B1 khi chốt bộ số. |
+| S7-9 | Tài nguyên Unity: moóc GPU có càng dựng được, đèn chống va chạm nháy trên A320, người hướng dẫn có tín hiệu tay (tiến, chậm, dừng), ô GPU kẻ sơn trên sân đỗ, HUD khoảng lệch ô. | Kiểm tra với người làm Unity. |
+
+Khớp, không cần chốt: trạng thái kết thúc (GPU trong ô, N, phanh tay, máy nổ) khớp trạng thái bắt đầu S09-F4D chế độ THÁO; việc dựng càng GPU để phanh có hiệu lực (§5.2.4) đã có ở bước 9 trang S09-F4D (An).
 
 ## E. Dọn nhánh
 
