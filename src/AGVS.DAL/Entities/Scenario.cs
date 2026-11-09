@@ -1,13 +1,105 @@
 namespace AGVS.DAL.Entities;
 
-/// <summary>Kịch bản trong Unity (12 kịch bản + 2 bài thử thách). Code khớp với scene/asset bên Unity.</summary>
-public class Scenario : BaseEntity
+/// <summary>Giáo trình (syllabi): M-095 (F4D), M-096 (F16D) — nguồn trích dẫn của bước và quy tắc.</summary>
+public class Syllabus : Entity
+{
+    public required string Code { get; set; }
+    public required string Title { get; set; }
+    public required string Issue { get; set; }
+    public required string Revision { get; set; }
+    public DateOnly IssueDate { get; set; }
+}
+
+/// <summary>Bản đồ sân đỗ (maps): tuyến, vị trí đỗ, điểm xuất phát, vùng tốc độ — mỗi cột là jsonb (SRS 3.11.8, 3.5.4).</summary>
+public class ApronMap : Entity
 {
     public required string Code { get; set; }
     public required string Name { get; set; }
+    public string Routes { get; set; } = "[]";
+    public string Stands { get; set; } = "[]";
+    public string StartPoints { get; set; } = "[]";
+    /// <summary>Giới hạn tốc độ theo vùng và theo xe (SRS 3.5.4 lưu tại đây).</summary>
+    public string SpeedZones { get; set; } = "[]";
+}
+
+/// <summary>
+/// Kịch bản định sẵn (scenarios): 19 kịch bản S01-F4D-… / S01-F16D-… do đội phát triển seed (BR-09).
+/// Thực thể tham gia đặt sẵn, không cấu hình được (BR-35).
+/// </summary>
+public class Scenario : Entity
+{
     public Guid VehicleId { get; set; }
     public Vehicle Vehicle { get; set; } = null!;
-    public bool IsChallenge { get; set; }
-    public string? Description { get; set; }
+    public Guid MapId { get; set; }
+    public ApronMap Map { get; set; } = null!;
+    public Guid SyllabusId { get; set; }
+    public Syllabus Syllabus { get; set; } = null!;
+    /// <summary>Mã mới chốt 09/11/2026, ví dụ S07-F16D-PushbackA320 (ERD ghi varchar(8) cho mã cũ T-01; nới 32).</summary>
+    public required string Code { get; set; }
+    public required string Name { get; set; }
+    public ExerciseGroup ExerciseGroup { get; set; }
+    public required string Description { get; set; }
+    public string? ManualSection { get; set; }
+    public string? ManualPages { get; set; }
+    /// <summary>jsonb: tàu bay, xe khác, nhân viên đặt sẵn — chỉ đọc.</summary>
+    public string ApronTraffic { get; set; } = "[]";
+    /// <summary>jsonb: sự cố trong danh mục được phép chèn + trigger mặc định (BR-10).</summary>
+    public string FaultOptions { get; set; } = "[]";
+    public string? CompletionTolerances { get; set; }
+    public CatalogStatus Status { get; set; } = CatalogStatus.Active;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public uint RowVersion { get; set; }
+
+    public ICollection<ScenarioObjective> Objectives { get; set; } = [];
+}
+
+/// <summary>Mục tiêu của kịch bản theo thứ tự; mỗi mục tiêu có các bước.</summary>
+public class ScenarioObjective : Entity
+{
+    public Guid ScenarioId { get; set; }
+    public Scenario Scenario { get; set; } = null!;
+    public short ObjectiveOrder { get; set; }
+    /// <summary>INSPECT, START_UP, DRIVE, COUPLE, TOW, CONNECT_TOWBAR, PUSHBACK, PARK, SHUTDOWN…</summary>
+    public required string ObjectiveType { get; set; }
+    public string Parameters { get; set; } = "{}";
+    public ICollection<ScenarioStep> Steps { get; set; } = [];
+}
+
+/// <summary>Bước của mục tiêu: hướng dẫn, trích giáo trình, điều khiển được tô sáng (BR-13, BR-29).</summary>
+public class ScenarioStep : Entity
+{
+    public Guid ObjectiveId { get; set; }
+    public ScenarioObjective Objective { get; set; } = null!;
+    public short StepOrder { get; set; }
+    public required string Instruction { get; set; }
+    public string? ManualReference { get; set; }
+    public string? HighlightKey { get; set; }
+    public bool Mandatory { get; set; } = true;
+    /// <summary>Khoá Unity dùng để kiểm tra bước đã làm.</summary>
+    public required string CheckKey { get; set; }
+}
+
+/// <summary>Preset thời tiết (SRS 3.5.2): ngày/đêm không thuộc preset mà thuộc bài.</summary>
+public class WeatherPreset : Entity
+{
+    public required string Name { get; set; }
+    public Weather Weather { get; set; }
+    public WeatherIntensity? Intensity { get; set; }
+    public int VisibilityM { get; set; }
+    public decimal SurfaceFriction { get; set; }
+    public CatalogStatus Status { get; set; } = CatalogStatus.Active;
+}
+
+/// <summary>
+/// Quy tắc chấm mặc định (score_rules, SRS 3.5.3): mỗi loại lỗi một dòng + PASS_THRESHOLD, TIME_LIMIT_MIN,
+/// OVERSPEED_TOLERANCE_SEC (thay cho bảng system_settings).
+/// </summary>
+public class ScoreRule : Entity
+{
+    public required string RuleKey { get; set; }
+    public short DefaultValue { get; set; }
+    public short MinValue { get; set; }
+    public short MaxValue { get; set; }
+    public bool Critical { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

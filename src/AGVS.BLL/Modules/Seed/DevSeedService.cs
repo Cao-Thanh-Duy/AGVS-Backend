@@ -37,6 +37,7 @@ public sealed class DevSeedService(
         if (string.IsNullOrWhiteSpace(opt.DemoPassword))
             throw new InvalidOperationException("Seed:DemoPassword trống — đặt trong appsettings.Development.json");
 
+        User? admin = null;
         if (!await users.AnyAsync(ct))
         {
             var hash = hasher.Hash(opt.DemoPassword);
@@ -44,7 +45,8 @@ public sealed class DevSeedService(
             var k18 = new TrainingClass { Code = "K18A01", Name = "Lớp vận hành xe mặt đất K18-01", Instructor = instructor };
             classes.Add(k18);
 
-            users.Add(NewUser("admin", "Quản trị hệ thống", UserRole.Admin, hash));
+            admin = NewUser("admin", "Quản trị hệ thống", UserRole.Admin, hash);
+            users.Add(admin);
             users.Add(NewUser("manager", "Lê Văn Cường", UserRole.TrainingManager, hash));
             users.Add(instructor);
             var trainee = NewUser("trainee", "Nguyễn Văn An", UserRole.Trainee, hash);
@@ -54,6 +56,9 @@ public sealed class DevSeedService(
 
         if (!await releases.AnyAsync(ct))
         {
+            // client_releases.published_by bắt buộc (Physical ERD v7.0)
+            admin ??= await users.GetByUsernameAsync("admin", ct);
+            if (admin is null) { await uow.SaveChangesAsync(ct); return; }
             releases.Add(new Release
             {
                 App = ReleaseApp.Launcher,
@@ -63,6 +68,7 @@ public sealed class DevSeedService(
                 SizeBytes = 8_912_345,
                 Sha256 = "3f2a9c4e1b7d8a06c5e4f3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a2918f7e6d",
                 ReleasedAt = clock.GetUtcNow(),
+                PublishedBy = admin,
                 Notes = ["Đăng nhập bằng tài khoản do Instructor cấp", "Tự kiểm tra và tải bản mô phỏng mới nhất"],
             });
             logger.LogInformation("Seed: đã tạo bản Launcher mẫu 0.1.0");

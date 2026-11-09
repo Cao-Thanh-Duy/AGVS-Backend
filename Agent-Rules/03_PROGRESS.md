@@ -13,7 +13,8 @@
 | 1.21   | Vé mở Unity, khoá TK, phiên 8h, 1 phiên Launcher, đổi MK   | ✅ Xong    | 25/10                            |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
 | 1.7    | Quản lý người dùng + import Excel                         | ⏳ Chưa    |                                  |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng + dữ liệu mẫu đã có         |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng đủ theo ERD v7.0            |
+| BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 
 ## Đang mở
 
@@ -47,6 +48,25 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · BE-01 (G-01, #37) · CSDL đủ 28 bảng theo Physical ERD v7.0
+
+**Đã làm**: Entity + cấu hình EF cho syllabi, maps, vehicle_components, scenario_objectives, scenario_steps, weather_presets,
+score_rules, exercise_versions, exercise_stages, evaluation_rules, class_members, class_exercises, exercise_enrollments,
+training_sessions, session_telemetry, session_stages, session_step_progress, violation_events, audit_logs; làm lại vehicles,
+scenarios, exercises; client_releases thêm `published_by`, `release_notes` (text). Check constraint (thời tiết, score_rules,
+quy tắc MISTAKE có score_rule), index theo NFR-29 + partial index phiên IN_PROGRESS. Migration `AlignPhysicalErdV7` sửa tay:
+xoá 4 kịch bản mẫu và bảng exercises cũ, mặc định jsonb `[]`, `notes text[]` → `release_notes text` (array_to_string),
+`published_by` điền bằng Administrator đầu tiên. DevSeed gán người đăng cho bản Launcher mẫu.
+**Quyết định**: jsonb là `string` trong C# (đơn giản, service tự đọc); mã kịch bản/bài varchar(32) cho mã mới (lệch ERD có chủ ý,
+cần sửa ERD); kịch bản và dữ liệu tham chiếu seed ở BE-02.
+**Kiểm tra**: build 0 warning · test 29/29 · format sạch · `has-pending-model-changes` sạch · migration chạy trên DB cũ có dữ liệu
+(4 user, 1 release: notes chuyển đúng, published_by có) và DB trống (28 bảng, 4 check constraint, partial index) · gọi thử
+`/health` 200, `/launcher/releases/latest` 200 (notes 2 ý), login trainee launcher 200, `/me` 200, `/auth/launch-ticket` 200,
+admin vào launcher 403 `AUTH_ROLE_NOT_ALLOWED`.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: BE-02 seed giáo trình, bản đồ, 19 kịch bản, thời tiết, score_rules, 29 bài LEARN/PRACTICE.
 
 ### 2026-11-09 · ST-R2 (#83) · Viết đủ test case cho toàn bộ app
 
