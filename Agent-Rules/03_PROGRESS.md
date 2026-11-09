@@ -48,6 +48,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · SC (#58), EX (#46) · Chia lại: 19 kịch bản trước, 10 bài luyện tập sau
+
+**Đã làm**: `docs/exercises/AGVS_Scenarios_19.drawio` (19 trang khung, mỗi trang một kịch bản) và `AGVS_Exercises_10.drawio`
+(10 trang khung, mỗi trang một bài và các stage); README viết lại. Issue #59–#77 (kịch bản) và #47–#56 (bài tập, gắn
+blocked by kịch bản), chia đều 4 người: Duy 5 + 3, Hoàng 5 + 2, An 5 + 2, Lanh 4 + 3.
+**Quyết định** (Duy chốt 09/11): mã kịch bản `Sxx-F4D-…` / `Sxx-F16D-…`, mã bài `EXxx-F4D-…` / `EXxx-F16D-…` (thay T-xx, G-xx,
+EX-Dxx trong file nội dung; SRS giữ mã cũ, README có bảng đối chiếu). Bài học = 1 stage = 1 kịch bản; bài luyện tập nhiều stage.
+**Kiểm tra**: chỉ tài liệu, không đổi code chạy.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · EX (#46) · Mẫu bài tập định sẵn EX-D01 – EX-D10
 
 **Đã làm**: `docs/exercises/`: diagram mẫu `_mau_F4D_F16D.drawio` (Duy soạn: bài dolly F4D, bài kéo đẩy tàu bay F16D) và
