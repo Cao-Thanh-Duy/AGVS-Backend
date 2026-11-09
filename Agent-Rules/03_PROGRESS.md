@@ -61,6 +61,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · SC (#58) · Ghi chú rà soát kịch bản F4D của Hoàng
+
+**Đã làm**: `docs/exercises/ra-soat/`: README, bản rà soát trang S01-F4D (#59) và danh sách điểm cần chốt sau khi điền S01, S02, S04,
+S06-F4D (PR #103 – #106): CI `develop` đỏ ở `dotnet format`, file drawio một dòng gây xung đột, điểm trừ 25 / 20 lệch seed BE-02, lỗi chưa có
+`rule_key`, chọn hư hỏng gài sẵn cho stage, câu hỏi cho học viện (đèn xông F4D, đèn khi bật khoá, mốc đo 10–15 cm…).
+**Quyết định**: để ghi chú trong repo cạnh file drawio để cả nhóm đọc khi duyệt PR và khi seed bước (#87).
+**Kiểm tra**: chỉ tài liệu.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · G-02 (#39, test trước #80) + BE-08 (#93) · Bài tập: soạn bài và vòng đời phiên bản
 
 **Đã làm**: 13 endpoint: `GET/POST /exercises`, `GET /exercises/{id}`, `PUT /exercises/{id}/draft`, `POST /exercises/{id}/duplicate`,
