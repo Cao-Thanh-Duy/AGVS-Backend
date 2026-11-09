@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.8
+  version: 1.0.0-contract.9
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2390,8 +2390,9 @@ components:
             id: { type: string, format: uuid }
     MistakeType:
       type: string
-      enum: [COLLISION, OVERSPEED, ROUTE_DEVIATION, STEP_SKIPPED, STEP_OUT_OF_ORDER, WRONG_STOP_POSITION,
-        EMERGENCY_REACTION_SLOW, TIME_LIMIT_EXCEEDED, RESTRICTED_AREA]
+      description: Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16)
+      enum: [COLLISION_CRITICAL, COLLISION, OVERSPEED, OFF_ROUTE, STEP_MISSING, STEP_ORDER, STOP_POSITION, LIGHTS, PARKING_BRAKE,
+        CHAIN_UNSTABLE, TOW_ANGLE, SIGNAL_IGNORED, DEFECT_NOT_REPORTED, EMERGENCY_TIMEOUT, TIME_LIMIT]
     Severity: { type: string, enum: [MINOR, MAJOR, CRITICAL] }
     ScoringSettings:
       type: object

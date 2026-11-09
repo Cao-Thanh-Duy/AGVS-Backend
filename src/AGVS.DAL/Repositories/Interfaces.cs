@@ -57,6 +57,25 @@ public interface ICatalogRepository
     Task<HashSet<string>> FaultCodesUsedByApprovedAsync(Guid scenarioId, CancellationToken ct = default);
 }
 
+/// <summary>Cấu hình mô phỏng: preset thời tiết, quy tắc chấm, giới hạn tốc độ (SRS 3.5.2 – 3.5.4).</summary>
+public interface ISettingsRepository
+{
+    Task<List<WeatherPreset>> ListPresetsAsync(CatalogStatus? status, CancellationToken ct = default);
+    Task<WeatherPreset?> GetPresetAsync(Guid presetId, CancellationToken ct = default);
+    Task<bool> PresetNameInUseAsync(string name, Guid? exceptPresetId, CancellationToken ct = default);
+    void Add(WeatherPreset preset);
+    /// <summary>Số phiên bản READY/PUBLISHED có stage dùng preset (thời tiết bắt đầu hoặc đổi) — BR-33.</summary>
+    Task<int> CountApprovedVersionsUsingPresetAsync(Guid presetId, CancellationToken ct = default);
+
+    /// <summary>Mọi dòng score_rules (đang theo dõi để sửa).</summary>
+    Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default);
+    /// <summary>Bản đồ (đang theo dõi) — speed_zones là giới hạn hệ thống.</summary>
+    Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default);
+    /// <summary>Kịch bản ACTIVE (đang theo dõi) kèm xe — để hạ vùng tốc độ riêng khi hạ giới hạn hệ thống.</summary>
+    Task<List<Scenario>> ListActiveScenariosForUpdateAsync(CancellationToken ct = default);
+    Task<List<string>> VehicleCodesAsync(CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
     Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default);

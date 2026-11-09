@@ -15,6 +15,7 @@
 | 1.7    | Quản lý người dùng + import Excel                         | ✅ Xong    | 09/11 · BE-03, API /users        |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | 🔄 Một phần | xe, bộ phận, kịch bản xong (BE-05) |
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
+| BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
 
@@ -22,6 +23,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.9 — BE-06:** `MistakeType` = 15 `rule_key` của `score_rules` (`COLLISION_CRITICAL`, `OFF_ROUTE`, `STEP_MISSING`, `STEP_ORDER`,
+  `STOP_POSITION`, `EMERGENCY_TIMEOUT`, `TIME_LIMIT`…) thay `ROUTE_DEVIATION`, `STEP_SKIPPED`… Web W-06/W-08 (WEB-05) và Unity (vi phạm) dùng mã mới.
 - [ ] **contract.8 — BE-05:** `FaultCode` theo danh mục SRS (`OBSTACLE`, `GROUND_CONTROL_STOP`, `TOWBAR_DISCONNECTED`, `HEADSET_LOST`);
   `ScenarioFaultOption.maxReactionSec`; `ApronMap.speedZones` thêm `vehicleCode`, `source`; `Scenario.apronTraffic` nullable.
   Web W-04/W-05/P-08/P-09 (WEB-04) sinh lại type; Unity đọc mã sự cố mới.
@@ -53,6 +56,25 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · BE-06 (1.4, #91) · API cấu hình mô phỏng
+
+**Đã làm**: `GET/POST /weather-presets`, `PUT /weather-presets/{id}` (tầm nhìn 50–10.000 m, ma sát 0,30–1,00 MSG-07; tên duy nhất không phân
+biệt hoa thường MSG-08; trời quang không có cường độ, mưa/sương bắt buộc; ngừng dùng bị chặn khi phiên bản READY/PUBLISHED dùng — BR-33,
+422 `IN_USE`); `GET/PUT /score-rules` (15 loại lỗi + ngưỡng đạt + giới hạn thời gian; 0 ≤ min ≤ mặc định ≤ max ≤ 100, thời gian 1–120;
+`COLLISION_CRITICAL` luôn critical BR-16); `GET/PUT /speed-limits` (1–40 km/h kèm nguồn, dung sai quá tốc 1–5 giây, lưu vào
+`maps.speed_zones` + dòng `OVERSPEED_TOLERANCE_SEC`; hạ giới hạn thì hạ vùng riêng của kịch bản ACTIVE, vùng bị bỏ thì xoá khỏi kịch bản);
+`GET /faults` (7 sự cố, tên + phản ứng mong đợi, xe áp dụng suy từ fault_options của kịch bản). Audit PRESET_SAVED, SCORING_RULE_CHANGED
+(chỉ khi có thay đổi), SPEED_LIMIT_CHANGED (kèm kịch bản bị hạ). Sửa `ValidationExtensions`: tên field lồng nhau camelCase từng đoạn
+(`limits[0].limitKmh`) — trước đó BE-05 trả `steps[0].Instruction`.
+**Quyết định**: `MistakeType` của openapi theo `rule_key` đã seed (khớp StepEngine Unity) — contract.9. Validator con dùng `ChildRules`, không
+tách `AbstractValidator` có tham số ctor (AddValidatorsFromAssembly đăng ký vào DI làm API không khởi động được).
+**Kiểm tra**: build 0 warning · test 89/89 (16 mới, RS-05..RS-10) · format sạch · gọi thử với Postgres: instructor xem 200 / thêm 403, thêm preset
+201, trùng tên 409, ngoài khoảng 400, ngừng dùng 200; quy tắc chấm min > max 400, va chạm tàu bay không critical 400, đổi rồi trả lại 200; giới
+hạn 41 km/h + thiếu nguồn 400, lưu lại 200; /faults 7 dòng; audit có dòng; 5 đường dẫn có trong `/openapi/v1.json`. Đã xoá preset thử.
+**Thay đổi hợp đồng API**: có — contract.9 (README).
+**Ảnh hưởng Agent-Rules**: 01 §2 (FluentValidation); 03.
+**Gợi ý cho người làm tiếp**: WEB-05 (W-06) dùng được; BE-08 (soạn bài) kiểm tra quy tắc chấm của stage trong khoảng score_rules (BR-24).
 
 ### 2026-11-09 · BE-05 (1.3, #90) · API danh mục xe, bộ phận, kịch bản
 

@@ -139,6 +139,38 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
             .Select(st => st.FaultCode!).Distinct().ToListAsync(ct)];
 }
 
+internal sealed class SettingsRepository(AgvsDbContext db) : ISettingsRepository
+{
+    private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
+
+    public Task<List<WeatherPreset>> ListPresetsAsync(CatalogStatus? status, CancellationToken ct = default) =>
+        db.WeatherPresets.AsNoTracking().Where(p => status == null || p.Status == status).OrderBy(p => p.Weather).ThenBy(p => p.VisibilityM).ToListAsync(ct);
+
+    public Task<WeatherPreset?> GetPresetAsync(Guid presetId, CancellationToken ct = default) =>
+        db.WeatherPresets.FirstOrDefaultAsync(p => p.Id == presetId, ct);
+
+    public Task<bool> PresetNameInUseAsync(string name, Guid? exceptPresetId, CancellationToken ct = default) =>
+        db.WeatherPresets.AnyAsync(p => EF.Functions.ILike(p.Name, name) && p.Id != exceptPresetId, ct);
+
+    public void Add(WeatherPreset preset) => db.WeatherPresets.Add(preset);
+
+    public Task<int> CountApprovedVersionsUsingPresetAsync(Guid presetId, CancellationToken ct = default) =>
+        db.ExerciseStages.Where(st => (st.StartWeatherPresetId == presetId || st.ChangeWeatherPresetId == presetId) && Approved.Contains(st.Version.Status))
+            .Select(st => st.VersionId).Distinct().CountAsync(ct);
+
+    public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) =>
+        db.ScoreRules.OrderBy(r => r.RuleKey).ToListAsync(ct);
+
+    public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) =>
+        db.Maps.OrderBy(m => m.Code).ToListAsync(ct);
+
+    public Task<List<Scenario>> ListActiveScenariosForUpdateAsync(CancellationToken ct = default) =>
+        db.Scenarios.Include(s => s.Vehicle).Where(s => s.Status == CatalogStatus.Active).ToListAsync(ct);
+
+    public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) =>
+        db.Vehicles.AsNoTracking().OrderBy(v => v.Code).Select(v => v.Code).ToListAsync(ct);
+}
+
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
     public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default) =>

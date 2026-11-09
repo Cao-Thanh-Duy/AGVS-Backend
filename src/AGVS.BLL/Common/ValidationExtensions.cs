@@ -15,6 +15,7 @@ public static class ValidationExtensions
         };
     }
 
+    // "Limits[0].LimitKmh" → "limits[0].limitKmh": camelCase từng đoạn của đường dẫn lồng nhau
     private static string ToCamelCase(string name) =>
-        string.IsNullOrEmpty(name) ? name : char.ToLowerInvariant(name[0]) + name[1..];
+        string.Join('.', name.Split('.').Select(p => string.IsNullOrEmpty(p) ? p : char.ToLowerInvariant(p[0]) + p[1..]));
 }

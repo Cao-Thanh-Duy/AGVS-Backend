@@ -41,7 +41,7 @@ Bản sao trong repo: `docs/reports/` (PDF + text) và `docs/diagrams/`; bản g
 | CSDL nghiệp vụ| PostgreSQL 17 + EF Core 10 (Npgsql), tên snake_case              | migration trong `AGVS.DAL/Postgres/Migrations`            |
 | Telemetry     | PostgreSQL (cột `jsonb`) — **không dùng MongoDB** (chốt 25/10)   | phiên + telemetry ghi trong 1 transaction                 |
 | Xác thực      | JWT (access 15') + refresh token xoay vòng (lưu SHA-256)         | mật khẩu BCrypt                                           |
-| Kiểm tra      | FluentValidation (ở BLL)                                         | luật dùng chung ở `Common/AccountRules` (BR-04, BR-05)    |
+| Kiểm tra      | FluentValidation (ở BLL)                                         | luật dùng chung ở `Common/AccountRules` (BR-04, BR-05); validator con dùng `ChildRules`, không tạo `AbstractValidator` có tham số ctor (DI tự quét sẽ lỗi) |
 | Excel         | ClosedXML (MIT, ở BLL)                                           | import/xuất file người dùng, kết quả                      |
 | Bộ nhớ đệm    | Microsoft.Extensions.Caching.Memory                               | bản xem trước import (30 phút)                            |
 | Log           | Serilog → Console + Seq (`http://localhost:8081`)                |                                                           |
