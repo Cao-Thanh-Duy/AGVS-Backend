@@ -14,8 +14,8 @@ không cần cứng nhắc như mẫu, nhưng giữ đủ các mục trên trang
 
 ## Mã
 
-- Kịch bản: `Sxx-F4D-TenKhongDau` (S01–S10) và `Sxx-F16D-TenKhongDau` (S01–S09). Cột SRS là mã T-xx / G-xx trong SRS Table 26.
-- Bài luyện tập: `EXxx-F4D-TenKhongDau` và `EXxx-F16D-TenKhongDau` (EX01–EX05 mỗi xe). Cột SRS là mã EX-Dxx trong SRS Table 27.
+- Kịch bản: `Sxx-F4D-TenKhongDau` (S01–S10) và `Sxx-F16D-TenKhongDau` (S01–S09). Cột Mã cũ là mã T-xx / G-xx dùng trước 09/11; SRS v7.0 Table 26 đã dùng mã mới.
+- Bài luyện tập: `EXxx-F4D-TenKhongDau` và `EXxx-F16D-TenKhongDau` (EX01–EX05 mỗi xe). Cột Mã cũ là mã EX-Dxx dùng trước 09/11; SRS v7.0 Table 27 đã dùng mã mới.
 
 ## Học và luyện tập khác nhau
 
@@ -29,7 +29,7 @@ không cần cứng nhắc như mẫu, nhưng giữ đủ các mục trên trang
 
 ## Bước 1 — 19 kịch bản (#58, hạn 12/11)
 
-| Mã | SRS | Kịch bản | Phụ trách | Hạn | Issue |
+| Mã | Mã cũ | Kịch bản | Phụ trách | Hạn | Issue |
 | --- | --- | --- | --- | --- | --- |
 | `S01-F4D-KiemTraXe` | T-01 | Kiểm tra xe trước khi vận hành | Thái Minh Hoàng | 10/11 | #59 |
 | `S02-F4D-KhoiDong` | T-02 | Khởi động động cơ | Thái Minh Hoàng | 10/11 | #60 |
@@ -55,7 +55,7 @@ không cần cứng nhắc như mẫu, nhưng giữ đủ các mục trên trang
 
 Mỗi issue bài tập đã gắn **blocked by** các issue kịch bản của nó.
 
-| Mã | SRS | Bài | Chuỗi stage | Môi trường | Sự cố | Phụ trách | Hạn | Issue |
+| Mã | Mã cũ | Bài | Chuỗi stage | Môi trường | Sự cố | Phụ trách | Hạn | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `EX01-F4D-LamQuenXe` | EX-D01 | Làm quen xe F4D | S01-F4D-KiemTraXe → S02-F4D-KhoiDong → S03-F4D-TienLuiLai → S04-F4D-DungDoTatMay | Ngày, trời quang | Không chèn sự cố | Nguyễn Quang Lanh | 13/11 | #47 |
 | `EX02-F4D-DollyULD` | EX-D02 | Kéo dolly có ULD đến xe nâng hàng và quay về | S09-F4D-NoiThaoRoMooc (nối) → S10-F4D-KeoDuongCongVu (đi) → S05-F4D-DollyXeNangULD → S10-F4D-KeoDuongCongVu (về) → S08-F4D-LuiDollyVaoO | Ngày, trời quang | Stage 5: OBSTACLE (người đi bộ sau dolly) | Hoàng Nguyễn Thái An | 13/11 | #48 |

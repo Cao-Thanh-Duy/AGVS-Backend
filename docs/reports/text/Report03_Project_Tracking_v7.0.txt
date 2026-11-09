@@ -1,7 +1,7 @@
                                                                        PROJECT WORK BREAKDOWN STRUCTURE - AGVS (FA26SE148), 51 functions of SRS v7.0, status on 07/11/2026
 
 # Function/Screen                     Feature                          Level*   Function/Screen Details                                                                                     Planned      Status
-                                                                       Medium   SRS 3.11.1 · F4D start-up and shutdown in lesson T-02; F16D not started                                     Iteration 1  Doing
+                                                                       Medium   SRS 3.11.1 · F4D start-up and shutdown in lesson S02-F4D-KhoiDong; F16D not started                         Iteration 1  Doing
 1 Perform Engine Start-up and Shutdown FE-01 Tractor Simulation        Complex                                                                                                              Iteration 1  Doing
                                                                        Medium   SRS 3.11.2 · S-05 · F4D TractorController merged (CB-4.3 part 1); F16D controller CB-4.2 not started        Iteration 1  Doing
 2 Operate Driving Control             FE-01 Tractor Simulation         Medium                                                                                                               Iteration 1  Doing
@@ -15,47 +15,47 @@
 6 Drive in Night Condition            FE-03 3D Airport Environment     Simple                                                                                                               Iteration 1  Done
 7 Drive in Rain or Fog                FE-03 3D Airport Environment     Simple   SRS 3.11.7 · ApronWeather applies fog and wet surface; weather presets from the server not yet applied      Iteration 1  Done
 8 Select Vehicle                      FE-04 3D Vehicle Exploration     Complex                                                                                                              Iteration 1  Doing
-9 Inspect Vehicle in 360-Degree View  FE-04 3D Vehicle Exploration     Medium   SRS 3.9.1 · S-01, S-02, S-03 · S-01 main menu and S-02 vehicle selection merged (task 1.9)                  Iteration 1  Doing
-
-10 View Component Information         FE-04 3D Vehicle Exploration     Simple   SRS 3.9.2 · S-02 · F4D, F16D, towbar and dolly free 360-degree exploration; 61 system test cases, 54        Iteration 1  Doing
+9 Inspect Vehicle in 360-Degree View  FE-04 3D Vehicle Exploration              SRS 3.9.1 · S-01, S-02, S-03 · S-01 main menu and S-02 vehicle selection merged (task 1.9)
+                                                                       Medium                                                                                                               Iteration 1  Doing
+10 View Component Information         FE-04 3D Vehicle Exploration              SRS 3.9.2 · S-02 · F4D, F16D, towbar and dolly free 360-degree exploration; 61 system test cases, 54
 11 View Component Operation Demo      FE-04 3D Vehicle Exploration     Simple   passed                                                                                                      Iteration 1  Doing
-12 Follow Step Guidance               FE-05 Guided Scenario Learning   Medium   SRS 3.9.3 · S-03, P-02 · P-02 detail panel with Information tab for every component                         Iteration 1  Pending
-13 Log In                             FE-11 Account Management         Medium                                                                                                               Iteration 1  Pending
-                                                                       Simple   SRS 3.9.4 · P-02 · 12 F4D and 28 F16D operation demos with pause and speed; smoke tests pass                Iteration 1  Pending
-14 Log Out                            FE-11 Account Management         Medium                                                                                                               Iteration 1  Doing
-15 View Profile and Change Password   FE-11 Account Management                  SRS 3.10.1 · S-01, S-09 · Step engine and lesson T-02 done (1 of 19 lessons); record kept locally only
-16 Manage User Account                FE-11 Account Management         Medium                                                                                                               Iteration 1  Doing
-17 Import User Accounts               FE-11 Account Management         Medium   SRS 3.2.1 · L-01, W-01 · Backend API done (lockout, 8 h session, one launcher session); launcher L-01 on    Iteration 2  Pending
-18 Assign User Role                   FE-11 Account Management         Medium   mock API; portal login not built                                                                            Iteration 2  Pending
-19 Check and Update Client Version    FE-12 Launcher                   Medium   SRS 3.2.2 · L-02 · Backend logout done; access token not yet revoked on logout (BM02 SR-29)                 Iteration 2  Pending
-                                                                       Complex                                                                                                              Iteration 2  Pending
-20 Launch Simulation Client           FE-12 Launcher                   Medium   SRS 3.2.3 · L-02, P-01, P-13 · Backend /me and PUT /me/password done; P-01 and P-13 screens not built       Iteration 2  Pending
-21 Connect or Disconnect Dolly        FE-01 Tractor Simulation         Medium                                                                                                               Iteration 2  Doing
-22 Tow or Push Dolly                  FE-01 Tractor Simulation                  SRS 3.3.1 · W-03, P-06
-23 Connect or Disconnect Towbar       FE-02 Pushback Simulation        Simple                                                                                                               Iteration 2  Doing
-24 Tow or Push Back Aircraft          FE-02 Pushback Simulation        Medium   SRS 3.3.2 · W-03, P-07                                                                                      Iteration 2  Pending
-25 Follow Ground Crew Signals         FE-02 Pushback Simulation
-26 Simulate Airport Apron             FE-03 3D Airport Environment              SRS 3.3.3 · W-03, P-06
-
-27 View Apron Map                     FE-03 3D Airport Environment              SRS 3.8.1 · L-02, L-01 · Launcher self-update gate (BR-45) and version check done; Rust side not yet
-28 Start Simulation Exercise                                                    compiled
-                                      FE-06 Simulation  Exercise                SRS 3.8.2 · L-02, S-01 · Launch ticket issue and exchange done and tested; launcher cannot start Unity yet
-29 Perform Vehicle Check              Practice          Exercise
-                                      FE-06 Simulation  Exercise                SRS 3.12.3
-30 Detect Collision and Operational   Practice          Exercise
-      Mistake                         FE-06 Simulation  Configuration           SRS 3.12.4
-                                      Practice
-31 Record Session and Show Feedback   FE-06 Simulation                          SRS 3.12.5
-                                      Practice
-32 Manage Vehicle Information         FE-07 Simulation                          SRS 3.12.6
-33 Manage Vehicle Component
-34 Configure Simulation Scenario                                                SRS 3.12.11
-35 Manage Weather Preset
-36 Configure Scoring Rule                                                       SRS 3.11.8 · S-05 · TSN T1 apron layout, zones, routes, signs and lights (MAP-01, MAP-04) in review;
-37 Configure Speed Limit                                                        service vehicles missing
-38 Manage Exercise                                                              SRS 3.11.9 · S-05 · DriveMap mini-map and full map (key M) on the F4D drive scene
-39 Define Evaluation Rules
-40 Submit Exercise for Review                                                   SRS 3.12.1 · S-10, S-04, P-03, S-05, W-12, P-05
+12 Follow Step Guidance               FE-05 Guided Scenario Learning   Simple   SRS 3.9.3 · S-03, P-02 · P-02 detail panel with Information tab for every component                         Iteration 1  Doing
+                                                                       Medium                                                                                                               Iteration 1  Pending
+13 Log In                             FE-11 Account Management         Medium   SRS 3.9.4 · P-02 · 12 F4D and 28 F16D operation demos with pause and speed; smoke tests pass                Iteration 1  Pending
+                                                                       Simple                                                                                                               Iteration 1  Pending
+14 Log Out                            FE-11 Account Management         Medium   SRS 3.10.1 · S-01, S-09 · Step engine and lesson S02-F4D-KhoiDong done (1 of 19 lessons); record kept       Iteration 1  Doing
+15 View Profile and Change Password   FE-11 Account Management                  locally only
+16 Manage User Account                FE-11 Account Management         Medium   SRS 3.2.1 · L-01, W-01 · Backend API done (lockout, 8 h session, one launcher session); launcher L-01 on    Iteration 1  Doing
+17 Import User Accounts               FE-11 Account Management         Medium   mock API; portal login not built                                                                            Iteration 2  Pending
+18 Assign User Role                   FE-11 Account Management         Medium   SRS 3.2.2 · L-02 · Backend logout done; access token not yet revoked on logout (BM02 SR-29)                 Iteration 2  Pending
+19 Check and Update Client Version    FE-12 Launcher                   Medium                                                                                                               Iteration 2  Pending
+                                                                       Complex  SRS 3.2.3 · L-02, P-01, P-13 · Backend /me and PUT /me/password done; P-01 and P-13 screens not built       Iteration 2  Pending
+20 Launch Simulation Client           FE-12 Launcher                   Medium                                                                                                               Iteration 2  Pending
+21 Connect or Disconnect Dolly        FE-01 Tractor Simulation         Medium   SRS 3.3.1 · W-03, P-06                                                                                      Iteration 2  Doing
+22 Tow or Push Dolly                  FE-01 Tractor Simulation
+23 Connect or Disconnect Towbar       FE-02 Pushback Simulation        Simple   SRS 3.3.2 · W-03, P-07                                                                                      Iteration 2  Doing
+24 Tow or Push Back Aircraft          FE-02 Pushback Simulation        Medium                                                                                                               Iteration 2  Pending
+25 Follow Ground Crew Signals         FE-02 Pushback Simulation                 SRS 3.3.3 · W-03, P-06
+26 Simulate Airport Apron             FE-03 3D Airport Environment
+                                                                                SRS 3.8.1 · L-02, L-01 · Launcher self-update gate (BR-45) and version check done; Rust side not yet
+27 View Apron Map                     FE-03 3D Airport Environment              compiled
+28 Start Simulation Exercise                                                    SRS 3.8.2 · L-02, S-01 · Launch ticket issue and exchange done and tested; launcher cannot start Unity yet
+                                      FE-06 Simulation  Exercise
+29 Perform Vehicle Check              Practice          Exercise                SRS 3.12.3
+                                      FE-06 Simulation  Exercise
+30 Detect Collision and Operational   Practice          Exercise                SRS 3.12.4
+      Mistake                         FE-06 Simulation  Configuration
+                                      Practice                                  SRS 3.12.5
+31 Record Session and Show Feedback   FE-06 Simulation
+                                      Practice                                  SRS 3.12.6
+32 Manage Vehicle Information         FE-07 Simulation
+33 Manage Vehicle Component                                                     SRS 3.12.11
+34 Configure Simulation Scenario
+35 Manage Weather Preset                                                        SRS 3.11.8 · S-05 · TSN T1 apron layout, zones, routes, signs and lights (MAP-01, MAP-04) in review;
+36 Configure Scoring Rule                                                       service vehicles missing
+37 Configure Speed Limit                                                        SRS 3.11.9 · S-05 · DriveMap mini-map and full map (key M) on the F4D drive scene
+38 Manage Exercise
+39 Define Evaluation Rules                                                      SRS 3.12.1 · S-10, S-04, P-03, S-05, W-12, P-05
 
                                                                        Complex SRS 3.12.2                                                                                                   Iteration 2 Pending
 
@@ -71,26 +71,26 @@
                                                                        Simple   SRS 3.5.4 · W-06                                                                                            Iteration 2  Pending
                                       FE-07 Simulation Configuration   Complex  SRS 3.6.1 · W-07, W-08                                                                                      Iteration 2  Pending
                                                                        Complex  SRS 3.6.2 · W-08                                                                                            Iteration 2  Pending
-                                      FE-07 Simulation Configuration   Simple   SRS 3.6.3 · W-08, W-07                                                                                      Iteration 2  Pending
+                                      FE-07 Simulation Configuration
 
                                       FE-08 Exercise Management
 
                                       FE-08 Exercise Management
+40 Submit Exercise for Review           FE-08 Exercise Management         Simple SRS 3.6.3 · W-08, W-07                                                                                         Iteration 2  Pending
+                                                                                                                                                                                                Iteration 2  Pending
+41 Review Exercise                      FE-08 Exercise Management         Medium SRS 3.6.4 · W-09, P-10, W-07                                                                                   Iteration 3  Pending
 
-                                      FE-08 Exercise Management
-41 Review Exercise                      FE-08 Exercise Management         Medium SRS 3.6.4 · W-09, P-10, W-07                                                                                   Iteration 2  Pending
-                                                                                                                                                                                                Iteration 3  Pending
-42 Handle Emergency Situation           FE-06 Simulation Exercise         Complex  SRS 3.12.8 · P-04
-43 Perform Emergency Stop               Practice                          Simple   SRS 3.12.9 · S-05                                                                                            Iteration 3  Pending
-44 Manage Class                         FE-06 Simulation Exercise         Medium   SRS 3.7.1 · W-10
+42 Handle Emergency Situation           FE-06 Simulation Exercise         Complex  SRS 3.12.8 · P-04                                                                                            Iteration 3  Pending
+43 Perform Emergency Stop               Practice                          Simple   SRS 3.12.9 · S-05
+44 Manage Class                         FE-06 Simulation Exercise         Medium   SRS 3.7.1 · W-10                                                                                             Iteration 3  Pending
                                         Practice                                                                                                                                                Iteration 3  Pending
                                         FE-09 Class Management                                                                                                                                  Iteration 3  Pending
                                                                                                                                                                                                 Iteration 3  Pending
 45 Assign Exercise                      FE-09 Class Management            Medium SRS 3.7.2 · W-11, W-07, P-12, S-04                                                                             Iteration 3  Pending
                                                                                                                                                                                                 Iteration 3  Pending
 46 Join Class                           FE-09 Class Management            Simple SRS 3.7.3 · S-01, P-15, S-04                                                                                   Iteration 3  Pending
-                                                                                                                                                                                                Iteration 3  Pending
-47 View Practice History                FE-10 Training Results            Medium SRS 3.13.1 · S-01, S-07                                                                                        Iteration 3  Doing
+                                                                                                                                                                                                Iteration 3  Doing
+47 View Practice History                FE-10 Training Results            Medium SRS 3.13.1 · S-01, S-07
 
 48 View Trainee Results                 FE-10 Training Results            Medium SRS 3.13.2 · W-12, W-11, W-13
 
@@ -198,36 +198,38 @@ and state diagrams not committed                                                
 PROJECT DEFECTS
 
 Feature            Function/Screen       Tester          Defect Description                                          Assign To  Status    Notes
-                   Log Out                                                                                                      Assigned  Set TokenValidAfter on logout with a test; due 10/11/2026
-FE-11 Account                            AI self-review  Logout revokes only the refresh token; the access token DuyCT          Assigned  Block other calls while the flag is set; due 10/11/2026
-Management         Log In                (BM02), DuyCT                                                                          Assigned  Align the validator with BR-05; due 10/11/2026
-FE-11 Account                            AI self-review  stays valid up to 15 minutes (SR-29)
-Management         View Profile and      (BM02), DuyCT                                                                          Assigned  Check expiry at login; due 12/11/2026
-FE-11 Account      Change Password       AI self-review  mustChangePassword is not enforced by the API; other DuyCT
-Management                               (BM02), DuyCT                                                                          Assigned  Use the Hisoft domain in release builds; due 14/11/2026
-                                                         calls succeed before the password is changed (SR-30)                   Assigned  Reseed with the SRS codes (AGVS-Backend#13); due
-                                                                                                                                          14/11/2026
-                                                         Password policy requires upper and lower case letters, DuyCT           Assigned  Read the penalty from the score rules; due 12/11/2026
+                   Log Out               AI self-review                                                                         Assigned  Set TokenValidAfter on logout with a test; due 10/11/2026
+FE-11 Account                            (BM02), DuyCT   Logout revokes only the refresh token; the access token DuyCT          Assigned  Block other calls while the flag is set; due 10/11/2026
+Management         Log In                AI self-review                                                                         Assigned  Align the validator with BR-05; due 10/11/2026
+FE-11 Account                            (BM02), DuyCT   stays valid up to 15 minutes (SR-29)
+Management         View Profile and      AI self-review                                                                         Assigned  Check expiry at login; due 12/11/2026
+FE-11 Account      Change Password       (BM02), DuyCT   mustChangePassword is not enforced by the API; other DuyCT
+Management                                                                                                                      Assigned  Use the Hisoft domain in release builds; due 14/11/2026
+                                         AI self-review  calls succeed before the password is changed (SR-30)                   Assigned  Reseed with the SRS codes (AGVS-Backend#13); due
+                                         (BM02), DuyCT                                                                                    14/11/2026
+                                                         Password policy requires upper and lower case letters, DuyCT           Assigned
+                                         AI self-review                                                                                   Read the penalty from the score rules; due 12/11/2026
+                                         (BM02), DuyCT   BR-05 requires 8 characters with a letter and a digit (SR-
+                                         AI self-review
+                                         (BM02), DuyCT   31)
 
-                                                         BR-05 requires 8 characters with a letter and a digit (SR-
-
-                                                         31)
-
-FE-11 Account      Log In                AI self-review  Temporary password expiry                                   DuyCT
-Management                               (BM02), DuyCT
+FE-11 Account      Log In                                Temporary password expiry                                   DuyCT
+Management
                                                          (temp_password_expires_at) is never checked at login
 
                                                          (SR-16)
 
-FE-12 Launcher     Check and Update      AI self-review  Updater endpoint in tauri.conf.json is the placeholder LanhNQ
-                   Client Version        (BM02), DuyCT
-FE-07 Simulation   Configure Simulation  AI self-review  agvs.example.com (SR-38)
-Configuration      Scenario              (BM02), DuyCT
+FE-12 Launcher     Check and Update                      Updater endpoint in tauri.conf.json is the placeholder LanhNQ
+                   Client Version
+FE-07 Simulation   Configure Simulation                  agvs.example.com (SR-38)
+Configuration      Scenario
                                                          Seeded scenario codes (F16D-PUSHBACK-...) differ DuyCT
 
-                                                         from SRS Table 26 (T-01..G-09) and the Unity lesson T-
+                                                         from SRS Table 26 (S01-F4D-KiemTraXe..S09-F16D-
 
-                                                         02 (SR-12)
+                                                         LapThaoCan) and the Unity lesson S02-F4D-KhoiDong
+
+                                                         (SR-12)
 
 FE-05 Guided       Follow Step Guidance AI self-review   StepEngine deducts fixed 25/10/5 points instead of the AnHNT
 

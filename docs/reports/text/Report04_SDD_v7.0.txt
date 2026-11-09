@@ -439,10 +439,10 @@ No      Package                                             Description
 No  Package                                         Description
 
 05 AGVS.Scenarios  ScenarioDefinition, StepEngine with LearnStep, F4DEngineStartLesson
-                   (T-02), LearnSessionRecord and the apron model (ApronLayout,
-06 AGVS.UI         ApronMap, ApronZone, ApronRoute, ApronLighting, ApronWeather,
-07 AGVS.Training   ApronQuality). Mistake detection, fault injection and session recording
-                   are added here.
+                   (S02-F4D-KhoiDong), LearnSessionRecord and the apron model
+06 AGVS.UI         (ApronLayout, ApronMap, ApronZone, ApronRoute, ApronLighting,
+07 AGVS.Training   ApronWeather, ApronQuality). Mistake detection, fault injection and
+                   session recording are added here.
 08 AGVS.Editor
 09 AGVS.Tests.*    UiTheme with the colours of the client; the driving HUD is added
                    here.
@@ -594,7 +594,8 @@ No        Table                                                   Description
                         - Primary keys: component_id
                         - Foreign keys: vehicle_id (vehicles)
 
-                        A predefined scenario, T-01 to T-10 and G-01 to G-09: name, exercise
+                        A predefined scenario, S01-F4D-KiemTraXe to S10-F4D-KeoDuongCongVu
+                        and S01-F16D-KiemTraXeVaCan to S09-F16D-LapThaoCan: name, exercise
                         group, description, manual section and pages, participating entities
                         (apron_traffic, set by the development team, read-only), fault options and
                         completion tolerances (jsonb), status. Seeded, then configured by the
@@ -1230,8 +1231,8 @@ selected zone and part.
 
 Implements SRS 3.10 (Follow Step Guidance) for UC-32 and UC-33. A learning run is a run of the
 learning exercise of its scenario (purpose LEARN, nineteen seeded, one stage each) under a LEARN
-enrollment. It injects no fault and is scored as BR-29 requires. T-02 is implemented as the first lesson;
-the record is stored locally until the session API exists.
+enrollment. It injects no fault and is scored as BR-29 requires. S02-F4D-KhoiDong is implemented as
+the first lesson; the record is stored locally until the session API exists.
 
                                                                                                                 48 | Page
 3.9.1 Class Diagram
@@ -1253,8 +1254,8 @@ No          Class             Layer                       Responsibility        
                             class       Ordered steps with focus, questions, mistakes    Impleme
 04 F4DEngineStartLesson                 and rewind (BR-13).                              nted
                             class                                                        Impleme
-05 F4DCabinLogic                        The lesson of T-02, with the eight steps of M-   nted
-                            MonoBeha    095 section 3.1.
+05 F4DCabinLogic                        The lesson of S02-F4D-KhoiDong, with the         nted
+                            MonoBeha    eight steps of M-095 section 3.1.
 06 F4DCabinView,            viour                                                        Impleme
         CabinControl        Scriptable  State of the F4D cabin: gear, parking brake,     nted
                             Object      key, glow, starter, with guards used by the      Impleme
@@ -1333,9 +1334,9 @@ No  Class                      Layer                      Responsibility        
                                         21, MSG-76).
 
 3.10.3 Perform Engine Start-up and Shutdown
-The F16D uses the same flow with its own order (G-02, G-04). Driving, lights and cameras are
-continuous input to the vehicle controller and have no separate sequence; the speed limit comes from
-ApronMap.SpeedLimitAt.
+The F16D uses the same flow with its own order (S02-F16D-KhoiDong, S04-F16D-DungDoTatMay).
+Driving, lights and cameras are continuous input to the vehicle controller and have no separate
+sequence; the speed limit comes from ApronMap.SpeedLimitAt.
 
                                                                                         53 | Page
                         Figure 35. Sequence diagram of Perform Engine Start-up and Shutdown

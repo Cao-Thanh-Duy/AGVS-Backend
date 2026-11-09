@@ -37,7 +37,7 @@
 ### Việc còn treo
 
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
-- [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 19 kịch bản chính thức (T-01…T-10, G-01…G-09) + seed 19 bài
+- [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 19 kịch bản chính thức (S01–S10-F4D, S01–S09-F16D) + seed 19 bài
       học (LEARN) và 10 bài luyện tập (PRACTICE) — SRS v6.5 Table 26, 27 (task 3.3).
 - [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
       chấm điểm ở BLL (task 2.4); xoá bảng `attempts` cũ.
@@ -47,6 +47,17 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · SC · Mã kịch bản và bài luyện tập mới trong mọi report
+
+**Đã làm**: SRS (Table 26, 27 và mọi chỗ nhắc kịch bản), SDD, Report 5, Schedule, Project Tracking, Design Brief, BM04 đổi
+T-xx / G-xx / EX-Dxx sang `Sxx-F4D-…`, `Sxx-F16D-…`, `EXxx-F4D-…`, `EXxx-F16D-…`; `docs/reports` xuất lại; Agent-Rules 01 §8,
+openapi (mô tả và ví dụ `Scenario.code`), README `docs/exercises` (cột "Mã cũ").
+**Quyết định**: giữ nguyên Known Gap G-01 – G-07 (là mã lỗ hổng, không phải kịch bản) và phần kết quả AI nguyên văn trong
+Self Review 07/11. Hai bài demo do giảng viên tạo trong Design Brief đặt mã EX06-F4D-VanChuyenDolly, EX06-F16D-KeoDayTauBay.
+**Kiểm tra**: quét PDF nộp: không còn T-xx, G-xx (ngoài Known Gap), EX-Dxx; build/test không đổi.
+**Thay đổi hợp đồng API**: chỉ mô tả và ví dụ của `Scenario.code`, không đổi field.
+**Ảnh hưởng Agent-Rules**: 01 §8, 03.
 
 ### 2026-11-09 · SC (#58), EX (#46) · Chia lại: 19 kịch bản trước, 10 bài luyện tập sau
 

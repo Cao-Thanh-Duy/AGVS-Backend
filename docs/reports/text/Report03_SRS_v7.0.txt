@@ -690,18 +690,19 @@ UC- Select Exercise    Instructor   the scenario itself is never changed (3.6.1)
 
 UC- Update Exercise    Instructor   When the exercise chains several scenarios, the instructor
 16                                  orders them as the stages the trainee will perform, as
-                                    many as the lesson needs, for example T-01 vehicle check,
-UC- Submit Exercise for Instructor  T-02 engine start-up and T-03 driving; each stage starts
-17 Review                           where the previous one ended unless its own start
-                                    condition says otherwise (3.6.1). Extends UC-11.
-UC- Assign Exercise    Instructor
-18                                  The instructor sets the conditions of the exercise instead
-                                    of the defaults: time of day, the weather preset of the
-UC- Manage Class       Instructor   exercise or of a stage and a sudden weather change, at
-19                     Instructor   most one emergency fault per stage with its trigger, time
-                                    limit, speed limit and pass threshold (3.6.1). Included by
-UC- View Trainee                    UC-11: the instructor keeps the default conditions or
-20 Results                          changes them.
+                                    many as the lesson needs, for example S01-F4D-
+UC- Submit Exercise for Instructor  KiemTraXe vehicle check, S02-F4D-KhoiDong engine start-
+17 Review                           up and S03-F4D-TienLuiLai driving; each stage starts where
+                                    the previous one ended unless its own start condition says
+UC- Assign Exercise    Instructor   otherwise (3.6.1). Extends UC-11.
+18
+                                    The instructor sets the conditions of the exercise instead
+UC- Manage Class       Instructor   of the defaults: time of day, the weather preset of the
+19                     Instructor   exercise or of a stage and a sudden weather change, at
+                                    most one emergency fault per stage with its trigger, time
+UC- View Trainee                    limit, speed limit and pass threshold (3.6.1). Included by
+20 Results                          UC-11: the instructor keeps the default conditions or
+                                    changes them.
 
                                     The instructor edits the instructor's own draft exercise, or
                                     duplicates an approved one; editing a returned or
@@ -1463,17 +1464,19 @@ exercise of its scenario.
                                           development team with the client release and shared by the
                                           scenarios that run on it.
 
-                                          A predefined scenario: code (T-01 to T-10, G-01 to G-09),
-                                          name, exercise group (VEHICLE_CHECK, BASIC_DRIVING,
-                                          TRAILER_TRANSPORT, TOWBAR_CONNECTION, PUSHBACK),
-                                          vehicle, map, the syllabus it follows with the section and
-                                          pages it is based on, participating entities (the aircraft on each
-                                          stand, other ground vehicles, personnel and their signals; set
-                                          by the development team, read-only), fault options (faults of
-                                          the fault catalogue that may be injected, each with its default
-                                          trigger; BR-10), status and the time of the last change.
-                                          Created by the development team as seed data and
-                                          configured by the training manager.
+                                          A predefined scenario: code (S01-F4D-KiemTraXe to S10-F4D-
+                                          KeoDuongCongVu, S01-F16D-KiemTraXeVaCan to S09-F16D-
+                                          LapThaoCan), name, exercise group (VEHICLE_CHECK,
+                                          BASIC_DRIVING, TRAILER_TRANSPORT,
+                                          TOWBAR_CONNECTION, PUSHBACK), vehicle, map, the
+                                          syllabus it follows with the section and pages it is based on,
+                                          participating entities (the aircraft on each stand, other ground
+                                          vehicles, personnel and their signals; set by the development
+                                          team, read-only), fault options (faults of the fault catalogue
+                                          that may be injected, each with its default trigger; BR-10),
+                                          status and the time of the last change. Created by the
+                                          development team as seed data and configured by the
+                                          training manager.
 
                                           33 | Page
 #  Entity                 Store                                 Description
@@ -2141,28 +2144,29 @@ steps, participating entities and fault options of every scenario are predefined
 manager (3.4.3), nineteen in Release 1.0 (Table 26). Creating an exercise is therefore three activities.
 Select Predefined Scenarios: the instructor picks the vehicle and then one or more ACTIVE scenarios
 of that vehicle, filtered by exercise group, and sees the route map, steps and fault options of each
-before choosing it - for example G-07, pushback of the A320 with the F16D along route PB-01.
-Arrange Scenario Sequence: the chosen scenarios become the ordered stages of the exercise, as
-many as the instructor needs; the instructor drags them into the order the trainee will perform
-them, for example T-01 vehicle check, T-02 engine start-up, T-03 driving forward and in reverse, and
-each stage starts where the previous one ended unless its own start condition says otherwise.
-Customize Scenario Settings (optional): the instructor changes the defaults of a chosen scenario
-within the options the scenario offers - which of its routes, start and end points, which optional steps
-become required, which of its faults - and the changes are stored in the exercise stage only, never in
-the scenario. Select Exercise Condition: the instructor adapts the chosen scenario to the lesson
-without changing the scenario itself. Step 1 sets the name, the learning objective and the reference
-procedure (manual and section). Step 2 picks the scenarios, arranges the stages and, for each stage,
-sets the start condition (start point, engine state, attached trailer or towbar), the route and end
-point among those of the scenario, the steps (taken from the scenario; the instructor can mark
-optional steps as required). Step 2 also sets, per stage, an optional emergency fault from the fault
-options of that stage's scenario with its trigger, and the weather of the stage: the preset it starts in
-(clear, rain or fog with its intensity and visibility, required) and optionally a sudden weather change
-during it - for example clear at the start and heavy rain once the vehicle passes the second bend of
-the route - with its trigger (time since the stage started, position on the route or step reached). Step
-3 sets the conditions of the whole exercise: the time of day (day or night), the time limit, the speed
-limit and the pass threshold, prefilled with the defaults of 3.5.3 and 3.5.4. One scenario can thus give
-several exercises, for example the same pushback by day in clear weather and at night in heavy rain
-with a towbar shear pin fault. Steps 4 and 5 are 3.6.2 and 3.6.3.
+before choosing it - for example S07-F16D-PushbackA320, pushback of the A320 with the F16D along
+route PB-01. Arrange Scenario Sequence: the chosen scenarios become the ordered stages of the
+exercise, as many as the instructor needs; the instructor drags them into the order the trainee will
+perform them, for example S01-F4D-KiemTraXe vehicle check, S02-F4D-KhoiDong engine start-up,
+S03-F4D-TienLuiLai driving forward and in reverse, and each stage starts where the previous one
+ended unless its own start condition says otherwise. Customize Scenario Settings (optional): the
+instructor changes the defaults of a chosen scenario within the options the scenario offers - which of
+its routes, start and end points, which optional steps become required, which of its faults - and the
+changes are stored in the exercise stage only, never in the scenario. Select Exercise Condition: the
+instructor adapts the chosen scenario to the lesson without changing the scenario itself. Step 1 sets
+the name, the learning objective and the reference procedure (manual and section). Step 2 picks the
+scenarios, arranges the stages and, for each stage, sets the start condition (start point, engine state,
+attached trailer or towbar), the route and end point among those of the scenario, the steps (taken
+from the scenario; the instructor can mark optional steps as required). Step 2 also sets, per stage, an
+optional emergency fault from the fault options of that stage's scenario with its trigger, and the
+weather of the stage: the preset it starts in (clear, rain or fog with its intensity and visibility, required)
+and optionally a sudden weather change during it - for example clear at the start and heavy rain once
+the vehicle passes the second bend of the route - with its trigger (time since the stage started,
+position on the route or step reached). Step 3 sets the conditions of the whole exercise: the time of
+day (day or night), the time limit, the speed limit and the pass threshold, prefilled with the defaults
+of 3.5.3 and 3.5.4. One scenario can thus give several exercises, for example the same pushback by
+day in clear weather and at night in heavy rain with a towbar shear pin fault. Steps 4 and 5 are 3.6.2
+and 3.6.3.
 
 Screen layout:
 
@@ -3061,8 +3065,8 @@ Output          counts only in the practice history; no step highlighting; pause
                 WAYPOINT_REACHED events.
 
 3.12.2 Perform Vehicle Check
-Function trigger: A scenario or exercise stage of the group VEHICLE_CHECK (T-01, G-01), in learning
-mode or scored, reaches its inspection step.
+Function trigger: A scenario or exercise stage of the group VEHICLE_CHECK (S01-F4D-KiemTraXe,
+S01-F16D-KiemTraXeVaCan), in learning mode or scored, reaches its inspection step.
 
 Function description: Guides the trainee through the walkaround check performed before the
 vehicle is used (UC-35), following the checklist of the reference manual: for the F4D the eight checks
@@ -3102,8 +3106,8 @@ Output             BR-13 the checklist is performed in order; a skipped item is 
                    INSPECTION_ITEM, DEFECT_REPORTED and STEP_MISSING events.
 
 3.12.3 Connect or Disconnect Dolly
-Function trigger: A scenario or exercise stage of the group TRAILER_TRANSPORT (T-05 to T-10)
-reaches its coupling or uncoupling step.
+Function trigger: A scenario or exercise stage of the group TRAILER_TRANSPORT (S05-F4D-
+DollyXeNangULD to S10-F4D-KeoDuongCongVu) reaches its coupling or uncoupling step.
 
 Function description: Guides the F4D tractor (UC-39) through reversing to the dolly, cargo cart or
 GPU trailer, stopping with the parking brake on and coupling the tow hook, and through uncoupling
@@ -3167,8 +3171,8 @@ Output          beyond the limit records CHAIN_UNSTABLE (MSG-44). Stopping outsi
                 CHAIN_UNSTABLE and STOP_POSITION events.
 
 3.12.5 Connect or Disconnect Towbar
-Function trigger: A scenario or exercise stage of the group TOWBAR_CONNECTION or PUSHBACK (G-
-05 to G-09) reaches its towbar step.
+Function trigger: A scenario or exercise stage of the group TOWBAR_CONNECTION or PUSHBACK
+(S05-F16D-ChayKemCan to S09-F16D-LapThaoCan) reaches its towbar step.
 
 Function description: Guides the F16D tug (UC-41) through fitting the towbar to the tug,
 approaching the nose gear of the A320 with the towbar at no more than 5 km/h on the signals of the
@@ -4498,273 +4502,256 @@ CO-02  ReactJS with TypeScript for the portal, ASP.NET Core Web API for the back
        scope changes are recorded in the Record of Changes and approved by the supervisor.
 
                        120 | Page
-   ID                                                    Constraint
+   ID                                                          Constraint
 CO-03
-       The documentation set follows the SDLC deliverables listed in the project register and uses
-CO-04  UML 2.0 for analysis and design models.
+             The documentation set follows the SDLC deliverables listed in the project register and uses
+CO-04        UML 2.0 for analysis and design models.
 
-CO-05  Training data belongs to the training organisation; the system stores it on infrastructure
-       controlled by that organisation and provides export in documented formats.
+CO-05        Training data belongs to the training organisation; the system stores it on infrastructure
+             controlled by that organisation and provides export in documented formats.
 
-       Scope is limited to two vehicles, one apron area, one aircraft type and one trainee per session,
-       and training management is kept minimal: no semesters, timetables, learning paths,
-       examinations, certificates or multiplayer sessions.
+             Scope is limited to two vehicles, one apron area, one aircraft type and one trainee per session,
+             and training management is kept minimal: no semesters, timetables, learning paths,
+             examinations, certificates or multiplayer sessions.
 
 Table 26. Release 1.0 predefined scenarios
 
-ID     Scenario             Vehicle, group and         Procedure and main checks
+         ID          Scenario       Vehicle, group          Procedure and main checks
+                                         and use
+S01-F4D-         Vehicle check                          Identify the components and warning
+KiemTraXe        before operation  BLISS-FOX F4D (M-    lights, perform the checks possible with
+                                   095); vehicle check  the engine off (sections 4.1, 4.3 and 4.4)
+                                   and familiarisation  and find and report the seeded defect -
+                                                        leak, damaged tyre, mirror, beacon, low
+S02-F4D-KhoiDong Engine start-up   F4D; basic driving   fuel, missing chock or extinguisher, low
+                                   control; requires    coolant; conclude serviceable or out of
+                                   S01-F4D-KiemTraXe    service.
+                                   in an earlier stage
+                                                        Gear N and parking brake on, key a
+S03-F4D-         Forward, reverse  F4D; basic driving   quarter turn, wait for the glow light,
+TienLuiLai       and steering      control              START no longer than 30 s and 20 s
+                                                        before a retry; read the warning lights
+S04-F4D-         Stopping, parking F4D; basic driving   and gauges and decide whether the
+DungDoTatMay     and shutdown control                   vehicle may be operated (section 3.1).
 
-                                  use
+S05-F4D-         Dolly approach    F4D; trailer         Use gears D, L and R, the parking and
+DollyXeNangULD   to the ULD        transport; A320      service brakes, test the brakes, drive
+                 loader                                 through a bend and reverse straight
+                                                        along marked lines without a trailer
+S06-F4D-         Cargo and         F4D; trailer         (sections 3.2 and 3.3).
+XeHangBangChuye  baggage cart to   transport; A320
+n                the belt loader                        Brake gently, select N, apply the parking
+                                                        brake, park inside the marked bay,
+                                                        switch off and chock the wheels
+                                                        (section 3.4).
 
-T-01 Vehicle check          BLISS-FOX F4D (M-095);     Identify the components and warning lights,
-          before operation  vehicle check and          perform the checks possible with the engine
-                            familiarisation            off (sections 4.1, 4.3 and 4.4) and find and
-                                                       report the seeded defect - leak, damaged tyre,
-                                                       mirror, beacon, low fuel, missing chock or
-                                                       extinguisher, low coolant; conclude
-                                                       serviceable or out of service.
+                                                        Bring a towed dolly from outside the
+                                                        red line into the service area and
+                                                        approach the ULD loader forwards or in
+                                                        reverse at no more than 5 km/h on the
+                                                        signals, stopping at the target (sections
+                                                        5.1 and 5.2.2).
 
-T-02 Engine start-up        F4D; basic driving         Gear N and parking brake on, key a quarter
-                            control; requires T-01 in  turn, wait for the glow light, START no longer
-                            an earlier stage           than 30 s and 20 s before a retry; read the
-                                                       warning lights and gauges and decide whether
-                                                       the vehicle may be operated (section 3.1).
+                                                        Approach only once the belt loader is in
+                                                        position, at no more than 5 km/h on the
+                                                        signals; stop 10 to 15 cm from it and
+                                                        leave at no more than 5 km/h (section
+                                                        5.2.2).
 
-T-03 Forward, reverse       F4D; basic driving         Use gears D, L and R, the parking and service
-          and steering      control                    brakes, test the brakes, drive through a bend
-                                                       and reverse straight along marked lines
-                                                       without a trailer (sections 3.2 and 3.3).
+                                                        121 | Page
+         ID          Scenario         Vehicle, group          Procedure and main checks
+S07-F4D-                                   and use
+RoMoocGPU        GPU trailer to the                       Approach from behind the aircraft only
+                 aircraft            F4D; trailer         after it has stopped with chocks in
+S08-F4D-                             transport; A320      place, engines and anti-collision light
+LuiDollyVaoO                                              off, and place the GPU trailer in the
+                 Reversing a dolly   F4D; trailer         target bay beside the nose (section
+S09-F4D-         into its bay        transport            5.2.4).
+NoiThaoRoMooc
+                 Coupling and        F4D; trailer         Reverse with one dolly into a straight or
+S10-F4D-         uncoupling a        transport            90-degree parking bay without jack-
+KeoDuongCongVu   trailer                                  knifing or touching the neighbouring
+                                                          equipment (section 8.2.1).
+S01-F16D-        Towing on the       F4D; trailer
+KiemTraXeVaCan   service road        transport; taxiing   Couple or uncouple a dolly, cargo cart
+                                     aircraft             or GPU trailer in order and secure
+S02-F16D-                                                 tractor and trailer with parking brakes
+KhoiDong         Tug and towbar      BLISS-FOX F16D (M-   and chocks before leaving the seat
+                 check               096); vehicle check  (sections 5.1, 5.2.2 and 5.2.4).
+S03-F16D-                            and familiarisation
+TienLuiCheDoLai                                           Tow a trailer between the parking area
+                 Engine start-up     F16D; basic driving  and the stand in the correct lane at no
+S04-F16D-                            control; requires    more than 20 km/h, turn wide enough
+DungDoTatMay     Forward, reverse    S01-F16D-            for the trailer and give way to a taxiing
+S05-F16D-        and steering        KiemTraXeVaCan in    aircraft at the crossing (sections 5.1 and
+ChayKemCan       modes               an earlier stage     5.2.2).
 
-T-04 Stopping, parking      F4D; basic driving         Brake gently, select N, apply the parking
-          and shutdown      control                    brake, park inside the marked bay, switch off
-                                                       and chock the wheels (section 3.4).
+                                     F16D; basic driving  Identify the components and displays,
+                                     control              check the tug, its hydraulics and the
+                                                          towbar - shear pins, spare pins, wheels -
+                 Stopping, parking F16D; basic driving    with the engine off, select the correct
+                 and shutdown control                     towbar for the A320 and report the
+                                                          seeded defect (sections 7.1, 7.3, 12.5
+                 Driving with the    F16D; towbar         and 12.6).
+                 towbar to and       approach and
+                 from the stand      connection           Battery isolator on, parking brake on,
+                                                          gear N, ON then START no longer than
+                                                          30 s, warm up the engine and check the
+                                                          warning lights and gauges before
+                                                          moving (section 2.5.1).
 
-T-05 Dolly approach to      F4D; trailer transport;    Bring a towed dolly from outside the red line
-          the ULD loader    A320                       into the service area and approach the ULD
-                                                       loader forwards or in reverse at no more than
-                                                       5 km/h on the signals, stopping at the target
-                                                       (sections 5.1 and 5.2.2).
+                                                          Drive forward and in reverse in order,
+                                                          choose the steering mode only when
+                                                          stopped and keep to 25 km/h unladen
+                                                          (sections 2.5.2 to 2.5.4).
 
-T-06 Cargo and baggage F4D; trailer transport;         Approach only once the belt loader is in
-                                                       position, at no more than 5 km/h on the
-       cart to the belt     A320                       signals; stop 10 to 15 cm from it and leave at
-                                                       no more than 5 km/h (section 5.2.2).
-       loader
+                                                          Stop gently, select N, parking brake on,
+                                                          switch off, isolator off and chock the
+                                                          wheels (section 2.5.5).
 
-T-07 GPU trailer to the     F4D; trailer transport;    Approach from behind the aircraft only after it
-          aircraft          A320                       has stopped with chocks in place, engines and
-                                                       anti-collision light off, and place the GPU
-                                                       trailer in the target bay beside the nose
-                                                       (section 5.2.4).
+                                                          Drive the tug with the towbar fitted
+                                                          between the parking area and the
+                                                          waiting point 7.5 m from the aircraft,
+                                                          testing the brakes before the service
+                                                          area (section 8.2.2).
 
-                                                       121 | Page
-ID  Scenario                  Vehicle, group and       Procedure and main checks
+                                                          122 | Page
+         ID        Scenario       Vehicle, group         Procedure and main checks
+S06-F16D-                              and use
+TiepCanNoiCan  Towbar approach                       Approach the nose gear forwards or in
+               and connection    F16D; towbar        reverse below 5 km/h on the headset
+S07-F16D-                        approach and        operator's signals, align with the tow
+PushbackA320                     connection; A320    eye and connect with the parking brake
+                                                     on (sections 8.2.2 and 8.3).
+S08-F16D-      Pushback of the   F16D; pushback;
+KeoTienA320    A320 along a      A320                Wait for "brakes released, OK for
+               route                                 pushback", push at no more than 5
+S09-F16D-                                            km/h along route PB-01 within the
+LapThaoCan     Towing the A320   F16D; pushback and  nose-gear limit mark on the hand or
+               forward to a new  towing; A320        headset signals, stop and apply the
+               position                              parking brake (section 8.5).
 
-                                use
+               Fitting and       F16D; towbar        Tow the aircraft forward from its stand
+               removing the      approach and        to the new position with two-wheel
+               towbar            connection          steering at the limited speed, stop on
+                                                     the mark and apply the parking brake
+                                                     (section 8.6).
 
-T-08 Reversing a dolly        F4D; trailer transport   Reverse with one dolly into a straight or 90-
-          into its bay                                 degree parking bay without jack-knifing or
-                                                       touching the neighbouring equipment (section
-                                                       8.2.1).
-
-T-09 Coupling and             F4D; trailer transport   Couple or uncouple a dolly, cargo cart or GPU
-                                                       trailer in order and secure tractor and trailer
-    uncoupling a trailer                               with parking brakes and chocks before leaving
-                                                       the seat (sections 5.1, 5.2.2 and 5.2.4).
-
-T-10 Towing on the            F4D; trailer transport;  Tow a trailer between the parking area and
-          service road        taxiing aircraft         the stand in the correct lane at no more than
-                                                       20 km/h, turn wide enough for the trailer and
-                                                       give way to a taxiing aircraft at the crossing
-                                                       (sections 5.1 and 5.2.2).
-
-G-01 Tug and towbar           BLISS-FOX F16D (M-       Identify the components and displays, check
-          check               096); vehicle check and  the tug, its hydraulics and the towbar - shear
-                              familiarisation          pins, spare pins, wheels - with the engine off,
-                                                       select the correct towbar for the A320 and
-                                                       report the seeded defect (sections 7.1, 7.3,
-                                                       12.5 and 12.6).
-
-G-02 Engine start-up          F16D; basic driving      Battery isolator on, parking brake on, gear N,
-                              control; requires G-01   ON then START no longer than 30 s, warm up
-                              in an earlier stage      the engine and check the warning lights and
-                                                       gauges before moving (section 2.5.1).
-
-G-03 Forward, reverse         F16D; basic driving      Drive forward and in reverse in order, choose
-                                                       the steering mode only when stopped and
-    and steering modes control                         keep to 25 km/h unladen (sections 2.5.2 to
-                                                       2.5.4).
-
-G-04 Stopping, parking        F16D; basic driving      Stop gently, select N, parking brake on, switch
-          and shutdown        control                  off, isolator off and chock the wheels (section
-                                                       2.5.5).
-
-G-05 Driving with the         F16D; towbar approach Drive the tug with the towbar fitted between
-
-    towbar to and from and connection                  the parking area and the waiting point 7.5 m
-
-    the stand                                          from the aircraft, testing the brakes before
-
-                                                       the service area (section 8.2.2).
-
-G-06 Towbar approach          F16D; towbar approach    Approach the nose gear forwards or in reverse
-          and connection      and connection; A320     below 5 km/h on the headset operator's
-                                                       signals, align with the tow eye and connect
-                                                       with the parking brake on (sections 8.2.2 and
-                                                       8.3).
-
-G-07 Pushback of the          F16D; pushback; A320     Wait for "brakes released, OK for pushback",
-          A320 along a route                           push at no more than 5 km/h along route PB-
-                                                       01 within the nose-gear limit mark on the
-                                                       hand or headset signals, stop and apply the
-                                                       parking brake (section 8.5).
-
-G-08 Towing the A320          F16D; pushback and       Tow the aircraft forward from its stand to the
-          forward to a new    towing; A320             new position with two-wheel steering at the
-          position                                     limited speed, stop on the mark and apply the
-                                                       parking brake (section 8.6).
-
-                                                                                          122 | Page
-ID    Scenario    Vehicle, group and               Procedure and main checks
-
-                                     use
-
-G-09 Fitting and removing F16D; towbar approach Fit the towbar to the rear hitch of the tug, lock
-
-      the towbar  and connection          and test it, or remove it from the tug first and
-
-                                          then from the aircraft (sections 12.5.1 and
-
-                                          8.4.1).
+                                                     Fit the towbar to the rear hitch of the
+                                                     tug, lock and test it, or remove it from
+                                                     the tug first and then from the aircraft
+                                                     (sections 12.5.1 and 8.4.1).
 
 Table 27. Predefined exercises (practice mode, approved seed data)
 
-  ID  Exerci      Environment             Emergency fault            Key completion condition
-EX-   se and      Day, clear         -
-D01   stages      Day, clear                                        Repairable defect (mirror) found
-      (scena                         Stage 5: OBSTACLE              and corrected; start-up in order;
-EX-    rios)      Day, rain          (pedestrian behind the dolly)  course driven forward and in
-D02               Night; fog during                                 reverse; parked, switched off
-      Familiar    the stage          BRAKE_FAILURE during the       and chocked.
-EX-   isation                        approach
-D03   with the                       GROUND_CONTROL_STOP            Dolly coupled and locked; gives
-EX-   F4D: T-                                                       way at the crossing; stops at the
-D04   01, T-                                                        loader within tolerance; reverses
-      02, T-                                                        into the 90-degree bay and stops
-      03, T-04                                                      at once for the pedestrian.
+         ID    Exercise and stages       Environment     Emergency          Key
+EX01-F4D-            (scenarios)                             fault     completion
+LamQuenXe                                                               condition
+               Familiarisation with the Day, clear    -
+EX02-F4D-                                                           Repairable defect
+DollyULD       F4D: S01-F4D-KiemTraXe,                              (mirror) found and
+                                                                    corrected; start-up
+               S02-F4D-KhoiDong, S03-                               in order; course
+                                                                    driven forward
+               F4D-TienLuiLai, S04-F4D-                             and in reverse;
+                                                                    parked, switched
+               DungDoTatMay                                         off and chocked.
 
-      Dolly                                                         Cart stopped 10 to 15 cm from
-      with                                                          the belt loader on the signal;
-      ULD to                                                        brake failure handled with the
-      the                                                           parking brake, hazard lights and
-      loader                                                        a report.
-      and                                                           Waits for the anti-collision light
-      back: T-                                                      to go off; dipped headlights and
-      09                                                            beacon in fog; stops and waits
-      (couple)                                                      on the ground control order;
-      , T-10                                                        GPU in the target bay.
-      (outbou
-      nd), T-
-      05, T-10
-      (return)
-      , T-08
-
-      Belt
-      loader
-      in the
-      rain: T-
-      06
-
-      GPU at
-      night,
-      turning
-      to fog:
-      T-07
+               Dolly with ULD to the     Day, clear   Stage 5:      Dolly coupled and
+               loader and back: S09-                  OBSTACLE      locked; gives way
+               F4D-NoiThaoRoMooc                      (pedestrian   at the crossing;
+               (couple), S10-F4D-                     behind the    stops at the loader
+               KeoDuongCongVu                         dolly)        within tolerance;
+               (outbound), S05-F4D-                                 reverses into the
+               DollyXeNangULD, S10-                                 90-degree bay and
+               F4D-KeoDuongCongVu                                   stops at once for
+               (return), S08-F4D-                                   the pedestrian.
+               LuiDollyVaoO
 
                                                                     123 | Page
-  ID  Exerci     Environment          Emergency fault     Key completion condition
-EX-   se and     Night, clear    Stage 4: WARNING_LIGHT
-D05   stages                     (low oil pressure)      Stop, hazard lights, engine off
-      (scena     Day, clear                              and report within 15 s; reverse
-EX-    rios)     Day; light fog  -                       approach to the loader only
-D06              from stage 4                            after a full stop.
-      Night                      Stage 5:
-EX-   shift                      TOWBAR_DISCONNECTED     All checks in order; engine
-D07   from                                               warmed up; steering mode
-      vehicle                                            changed only when stopped; at
-      check to                                           most 25 km/h; parked, switched
-      the ULD                                            off and chocked.
-      loader:
-      T-01, T-                                           Missing spare pin reported;
-      02, T-09                                           towbar fitted and tested; beacon
-      (couple)                                           on and reduced speed in fog; tug
-      , T-10                                             stopped and secured after the
-      (outbou                                            disconnection.
-      nd), T-
-      05
-      (reverse
-      approac
-      h)
+         ID    Exercise and stages       Environment     Emergency             Key
+EX03-F4D-            (scenarios)                             fault        completion
+BangChuyenMua                                                              condition
+               Belt loader in the rain:  Day, rain       BRAKE_FAILUR
+EX04-F4D-      S06-F4D-                                  E during the  Cart stopped 10 to
+GPUDemSuongM   XeHangBangChuyen                          approach      15 cm from the
+u                                                                      belt loader on the
+               GPU at night, turning to  Night; fog      GROUND_CON    signal; brake
+EX05-F4D-      fog: S07-F4D-                                           failure handled
+CaDemULD       RoMoocGPU                 during the stage TROL_STOP    with the parking
+                                                                       brake, hazard
+EX01-F16D-     Night shift from vehicle  Night, clear    Stage 4:      lights and a
+LamQuenXe      check to the ULD loader:  Day, clear      WARNING_LIG   report.
+               S01-F4D-KiemTraXe, S02-                   HT (low oil
+EX02-F16D-     F4D-KhoiDong, S09-F4D-                    pressure)     Waits for the anti-
+NoiCanTauBay   NoiThaoRoMooc                                           collision light to go
+               (couple), S10-F4D-                        -             off; dipped
+               KeoDuongCongVu                                          headlights and
+               (outbound), S05-F4D-                                    beacon in fog;
+               DollyXeNangULD                                          stops and waits on
+               (reverse approach)                                      the ground control
+                                                                       order; GPU in the
+               Familiarisation with the                                target bay.
+               F16D: S01-F16D-
+               KiemTraXeVaCan, S02-                                    Stop, hazard
+               F16D-KhoiDong, S03-                                     lights, engine off
+               F16D-TienLuiCheDoLai,                                   and report within
+               S04-F16D-                                               15 s; reverse
+               DungDoTatMay                                            approach to the
+                                                                       loader only after a
+               From the parking area to  Day; light fog  Stage 5:      full stop.
+               the aircraft connection:  from stage 4    TOWBAR_DISC
+               S01-F16D-                                 ONNECTED      All checks in
+               KiemTraXeVaCan, S02-                                    order; engine
+               F16D-KhoiDong, S09-                                     warmed up;
+               F16D-LapThaoCan (fit),                                  steering mode
+               S05-F16D-ChayKemCan                                     changed only
+               (outbound), S06-F16D-                                   when stopped; at
+               TiepCanNoiCan (forward)                                 most 25 km/h;
+                                                                       parked, switched
+                                                                       off and chocked.
 
-      Familiar
-      isation
-      with the
-      F16D:
-      G-01, G-
-      02, G-
-      03, G-
-      04
+                                                                       Missing spare pin
+                                                                       reported; towbar
+                                                                       fitted and tested;
+                                                                       beacon on and
+                                                                       reduced speed in
+                                                                       fog; tug stopped
+                                                                       and secured after
+                                                                       the disconnection.
 
-      From
-      the
-      parking
-      area to
-      the
-      aircraft
-      connect
-      ion: G-
-      01, G-
-      02, G-
-      09 (fit),
-      G-05
-      (outbou
-      nd), G-
-      06
-      (forwar
-      d)
-
-                                                         124 | Page
-  ID    Exerci      Environment        Emergency fault       Key completion condition
-        se and      Day, clear    Stage 2:
-EX-     stages                    SHEAR_PIN_SHEARED         No push before the signal; on
-D08     (scena      Night, clear                            "apply brakes" full stop, N and
-         rios)      Day, fog      Stage 2: HEADSET_LOST     parking brake; towbar removed
-EX-                               Stage 2: OBSTACLE on the  in order; tug parked and
-D09     Comple                    route                     switched off.
-EX-     te
-D10     pushbac                                             Headlights and roof light on;
-        k: G-06                                             stops at once when the headset
-        (forwar                                             fails and continues only on hand
-        d), G-                                              signals.
-        07, G-
-        09                                                  Two-wheel steering; headlights
-        (remov                                              and roof light on; stops for the
-        e), G-05                                            obstacle and uses crab steering
-        (return)                                            only to avoid it; aircraft stopped
-        , G-04                                              on the mark.
-
-        Night
-        pushbac
-        k: G-06
-        (forwar
-        d), G-07
-
-        Forward
-        tow in
-        fog: G-
-        06
-        (reverse
-        ), G-08
+                                                                       124 | Page
+         ID         Exercise and stages       Environment    Emergency            Key
+EX03-F16D-                 (scenarios)        Day, clear          fault      completion
+PushbackHoanChi                                                               condition
+nh                  Complete pushback: S06-   Night, clear  Stage 2:
+                    F16D-TiepCanNoiCan        Day, fog      SHEAR_PIN_SH  No push before
+EX04-F16D-          (forward), S07-F16D-                    EARED         the signal; on
+PushbackDem         PushbackA320, S09-                                    "apply brakes" full
+                    F16D-LapThaoCan                         Stage 2:      stop, N and
+EX05-F16D-          (remove), S05-F16D-                     HEADSET_LOST  parking brake;
+KeoTienSuongMu      ChayKemCan (return),                                  towbar removed
+                    S04-F16D-                               Stage 2:      in order; tug
+                    DungDoTatMay                            OBSTACLE on   parked and
+                    Night pushback: S06-                    the route     switched off.
+                    F16D-TiepCanNoiCan
+                    (forward), S07-F16D-                                  Headlights and
+                    PushbackA320                                          roof light on; stops
+                                                                          at once when the
+                    Forward tow in fog: S06-                              headset fails and
+                    F16D-TiepCanNoiCan                                    continues only on
+                    (reverse), S08-F16D-                                  hand signals.
+                    KeoTienA320
+                                                                          Two-wheel
+                                                                          steering;
+                                                                          headlights and
+                                                                          roof light on; stops
+                                                                          for the obstacle
+                                                                          and uses crab
+                                                                          steering only to
+                                                                          avoid it; aircraft
+                                                                          stopped on the
+                                                                          mark.
 
 Table 28. Glossary
 
@@ -4787,7 +4774,7 @@ Dolly                 The rotating or flashing warning light on the roof of a gr
                       must be on while it moves on the apron.
 Beacon
 
-                                                            125 | Page
+                                                                          125 | Page
            Term                                               Definition
 Ground crew signal
 HUD                   A hand signal of the marshaller or a spoken command of the headset operator
