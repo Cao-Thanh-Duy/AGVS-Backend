@@ -3,13 +3,22 @@ using AGVS.DAL.Entities;
 namespace AGVS.DAL.Postgres;
 
 /// <summary>
-/// Dữ liệu tham chiếu đi kèm migration (HasData) — Id cố định để migration không đổi mỗi lần build.
-/// Hai xe ở đây; giáo trình, bản đồ, 19 kịch bản, thời tiết, quy tắc chấm và 29 bài LEARN/PRACTICE seed ở task BE-02.
+/// Dữ liệu tham chiếu đi kèm migration (HasData) — Id cố định để migration không đổi mỗi lần build (BE-02 phần 1).
+/// Nguồn: SRS v7.0 Table 26 (kịch bản), BR-14 (tốc độ), BR-16 (va chạm CRITICAL), giáo trình VJC-VJAA-M-095 / M-096.
+/// Bước chi tiết của kịch bản (scenario_objectives, scenario_steps) và 29 bài LEARN/PRACTICE seed ở BE-02 phần 2,
+/// theo đặc tả trong docs/exercises/AGVS_Scenarios_19.drawio và AGVS_Exercises_10.drawio.
 /// </summary>
 public static class ReferenceData
 {
     public static readonly Guid F16dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000016");
     public static readonly Guid F4dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000004");
+
+    public static readonly Guid M095Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000095");
+    public static readonly Guid M096Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000096");
+    public static readonly Guid TsnApronMapId = Guid.Parse("0199e5a0-0000-7000-8002-000000000001");
+
+    private static readonly DateTimeOffset Seeded = new(2026, 11, 9, 0, 0, 0, TimeSpan.Zero);
+    private static Guid Id(int group, int n) => Guid.Parse($"0199e5a0-0000-7000-80{group:D2}-{n:D12}");
 
     public static readonly Vehicle[] Vehicles =
     [
@@ -34,4 +43,181 @@ public static class ReferenceData
             ModelAssetKey = "F4D",
         },
     ];
+
+    public static readonly Syllabus[] Syllabi =
+    [
+        new()
+        {
+            Id = M095Id,
+            Code = "VJC-VJAA-M-095",
+            Title = "Huấn luyện ban đầu: Điều khiển xe đầu kéo",
+            Issue = "02",
+            Revision = "00",
+            IssueDate = new DateOnly(2023, 10, 30),
+        },
+        new()
+        {
+            Id = M096Id,
+            Code = "VJC-VJAA-M-096",
+            Title = "Huấn luyện ban đầu: Điều khiển xe kéo đẩy tàu bay dùng cần kéo đẩy",
+            Issue = "03",
+            Revision = "00",
+            IssueDate = new DateOnly(2026, 3, 13),
+        },
+    ];
+
+    /// <summary>
+    /// Sân đỗ Tân Sơn Nhất (scene Apron_TSN). Mã tuyến, vị trí đỗ, điểm xuất phát dùng chung với Unity; toạ độ chi tiết
+    /// nằm trong scene. speed_zones theo BR-14 (SRS 3.5.4) kèm mục giáo trình.
+    /// </summary>
+    public static readonly ApronMap[] Maps =
+    [
+        new()
+        {
+            Id = TsnApronMapId,
+            Code = "TSN-APRON",
+            Name = "Sân đỗ Tân Sơn Nhất (khu vực tập)",
+            Routes = """
+                [{"code":"SVC-T1","name":"Đường công vụ bãi xe – vị trí đỗ"},
+                 {"code":"SVC-T1-RETURN","name":"Đường công vụ chiều về"},
+                 {"code":"ULD-LOADER-A320","name":"Tiếp cận xe nâng ULD"},
+                 {"code":"BELT-LOADER-A320","name":"Tiếp cận băng chuyền"},
+                 {"code":"GPU-A320","name":"Đưa GPU vào ô cạnh mũi tàu bay"},
+                 {"code":"DOLLY-BAY","name":"Lùi dolly vào ô thẳng / 90°"},
+                 {"code":"CHECK-COURSE","name":"Bãi tập tiến, lùi, vào cua"},
+                 {"code":"TOWBAR-APPROACH","name":"Tiếp cận càng mũi A320"},
+                 {"code":"PB-01","name":"Tuyến đẩy lùi PB-01"},
+                 {"code":"TOW-FWD-01","name":"Kéo tiến đến vị trí mới"}]
+                """,
+            Stands = """[{"code":"STAND-12","aircraft":"A320"}]""",
+            StartPoints = """
+                [{"code":"PARKING-AREA","name":"Bãi đỗ xe mặt đất"},
+                 {"code":"RED-LINE","name":"Ngoài vạch đỏ khu phục vụ"},
+                 {"code":"WAITING-POINT","name":"Điểm chờ cách tàu bay 7,5 m"},
+                 {"code":"STAND-12-NOSE","name":"Trước càng mũi A320 vị trí 12"}]
+                """,
+            SpeedZones = """
+                [{"vehicle":"F4D","zone":"SERVICE_ROAD","limitKmh":20,"source":"M-095 §5.1 b)"},
+                 {"vehicle":"F4D","zone":"NEAR_AIRCRAFT","limitKmh":5,"source":"M-095 §5.2.2"},
+                 {"vehicle":"F16D","zone":"UNLADEN","limitKmh":25,"source":"M-096 §2.5.4"},
+                 {"vehicle":"F16D","zone":"TOWBAR_APPROACH","limitKmh":5,"source":"M-096 §8.2.2"},
+                 {"vehicle":"F16D","zone":"PUSHBACK","limitKmh":5,"source":"M-096 §8.4"}]
+                """,
+        },
+    ];
+
+    /// <summary>Preset thời tiết mặc định (SRS 3.5.2); ngày/đêm thuộc bài, không thuộc preset.</summary>
+    public static readonly WeatherPreset[] WeatherPresets =
+    [
+        new() { Id = Id(3, 1), Name = "Trời quang", Weather = Weather.Clear, VisibilityM = 10000, SurfaceFriction = 1.00m },
+        new() { Id = Id(3, 2), Name = "Mưa nhẹ", Weather = Weather.Rain, Intensity = WeatherIntensity.Light, VisibilityM = 2000, SurfaceFriction = 0.80m },
+        new() { Id = Id(3, 3), Name = "Mưa to", Weather = Weather.Rain, Intensity = WeatherIntensity.Heavy, VisibilityM = 400, SurfaceFriction = 0.55m },
+        new() { Id = Id(3, 4), Name = "Sương mù nhẹ", Weather = Weather.Fog, Intensity = WeatherIntensity.Light, VisibilityM = 800, SurfaceFriction = 0.95m },
+        new() { Id = Id(3, 5), Name = "Sương mù dày", Weather = Weather.Fog, Intensity = WeatherIntensity.Heavy, VisibilityM = 150, SurfaceFriction = 0.90m },
+    ];
+
+    public static readonly Guid ClearPresetId = Id(3, 1);
+
+    /// <summary>
+    /// Quy tắc chấm mặc định (SRS 3.5.3): điểm trừ mặc định và khoảng giảng viên được chỉnh (BR-24). Mức theo diagram mẫu
+    /// và StepEngine của Unity: Nhẹ 5, Nặng 10, Nghiêm trọng 20. Va chạm tàu bay/người luôn CRITICAL (BR-16).
+    /// Ba dòng cuối thay cho system_settings: ngưỡng đạt, giới hạn thời gian (phút), dung sai quá tốc (giây).
+    /// </summary>
+    public static readonly ScoreRule[] ScoreRules =
+    [
+        Rule(1, "COLLISION_CRITICAL", 100, 100, 100, critical: true),
+        Rule(2, "COLLISION", 20, 10, 50),
+        Rule(3, "OVERSPEED", 10, 5, 30),
+        Rule(4, "OFF_ROUTE", 10, 5, 30),
+        Rule(5, "STEP_MISSING", 10, 5, 30),
+        Rule(6, "STEP_ORDER", 10, 5, 30),
+        Rule(7, "STOP_POSITION", 10, 5, 30),
+        Rule(8, "LIGHTS", 5, 0, 20),
+        Rule(9, "PARKING_BRAKE", 5, 0, 20),
+        Rule(10, "CHAIN_UNSTABLE", 10, 5, 30),
+        Rule(11, "TOW_ANGLE", 10, 5, 30),
+        Rule(12, "SIGNAL_IGNORED", 20, 10, 50),
+        Rule(13, "DEFECT_NOT_REPORTED", 20, 10, 50),
+        Rule(14, "EMERGENCY_TIMEOUT", 20, 10, 50),
+        Rule(15, "TIME_LIMIT", 10, 0, 30),
+        Rule(16, "PASS_THRESHOLD", 80, 50, 100),
+        Rule(17, "TIME_LIMIT_MIN", 15, 1, 120),
+        Rule(18, "OVERSPEED_TOLERANCE_SEC", 2, 1, 5),
+    ];
+
+    private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
+        new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, UpdatedAt = Seeded };
+
+    // Danh mục sự cố cố định (SRS 3.12.8, BR-10); kịch bản chỉ liệt kê sự cố được phép chèn + trigger mặc định
+    private static string Faults(params (string Code, string Trigger, int MaxReactionSec)[] faults) =>
+        "[" + string.Join(",", faults.Select(f => $$"""{"code":"{{f.Code}}","trigger":{{f.Trigger}},"maxReactionSec":{{f.MaxReactionSec}}}""")) + "]";
+
+    private const string AtTime60 = """{"type":"TIME","value":60}""";
+    private const string AtStep2 = """{"type":"STEP","value":2}""";
+    private static readonly (string, string, int) BrakeFailure = ("BRAKE_FAILURE", AtTime60, 10);
+    private static readonly (string, string, int) Obstacle = ("OBSTACLE", AtTime60, 5);
+    private static readonly (string, string, int) WarningLight = ("WARNING_LIGHT", AtTime60, 15);
+    private static readonly (string, string, int) GroundControlStop = ("GROUND_CONTROL_STOP", AtTime60, 5);
+    private static readonly (string, string, int) TowbarDisconnected = ("TOWBAR_DISCONNECTED", AtStep2, 5);
+    private static readonly (string, string, int) ShearPinSheared = ("SHEAR_PIN_SHEARED", AtStep2, 5);
+    private static readonly (string, string, int) HeadsetLost = ("HEADSET_LOST", AtStep2, 5);
+
+    /// <summary>19 kịch bản (SRS Table 26), mã mới chốt 09/11/2026; tên và mô tả tiếng Việt cho giao diện (NFR-01).</summary>
+    public static readonly Scenario[] Scenarios =
+    [
+        Sc(1, "S01-F4D-KiemTraXe", F4dId, M095Id, ExerciseGroup.VehicleCheck, "Kiểm tra xe trước khi vận hành", "4.1, 4.3, 4.4",
+            "Nhận biết bộ phận và đèn báo, kiểm tra khi tắt máy, tìm và báo lỗi cài sẵn (rò rỉ, hư hỏng).", []),
+        Sc(2, "S02-F4D-KhoiDong", F4dId, M095Id, ExerciseGroup.BasicDriving, "Khởi động động cơ", "3.1",
+            "Số N, phanh tay; vặn khoá 1/4 vòng, chờ đèn sấy; START không quá 30 giây, nghỉ 20 giây trước khi thử lại; đọc đèn báo và đồng hồ.", [WarningLight]),
+        Sc(3, "S03-F4D-TienLuiLai", F4dId, M095Id, ExerciseGroup.BasicDriving, "Chạy tiến, lùi và đánh lái", "3.2, 3.3",
+            "Dùng số D, L, R, phanh tay và phanh chân, thử phanh, qua khúc cua, lùi thẳng theo vạch, không kéo rơ-moóc.", [BrakeFailure, Obstacle]),
+        Sc(4, "S04-F4D-DungDoTatMay", F4dId, M095Id, ExerciseGroup.BasicDriving, "Dừng, đỗ xe và tắt máy", "3.4",
+            "Phanh nhẹ, về N, cài phanh tay, đỗ trong ô, tắt máy, chèn bánh.", [BrakeFailure]),
+        Sc(5, "S05-F4D-DollyXeNangULD", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Đưa dolly đến xe nâng ULD", "5.2",
+            "Kéo dolly từ ngoài vạch đỏ vào khu phục vụ, tiếp cận xe nâng ULD (tiến hoặc lùi) không quá 5 km/h theo tín hiệu, dừng đúng điểm.", [Obstacle, BrakeFailure, WarningLight]),
+        Sc(6, "S06-F4D-XeHangBangChuyen", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Đưa xe hàng đến băng chuyền", "5.2.2",
+            "Chỉ tiếp cận khi băng chuyền đã vào vị trí, không quá 5 km/h theo tín hiệu; dừng cách 10–15 cm; rời đi không quá 5 km/h.", [BrakeFailure, Obstacle]),
+        Sc(7, "S07-F4D-RoMoocGPU", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Đưa rơ-moóc GPU đến tàu bay", "5.2.4",
+            "Tiếp cận từ phía sau khi tàu bay đã dừng, chèn bánh, tắt động cơ và đèn chống va chạm; đặt GPU vào ô cạnh mũi tàu bay.", [GroundControlStop, Obstacle]),
+        Sc(8, "S08-F4D-LuiDollyVaoO", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Lùi dolly vào ô đỗ", "8.2.1",
+            "Lùi một dolly vào ô thẳng hoặc ô 90° không gập góc, không chạm thiết bị bên cạnh.", [Obstacle]),
+        Sc(9, "S09-F4D-NoiThaoRoMooc", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Nối và tháo rơ-moóc", "5.1, 5.2.2, 5.2.4",
+            "Nối hoặc tháo dolly, xe hàng, rơ-moóc GPU đúng thứ tự; cố định xe và rơ-moóc bằng phanh tay, chèn bánh trước khi rời ghế.", []),
+        Sc(10, "S10-F4D-KeoDuongCongVu", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Kéo rơ-moóc trên đường công vụ", "5.1, 8.2.1",
+            "Kéo rơ-moóc giữa bãi đỗ và vị trí đỗ tàu bay đúng làn, không quá 20 km/h, vào cua đủ rộng, nhường tàu bay đang lăn ở giao cắt.", [WarningLight, BrakeFailure, Obstacle]),
+        Sc(11, "S01-F16D-KiemTraXeVaCan", F16dId, M096Id, ExerciseGroup.VehicleCheck, "Kiểm tra xe và cần kéo", "7, 12.6",
+            "Nhận biết bộ phận và màn hình; kiểm tra xe, thuỷ lực và towbar (chốt cắt, chốt dự phòng, bánh) khi tắt máy; chọn đúng towbar cho A320.", []),
+        Sc(12, "S02-F16D-KhoiDong", F16dId, M096Id, ExerciseGroup.BasicDriving, "Khởi động động cơ", "2.5.1",
+            "Bật cầu dao ắc quy, phanh tay, số N; ON rồi START không quá 30 giây; hâm nóng máy, kiểm tra đèn báo và đồng hồ trước khi chạy.", [WarningLight]),
+        Sc(13, "S03-F16D-TienLuiCheDoLai", F16dId, M096Id, ExerciseGroup.BasicDriving, "Chạy tiến, lùi và chọn chế độ lái", "2.5.2 – 2.5.4",
+            "Chạy tiến, lùi đúng thứ tự; chỉ đổi chế độ lái khi xe dừng; không quá 25 km/h khi không tải.", [BrakeFailure, Obstacle]),
+        Sc(14, "S04-F16D-DungDoTatMay", F16dId, M096Id, ExerciseGroup.BasicDriving, "Dừng, đỗ xe và tắt máy", "2.5.5",
+            "Dừng nhẹ, về N, phanh tay, tắt máy, ngắt cầu dao, chèn bánh.", [BrakeFailure]),
+        Sc(15, "S05-F16D-ChayKemCan", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Chạy kèm cần kéo đến và rời tàu bay", "8.2.2",
+            "Chạy xe có lắp towbar giữa bãi đỗ và điểm chờ cách tàu bay 7,5 m, thử phanh trước khu phục vụ.", [BrakeFailure, Obstacle]),
+        Sc(16, "S06-F16D-TiepCanNoiCan", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Tiếp cận và nối cần với tàu bay", "8.2.2, 8.3",
+            "Tiếp cận càng mũi (tiến hoặc lùi) dưới 5 km/h theo tín hiệu tai nghe, thẳng vòng kéo, nối khi đã cài phanh tay.", [TowbarDisconnected, Obstacle]),
+        Sc(17, "S07-F16D-PushbackA320", F16dId, M096Id, ExerciseGroup.Pushback, "Đẩy lùi tàu bay A320 theo tuyến", "8.4",
+            "Chờ \"brakes released, OK for pushback\", đẩy không quá 5 km/h theo tuyến PB-01 trong giới hạn góc càng mũi theo tín hiệu, dừng và cài phanh tay.", [ShearPinSheared, HeadsetLost, Obstacle]),
+        Sc(18, "S08-F16D-KeoTienA320", F16dId, M096Id, ExerciseGroup.Pushback, "Kéo tiến tàu bay A320 đến vị trí mới", "8.6",
+            "Kéo tàu bay tiến từ vị trí đỗ đến vị trí mới, lái hai bánh, tốc độ giới hạn, dừng đúng vạch, cài phanh tay.", [Obstacle, ShearPinSheared]),
+        Sc(19, "S09-F16D-LapThaoCan", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Lắp và tháo cần kéo", "12.5.1, 8.4.1",
+            "Lắp towbar vào móc sau xe, khoá và thử; hoặc tháo khỏi xe trước rồi khỏi tàu bay.", []),
+    ];
+
+    private static Scenario Sc(int n, string code, Guid vehicle, Guid syllabus, ExerciseGroup group, string name, string section,
+        string description, (string, string, int)[] faults) => new()
+        {
+            Id = Id(5, n),
+            Code = code,
+            VehicleId = vehicle,
+            MapId = TsnApronMapId,
+            SyllabusId = syllabus,
+            ExerciseGroup = group,
+            Name = name,
+            Description = description,
+            ManualSection = section,
+            FaultOptions = Faults(faults),
+            UpdatedAt = Seeded,
+        };
 }

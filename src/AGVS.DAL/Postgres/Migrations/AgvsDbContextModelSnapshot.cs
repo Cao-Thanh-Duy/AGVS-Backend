@@ -69,6 +69,18 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_maps_code");
 
                     b.ToTable("maps", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Code = "TSN-APRON",
+                            Name = "Sân đỗ Tân Sơn Nhất (khu vực tập)",
+                            Routes = "[{\"code\":\"SVC-T1\",\"name\":\"Đường công vụ bãi xe – vị trí đỗ\"},\n {\"code\":\"SVC-T1-RETURN\",\"name\":\"Đường công vụ chiều về\"},\n {\"code\":\"ULD-LOADER-A320\",\"name\":\"Tiếp cận xe nâng ULD\"},\n {\"code\":\"BELT-LOADER-A320\",\"name\":\"Tiếp cận băng chuyền\"},\n {\"code\":\"GPU-A320\",\"name\":\"Đưa GPU vào ô cạnh mũi tàu bay\"},\n {\"code\":\"DOLLY-BAY\",\"name\":\"Lùi dolly vào ô thẳng / 90°\"},\n {\"code\":\"CHECK-COURSE\",\"name\":\"Bãi tập tiến, lùi, vào cua\"},\n {\"code\":\"TOWBAR-APPROACH\",\"name\":\"Tiếp cận càng mũi A320\"},\n {\"code\":\"PB-01\",\"name\":\"Tuyến đẩy lùi PB-01\"},\n {\"code\":\"TOW-FWD-01\",\"name\":\"Kéo tiến đến vị trí mới\"}]",
+                            SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.1 b)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §2.5.4\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.4\"}]",
+                            Stands = "[{\"code\":\"STAND-12\",\"aircraft\":\"A320\"}]",
+                            StartPoints = "[{\"code\":\"PARKING-AREA\",\"name\":\"Bãi đỗ xe mặt đất\"},\n {\"code\":\"RED-LINE\",\"name\":\"Ngoài vạch đỏ khu phục vụ\"},\n {\"code\":\"WAITING-POINT\",\"name\":\"Điểm chờ cách tàu bay 7,5 m\"},\n {\"code\":\"STAND-12-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 12\"}]"
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.AuditLog", b =>
@@ -981,6 +993,331 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_scenarios_vehicle_id");
 
                     b.ToTable("scenarios", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000001"),
+                            ApronTraffic = "[]",
+                            Code = "S01-F4D-KiemTraXe",
+                            Description = "Nhận biết bộ phận và đèn báo, kiểm tra khi tắt máy, tìm và báo lỗi cài sẵn (rò rỉ, hư hỏng).",
+                            ExerciseGroup = "VehicleCheck",
+                            FaultOptions = "[]",
+                            ManualSection = "4.1, 4.3, 4.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Kiểm tra xe trước khi vận hành",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000002"),
+                            ApronTraffic = "[]",
+                            Code = "S02-F4D-KhoiDong",
+                            Description = "Số N, phanh tay; vặn khoá 1/4 vòng, chờ đèn sấy; START không quá 30 giây, nghỉ 20 giây trước khi thử lại; đọc đèn báo và đồng hồ.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"WARNING_LIGHT\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":15}]",
+                            ManualSection = "3.1",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Khởi động động cơ",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000003"),
+                            ApronTraffic = "[]",
+                            Code = "S03-F4D-TienLuiLai",
+                            Description = "Dùng số D, L, R, phanh tay và phanh chân, thử phanh, qua khúc cua, lùi thẳng theo vạch, không kéo rơ-moóc.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "3.2, 3.3",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Chạy tiến, lùi và đánh lái",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000004"),
+                            ApronTraffic = "[]",
+                            Code = "S04-F4D-DungDoTatMay",
+                            Description = "Phanh nhẹ, về N, cài phanh tay, đỗ trong ô, tắt máy, chèn bánh.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Dừng, đỗ xe và tắt máy",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000005"),
+                            ApronTraffic = "[]",
+                            Code = "S05-F4D-DollyXeNangULD",
+                            Description = "Kéo dolly từ ngoài vạch đỏ vào khu phục vụ, tiếp cận xe nâng ULD (tiến hoặc lùi) không quá 5 km/h theo tín hiệu, dừng đúng điểm.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"WARNING_LIGHT\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":15}]",
+                            ManualSection = "5.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Đưa dolly đến xe nâng ULD",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000006"),
+                            ApronTraffic = "[]",
+                            Code = "S06-F4D-XeHangBangChuyen",
+                            Description = "Chỉ tiếp cận khi băng chuyền đã vào vị trí, không quá 5 km/h theo tín hiệu; dừng cách 10–15 cm; rời đi không quá 5 km/h.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "5.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Đưa xe hàng đến băng chuyền",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000007"),
+                            ApronTraffic = "[]",
+                            Code = "S07-F4D-RoMoocGPU",
+                            Description = "Tiếp cận từ phía sau khi tàu bay đã dừng, chèn bánh, tắt động cơ và đèn chống va chạm; đặt GPU vào ô cạnh mũi tàu bay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"GROUND_CONTROL_STOP\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "5.2.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Đưa rơ-moóc GPU đến tàu bay",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000008"),
+                            ApronTraffic = "[]",
+                            Code = "S08-F4D-LuiDollyVaoO",
+                            Description = "Lùi một dolly vào ô thẳng hoặc ô 90° không gập góc, không chạm thiết bị bên cạnh.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.2.1",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Lùi dolly vào ô đỗ",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000009"),
+                            ApronTraffic = "[]",
+                            Code = "S09-F4D-NoiThaoRoMooc",
+                            Description = "Nối hoặc tháo dolly, xe hàng, rơ-moóc GPU đúng thứ tự; cố định xe và rơ-moóc bằng phanh tay, chèn bánh trước khi rời ghế.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[]",
+                            ManualSection = "5.1, 5.2.2, 5.2.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Nối và tháo rơ-moóc",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000010"),
+                            ApronTraffic = "[]",
+                            Code = "S10-F4D-KeoDuongCongVu",
+                            Description = "Kéo rơ-moóc giữa bãi đỗ và vị trí đỗ tàu bay đúng làn, không quá 20 km/h, vào cua đủ rộng, nhường tàu bay đang lăn ở giao cắt.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"WARNING_LIGHT\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":15},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "5.1, 8.2.1",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Kéo rơ-moóc trên đường công vụ",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000011"),
+                            ApronTraffic = "[]",
+                            Code = "S01-F16D-KiemTraXeVaCan",
+                            Description = "Nhận biết bộ phận và màn hình; kiểm tra xe, thuỷ lực và towbar (chốt cắt, chốt dự phòng, bánh) khi tắt máy; chọn đúng towbar cho A320.",
+                            ExerciseGroup = "VehicleCheck",
+                            FaultOptions = "[]",
+                            ManualSection = "7, 12.6",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Kiểm tra xe và cần kéo",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000012"),
+                            ApronTraffic = "[]",
+                            Code = "S02-F16D-KhoiDong",
+                            Description = "Bật cầu dao ắc quy, phanh tay, số N; ON rồi START không quá 30 giây; hâm nóng máy, kiểm tra đèn báo và đồng hồ trước khi chạy.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"WARNING_LIGHT\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":15}]",
+                            ManualSection = "2.5.1",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Khởi động động cơ",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000013"),
+                            ApronTraffic = "[]",
+                            Code = "S03-F16D-TienLuiCheDoLai",
+                            Description = "Chạy tiến, lùi đúng thứ tự; chỉ đổi chế độ lái khi xe dừng; không quá 25 km/h khi không tải.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "2.5.2 – 2.5.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Chạy tiến, lùi và chọn chế độ lái",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000014"),
+                            ApronTraffic = "[]",
+                            Code = "S04-F16D-DungDoTatMay",
+                            Description = "Dừng nhẹ, về N, phanh tay, tắt máy, ngắt cầu dao, chèn bánh.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "2.5.5",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Dừng, đỗ xe và tắt máy",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000015"),
+                            ApronTraffic = "[]",
+                            Code = "S05-F16D-ChayKemCan",
+                            Description = "Chạy xe có lắp towbar giữa bãi đỗ và điểm chờ cách tàu bay 7,5 m, thử phanh trước khu phục vụ.",
+                            ExerciseGroup = "TowbarConnection",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Chạy kèm cần kéo đến và rời tàu bay",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000016"),
+                            ApronTraffic = "[]",
+                            Code = "S06-F16D-TiepCanNoiCan",
+                            Description = "Tiếp cận càng mũi (tiến hoặc lùi) dưới 5 km/h theo tín hiệu tai nghe, thẳng vòng kéo, nối khi đã cài phanh tay.",
+                            ExerciseGroup = "TowbarConnection",
+                            FaultOptions = "[{\"code\":\"TOWBAR_DISCONNECTED\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.2.2, 8.3",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Tiếp cận và nối cần với tàu bay",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000017"),
+                            ApronTraffic = "[]",
+                            Code = "S07-F16D-PushbackA320",
+                            Description = "Chờ \"brakes released, OK for pushback\", đẩy không quá 5 km/h theo tuyến PB-01 trong giới hạn góc càng mũi theo tín hiệu, dừng và cài phanh tay.",
+                            ExerciseGroup = "Pushback",
+                            FaultOptions = "[{\"code\":\"SHEAR_PIN_SHEARED\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"HEADSET_LOST\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Đẩy lùi tàu bay A320 theo tuyến",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000018"),
+                            ApronTraffic = "[]",
+                            Code = "S08-F16D-KeoTienA320",
+                            Description = "Kéo tàu bay tiến từ vị trí đỗ đến vị trí mới, lái hai bánh, tốc độ giới hạn, dừng đúng vạch, cài phanh tay.",
+                            ExerciseGroup = "Pushback",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"SHEAR_PIN_SHEARED\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5}]",
+                            ManualSection = "8.6",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Kéo tiến tàu bay A320 đến vị trí mới",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000019"),
+                            ApronTraffic = "[]",
+                            Code = "S09-F16D-LapThaoCan",
+                            Description = "Lắp towbar vào móc sau xe, khoá và thử; hoặc tháo khỏi xe trước rồi khỏi tàu bay.",
+                            ExerciseGroup = "TowbarConnection",
+                            FaultOptions = "[]",
+                            ManualSection = "12.5.1, 8.4.1",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Lắp và tháo cần kéo",
+                            RowVersion = 0u,
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.ScenarioObjective", b =>
@@ -1111,6 +1448,188 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("score_rules", null, t =>
                         {
                             t.HasCheckConstraint("ck_score_rules_range", "min_value <= default_value AND default_value <= max_value");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000001"),
+                            Critical = true,
+                            DefaultValue = (short)100,
+                            MaxValue = (short)100,
+                            MinValue = (short)100,
+                            RuleKey = "COLLISION_CRITICAL",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000002"),
+                            Critical = false,
+                            DefaultValue = (short)20,
+                            MaxValue = (short)50,
+                            MinValue = (short)10,
+                            RuleKey = "COLLISION",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000003"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "OVERSPEED",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000004"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "OFF_ROUTE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000005"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "STEP_MISSING",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000006"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "STEP_ORDER",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000007"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "STOP_POSITION",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000008"),
+                            Critical = false,
+                            DefaultValue = (short)5,
+                            MaxValue = (short)20,
+                            MinValue = (short)0,
+                            RuleKey = "LIGHTS",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000009"),
+                            Critical = false,
+                            DefaultValue = (short)5,
+                            MaxValue = (short)20,
+                            MinValue = (short)0,
+                            RuleKey = "PARKING_BRAKE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000010"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "CHAIN_UNSTABLE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000011"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)5,
+                            RuleKey = "TOW_ANGLE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000012"),
+                            Critical = false,
+                            DefaultValue = (short)20,
+                            MaxValue = (short)50,
+                            MinValue = (short)10,
+                            RuleKey = "SIGNAL_IGNORED",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000013"),
+                            Critical = false,
+                            DefaultValue = (short)20,
+                            MaxValue = (short)50,
+                            MinValue = (short)10,
+                            RuleKey = "DEFECT_NOT_REPORTED",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000014"),
+                            Critical = false,
+                            DefaultValue = (short)20,
+                            MaxValue = (short)50,
+                            MinValue = (short)10,
+                            RuleKey = "EMERGENCY_TIMEOUT",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000015"),
+                            Critical = false,
+                            DefaultValue = (short)10,
+                            MaxValue = (short)30,
+                            MinValue = (short)0,
+                            RuleKey = "TIME_LIMIT",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000016"),
+                            Critical = false,
+                            DefaultValue = (short)80,
+                            MaxValue = (short)100,
+                            MinValue = (short)50,
+                            RuleKey = "PASS_THRESHOLD",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000017"),
+                            Critical = false,
+                            DefaultValue = (short)15,
+                            MaxValue = (short)120,
+                            MinValue = (short)1,
+                            RuleKey = "TIME_LIMIT_MIN",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000018"),
+                            Critical = false,
+                            DefaultValue = (short)2,
+                            MaxValue = (short)5,
+                            MinValue = (short)1,
+                            RuleKey = "OVERSPEED_TOLERANCE_SEC",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -1288,6 +1807,26 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_syllabi_code");
 
                     b.ToTable("syllabi", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            Code = "VJC-VJAA-M-095",
+                            Issue = "02",
+                            IssueDate = new DateOnly(2023, 10, 30),
+                            Revision = "00",
+                            Title = "Huấn luyện ban đầu: Điều khiển xe đầu kéo"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            Code = "VJC-VJAA-M-096",
+                            Issue = "03",
+                            IssueDate = new DateOnly(2026, 3, 13),
+                            Revision = "00",
+                            Title = "Huấn luyện ban đầu: Điều khiển xe kéo đẩy tàu bay dùng cần kéo đẩy"
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
@@ -1835,6 +2374,57 @@ namespace AGVS.DAL.Postgres.Migrations
                             t.HasCheckConstraint("ck_weather_presets_friction", "surface_friction BETWEEN 0.30 AND 1.00");
 
                             t.HasCheckConstraint("ck_weather_presets_visibility", "visibility_m BETWEEN 50 AND 10000");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000001"),
+                            Name = "Trời quang",
+                            Status = "Active",
+                            SurfaceFriction = 1.00m,
+                            VisibilityM = 10000,
+                            Weather = "Clear"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000002"),
+                            Intensity = "Light",
+                            Name = "Mưa nhẹ",
+                            Status = "Active",
+                            SurfaceFriction = 0.80m,
+                            VisibilityM = 2000,
+                            Weather = "Rain"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000003"),
+                            Intensity = "Heavy",
+                            Name = "Mưa to",
+                            Status = "Active",
+                            SurfaceFriction = 0.55m,
+                            VisibilityM = 400,
+                            Weather = "Rain"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000004"),
+                            Intensity = "Light",
+                            Name = "Sương mù nhẹ",
+                            Status = "Active",
+                            SurfaceFriction = 0.95m,
+                            VisibilityM = 800,
+                            Weather = "Fog"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000005"),
+                            Intensity = "Heavy",
+                            Name = "Sương mù dày",
+                            Status = "Active",
+                            SurfaceFriction = 0.90m,
+                            VisibilityM = 150,
+                            Weather = "Fog"
                         });
                 });
 

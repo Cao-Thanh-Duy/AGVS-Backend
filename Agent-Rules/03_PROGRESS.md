@@ -15,6 +15,7 @@
 | 1.7    | Quản lý người dùng + import Excel                         | ✅ Xong    | 09/11 · BE-03, API /users        |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng đủ theo ERD v7.0            |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
+| BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
 
 ## Đang mở
 
@@ -38,8 +39,8 @@
 ### Việc còn treo
 
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
-- [ ] 4 kịch bản trong `ReferenceData.cs` là MẪU → thay bằng 19 kịch bản chính thức (S01–S10-F4D, S01–S09-F16D) + seed 19 bài
-      học (LEARN) và 10 bài luyện tập (PRACTICE) — SRS v6.5 Table 26, 27 (task 3.3).
+- [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
+      `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
 - [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
       chấm điểm ở BLL (task 2.4); xoá bảng `attempts` cũ.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
@@ -48,6 +49,20 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · BE-02 phần 1 (3.3, #87) · Seed danh mục tham chiếu
+
+**Đã làm**: `ReferenceData` + HasData, migration `SeedReferenceCatalog`: giáo trình VJC-VJAA-M-095 (02/00, 30/10/2023) và M-096
+(03/00, 13/03/2026); bản đồ TSN-APRON (10 tuyến, 4 điểm xuất phát, vùng tốc độ BR-14: F4D 20/5, F16D 25/5/5 km/h kèm mục giáo
+trình); 5 preset thời tiết; 18 score_rules (15 loại lỗi + PASS_THRESHOLD 80, TIME_LIMIT_MIN 15, OVERSPEED_TOLERANCE_SEC 2);
+19 kịch bản S01..S10-F4D, S01..S09-F16D (nhóm, mô tả, mục giáo trình, sự cố cho phép theo SRS Table 26/27). Test
+`ReferenceDataTests` giữ dữ liệu nhất quán.
+**Quyết định**: điểm trừ mặc định theo diagram mẫu và StepEngine Unity (Nhẹ 5, Nặng 10, Nghiêm trọng 20) vì SRS không ghi số;
+va chạm tàu bay/người là COLLISION_CRITICAL (BR-16). Bước kịch bản và bài LEARN/PRACTICE để phần 2, chờ đặc tả của nhóm.
+**Kiểm tra**: build 0 warning · test 56/56 · format sạch · migration chạy trên DB cũ và DB trống, đọc lại đủ 19 kịch bản, 2 giáo
+trình, 5 preset, 18 quy tắc · API khởi động, /health 200.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-11-09 · BE-03 (1.2, #88) · API người dùng, import Excel, đổi vai trò
 
