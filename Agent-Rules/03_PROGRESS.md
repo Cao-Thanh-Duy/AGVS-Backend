@@ -48,6 +48,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · ST-R2 (#83) · Viết đủ test case cho toàn bộ app
+
+**Đã làm**: Report 5 Test Report thêm 205 case hệ thống (16 sheet: mọi chức năng SRS v7.0 còn thiếu, 19 kịch bản học, 10 bài
+luyện tập, 4 WF demo, 15 chuyển trạng thái, 30 NFR), tổng 266 case, 212 Pending (chưa test). Unit Test thêm 9 hàm viết trước
+cho module sắp code (EXV-01..03, CLS-01..03, SES-01..03), 40 case Untested. Task test: #80 – #82 (test trước), Simulation#134,
+#135 (test sau khi code), #83 (vòng 2). `docs/reports/Report05_Test_v7.0.pdf` xuất lại.
+**Quyết định**: luật nghiệp vụ Backend viết test trước rồi code; Unity và giao diện code xong mới test; case hệ thống viết trước,
+chạy vòng 2 (17–18/11). Case chưa chạy để Pending / Untested, chạy xong điền kết quả.
+**Kiểm tra**: chỉ tài liệu, không đổi code chạy.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · SC · Mã kịch bản và bài luyện tập mới trong mọi report
 
 **Đã làm**: SRS (Table 26, 27 và mọi chỗ nhắc kịch bản), SDD, Report 5, Schedule, Project Tracking, Design Brief, BM04 đổi
