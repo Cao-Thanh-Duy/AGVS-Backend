@@ -48,6 +48,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · SC (#59) · Điền kịch bản S01-F4D-KiemTraXe, tóm tắt phạm vi dự án
+
+**Đã làm**: trang `S01-F4D-KiemTraXe` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí, trạng thái xe và hư hỏng gài sẵn,
+điều kiện hoàn thành, 9 bước theo M-095 §4.1, §4.3 (8 mục), §4.4 kèm điều khiển tô sáng, đèn báo cần giải thích, 5 lỗi có mức độ và
+điểm trừ. `Agent-Rules/04_PROJECT_SCOPE.md`: tóm tắt phạm vi baseline v7.0 từ bộ "Docx - Final of Final" (Report 1–5, sheet nhóm),
+nạp qua `CLAUDE.md`.
+**Quyết định**: bước và lỗi lấy từ sheet nhóm dòng T-01 và SRS 3.12.2; thêm bước bình chữa cháy vì là hư hỏng gài được (ch.7).
+Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 25 và thời gian 6 phút là giá trị thử nghiệm, giống các trang đã điền.
+**Kiểm tra**: chỉ tài liệu; chỉ trang S01-F4D đổi, các trang khác giữ nguyên; render bằng draw.io không tràn chữ.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 00 (bảng), 04 mới, 03.
+
 ### 2026-11-09 · ST-R2 (#83) · Viết đủ test case cho toàn bộ app
 
 **Đã làm**: Report 5 Test Report thêm 205 case hệ thống (16 sheet: mọi chức năng SRS v7.0 còn thiếu, 19 kịch bản học, 10 bài

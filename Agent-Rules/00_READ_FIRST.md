@@ -10,6 +10,7 @@
 | 01     | [`01_PROJECT_RULES.md`](./01_PROJECT_RULES.md)     | bối cảnh, công nghệ, kiến trúc, quy ước code, checklist |
 | 02     | [`02_GIT_WORKFLOW.md`](./02_GIT_WORKFLOW.md)       | nhánh `main` / `develop` / `feature`, commit, PR, phát hành |
 | 03     | [`03_PROGRESS.md`](./03_PROGRESS.md)               | tiến độ, việc đang mở, nhật ký (đọc "Đang mở" + 3 mục mới nhất) |
+| 04     | [`04_PROJECT_SCOPE.md`](./04_PROJECT_SCOPE.md)     | phạm vi dự án đã chốt (xe, tàu bay, điều kiện, kịch bản, bài tập, tiêu chí đạt, ngoài phạm vi) |
 
 ## Luật cứng (tóm tắt — chi tiết ở 01, 02)
 
