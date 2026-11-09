@@ -67,9 +67,9 @@ public class ExerciseServiceTests
     private async Task<ExerciseDetailDto> Draft(User author, ExerciseVersionInput? input = null) =>
         await _sut.CreateAsync(author.Id, input ?? Input());
 
-    private async Task<Guid> Ready(User author)
+    private async Task<Guid> Ready(User author, string name = "Đẩy lùi A320 ban đêm")
     {
-        var d = await Draft(author);
+        var d = await Draft(author, Input(name));
         await _sut.SubmitAsync(author.Id, d.LatestVersion.Id, new SubmitRequest(null));
         if (author.Role != UserRole.TrainingManager)
             await _sut.ReviewAsync(_manager.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null));
@@ -312,7 +312,7 @@ public class ExerciseServiceTests
         await _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null));
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.PublishAsync(_manager.Id, d.LatestVersion.Id))).Code);
 
-        var id = await Ready(_other);
+        var id = await Ready(_other, "Bài READY khác");
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.WithdrawAsync(_manager.Id, id))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.PublishAsync(_instructor.Id, id))).Code);
     }

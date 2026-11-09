@@ -45,4 +45,10 @@ public static class AuditActions
     public const string PresetSaved = "PRESET_SAVED";
     public const string ScoringRuleChanged = "SCORING_RULE_CHANGED";
     public const string SpeedLimitChanged = "SPEED_LIMIT_CHANGED";
+    public const string ExerciseSaved = "EXERCISE_SAVED";
+    public const string ExerciseSubmitted = "EXERCISE_SUBMITTED";
+    public const string ExerciseReviewed = "EXERCISE_REVIEWED";
+    public const string ExercisePublished = "EXERCISE_PUBLISHED";
+    public const string ExerciseWithdrawn = "EXERCISE_WITHDRAWN";
+    public const string ExerciseRetired = "EXERCISE_RETIRED";
 }

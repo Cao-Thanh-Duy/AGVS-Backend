@@ -15,6 +15,8 @@
 | 1.7    | Quản lý người dùng + import Excel                         | ✅ Xong    | 09/11 · BE-03, API /users        |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | 🔄 Một phần | xe, bộ phận, kịch bản xong (BE-05) |
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
+| G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
+| BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
@@ -23,6 +25,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.10 — G-02/BE-08:** `EvaluationRule.kind` = `MISTAKE` hoặc `REACTION` (thay `COMPLETION`); mã bài tự tạo `EX-0001`…
+  Web W-07/W-08/W-09/P-10 (WEB-06, WEB-07) dùng được API bài tập.
 - [ ] **contract.9 — BE-06:** `MistakeType` = 15 `rule_key` của `score_rules` (`COLLISION_CRITICAL`, `OFF_ROUTE`, `STEP_MISSING`, `STEP_ORDER`,
   `STOP_POSITION`, `EMERGENCY_TIMEOUT`, `TIME_LIMIT`…) thay `ROUTE_DEVIATION`, `STEP_SKIPPED`… Web W-06/W-08 (WEB-05) và Unity (vi phạm) dùng mã mới.
 - [ ] **contract.8 — BE-05:** `FaultCode` theo danh mục SRS (`OBSTACLE`, `GROUND_CONTROL_STOP`, `TOWBAR_DISCONNECTED`, `HEADSET_LOST`);
@@ -56,6 +60,29 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · G-02 (#39, test trước #80) + BE-08 (#93) · Bài tập: soạn bài và vòng đời phiên bản
+
+**Đã làm**: 13 endpoint: `GET/POST /exercises`, `GET /exercises/{id}`, `PUT /exercises/{id}/draft`, `POST /exercises/{id}/duplicate`,
+`GET /exercises/{id}/versions`, `GET /exercise-versions/{id}`, `POST …/validate|submit|review|publish|withdraw|retire`, `GET /exercise-reviews`.
+Soạn bài: nhiều stage theo thứ tự, mọi stage cùng xe (422 `STAGES_VEHICLE_MISMATCH`, BR-37); kịch bản ACTIVE; sự cố chỉ trong fault_options
+của kịch bản (BR-10); bước bắt buộc phải có trong kịch bản; preset ACTIVE; thời gian, ngưỡng đạt, điểm trừ trong khoảng score_rules và giới
+hạn tốc độ ≤ giới hạn cao nhất của kịch bản (422 `OUT_OF_RANGE`, MSG-54/64); va chạm tàu bay luôn CRITICAL (BR-16); tên duy nhất (409).
+Lưu nháp: DRAFT ghi đè (cần rowVersion), RETURNED/READY/PUBLISHED tạo phiên bản kế tiếp (BR-20), PENDING 422 `INVALID_STATE`; Instructor chỉ
+sửa bài mình (BR-12), bài định sẵn chỉ đọc nhưng nhân bản được (BR-39). Vòng đời theo SDD §6.1: nộp kiểm tra BR-23 (422
+`EXERCISE_INCOMPLETE` kèm danh sách, gồm thiếu quy tắc va chạm tàu bay), Training Manager nộp → READY ngay; duyệt / trả lại (lý do ≥ 10 ký
+tự, mỗi phiên bản quyết định một lần); publish / withdraw; retire đóng các bài giao đang mở; mọi bước chỉ Training Manager. Audit
+EXERCISE_SAVED, SUBMITTED, REVIEWED, PUBLISHED, WITHDRAWN, RETIRED.
+**Quyết định**: test viết trước và commit trước code (#80). Danh sách lọc/phân trang ở BLL (vài trăm bài). Bản vừa duyệt thành
+`current_version_id`; bản cũ giữ trạng thái cho bài giao cũ. Stage lưu jsonb dạng hợp đồng (trigger, điều kiện hoàn thành, start
+condition). Chưa có: chụp lại nội dung kịch bản lúc duyệt (BR-20 snapshot) và thông báo tác giả (BR-34, hiện đọc qua trạng thái) — để ở #93.
+**Kiểm tra**: build 0 warning · test 118/118 (29 mới: EXV-01..03, TC-ST-01..06, EM-01..05, TC-F08-01..03) · format sạch · gọi thử với Postgres
+(thêm tạm 2 bước cho S07 rồi xoá): admin 403, điểm trừ 40 → 422, tạo EX-0001 201, trùng tên 409, lưu đè nháp 200, duyệt bản nháp 422, nộp →
+PENDING, hàng chờ 1, instructor duyệt 403, lý do ngắn 400, duyệt → READY, publish/withdraw/publish, sửa bản PUBLISHED → v2 DRAFT, retire 200,
+lịch sử 2 phiên bản, audit đủ 6 loại; 13 đường dẫn trong `/openapi/v1.json`. Đã xoá bài thử.
+**Thay đổi hợp đồng API**: có — contract.10 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-06/07 (W-07, W-08, W-09, P-10) dùng được; #81/#40 lớp + giao bài dùng `ExerciseVersion.Status` READY/PUBLISHED.
 
 ### 2026-11-09 · BE-06 (1.4, #91) · API cấu hình mô phỏng
 

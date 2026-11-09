@@ -171,6 +171,62 @@ internal sealed class SettingsRepository(AgvsDbContext db) : ISettingsRepository
         db.Vehicles.AsNoTracking().OrderBy(v => v.Code).Select(v => v.Code).ToListAsync(ct);
 }
 
+internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
+{
+    private IQueryable<Exercise> Full() =>
+        db.Exercises.Include(e => e.Owner)
+            .Include(e => e.Versions).ThenInclude(v => v.ReviewedBy)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Rules).ThenInclude(r => r.ScoreRule)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Scenario).ThenInclude(s => s.Vehicle)
+            .AsSplitQuery();
+
+    public Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default) =>
+        db.Exercises.AsNoTracking().Include(e => e.Owner)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Scenario).ThenInclude(s => s.Vehicle)
+            .AsSplitQuery().ToListAsync(ct);
+
+    public Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default) =>
+        Full().FirstOrDefaultAsync(e => e.Id == exerciseId, ct);
+
+    public async Task<ExerciseVersion?> GetVersionAsync(Guid versionId, CancellationToken ct = default)
+    {
+        var exerciseId = await db.ExerciseVersions.Where(v => v.Id == versionId).Select(v => (Guid?)v.ExerciseId).FirstOrDefaultAsync(ct);
+        if (exerciseId is null) return null;
+        var exercise = await GetAsync(exerciseId.Value, ct);
+        return exercise?.Versions.First(v => v.Id == versionId);
+    }
+
+    public Task<bool> NameInUseAsync(string name, Guid? exceptExerciseId, CancellationToken ct = default) =>
+        db.Exercises.AnyAsync(e => EF.Functions.ILike(e.Name, name) && e.Id != exceptExerciseId && e.Status == ExerciseStatus.Active, ct);
+
+    public Task<List<string>> CodesWithPrefixAsync(string prefix, CancellationToken ct = default) =>
+        db.Exercises.Where(e => e.Code.StartsWith(prefix)).Select(e => e.Code).ToListAsync(ct);
+
+    public void Add(Exercise exercise) => db.Exercises.Add(exercise);
+
+    public void Add(ExerciseVersion version) => db.ExerciseVersions.Add(version);
+
+    public void Add(ExerciseStage stage) => db.ExerciseStages.Add(stage);
+
+    public void RemoveStages(ExerciseVersion version)
+    {
+        db.EvaluationRules.RemoveRange(version.Stages.SelectMany(s => s.Rules));
+        db.ExerciseStages.RemoveRange(version.Stages);
+        version.Stages.Clear();
+    }
+
+    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    {
+        var q = db.ExerciseVersions.AsNoTracking().Include(v => v.Exercise).ThenInclude(e => e.Owner).Where(v => v.Status == VersionStatus.Pending);
+        var total = await q.CountAsync(ct);
+        var items = await q.OrderBy(v => v.SubmittedAt).ThenBy(v => v.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return (items, total);
+    }
+
+    public Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default) =>
+        db.ClassExercises.Where(c => c.VersionId == versionId && c.Status == ClassExerciseStatus.Open).ToListAsync(ct);
+}
+
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
     public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default) =>

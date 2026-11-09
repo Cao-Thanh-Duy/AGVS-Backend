@@ -1,0 +1,713 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Catalog.Dtos;
+using AGVS.BLL.Modules.Exercises.Dtos;
+using AGVS.DAL.Entities;
+using AGVS.DAL.Repositories;
+
+using FluentValidation;
+
+using Severity = AGVS.DAL.Entities.Severity;
+
+namespace AGVS.BLL.Modules.Exercises;
+
+/// <summary>
+/// Soạn bài nhiều stage (SRS 3.6.1, 3.6.2) và vòng đời Exercise Version (3.6.3, 3.6.4; SDD §6.1): DRAFT → PENDING (Training
+/// Manager nộp → READY ngay) → READY / RETURNED; READY ⇄ PUBLISHED; READY hoặc PUBLISHED → RETIRED.
+/// </summary>
+public interface IExerciseService
+{
+    Task<ExercisePageDto> ListAsync(Guid actorId, ListExercisesRequest request, CancellationToken ct = default);
+    Task<ExerciseDetailDto> GetAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default);
+    Task<ExerciseDetailDto> CreateAsync(Guid actorId, ExerciseVersionInput input, CancellationToken ct = default);
+    Task<ExerciseVersionDto> SaveDraftAsync(Guid actorId, Guid exerciseId, ExerciseVersionInput input, CancellationToken ct = default);
+    Task<ExerciseDetailDto> DuplicateAsync(Guid actorId, Guid exerciseId, DuplicateExerciseRequest request, CancellationToken ct = default);
+    Task<IReadOnlyList<ExerciseVersionSummaryDto>> ListVersionsAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default);
+    Task<ExerciseVersionDto> GetVersionAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
+    Task<ExerciseValidationResultDto> ValidateAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
+    Task<ExerciseVersionSummaryDto> SubmitAsync(Guid actorId, Guid versionId, SubmitRequest request, CancellationToken ct = default);
+    Task<ExerciseVersionSummaryDto> ReviewAsync(Guid actorId, Guid versionId, ReviewDecisionRequest request, CancellationToken ct = default);
+    Task<ExerciseVersionSummaryDto> PublishAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
+    Task<ExerciseVersionSummaryDto> WithdrawAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
+    Task<ExerciseVersionSummaryDto> RetireAsync(Guid actorId, Guid versionId, RetireRequest request, CancellationToken ct = default);
+    Task<ExerciseVersionPageDto> ListPendingAsync(int page, int pageSize, CancellationToken ct = default);
+}
+
+public sealed class ExerciseService(
+    IExerciseRepository exercises,
+    ICatalogRepository catalog,
+    ISettingsRepository settings,
+    IUserRepository users,
+    IUnitOfWork uow,
+    IAuditTrail audit,
+    IValidator<ExerciseVersionInput> inputValidator,
+    TimeProvider clock) : IExerciseService
+{
+    /// <summary>Va chạm tàu bay / người: luôn CRITICAL và không tắt được (BR-16).</summary>
+    public const string CriticalCollisionKey = "COLLISION_CRITICAL";
+    private const string CustomCodePrefix = "EX-";
+    private static readonly string[] SettingKeys = ["PASS_THRESHOLD", "TIME_LIMIT_MIN", "OVERSPEED_TOLERANCE_SEC"];
+
+    // jsonb của stage (trigger, điều kiện hoàn thành) lưu cùng dạng hợp đồng để Unity đọc thẳng
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper) },
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    // ───────────────────────────── đọc
+
+    public async Task<ExercisePageDto> ListAsync(Guid actorId, ListExercisesRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var rows = (await exercises.ListWithVersionsAsync(ct))
+            .Where(e => CanView(actor, e))
+            .Select(e => (Exercise: e, Version: VisibleLatest(actor, e)))
+            .Where(x => x.Version is not null)
+            .Select(x => ToExerciseSummary(x.Exercise, x.Version!))
+            .ToList();
+
+        IEnumerable<ExerciseSummaryDto> q = rows;
+        if (!string.IsNullOrWhiteSpace(request.Q))
+            q = q.Where(e => e.Name.Contains(request.Q.Trim(), StringComparison.OrdinalIgnoreCase) || e.Code.Contains(request.Q.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (request.VehicleId is { } vehicleId)
+        {
+            var code = (await catalog.ListVehiclesAsync(null, ct)).FirstOrDefault(v => v.Id == vehicleId)?.Code;
+            q = q.Where(e => e.VehicleCode == code);
+        }
+        if (request.Status is { } status) q = q.Where(e => e.Status == status);
+        if (request.Mine == true) q = q.Where(e => e.OwnerUsername == actor.Username);
+        if (request.Predefined is { } predefined) q = q.Where(e => e.IsPredefined == predefined);
+
+        var desc = request.Sort?.StartsWith('-') ?? true;
+        Func<ExerciseSummaryDto, object> key = (request.Sort ?? "-updatedAt").TrimStart('-').ToLowerInvariant() switch
+        {
+            "name" => e => e.Name,
+            "code" => e => e.Code,
+            _ => e => e.UpdatedAt,
+        };
+        var list = (desc ? q.OrderByDescending(key) : q.OrderBy(key)).ThenBy(e => e.Id).ToList();
+        var page = Math.Max(1, request.Page);
+        var size = Math.Clamp(request.PageSize, 1, 100);
+        return new ExercisePageDto([.. list.Skip((page - 1) * size).Take(size)], list.Count, page, size);
+    }
+
+    public async Task<ExerciseDetailDto> GetAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var exercise = await LoadExercise(exerciseId, ct);
+        if (!CanView(actor, exercise)) throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
+        return ToDetail(actor, exercise);
+    }
+
+    public async Task<IReadOnlyList<ExerciseVersionSummaryDto>> ListVersionsAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var exercise = await LoadExercise(exerciseId, ct);
+        if (!CanView(actor, exercise)) throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
+        var all = CanEditAll(actor, exercise);
+        return [.. exercise.Versions.Where(v => all || IsApproved(v.Status) || v.Status == VersionStatus.Retired)
+            .OrderByDescending(v => v.VersionNumber).Select(v => ToSummary(exercise, v))];
+    }
+
+    public async Task<ExerciseVersionDto> GetVersionAsync(Guid actorId, Guid versionId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var version = await LoadVersion(versionId, ct);
+        EnsureCanViewVersion(actor, version);
+        return ToDto(version);
+    }
+
+    public async Task<ExerciseVersionPageDto> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+        var (items, total) = await exercises.ListPendingAsync(page, pageSize, ct);
+        return new ExerciseVersionPageDto([.. items.Select(v => ToSummary(v.Exercise, v))], total, page, pageSize);
+    }
+
+    // ───────────────────────────── soạn bài (3.6.1, 3.6.2)
+
+    public async Task<ExerciseDetailDto> CreateAsync(Guid actorId, ExerciseVersionInput input, CancellationToken ct = default)
+    {
+        await inputValidator.EnsureValidAsync(input, ct);
+        var actor = await LoadActor(actorId, ct);
+        var name = input.Name.Trim();
+        await EnsureNameFree(name, null, ct);
+        var now = clock.GetUtcNow();
+
+        var exercise = new Exercise
+        {
+            Id = Guid.CreateVersion7(),
+            OwnerId = actor.Id,
+            Owner = actor,
+            Code = await NextCode(ct),
+            Name = name,
+            Purpose = ExercisePurpose.Custom,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        var version = NewVersion(exercise, 1, now);
+        await Apply(version, input, ct);
+        exercise.Versions.Add(version);
+        exercises.Add(exercise);
+        audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name, version.VersionNumber });
+        await Save(ct);
+        return ToDetail(actor, exercise);
+    }
+
+    public async Task<ExerciseVersionDto> SaveDraftAsync(Guid actorId, Guid exerciseId, ExerciseVersionInput input, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var exercise = await LoadExercise(exerciseId, ct);
+        EnsureCanEdit(actor, exercise);
+        await inputValidator.EnsureValidAsync(input, ct);
+        var name = input.Name.Trim();
+        await EnsureNameFree(name, exercise.Id, ct);
+
+        var latest = Latest(exercise);
+        var now = clock.GetUtcNow();
+        ExerciseVersion target;
+        switch (latest.Status)
+        {
+            case VersionStatus.Pending:
+                // BR-19: bản PENDING không sửa được tới khi có quyết định
+                throw InvalidState("Phiên bản đang chờ duyệt, không sửa được");
+            case VersionStatus.Draft:
+                if (string.IsNullOrWhiteSpace(input.RowVersion))
+                    throw new AppException(ErrorCodes.ValidationFailed, "Thiếu rowVersion") { Details = [new ErrorDetail("rowVersion", "Bắt buộc khi lưu đè bản nháp")] };
+                if (!string.Equals(RowVersionOf(latest), input.RowVersion.Trim(), StringComparison.Ordinal)) throw Concurrent();
+                exercises.RemoveStages(latest);
+                target = latest;
+                await Apply(target, input, ct);
+                foreach (var stage in target.Stages) exercises.Add(stage);
+                break;
+            default:
+                // BR-20: sửa bài RETURNED / READY / PUBLISHED tạo phiên bản DRAFT kế tiếp (MSG-53); bản đã duyệt giữ nguyên
+                target = NewVersion(exercise, (short)(exercise.Versions.Max(v => v.VersionNumber) + 1), now);
+                await Apply(target, input, ct);
+                exercise.Versions.Add(target);
+                exercises.Add(target);
+                break;
+        }
+        exercise.Name = name;
+        exercise.UpdatedAt = now;
+        audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name, target.VersionNumber });
+        await Save(ct);
+        return ToDto(target);
+    }
+
+    public async Task<ExerciseDetailDto> DuplicateAsync(Guid actorId, Guid exerciseId, DuplicateExerciseRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var source = await LoadExercise(exerciseId, ct);
+        if (!CanView(actor, source)) throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
+        var approved = CurrentApproved(source) ?? throw InvalidState("Chỉ nhân bản được bài READY hoặc PUBLISHED");
+        var name = (request.Name ?? "").Trim();
+        if (name.Length is < 3 or > 120)
+            throw new AppException(ErrorCodes.ValidationFailed, "Tên bài từ 3 đến 120 ký tự") { Details = [new ErrorDetail("name", "Tên bài từ 3 đến 120 ký tự")] };
+        await EnsureNameFree(name, null, ct);
+        var now = clock.GetUtcNow();
+
+        var copy = new Exercise
+        {
+            Id = Guid.CreateVersion7(),
+            OwnerId = actor.Id,
+            Owner = actor,
+            Code = await NextCode(ct),
+            Name = name,
+            Purpose = ExercisePurpose.Custom,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        var version = NewVersion(copy, 1, now);
+        version.LearningObjective = approved.LearningObjective;
+        version.ReferenceProcedure = approved.ReferenceProcedure;
+        version.TimeOfDay = approved.TimeOfDay;
+        version.TimeLimitMin = approved.TimeLimitMin;
+        version.SpeedLimitKmh = approved.SpeedLimitKmh;
+        version.PassThreshold = approved.PassThreshold;
+        foreach (var s in approved.Stages.OrderBy(s => s.StageNumber))
+        {
+            var stage = new ExerciseStage
+            {
+                Id = Guid.CreateVersion7(),
+                VersionId = version.Id,
+                Version = version,
+                StageNumber = s.StageNumber,
+                ScenarioId = s.ScenarioId,
+                Scenario = s.Scenario,
+                StartWeatherPresetId = s.StartWeatherPresetId,
+                ChangeWeatherPresetId = s.ChangeWeatherPresetId,
+                StartPointCode = s.StartPointCode,
+                StartCondition = s.StartCondition,
+                RouteCode = s.RouteCode,
+                EndPointCode = s.EndPointCode,
+                RequiredStepOrders = [.. s.RequiredStepOrders],
+                FaultCode = s.FaultCode,
+                FaultTrigger = s.FaultTrigger,
+                WeatherChangeTrigger = s.WeatherChangeTrigger,
+                CompletionConditions = s.CompletionConditions,
+            };
+            foreach (var r in s.Rules.OrderBy(r => r.RuleOrder))
+                stage.Rules.Add(new EvaluationRule
+                {
+                    Id = Guid.CreateVersion7(),
+                    StageId = stage.Id,
+                    ScoreRuleId = r.ScoreRuleId,
+                    ScoreRule = r.ScoreRule,
+                    RuleOrder = r.RuleOrder,
+                    Kind = r.Kind,
+                    TriggerEvent = r.TriggerEvent,
+                    DetectionMethod = r.DetectionMethod,
+                    Parameters = r.Parameters,
+                    Severity = r.Severity,
+                    Penalty = r.Penalty,
+                    FeedbackMessage = r.FeedbackMessage,
+                    Source = r.Source,
+                });
+            version.Stages.Add(stage);
+        }
+        copy.Versions.Add(version);
+        exercises.Add(copy);
+        audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", copy.Id.ToString(), new { copy.Code, copy.Name, DuplicatedFrom = source.Code });
+        await Save(ct);
+        return ToDetail(actor, copy);
+    }
+
+    // ───────────────────────────── vòng đời (3.6.3, 3.6.4)
+
+    public async Task<ExerciseValidationResultDto> ValidateAsync(Guid actorId, Guid versionId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var version = await LoadVersion(versionId, ct);
+        EnsureCanViewVersion(actor, version);
+        var problems = Completeness(version);
+        return new ExerciseValidationResultDto(problems.Count == 0, problems);
+    }
+
+    public async Task<ExerciseVersionSummaryDto> SubmitAsync(Guid actorId, Guid versionId, SubmitRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var version = await LoadVersion(versionId, ct);
+        var exercise = version.Exercise;
+        // BR-19: chỉ tác giả hoặc Training Manager nộp
+        if (actor.Role != UserRole.TrainingManager && exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả hoặc Training Manager nộp được bài");
+        if (version.Status != VersionStatus.Draft) throw InvalidState("Chỉ nộp được phiên bản DRAFT");
+
+        var problems = Completeness(version);
+        if (problems.Count > 0)
+            throw new AppException(ErrorCodes.ExerciseIncomplete, "Bài chưa đủ nội dung để nộp", AppErrorKind.BusinessRule) { Details = problems };
+
+        var now = clock.GetUtcNow();
+        version.SubmittedAt = now;
+        if (actor.Role == UserRole.TrainingManager)
+            Approve(version, actor, now); // BR-19: Training Manager nộp → READY ngay
+        else
+            version.Status = VersionStatus.Pending;
+        exercise.UpdatedAt = now;
+        audit.Record(actor, AuditActions.ExerciseSubmitted, "EXERCISE_VERSION", version.Id.ToString(),
+            new { exercise.Code, version.VersionNumber, Status = version.Status.ToString(), Note = request.Note?.Trim() });
+        await Save(ct);
+        return ToSummary(exercise, version);
+    }
+
+    public async Task<ExerciseVersionSummaryDto> ReviewAsync(Guid actorId, Guid versionId, ReviewDecisionRequest request, CancellationToken ct = default)
+    {
+        var (actor, version) = await LoadForReview(actorId, versionId, ct);
+        if (version.Status != VersionStatus.Pending) throw InvalidState("Chỉ duyệt được phiên bản đang chờ duyệt"); // mỗi phiên bản quyết định một lần
+        var reason = request.Reason?.Trim();
+        if (request.Decision == ReviewDecision.Return && (reason is null || reason.Length < 10))
+            throw new AppException(ErrorCodes.ValidationFailed, "Lý do trả lại tối thiểu 10 ký tự")
+            {
+                Details = [new ErrorDetail("reason", "Lý do trả lại tối thiểu 10 ký tự")], // MSG-51
+            };
+
+        var now = clock.GetUtcNow();
+        if (request.Decision == ReviewDecision.Approve)
+            Approve(version, actor, now);
+        else
+        {
+            version.Status = VersionStatus.Returned;
+            version.ReviewedById = actor.Id;
+            version.ReviewedBy = actor;
+            version.ReviewedAt = now;
+            version.ReturnReason = reason;
+        }
+        version.Exercise.UpdatedAt = now;
+        // BR-34: ghi người duyệt, thời gian, lý do (thông báo tác giả: W-02/W-07 đọc trạng thái)
+        audit.Record(actor, AuditActions.ExerciseReviewed, "EXERCISE_VERSION", version.Id.ToString(),
+            new { version.Exercise.Code, version.VersionNumber, Decision = request.Decision.ToString(), Reason = reason });
+        await Save(ct);
+        return ToSummary(version.Exercise, version);
+    }
+
+    public async Task<ExerciseVersionSummaryDto> PublishAsync(Guid actorId, Guid versionId, CancellationToken ct = default) =>
+        await Transition(actorId, versionId, VersionStatus.Ready, VersionStatus.Published, AuditActions.ExercisePublished, "Chỉ publish được bài READY", ct);
+
+    public async Task<ExerciseVersionSummaryDto> WithdrawAsync(Guid actorId, Guid versionId, CancellationToken ct = default) =>
+        await Transition(actorId, versionId, VersionStatus.Published, VersionStatus.Ready, AuditActions.ExerciseWithdrawn, "Chỉ rút được bài PUBLISHED", ct);
+
+    public async Task<ExerciseVersionSummaryDto> RetireAsync(Guid actorId, Guid versionId, RetireRequest request, CancellationToken ct = default)
+    {
+        var (actor, version) = await LoadForReview(actorId, versionId, ct);
+        if (!IsApproved(version.Status)) throw InvalidState("Chỉ ngừng dùng được bài READY hoặc PUBLISHED");
+        var now = clock.GetUtcNow();
+        version.Status = VersionStatus.Retired;
+        version.RetiredAt = now;
+        version.RetiredById = actor.Id;
+
+        // MSG-61: Portal đã hỏi xác nhận; đóng các bài giao đang mở của phiên bản này
+        var open = await exercises.ListOpenClassExercisesAsync(version.Id, ct);
+        foreach (var assignment in open) assignment.Status = ClassExerciseStatus.Closed;
+
+        var exercise = version.Exercise;
+        if (exercise.CurrentVersionId == version.Id) exercise.CurrentVersionId = null;
+        exercise.UpdatedAt = now;
+        audit.Record(actor, AuditActions.ExerciseRetired, "EXERCISE_VERSION", version.Id.ToString(),
+            new { exercise.Code, version.VersionNumber, Reason = request.Reason?.Trim(), ClosedAssignments = open.Count });
+        await Save(ct);
+        return ToSummary(exercise, version);
+    }
+
+    private async Task<ExerciseVersionSummaryDto> Transition(Guid actorId, Guid versionId, VersionStatus from, VersionStatus to, string action, string message, CancellationToken ct)
+    {
+        var (actor, version) = await LoadForReview(actorId, versionId, ct);
+        if (version.Status != from) throw InvalidState(message);
+        version.Status = to;
+        version.Exercise.UpdatedAt = clock.GetUtcNow();
+        audit.Record(actor, action, "EXERCISE_VERSION", version.Id.ToString(), new { version.Exercise.Code, version.VersionNumber });
+        await Save(ct);
+        return ToSummary(version.Exercise, version);
+    }
+
+    private static void Approve(ExerciseVersion version, User reviewer, DateTimeOffset now)
+    {
+        version.Status = VersionStatus.Ready;
+        version.ReviewedById = reviewer.Id;
+        version.ReviewedBy = reviewer;
+        version.ReviewedAt = now;
+        version.ReturnReason = null;
+        // BR-20: bản vừa duyệt là bản hiện hành cho giao bài mới; bài giao cũ giữ phiên bản của nó
+        version.Exercise.CurrentVersionId = version.Id;
+        version.Exercise.Status = ExerciseStatus.Active;
+    }
+
+    /// <summary>BR-23 (MSG-49): mục tiêu, quy trình, điều kiện bắt đầu, ≥ 1 bước bắt buộc, ≥ 1 quy tắc (có va chạm tàu bay — BR-16), ≥ 1 điều kiện hoàn thành.</summary>
+    private static List<ErrorDetail> Completeness(ExerciseVersion v)
+    {
+        var problems = new List<ErrorDetail>();
+        if (string.IsNullOrWhiteSpace(v.LearningObjective)) problems.Add(new("learningObjective", "Thiếu mục tiêu học tập"));
+        if (string.IsNullOrWhiteSpace(v.ReferenceProcedure)) problems.Add(new("referenceProcedure", "Thiếu quy trình tham chiếu"));
+        if (v.Stages.Count == 0) problems.Add(new("stages", "Bài cần ít nhất một stage"));
+        foreach (var (s, i) in v.Stages.OrderBy(s => s.StageNumber).Select((s, i) => (s, i)))
+        {
+            if (string.IsNullOrWhiteSpace(s.StartPointCode)) problems.Add(new($"stages[{i}].startPointCode", "Thiếu điều kiện bắt đầu (điểm xuất phát)"));
+            if (s.RequiredStepOrders.Length == 0) problems.Add(new($"stages[{i}].requiredStepOrders", "Cần ít nhất một bước bắt buộc"));
+            if (s.Rules.Count == 0) problems.Add(new($"stages[{i}].rules", "Cần ít nhất một quy tắc chấm"));
+            else if (!s.Rules.Any(r => r.ScoreRule?.RuleKey == CriticalCollisionKey))
+                problems.Add(new($"stages[{i}].rules", "Thiếu quy tắc va chạm tàu bay / người (BR-16)"));
+            if (s.CompletionConditions is "[]" or "" or null) problems.Add(new($"stages[{i}].completionConditions", "Cần ít nhất một điều kiện hoàn thành"));
+        }
+        return problems;
+    }
+
+    // ───────────────────────────── dựng phiên bản từ input
+
+    private ExerciseVersion NewVersion(Exercise exercise, short number, DateTimeOffset now) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        ExerciseId = exercise.Id,
+        Exercise = exercise,
+        VersionNumber = number,
+        LearningObjective = "",
+        ReferenceProcedure = "",
+        Status = VersionStatus.Draft,
+        CreatedAt = now,
+    };
+
+    /// <summary>Kiểm tra theo kịch bản, preset, score_rules rồi ghi nội dung + stage mới vào phiên bản.</summary>
+    private async Task Apply(ExerciseVersion version, ExerciseVersionInput input, CancellationToken ct)
+    {
+        var errors = new List<ErrorDetail>();
+        var scoreRules = (await settings.ListScoreRulesAsync(ct)).ToDictionary(r => r.RuleKey);
+        var stages = input.Stages.OrderBy(s => s.StageNumber).ToList();
+        var scenarios = new List<Scenario?>();
+        foreach (var (s, i) in stages.Select((s, i) => (s, i)))
+        {
+            var scenario = await catalog.GetScenarioAsync(s.ScenarioId, ct);
+            scenarios.Add(scenario);
+            if (scenario is null) { errors.Add(new($"stages[{i}].scenarioId", "Không tìm thấy kịch bản")); continue; }
+            if (scenario.Status != CatalogStatus.Active) errors.Add(new($"stages[{i}].scenarioId", $"Kịch bản {scenario.Code} đã ngừng dùng"));
+
+            // BR-10: tối đa một sự cố, chọn trong fault_options của kịch bản stage
+            if (s.Fault is not null && !scenario.FaultOptions.Contains($"\"{s.Fault.FaultCode}\"", StringComparison.Ordinal))
+                errors.Add(new($"stages[{i}].fault.faultCode", $"Kịch bản {scenario.Code} không cho chèn sự cố {s.Fault.FaultCode}"));
+            var steps = scenario.Objectives.SelectMany(o => o.Steps).Select(x => (int)x.StepOrder).ToHashSet();
+            foreach (var order in s.RequiredStepOrders.Where(o => !steps.Contains(o)))
+                errors.Add(new($"stages[{i}].requiredStepOrders", $"Kịch bản {scenario.Code} không có bước {order}"));
+            await CheckPreset(s.StartWeatherPresetId, $"stages[{i}].startWeatherPresetId", errors, ct);
+            if (s.WeatherChange is not null) await CheckPreset(s.WeatherChange.PresetId, $"stages[{i}].weatherChange.presetId", errors, ct);
+            foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)))
+                if (r.Kind == RuleKind.Mistake && (r.MistakeType is null || SettingKeys.Contains(r.MistakeType) || !scoreRules.ContainsKey(r.MistakeType)))
+                    errors.Add(new($"stages[{i}].rules[{j}].mistakeType", $"Không có loại lỗi {r.MistakeType}"));
+        }
+        if (errors.Count > 0) throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
+
+        // BR-37 (MSG-71): mọi stage cùng một xe
+        if (scenarios.Select(s => s!.VehicleId).Distinct().Count() > 1)
+            throw new AppException(ErrorCodes.StagesVehicleMismatch, "Các stage phải dùng kịch bản của cùng một xe", AppErrorKind.BusinessRule)
+            {
+                Details = [.. scenarios.Select((s, i) => new ErrorDetail($"stages[{i}].scenarioId", s!.Vehicle.Code))],
+            };
+
+        // BR-24 (MSG-54, MSG-64): giá trị trong khoảng của score_rules và giới hạn tốc độ
+        var range = new List<ErrorDetail>();
+        void InRange(string key, int value, string field)
+        {
+            var r = scoreRules[key];
+            if (value < r.MinValue || value > r.MaxValue) range.Add(new(field, $"Phải từ {r.MinValue} đến {r.MaxValue}"));
+        }
+        InRange("TIME_LIMIT_MIN", input.TimeLimitMin, "timeLimitMin");
+        InRange("PASS_THRESHOLD", input.PassThreshold, "passThreshold");
+        var maxSpeed = scenarios.Min(s => MaxZoneLimit(s!));
+        if (maxSpeed is { } limit && input.SpeedLimitKmh > limit)
+            range.Add(new("speedLimitKmh", $"Không vượt giới hạn của kịch bản ({limit.ToString("0.#", CultureInfo.InvariantCulture)} km/h)"));
+        foreach (var (s, i) in stages.Select((s, i) => (s, i)))
+            foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)).Where(x => x.r.Kind == RuleKind.Mistake))
+            {
+                InRange(r.MistakeType!, r.Penalty, $"stages[{i}].rules[{j}].penalty");
+                if (r.MistakeType == CriticalCollisionKey && r.Severity != Severity.Critical)
+                    range.Add(new($"stages[{i}].rules[{j}].severity", "Va chạm tàu bay hoặc người luôn CRITICAL (BR-16)"));
+            }
+        if (range.Count > 0)
+            throw new AppException(ErrorCodes.OutOfRange, "Giá trị ngoài khoảng cho phép", AppErrorKind.BusinessRule) { Details = range };
+
+        version.LearningObjective = input.LearningObjective.Trim();
+        version.ReferenceProcedure = input.ReferenceProcedure.Trim();
+        version.TimeOfDay = input.TimeOfDay;
+        version.TimeLimitMin = (short)input.TimeLimitMin;
+        version.SpeedLimitKmh = input.SpeedLimitKmh;
+        version.PassThreshold = (short)input.PassThreshold;
+        version.Stages.Clear();
+        foreach (var (s, i) in stages.Select((s, i) => (s, i)))
+        {
+            var stage = new ExerciseStage
+            {
+                Id = Guid.CreateVersion7(),
+                VersionId = version.Id,
+                Version = version,
+                StageNumber = (short)s.StageNumber,
+                ScenarioId = s.ScenarioId,
+                Scenario = scenarios[i]!,
+                StartWeatherPresetId = s.StartWeatherPresetId,
+                ChangeWeatherPresetId = s.WeatherChange?.PresetId,
+                StartPointCode = Blank(s.StartPointCode),
+                StartCondition = JsonSerializer.Serialize(new { s.EngineRunningAtStart, s.AttachedAtStart }, Json),
+                RouteCode = s.RouteCode.Trim(),
+                EndPointCode = Blank(s.EndPointCode),
+                RequiredStepOrders = [.. s.RequiredStepOrders.Order().Select(o => (short)o)],
+                FaultCode = s.Fault?.FaultCode,
+                FaultTrigger = s.Fault is null ? null : JsonSerializer.Serialize(s.Fault.Trigger, Json),
+                WeatherChangeTrigger = s.WeatherChange is null ? null : JsonSerializer.Serialize(s.WeatherChange.Trigger, Json),
+                CompletionConditions = JsonSerializer.Serialize(s.CompletionConditions, Json),
+            };
+            foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)))
+            {
+                var scoreRule = r.Kind == RuleKind.Mistake ? scoreRules[r.MistakeType!] : null;
+                stage.Rules.Add(new EvaluationRule
+                {
+                    Id = Guid.CreateVersion7(),
+                    StageId = stage.Id,
+                    ScoreRuleId = scoreRule?.Id,
+                    ScoreRule = scoreRule,
+                    RuleOrder = (short)(j + 1),
+                    Kind = r.Kind,
+                    TriggerEvent = r.TriggerEvent.Trim(),
+                    DetectionMethod = JsonNamingPolicy.SnakeCaseUpper.ConvertName(r.DetectionMethod.ToString()),
+                    Parameters = JsonSerializer.Serialize(new { r.ThresholdValue, r.DurationSec, r.ZoneCode, r.StepOrder }, Json),
+                    Severity = r.Severity,
+                    Penalty = (short)r.Penalty,
+                    FeedbackMessage = r.FeedbackMessage.Trim(),
+                    Source = r.Source.Trim(),
+                });
+            }
+            version.Stages.Add(stage);
+        }
+    }
+
+    private async Task CheckPreset(Guid presetId, string field, List<ErrorDetail> errors, CancellationToken ct)
+    {
+        var preset = await settings.GetPresetAsync(presetId, ct);
+        if (preset is null) errors.Add(new(field, "Không tìm thấy preset thời tiết"));
+        else if (preset.Status != CatalogStatus.Active) errors.Add(new(field, $"Preset {preset.Name} đã ngừng dùng"));
+    }
+
+    /// <summary>Giới hạn cao nhất của kịch bản: vùng tốc độ hệ thống của xe, hạ theo vùng riêng của kịch bản (SRS 3.4.3, 3.5.4).</summary>
+    private static decimal? MaxZoneLimit(Scenario s)
+    {
+        if (s.Map is null || s.Vehicle is null) return null;
+        var system = (JsonNode.Parse(string.IsNullOrWhiteSpace(s.Map.SpeedZones) ? "[]" : s.Map.SpeedZones) as JsonArray ?? [])
+            .OfType<JsonObject>().Where(z => z["vehicle"]?.GetValue<string>() == s.Vehicle.Code)
+            .ToDictionary(z => z["zone"]?.GetValue<string>() ?? "", z => z["limitKmh"]?.GetValue<decimal>() ?? 0);
+        if (system.Count == 0) return null;
+        if (!string.IsNullOrWhiteSpace(s.CompletionTolerances) && JsonNode.Parse(s.CompletionTolerances)?["speedZones"] is JsonArray own)
+            foreach (var z in own.OfType<JsonObject>())
+            {
+                var code = z["zoneCode"]?.GetValue<string>() ?? "";
+                if (system.TryGetValue(code, out var max)) system[code] = Math.Min(max, z["limitKmh"]?.GetValue<decimal>() ?? max);
+            }
+        return system.Values.Max();
+    }
+
+    // ───────────────────────────── quyền (BR-12, BR-39)
+
+    private static bool IsApproved(VersionStatus s) => s is VersionStatus.Ready or VersionStatus.Published;
+
+    private static bool CanEditAll(User actor, Exercise e) => actor.Role == UserRole.TrainingManager || e.OwnerId == actor.Id;
+
+    /// <summary>Instructor thấy bài của mình và bài READY/PUBLISHED của mọi người; Training Manager thấy tất cả.</summary>
+    private static bool CanView(User actor, Exercise e) => CanEditAll(actor, e) || e.Versions.Any(v => IsApproved(v.Status));
+
+    private static void EnsureCanEdit(User actor, Exercise e)
+    {
+        if (e.IsPredefined) throw Forbidden("Bài định sẵn chỉ đọc — hãy nhân bản (BR-39)");
+        if (!CanEditAll(actor, e)) throw Forbidden("Instructor chỉ sửa bài của mình (BR-12)");
+    }
+
+    private static void EnsureCanViewVersion(User actor, ExerciseVersion v)
+    {
+        if (!CanEditAll(actor, v.Exercise) && !IsApproved(v.Status) && v.Status != VersionStatus.Retired)
+            throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
+    }
+
+    private static ExerciseVersion Latest(Exercise e) => e.Versions.OrderByDescending(v => v.VersionNumber).First();
+
+    private static ExerciseVersion? CurrentApproved(Exercise e) =>
+        e.Versions.FirstOrDefault(v => v.Id == e.CurrentVersionId && IsApproved(v.Status))
+        ?? e.Versions.Where(v => IsApproved(v.Status)).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
+
+    /// <summary>Người không sửa được bài chỉ thấy phiên bản đã duyệt, không thấy bản nháp mới hơn.</summary>
+    private static ExerciseVersion? VisibleLatest(User actor, Exercise e) =>
+        e.Versions.Count == 0 ? null : CanEditAll(actor, e) ? Latest(e) : CurrentApproved(e);
+
+    // ───────────────────────────── ánh xạ
+
+    private static ExerciseSummaryDto ToExerciseSummary(Exercise e, ExerciseVersion v) =>
+        new(e.Id, e.Code, e.Name, VehicleCode(v), e.Purpose, e.IsPredefined, e.Owner.Username, v.Status,
+            CurrentApproved(e)?.Id, v.Stages.Count, e.UpdatedAt);
+
+    private ExerciseDetailDto ToDetail(User actor, Exercise e)
+    {
+        var latest = VisibleLatest(actor, e)!;
+        var current = CurrentApproved(e);
+        return new ExerciseDetailDto(e.Id, e.Code, e.Name, VehicleCode(latest), e.Purpose, e.IsPredefined, e.Owner.Username, latest.Status,
+            current?.Id, latest.Stages.Count, e.UpdatedAt, current is null ? null : ToDto(current), ToDto(latest));
+    }
+
+    private static string VehicleCode(ExerciseVersion v) =>
+        v.Stages.OrderBy(s => s.StageNumber).FirstOrDefault()?.Scenario?.Vehicle?.Code ?? "";
+
+    private static ExerciseVersionSummaryDto ToSummary(Exercise e, ExerciseVersion v) =>
+        new(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username, v.ReviewedAt,
+            v.ReturnReason, v.RetiredAt);
+
+    private static ExerciseVersionDto ToDto(ExerciseVersion v)
+    {
+        var e = v.Exercise;
+        return new ExerciseVersionDto(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username,
+            v.ReviewedAt, v.ReturnReason, v.RetiredAt, e.Name, v.LearningObjective, v.ReferenceProcedure, v.TimeOfDay, v.TimeLimitMin,
+            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v));
+    }
+
+    private static ExerciseStageDto ToDto(ExerciseStage s)
+    {
+        var start = Parse(s.StartCondition);
+        return new ExerciseStageDto(s.StageNumber, s.ScenarioId, s.StartPointCode,
+            start?["engineRunningAtStart"]?.GetValue<bool>(),
+            start?["attachedAtStart"] is JsonValue a && Enum.TryParse<AttachedAtStart>(a.GetValue<string>().Replace("_", "", StringComparison.Ordinal), true, out var att) ? att : null,
+            s.RouteCode, s.EndPointCode, [.. s.RequiredStepOrders.Select(o => (int)o)],
+            s.FaultCode is null ? null : new StageFaultDto(s.FaultCode, Read<TriggerDto>(s.FaultTrigger) ?? new TriggerDto(TriggerKind.TimeSinceStageStart)),
+            s.StartWeatherPresetId,
+            s.ChangeWeatherPresetId is { } p ? new WeatherChangeDto(p, Read<TriggerDto>(s.WeatherChangeTrigger) ?? new TriggerDto(TriggerKind.TimeSinceStageStart)) : null,
+            [.. s.Rules.OrderBy(r => r.RuleOrder).Select(ToDto)],
+            Read<List<CompletionConditionDto>>(s.CompletionConditions) ?? []);
+    }
+
+    private static EvaluationRuleDto ToDto(EvaluationRule r)
+    {
+        var p = Parse(r.Parameters);
+        return new EvaluationRuleDto(r.Kind, r.ScoreRule?.RuleKey, r.TriggerEvent,
+            Enum.TryParse<DetectionMethod>(r.DetectionMethod.Replace("_", "", StringComparison.Ordinal), true, out var m) ? m : DetectionMethod.Threshold,
+            Dec(p, "thresholdValue"), Dec(p, "durationSec"), p?["zoneCode"]?.GetValue<string>(), (int?)Dec(p, "stepOrder"),
+            r.Severity, r.Penalty, r.FeedbackMessage, r.Source);
+    }
+
+    private static JsonObject? Parse(string? json) => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json) as JsonObject;
+
+    private static T? Read<T>(string? json) where T : class =>
+        string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize<T>(json, Json);
+
+    private static decimal? Dec(JsonObject? o, string name) => o?[name] is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
+
+    // ───────────────────────────── tiện ích
+
+    private async Task<string> NextCode(CancellationToken ct)
+    {
+        var max = (await exercises.CodesWithPrefixAsync(CustomCodePrefix, ct))
+            .Select(c => int.TryParse(c.AsSpan(CustomCodePrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0)
+            .DefaultIfEmpty(0).Max();
+        return $"{CustomCodePrefix}{max + 1:D4}";
+    }
+
+    private async Task EnsureNameFree(string name, Guid? exceptId, CancellationToken ct)
+    {
+        // MSG-08: tên bài duy nhất
+        if (await exercises.NameInUseAsync(name, exceptId, ct))
+            throw new AppException(ErrorCodes.Duplicate, $"Bài {name} đã tồn tại", AppErrorKind.Conflict) { Details = [new ErrorDetail("name", $"{name} đã tồn tại")] };
+    }
+
+    private async Task<(User, ExerciseVersion)> LoadForReview(Guid actorId, Guid versionId, CancellationToken ct)
+    {
+        var actor = await LoadActor(actorId, ct);
+        // EXERCISE_REVIEW: chỉ Training Manager duyệt, publish, withdraw, retire
+        if (actor.Role != UserRole.TrainingManager) throw Forbidden("Chỉ Training Manager được duyệt bài");
+        return (actor, await LoadVersion(versionId, ct));
+    }
+
+    private async Task<User> LoadActor(Guid id, CancellationToken ct) =>
+        await users.GetByIdAsync(id, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
+
+    private async Task<Exercise> LoadExercise(Guid id, CancellationToken ct) =>
+        await exercises.GetAsync(id, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bài tập", AppErrorKind.NotFound);
+
+    private async Task<ExerciseVersion> LoadVersion(Guid id, CancellationToken ct) =>
+        await exercises.GetVersionAsync(id, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy phiên bản", AppErrorKind.NotFound);
+
+    private async Task Save(CancellationToken ct)
+    {
+        try
+        {
+            await uow.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            throw Concurrent();
+        }
+    }
+
+    private static string RowVersionOf(ExerciseVersion v) => v.RowVersion.ToString(CultureInfo.InvariantCulture);
+
+    private static AppException Concurrent() =>
+        new(ErrorCodes.ConcurrentEdit, "Bài đã bị người khác sửa, tải lại rồi thử lại", AppErrorKind.Conflict);
+
+    private static AppException InvalidState(string message) => new(ErrorCodes.InvalidState, message, AppErrorKind.BusinessRule);
+
+    private static AppException Forbidden(string message) => new(ErrorCodes.Forbidden, message, AppErrorKind.Forbidden);
+
+    private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+}

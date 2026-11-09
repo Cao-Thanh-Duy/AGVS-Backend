@@ -78,6 +78,7 @@ api.MapReleaseEndpoints();
 api.MapUserEndpoints();
 api.MapCatalogEndpoints();
 api.MapSettingsEndpoints();
+api.MapExerciseEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
