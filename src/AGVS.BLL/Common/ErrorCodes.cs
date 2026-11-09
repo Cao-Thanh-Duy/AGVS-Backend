@@ -26,4 +26,6 @@ public static class ErrorCodes
     // BusinessErrorCode (HTTP 422) — docs/api/openapi.yaml
     public const string LastAdmin = "LAST_ADMIN";
     public const string InvalidState = "INVALID_STATE";
+    public const string LastActiveVehicle = "LAST_ACTIVE_VEHICLE";
+    public const string InUse = "IN_USE";
 }

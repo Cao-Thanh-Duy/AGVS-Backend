@@ -149,6 +149,10 @@ public static class ReferenceData
         new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, UpdatedAt = Seeded };
 
     // Danh mục sự cố cố định (SRS 3.12.8, BR-10); kịch bản chỉ liệt kê sự cố được phép chèn + trigger mặc định
+    /// <summary>Danh mục sự cố cố định của Simulation Client (SRS Table 26/27); fault_options chỉ chọn trong danh mục này (BR-10).</summary>
+    public static readonly string[] FaultCodes =
+        ["BRAKE_FAILURE", "OBSTACLE", "WARNING_LIGHT", "GROUND_CONTROL_STOP", "TOWBAR_DISCONNECTED", "SHEAR_PIN_SHEARED", "HEADSET_LOST"];
+
     private static string Faults(params (string Code, string Trigger, int MaxReactionSec)[] faults) =>
         "[" + string.Join(",", faults.Select(f => $$"""{"code":"{{f.Code}}","trigger":{{f.Trigger}},"maxReactionSec":{{f.MaxReactionSec}}}""")) + "]";
 

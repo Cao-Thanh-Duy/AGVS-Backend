@@ -1,0 +1,450 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Catalog.Dtos;
+using AGVS.DAL.Entities;
+using AGVS.DAL.Postgres;
+using AGVS.DAL.Repositories;
+
+using FluentValidation;
+
+namespace AGVS.BLL.Modules.Catalog;
+
+/// <summary>
+/// Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3, UC-06, UC-08). Không có thêm xe / thêm kịch bản:
+/// đội phát triển seed cùng bản client (BR-09); thực thể tham gia chỉ đọc (BR-35).
+/// </summary>
+public interface ICatalogService
+{
+    Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default);
+    Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default);
+    Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default);
+    Task<VehicleDto> SetVehicleStatusAsync(Guid actorId, Guid vehicleId, SetActiveStatusRequest request, CancellationToken ct = default);
+    Task<VehicleComponentDto> CreateComponentAsync(Guid actorId, Guid vehicleId, VehicleComponentInput input, CancellationToken ct = default);
+    Task<VehicleComponentDto> UpdateComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, VehicleComponentInput input, CancellationToken ct = default);
+    Task DeleteComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SyllabusDto>> ListSyllabiAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<ApronMapDto>> ListMapsAsync(CancellationToken ct = default);
+
+    Task<IReadOnlyList<ScenarioSummaryDto>> ListScenariosAsync(ListScenariosRequest request, CancellationToken ct = default);
+    Task<ScenarioDto> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default);
+    Task<ScenarioDto> UpdateScenarioAsync(Guid actorId, Guid scenarioId, UpdateScenarioRequest request, CancellationToken ct = default);
+    Task<ScenarioSummaryDto> SetScenarioStatusAsync(Guid actorId, Guid scenarioId, SetActiveStatusRequest request, CancellationToken ct = default);
+}
+
+public sealed class CatalogService(
+    ICatalogRepository catalog,
+    IUserRepository users,
+    IUnitOfWork uow,
+    IAuditTrail audit,
+    IValidator<UpdateVehicleRequest> vehicleValidator,
+    IValidator<VehicleComponentInput> componentValidator,
+    IValidator<UpdateScenarioRequest> scenarioValidator,
+    TimeProvider clock) : ICatalogService
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    // ───────────────────────────── xe (3.4.1)
+
+    public async Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default)
+    {
+        var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
+        return [.. (await catalog.ListVehiclesAsync(status, ct)).Select(v => ToDto(v, syllabi.GetValueOrDefault(v.Id)))];
+    }
+
+    public async Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default) =>
+        await ToDetailAsync(await LoadVehicle(vehicleId, true, ct), ct);
+
+    public async Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default)
+    {
+        await vehicleValidator.EnsureValidAsync(request, ct);
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        EnsureRowVersion(vehicle.RowVersion, request.RowVersion, "Xe");
+
+        // Mã, loại, asset 3D chỉ đọc — không nhận từ request
+        vehicle.Name = request.Name.Trim();
+        vehicle.Manufacturer = Blank(request.Manufacturer);
+        vehicle.Specifications = JsonSerializer.Serialize(
+            request.Specifications.Select(s => new SpecificationItemDto(s.Label.Trim(), s.Value.Trim(), Blank(s.ManualSection))), Json);
+        vehicle.Guidelines = Blank(request.Guidelines);
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name });
+        await Save("Xe", ct);
+        return await ToDetailAsync(vehicle, ct);
+    }
+
+    public async Task<VehicleDto> SetVehicleStatusAsync(Guid actorId, Guid vehicleId, SetActiveStatusRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadVehicle(vehicleId, false, ct);
+        if (vehicle.Status != request.Status)
+        {
+            // MSG-27: phải còn ít nhất một xe ACTIVE
+            if (request.Status == CatalogStatus.Retired && await catalog.CountActiveVehiclesAsync(ct) <= 1)
+                throw new AppException(ErrorCodes.LastActiveVehicle, "Phải còn ít nhất một xe đang dùng", AppErrorKind.BusinessRule);
+            vehicle.Status = request.Status;
+            audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, Status = vehicle.Status.ToString() });
+            await Save("Xe", ct);
+        }
+        var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
+        return ToDto(vehicle, syllabi.GetValueOrDefault(vehicle.Id));
+    }
+
+    // ───────────────────────────── bộ phận (3.4.2)
+
+    public async Task<VehicleComponentDto> CreateComponentAsync(Guid actorId, Guid vehicleId, VehicleComponentInput input, CancellationToken ct = default)
+    {
+        await componentValidator.EnsureValidAsync(input, ct);
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadVehicle(vehicleId, false, ct);
+        var key = input.HighlightKey.Trim();
+        await EnsureHighlightKeyFree(vehicle.Id, key, null, ct);
+
+        var component = new VehicleComponent
+        {
+            Id = Guid.CreateVersion7(),
+            VehicleId = vehicle.Id,
+            Name = input.Name.Trim(),
+            Zone = input.Zone,
+            Location = input.Location.Trim(),
+            Function = input.Function.Trim(),
+            HighlightKey = key,
+        };
+        Apply(component, input);
+        catalog.Add(component);
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, ComponentAdded = component.Name, component.HighlightKey });
+        await Save("Bộ phận", ct);
+        return ToDto(component);
+    }
+
+    public async Task<VehicleComponentDto> UpdateComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, VehicleComponentInput input, CancellationToken ct = default)
+    {
+        await componentValidator.EnsureValidAsync(input, ct);
+        var actor = await LoadActor(actorId, ct);
+        var component = await LoadComponent(vehicleId, componentId, ct);
+        await EnsureHighlightKeyFree(vehicleId, input.HighlightKey.Trim(), component.Id, ct);
+        Apply(component, input);
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentUpdated = component.Name, component.HighlightKey });
+        await Save("Bộ phận", ct);
+        return ToDto(component);
+    }
+
+    public async Task DeleteComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var component = await LoadComponent(vehicleId, componentId, ct);
+        catalog.Remove(component);
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentDeleted = component.Name, component.HighlightKey });
+        await Save("Bộ phận", ct);
+    }
+
+    // ───────────────────────────── giáo trình, bản đồ (chỉ đọc)
+
+    public async Task<IReadOnlyList<SyllabusDto>> ListSyllabiAsync(CancellationToken ct = default) =>
+        [.. (await catalog.ListSyllabiAsync(ct)).Select(s => new SyllabusDto(s.Id, s.Code, s.Title, s.Issue, s.Revision, s.IssueDate))];
+
+    public async Task<IReadOnlyList<ApronMapDto>> ListMapsAsync(CancellationToken ct = default) =>
+        [.. (await catalog.ListMapsAsync(ct)).Select(ToDto)];
+
+    // ───────────────────────────── kịch bản (3.4.3)
+
+    public async Task<IReadOnlyList<ScenarioSummaryDto>> ListScenariosAsync(ListScenariosRequest request, CancellationToken ct = default) =>
+        [.. (await catalog.ListScenariosAsync(request.VehicleId, request.ExerciseGroup, request.Status, ct)).Select(ToSummary)];
+
+    public async Task<ScenarioDto> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default) =>
+        ToDto(await LoadScenario(scenarioId, ct));
+
+    public async Task<ScenarioDto> UpdateScenarioAsync(Guid actorId, Guid scenarioId, UpdateScenarioRequest request, CancellationToken ct = default)
+    {
+        await scenarioValidator.EnsureValidAsync(request, ct);
+        var actor = await LoadActor(actorId, ct);
+        var scenario = await LoadScenario(scenarioId, ct);
+        EnsureRowVersion(scenario.RowVersion, request.RowVersion, "Kịch bản");
+
+        // Bước: chỉ sửa instruction + manualReference; thứ tự, checkKey, highlight do đội phát triển đặt
+        var steps = scenario.Objectives.SelectMany(o => o.Steps).ToDictionary(s => (int)s.StepOrder);
+        var errors = new List<ErrorDetail>();
+        foreach (var (edit, i) in request.Steps.Select((e, i) => (e, i)))
+            if (!steps.ContainsKey(edit.Order))
+                errors.Add(new ErrorDetail($"steps[{i}].order", $"Kịch bản không có bước {edit.Order}"));
+
+        // Vùng tốc độ: chỉ vùng của xe trong bản đồ, không vượt giới hạn hệ thống (MSG-07, SRS 3.5.4)
+        var system = SystemZones(scenario.Map, scenario.Vehicle.Code);
+        foreach (var (zone, i) in request.SpeedZones.Select((z, i) => (z, i)))
+        {
+            if (!system.TryGetValue(zone.ZoneCode, out var max))
+                errors.Add(new ErrorDetail($"speedZones[{i}].zoneCode", $"Xe {scenario.Vehicle.Code} không có vùng {zone.ZoneCode}"));
+            else if (zone.LimitKmh > max)
+                errors.Add(new ErrorDetail($"speedZones[{i}].limitKmh", $"Giới hạn vùng {zone.ZoneCode} phải từ 1 đến {Num(max)} km/h"));
+        }
+
+        // Sự cố: chỉ trong danh mục (BR-10)
+        foreach (var (option, i) in request.FaultOptions.Select((f, i) => (f, i)))
+            if (!ReferenceData.FaultCodes.Contains(option.FaultCode))
+                errors.Add(new ErrorDetail($"faultOptions[{i}].faultCode", $"Sự cố {option.FaultCode} không có trong danh mục"));
+        if (errors.Count > 0)
+            throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
+
+        // MSG-08: mỗi sự cố tối đa một lần
+        var duplicate = request.FaultOptions.GroupBy(f => f.FaultCode).FirstOrDefault(g => g.Count() > 1);
+        if (duplicate is not null)
+            throw new AppException(ErrorCodes.Duplicate, $"Sự cố {duplicate.Key} đã có trong kịch bản", AppErrorKind.Conflict)
+            {
+                Details = [new ErrorDetail("faultOptions", $"{duplicate.Key} đã có")],
+            };
+
+        // Sự cố đang dùng trong bài READY/PUBLISHED không bỏ được (SRS 3.4.3)
+        var kept = request.FaultOptions.Select(f => f.FaultCode).ToHashSet();
+        var removed = ReadFaults(scenario.FaultOptions).Select(f => f.FaultCode).Where(c => !kept.Contains(c)).ToList();
+        if (removed.Count > 0)
+        {
+            var used = await catalog.FaultCodesUsedByApprovedAsync(scenario.Id, ct);
+            var blocked = removed.Where(used.Contains).ToList();
+            if (blocked.Count > 0)
+                throw new AppException(ErrorCodes.InUse, $"Sự cố {string.Join(", ", blocked)} đang dùng trong bài đã duyệt", AppErrorKind.BusinessRule)
+                {
+                    Details = [.. blocked.Select(c => new ErrorDetail("faultOptions", c))],
+                };
+        }
+
+        scenario.Description = request.Description.Trim();
+        foreach (var edit in request.Steps)
+        {
+            steps[edit.Order].Instruction = edit.Instruction.Trim();
+            steps[edit.Order].ManualReference = Blank(edit.ManualReference);
+        }
+        scenario.FaultOptions = WriteFaults(request.FaultOptions);
+        scenario.CompletionTolerances = WriteTolerances(request.CompletionTolerances, request.SpeedZones);
+        scenario.UpdatedAt = clock.GetUtcNow();
+        audit.Record(actor, AuditActions.ScenarioSaved, "SCENARIO", scenario.Id.ToString(), new { scenario.Code });
+        await Save("Kịch bản", ct);
+        return ToDto(scenario);
+    }
+
+    public async Task<ScenarioSummaryDto> SetScenarioStatusAsync(Guid actorId, Guid scenarioId, SetActiveStatusRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var scenario = await LoadScenario(scenarioId, ct);
+        if (scenario.Status != request.Status)
+        {
+            if (request.Status == CatalogStatus.Retired)
+            {
+                // MSG-66: kịch bản dùng trong bài READY/PUBLISHED không ngừng dùng được
+                var count = await catalog.CountApprovedExercisesUsingAsync(scenario.Id, ct);
+                if (count > 0)
+                    throw new AppException(ErrorCodes.InUse, $"Kịch bản đang dùng trong {count} bài đã duyệt", AppErrorKind.BusinessRule)
+                    {
+                        Details = [new ErrorDetail("count", count.ToString(CultureInfo.InvariantCulture))],
+                    };
+            }
+            scenario.Status = request.Status;
+            scenario.UpdatedAt = clock.GetUtcNow();
+            audit.Record(actor, AuditActions.ScenarioSaved, "SCENARIO", scenario.Id.ToString(), new { scenario.Code, Status = scenario.Status.ToString() });
+            await Save("Kịch bản", ct);
+        }
+        return ToSummary(scenario);
+    }
+
+    // ───────────────────────────── ánh xạ
+
+    private static VehicleDto ToDto(Vehicle v, string? syllabusCode) =>
+        new(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabusCode, v.Status);
+
+    private async Task<VehicleDetailDto> ToDetailAsync(Vehicle v, CancellationToken ct)
+    {
+        var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
+        return new VehicleDetailDto(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabi.GetValueOrDefault(v.Id), v.Status,
+            ReadList<SpecificationItemDto>(v.Specifications), v.Guidelines,
+            [.. v.Components.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(ToDto)], RowVersionOf(v.RowVersion));
+    }
+
+    private static VehicleComponentDto ToDto(VehicleComponent c) =>
+        new(c.Id, c.Code, c.Name, c.Location, c.Zone, c.Function, c.Operation, c.Inspection, c.SafetyNote, c.HighlightKey, c.DisplayOrder);
+
+    private static ApronMapDto ToDto(ApronMap m)
+    {
+        var routes = Parse(m.Routes).Select(r => new RouteDto(
+            Str(r, "code") ?? "", Str(r, "name") ?? "",
+            r?["standCodes"] is JsonArray a ? [.. a.Select(x => x?.GetValue<string>() ?? "")] : [])).ToList();
+        var zones = Parse(m.SpeedZones)
+            .Select(z => new MapSpeedZoneDto(Str(z, "vehicle") ?? "", Str(z, "zone") ?? "", Dec(z, "limitKmh") ?? 0, Str(z, "source"))).ToList();
+        return new ApronMapDto(m.Id, m.Code, m.Name, routes, Codes(m.Stands), Codes(m.StartPoints), zones);
+    }
+
+    private static ScenarioSummaryDto ToSummary(Scenario s) =>
+        new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt);
+
+    private static ScenarioDto ToDto(Scenario s)
+    {
+        var objectives = s.Objectives.OrderBy(o => o.ObjectiveOrder).ToList();
+        var tolerances = ParseObject(s.CompletionTolerances);
+        var overrides = tolerances?["speedZones"] is JsonArray z
+            ? z.ToDictionary(x => Str(x, "zoneCode") ?? "", x => Dec(x, "limitKmh") ?? 0)
+            : [];
+        var zones = SystemZones(s.Map, s.Vehicle.Code)
+            .Select(kv => new SpeedZoneDto(kv.Key, Math.Min(kv.Value, overrides.GetValueOrDefault(kv.Key, kv.Value)))).ToList();
+        var apron = JsonDocument.Parse(string.IsNullOrWhiteSpace(s.ApronTraffic) ? "null" : s.ApronTraffic).RootElement;
+
+        return new ScenarioDto(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt,
+            s.Description, s.Syllabus.Code, s.ManualSection, s.ManualPages,
+            // Tuyến, điểm xuất phát của kịch bản lấy từ mục tiêu (BE-02 phần 2 seed); chưa có bước thì rỗng
+            [.. objectives.Select(o => Str(ParseObject(o.Parameters), "routeCode")).OfType<string>().Distinct()],
+            [.. objectives.Select(o => Str(ParseObject(o.Parameters), "startPointCode")).OfType<string>().Distinct()],
+            [.. objectives.Select(o =>
+            {
+                var p = ParseObject(o.Parameters);
+                return new ScenarioObjectiveDto(o.ObjectiveOrder, o.ObjectiveType, Str(p, "targetCode"), Dec(p, "toleranceM"), Dec(p, "maxSpeedKmh"), Dec(p, "headingToleranceDeg"));
+            })],
+            [.. objectives.SelectMany(o => o.Steps.Select(st => (o, st))).OrderBy(x => x.st.StepOrder)
+                .Select(x => new ScenarioStepDto(x.st.StepOrder, x.o.ObjectiveOrder, x.st.Instruction, x.st.ManualReference, x.st.HighlightKey, x.st.Mandatory, x.st.CheckKey))],
+            zones,
+            new CompletionTolerancesDto(Dec(tolerances, "positionM"), Dec(tolerances, "headingDeg")),
+            apron.ValueKind is JsonValueKind.Object ? apron.Clone() : null,
+            ReadFaults(s.FaultOptions),
+            RowVersionOf(s.RowVersion));
+    }
+
+    // ───────────────────────────── jsonb
+
+    /// <summary>Giới hạn hệ thống theo vùng của một xe (maps.speed_zones, SRS 3.5.4).</summary>
+    private static Dictionary<string, decimal> SystemZones(ApronMap map, string vehicleCode) =>
+        Parse(map.SpeedZones).Where(z => Str(z, "vehicle") == vehicleCode)
+            .ToDictionary(z => Str(z, "zone") ?? "", z => Dec(z, "limitKmh") ?? 0);
+
+    /// <summary>
+    /// fault_options lưu dạng của seed và Unity: { code, trigger: { type: TIME|STEP|ROUTE, value }, maxReactionSec };
+    /// API trả dạng hợp đồng { faultCode, defaultTrigger: { kind, seconds|stepOrder|routePositionCode }, maxReactionSec }.
+    /// </summary>
+    private static List<ScenarioFaultOptionDto> ReadFaults(string json) =>
+        [.. Parse(json).Select(f =>
+        {
+            var t = f?["trigger"];
+            var trigger = Str(t, "type") switch
+            {
+                "STEP" => new TriggerDto(TriggerKind.StepReached, StepOrder: (int?)Dec(t, "value")),
+                "ROUTE" => new TriggerDto(TriggerKind.RoutePosition, RoutePositionCode: Str(t, "value")),
+                _ => new TriggerDto(TriggerKind.TimeSinceStageStart, Seconds: Dec(t, "value")),
+            };
+            return new ScenarioFaultOptionDto(Str(f, "code") ?? "", trigger, (int?)Dec(f, "maxReactionSec"));
+        })];
+
+    private static string WriteFaults(IEnumerable<ScenarioFaultOptionDto> options) =>
+        new JsonArray([.. options.Select(o => (JsonNode)new JsonObject
+        {
+            ["code"] = o.FaultCode,
+            ["trigger"] = o.DefaultTrigger.Kind switch
+            {
+                TriggerKind.StepReached => new JsonObject { ["type"] = "STEP", ["value"] = o.DefaultTrigger.StepOrder },
+                TriggerKind.RoutePosition => new JsonObject { ["type"] = "ROUTE", ["value"] = o.DefaultTrigger.RoutePositionCode },
+                _ => new JsonObject { ["type"] = "TIME", ["value"] = o.DefaultTrigger.Seconds },
+            },
+            ["maxReactionSec"] = o.MaxReactionSec ?? 5,
+        })]).ToJsonString();
+
+    /// <summary>
+    /// completion_tolerances giữ cả vùng tốc độ riêng của kịch bản (ERD không có cột speed_zones ở scenarios — chỉ ở maps).
+    /// </summary>
+    private static string WriteTolerances(CompletionTolerancesDto? t, IEnumerable<SpeedZoneDto> zones) =>
+        new JsonObject
+        {
+            ["positionM"] = t?.PositionM,
+            ["headingDeg"] = t?.HeadingDeg,
+            ["speedZones"] = new JsonArray([.. zones.Select(z => (JsonNode)new JsonObject { ["zoneCode"] = z.ZoneCode, ["limitKmh"] = z.LimitKmh })]),
+        }.ToJsonString();
+
+    private static List<T> ReadList<T>(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<List<T>>(string.IsNullOrWhiteSpace(json) ? "[]" : json, Json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private static List<JsonNode?> Parse(string? json) =>
+        string.IsNullOrWhiteSpace(json) ? [] : JsonNode.Parse(json) is JsonArray a ? [.. a] : [];
+
+    private static JsonObject? ParseObject(string? json) =>
+        string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json) as JsonObject;
+
+    private static List<string> Codes(string json) =>
+        [.. Parse(json).Select(x => x is JsonValue ? x.GetValue<string>() : Str(x, "code") ?? "")];
+
+    private static string? Str(JsonNode? node, string name) =>
+        node?[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    private static decimal? Dec(JsonNode? node, string name) =>
+        node?[name] is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
+
+    private static string Num(decimal d) => d.ToString("0.##", CultureInfo.InvariantCulture);
+
+    // ───────────────────────────── tiện ích
+
+    private static void Apply(VehicleComponent c, VehicleComponentInput input)
+    {
+        c.Code = Blank(input.Code);
+        c.Name = input.Name.Trim();
+        c.Zone = input.Zone;
+        c.Location = input.Location.Trim();
+        c.Function = input.Function.Trim();
+        c.Operation = Blank(input.Operation);
+        c.Inspection = Blank(input.Inspection);
+        c.SafetyNote = Blank(input.SafetyNote);
+        c.HighlightKey = input.HighlightKey.Trim();
+        c.DisplayOrder = (short)input.DisplayOrder;
+    }
+
+    private async Task EnsureHighlightKeyFree(Guid vehicleId, string key, Guid? exceptId, CancellationToken ct)
+    {
+        // MSG-08: highlight key duy nhất trong một xe
+        if (await catalog.HighlightKeyInUseAsync(vehicleId, key, exceptId, ct))
+            throw new AppException(ErrorCodes.Duplicate, $"Highlight key {key} đã dùng cho bộ phận khác của xe", AppErrorKind.Conflict)
+            {
+                Details = [new ErrorDetail("highlightKey", $"{key} đã tồn tại")],
+            };
+    }
+
+    private async Task<User> LoadActor(Guid id, CancellationToken ct) =>
+        await users.GetByIdAsync(id, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
+
+    private async Task<Vehicle> LoadVehicle(Guid id, bool withComponents, CancellationToken ct) =>
+        await catalog.GetVehicleAsync(id, withComponents, ct) ?? throw NotFound("Không tìm thấy xe");
+
+    private async Task<VehicleComponent> LoadComponent(Guid vehicleId, Guid componentId, CancellationToken ct) =>
+        await catalog.GetComponentAsync(vehicleId, componentId, ct) ?? throw NotFound("Không tìm thấy bộ phận");
+
+    private async Task<Scenario> LoadScenario(Guid id, CancellationToken ct) =>
+        await catalog.GetScenarioAsync(id, ct) ?? throw NotFound("Không tìm thấy kịch bản");
+
+    private async Task Save(string what, CancellationToken ct)
+    {
+        try
+        {
+            await uow.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            throw Concurrent(what);
+        }
+    }
+
+    private static string RowVersionOf(uint v) => v.ToString(CultureInfo.InvariantCulture);
+
+    private static void EnsureRowVersion(uint current, string rowVersion, string what)
+    {
+        if (!string.Equals(RowVersionOf(current), rowVersion.Trim(), StringComparison.Ordinal)) throw Concurrent(what);
+    }
+
+    private static AppException Concurrent(string what) =>
+        new(ErrorCodes.ConcurrentEdit, $"{what} đã bị người khác sửa, tải lại rồi thử lại", AppErrorKind.Conflict);
+
+    private static AppException NotFound(string message) => new(ErrorCodes.NotFound, message, AppErrorKind.NotFound);
+
+    private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+}

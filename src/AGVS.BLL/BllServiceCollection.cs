@@ -1,4 +1,5 @@
 using AGVS.BLL.Modules.Auth;
+using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Releases;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
@@ -36,6 +37,7 @@ public static class BllServiceCollection
         services.AddScoped<IAuditTrail, AuditTrail>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserImportService, UserImportService>();
+        services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<DevSeedService>();
         return services;
     }

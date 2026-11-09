@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.7
+  version: 1.0.0-contract.8
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2223,10 +2223,13 @@ components:
           type: array
           items:
             type: object
-            required: [zoneCode, limitKmh]
+            required: [vehicleCode, zoneCode, limitKmh]
+            description: Giới hạn hệ thống theo xe và vùng (SRS 3.5.4, BR-14) — trần của vùng tốc độ trong kịch bản
             properties:
+              vehicleCode: { type: string, example: F16D }
               zoneCode: { type: string, example: SERVICE_ROAD }
               limitKmh: { type: number, example: 25 }
+              source: { type: string, nullable: true, example: M-096 §2.5.4 }
     ExerciseGroup:
       type: string
       enum: [VEHICLE_CHECK, BASIC_DRIVING, TRAILER_TRANSPORT, TOWBAR_CONNECTION, PUSHBACK]
@@ -2274,6 +2277,7 @@ components:
       properties:
         faultCode: { $ref: '#/components/schemas/FaultCode' }
         defaultTrigger: { $ref: '#/components/schemas/Trigger' }
+        maxReactionSec: { type: integer, nullable: true, minimum: 1, maximum: 120, description: Thời gian phản ứng tối đa (giây); bỏ trống khi lưu = 5, example: 5 }
     Scenario:
       allOf:
         - $ref: '#/components/schemas/ScenarioSummary'
@@ -2303,6 +2307,7 @@ components:
                 headingDeg: { type: number, example: 10 }
             apronTraffic:
               allOf: [{ $ref: '#/components/schemas/ApronTraffic' }]
+              nullable: true
               readOnly: true
               description: Thực thể tham gia (tàu bay ở stand, xe khác, nhân viên và tín hiệu) do đội phát triển đặt sẵn trong kịch bản; chỉ đọc, không có API sửa (BR-35)
             faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
@@ -2434,7 +2439,8 @@ components:
         overspeedToleranceSec: { type: integer, minimum: 1, maximum: 5, example: 2 }
     FaultCode:
       type: string
-      enum: [BRAKE_FAILURE, SHEAR_PIN_SHEARED, TOWBAR_DISCONNECTION, OBSTACLE_ON_ROUTE, PERSON_ON_ROUTE, WARNING_LIGHT]
+      description: Danh mục sự cố cố định của Simulation Client (SRS Table 26/27, BR-10)
+      enum: [BRAKE_FAILURE, OBSTACLE, WARNING_LIGHT, GROUND_CONTROL_STOP, TOWBAR_DISCONNECTED, SHEAR_PIN_SHEARED, HEADSET_LOST]
     FaultDefinition:
       type: object
       required: [code, name, expectedReaction]

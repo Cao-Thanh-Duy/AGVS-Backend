@@ -83,6 +83,62 @@ internal sealed class AuditLogRepository(AgvsDbContext db) : IAuditLogRepository
     public void Add(AuditLog entry) => db.AuditLogs.Add(entry);
 }
 
+internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
+{
+    private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
+
+    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
+        db.Vehicles.AsNoTracking().Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
+
+    public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
+    {
+        IQueryable<Vehicle> q = db.Vehicles;
+        if (withComponents) q = q.Include(v => v.Components);
+        return q.FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
+    }
+
+    public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
+        db.Vehicles.CountAsync(v => v.Status == CatalogStatus.Active, ct);
+
+    public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
+        (await db.Scenarios.AsNoTracking().Select(s => new { s.VehicleId, s.Syllabus.Code }).Distinct().ToListAsync(ct))
+            .GroupBy(x => x.VehicleId).ToDictionary(g => g.Key, g => g.Min(x => x.Code)!);
+
+    public Task<VehicleComponent?> GetComponentAsync(Guid vehicleId, Guid componentId, CancellationToken ct = default) =>
+        db.VehicleComponents.FirstOrDefaultAsync(c => c.Id == componentId && c.VehicleId == vehicleId, ct);
+
+    public Task<bool> HighlightKeyInUseAsync(Guid vehicleId, string highlightKey, Guid? exceptComponentId, CancellationToken ct = default) =>
+        db.VehicleComponents.AnyAsync(c => c.VehicleId == vehicleId && c.HighlightKey == highlightKey && c.Id != exceptComponentId, ct);
+
+    public void Add(VehicleComponent component) => db.VehicleComponents.Add(component);
+
+    public void Remove(VehicleComponent component) => db.VehicleComponents.Remove(component);
+
+    public Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default) =>
+        db.Syllabi.AsNoTracking().OrderBy(s => s.Code).ToListAsync(ct);
+
+    public Task<List<ApronMap>> ListMapsAsync(CancellationToken ct = default) =>
+        db.Maps.AsNoTracking().OrderBy(m => m.Code).ToListAsync(ct);
+
+    public Task<List<Scenario>> ListScenariosAsync(Guid? vehicleId, ExerciseGroup? group, CatalogStatus? status, CancellationToken ct = default) =>
+        db.Scenarios.AsNoTracking().Include(s => s.Vehicle).Include(s => s.Map)
+            .Where(s => (vehicleId == null || s.VehicleId == vehicleId) && (group == null || s.ExerciseGroup == group) && (status == null || s.Status == status))
+            .OrderBy(s => s.Vehicle.Code).ThenBy(s => s.Code).ToListAsync(ct);
+
+    public Task<Scenario?> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default) =>
+        db.Scenarios.Include(s => s.Vehicle).Include(s => s.Map).Include(s => s.Syllabus)
+            .Include(s => s.Objectives).ThenInclude(o => o.Steps)
+            .AsSplitQuery().FirstOrDefaultAsync(s => s.Id == scenarioId, ct);
+
+    public Task<int> CountApprovedExercisesUsingAsync(Guid scenarioId, CancellationToken ct = default) =>
+        db.ExerciseStages.Where(st => st.ScenarioId == scenarioId && Approved.Contains(st.Version.Status))
+            .Select(st => st.Version.ExerciseId).Distinct().CountAsync(ct);
+
+    public async Task<HashSet<string>> FaultCodesUsedByApprovedAsync(Guid scenarioId, CancellationToken ct = default) =>
+        [.. await db.ExerciseStages.Where(st => st.ScenarioId == scenarioId && st.FaultCode != null && Approved.Contains(st.Version.Status))
+            .Select(st => st.FaultCode!).Distinct().ToListAsync(ct)];
+}
+
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
     public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default) =>
