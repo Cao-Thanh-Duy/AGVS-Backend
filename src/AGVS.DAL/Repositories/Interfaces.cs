@@ -11,6 +11,24 @@ public interface IUserRepository
     Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
     void Add(User user);
+
+    /// <summary>Danh sách W-03: tìm theo họ tên / tên đăng nhập, lọc vai trò, trạng thái, sắp xếp, phân trang.</summary>
+    Task<(IReadOnlyList<User> Items, int Total)> ListAsync(UserQuery query, CancellationToken ct = default);
+    /// <summary>Số Administrator đang ACTIVE (BR-07: không bỏ được admin cuối cùng).</summary>
+    Task<int> CountActiveAdminsAsync(CancellationToken ct = default);
+    /// <summary>Email (đã chuẩn hoá chữ thường) đã dùng bởi tài khoản khác <paramref name="exceptUserId"/>.</summary>
+    Task<bool> EmailInUseAsync(string email, Guid? exceptUserId, CancellationToken ct = default);
+    /// <summary>Trong các tên đăng nhập / email cho trước, trả những cái đã có trong CSDL (import, BR-31).</summary>
+    Task<HashSet<string>> ExistingUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default);
+    Task<HashSet<string>> ExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default);
+}
+
+/// <summary>Tham số lọc danh sách người dùng. Sort: danh sách field, dấu - là giảm dần (vd. "-createdAt").</summary>
+public sealed record UserQuery(int Page, int PageSize, string? Sort, string? Q, UserRole? Role, UserStatus? Status);
+
+public interface IAuditLogRepository
+{
+    void Add(AuditLog entry);
 }
 
 public interface IClassRepository
@@ -47,5 +65,9 @@ public interface IReleaseRepository
 /// <summary>Lưu mọi thay đổi Postgres trong một giao dịch — BLL gọi một lần ở cuối mỗi nghiệp vụ.</summary>
 public interface IUnitOfWork
 {
+    /// <summary>Ném <see cref="ConcurrencyConflictException"/> khi dòng đã bị người khác sửa (row_version / xmin lệch).</summary>
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
+
+/// <summary>Sửa đồng thời: BLL đổi thành CONCURRENT_EDIT (409) mà không phải biết EF Core.</summary>
+public sealed class ConcurrencyConflictException(Exception inner) : Exception("Dữ liệu đã bị người khác sửa", inner);

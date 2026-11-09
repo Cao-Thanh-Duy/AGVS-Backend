@@ -1,0 +1,43 @@
+using System.Text.Json;
+
+using AGVS.DAL.Entities;
+using AGVS.DAL.Repositories;
+
+namespace AGVS.BLL.Common;
+
+/// <summary>
+/// Ghi nhật ký kiểm tra (audit_logs, SRS 3.5.5, NFR-23). Dòng audit được thêm vào cùng unit of work với thay đổi
+/// nghiệp vụ, nên lưu cùng một giao dịch. Không bao giờ ghi mật khẩu hay token vào Detail (BR-05).
+/// </summary>
+public interface IAuditTrail
+{
+    void Record(User actor, string action, string targetType, string? targetId, object? detail = null);
+}
+
+public sealed class AuditTrail(IAuditLogRepository audit, TimeProvider clock) : IAuditTrail
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public void Record(User actor, string action, string targetType, string? targetId, object? detail = null) =>
+        audit.Add(new AuditLog
+        {
+            UserId = actor.Id,
+            Role = actor.Role.ToString(),
+            Action = action,
+            TargetType = targetType,
+            TargetId = targetId,
+            Detail = detail is null ? null : JsonSerializer.Serialize(detail, Json),
+            OccurredAt = clock.GetUtcNow(),
+        });
+}
+
+/// <summary>Mã hành động audit dùng chung (SRS 3.5.5).</summary>
+public static class AuditActions
+{
+    public const string UserCreated = "USER_CREATED";
+    public const string UserUpdated = "USER_UPDATED";
+    public const string UserDeactivated = "USER_DEACTIVATED";
+    public const string PasswordReset = "PASSWORD_RESET";
+    public const string RoleAssigned = "ROLE_ASSIGNED";
+    public const string UsersImported = "USERS_IMPORTED";
+}

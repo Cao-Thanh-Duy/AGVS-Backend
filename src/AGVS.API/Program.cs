@@ -75,6 +75,7 @@ app.MapHealthEndpoints(api);
 api.MapAuthEndpoints();
 api.MapMeEndpoints();
 api.MapReleaseEndpoints();
+api.MapUserEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 

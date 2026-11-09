@@ -22,4 +22,8 @@ public static class ErrorCodes
     public const string Forbidden = "FORBIDDEN";
     public const string Duplicate = "DUPLICATE";
     public const string ConcurrentEdit = "CONCURRENT_EDIT";
+
+    // BusinessErrorCode (HTTP 422) — docs/api/openapi.yaml
+    public const string LastAdmin = "LAST_ADMIN";
+    public const string InvalidState = "INVALID_STATE";
 }

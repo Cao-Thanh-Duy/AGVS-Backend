@@ -21,6 +21,12 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
         {
             await WriteAsync(context, ToStatus(ex.Kind), new ErrorResponse(ex.Code, ex.Message, ex.Details));
         }
+        catch (BadHttpRequestException ex)
+        {
+            // Body/query không bind được (JSON sai, kiểu sai) → 400 như lỗi dữ liệu, không phải 500
+            await WriteAsync(context, StatusCodes.Status400BadRequest,
+                new ErrorResponse(ErrorCodes.ValidationFailed, "Dữ liệu gửi lên không đúng định dạng", [new ErrorDetail("", ex.Message)]));
+        }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
             // client tự huỷ request — không phải lỗi
@@ -48,6 +54,7 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
         AppErrorKind.Forbidden => StatusCodes.Status403Forbidden,
         AppErrorKind.NotFound => StatusCodes.Status404NotFound,
         AppErrorKind.Conflict => StatusCodes.Status409Conflict,
+        AppErrorKind.BusinessRule => StatusCodes.Status422UnprocessableEntity,
         _ => StatusCodes.Status400BadRequest,
     };
 }
