@@ -18,5 +18,9 @@ public class Release : BaseEntity
     public DateTimeOffset ReleasedAt { get; set; }
     public ReleaseStatus Status { get; set; } = ReleaseStatus.Published;
     public DateTimeOffset? WithdrawnAt { get; set; }
+    /// <summary>Cột release_notes (text): mỗi ý một dòng.</summary>
     public List<string> Notes { get; set; } = [];
+    /// <summary>Administrator đăng bản (client_releases.published_by).</summary>
+    public Guid PublishedById { get; set; }
+    public User PublishedBy { get; set; } = null!;
 }

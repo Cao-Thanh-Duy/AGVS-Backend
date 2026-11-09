@@ -57,3 +57,114 @@ public enum ReleaseStatus
     Published,
     Withdrawn,
 }
+
+/// <summary>Trạng thái dữ liệu danh mục (xe, kịch bản, preset thời tiết): retire thì ẩn với học viên, lịch sử giữ nguyên.</summary>
+public enum CatalogStatus
+{
+    Active,
+    Retired,
+}
+
+/// <summary>Nhóm bài của kịch bản (SRS Table 26).</summary>
+public enum ExerciseGroup
+{
+    VehicleCheck,
+    BasicDriving,
+    TrailerTransport,
+    TowbarConnection,
+    Pushback,
+}
+
+public enum WeatherIntensity
+{
+    Light,
+    Moderate,
+    Heavy,
+}
+
+/// <summary>LEARN = bài học 1 stage của một kịch bản; PRACTICE = 10 bài định sẵn; CUSTOM = bài giảng viên soạn.</summary>
+public enum ExercisePurpose
+{
+    Learn,
+    Practice,
+    Custom,
+}
+
+public enum ExerciseStatus
+{
+    Active,
+    Retired,
+}
+
+/// <summary>Vòng đời Exercise Version (BR-19, SDD §6.1).</summary>
+public enum VersionStatus
+{
+    Draft,
+    Pending,
+    Ready,
+    Published,
+    Returned,
+    Retired,
+}
+
+/// <summary>MISTAKE = lỗi trừ điểm (bắt buộc có score_rule); REACTION = thời gian phản ứng sự cố.</summary>
+public enum RuleKind
+{
+    Mistake,
+    Reaction,
+}
+
+public enum Severity
+{
+    Minor,
+    Major,
+    Critical,
+}
+
+public enum ClassExerciseStatus
+{
+    Open,
+    Cancelled,
+    Closed,
+}
+
+/// <summary>Mọi phiên tập đều thuộc một enrollment (Agent-Rules 01 §8).</summary>
+public enum EnrollmentType
+{
+    Learn,
+    Practice,
+    Assigned,
+    TestRun,
+    Demo,
+}
+
+public enum EnrollmentStatus
+{
+    NotStarted,
+    Passed,
+    NotPassed,
+    Completed,
+}
+
+public enum SessionOutcome
+{
+    InProgress,
+    Completed,
+    Passed,
+    Failed,
+    Aborted,
+}
+
+public enum StageOutcome
+{
+    Passed,
+    Failed,
+}
+
+public enum StepState
+{
+    Pending,
+    Completed,
+    Missing,
+    OutOfOrder,
+}

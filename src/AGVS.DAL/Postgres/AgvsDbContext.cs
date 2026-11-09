@@ -15,10 +15,35 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<TrainingClass> Classes => Set<TrainingClass>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<LaunchTicket> LaunchTickets => Set<LaunchTicket>();
-    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
-    public DbSet<Scenario> Scenarios => Set<Scenario>();
-    public DbSet<Exercise> Exercises => Set<Exercise>();
     public DbSet<Release> Releases => Set<Release>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    // Danh mục
+    public DbSet<Syllabus> Syllabi => Set<Syllabus>();
+    public DbSet<ApronMap> Maps => Set<ApronMap>();
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<VehicleComponent> VehicleComponents => Set<VehicleComponent>();
+    public DbSet<Scenario> Scenarios => Set<Scenario>();
+    public DbSet<ScenarioObjective> ScenarioObjectives => Set<ScenarioObjective>();
+    public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();
+    public DbSet<WeatherPreset> WeatherPresets => Set<WeatherPreset>();
+    public DbSet<ScoreRule> ScoreRules => Set<ScoreRule>();
+
+    // Bài tập
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<ExerciseVersion> ExerciseVersions => Set<ExerciseVersion>();
+    public DbSet<ExerciseStage> ExerciseStages => Set<ExerciseStage>();
+    public DbSet<EvaluationRule> EvaluationRules => Set<EvaluationRule>();
+
+    // Lớp, giao bài, phiên tập
+    public DbSet<ClassMember> ClassMembers => Set<ClassMember>();
+    public DbSet<ClassExercise> ClassExercises => Set<ClassExercise>();
+    public DbSet<ExerciseEnrollment> ExerciseEnrollments => Set<ExerciseEnrollment>();
+    public DbSet<TrainingSession> TrainingSessions => Set<TrainingSession>();
+    public DbSet<SessionTelemetry> SessionTelemetry => Set<SessionTelemetry>();
+    public DbSet<SessionStage> SessionStages => Set<SessionStage>();
+    public DbSet<SessionStepProgress> SessionStepProgress => Set<SessionStepProgress>();
+    public DbSet<ViolationEvent> ViolationEvents => Set<ViolationEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
