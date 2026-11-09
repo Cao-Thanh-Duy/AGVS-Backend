@@ -194,7 +194,7 @@ Thêm một module mới (vd. `Exercises`):
   do Backend tính lại từ violation events theo evaluation rules của từng stage (điểm stage = 100 − điểm trừ; điểm bài =
   trung bình stage; PASSED khi đủ điều kiện hoàn thành, ≥ ngưỡng đạt và không có lỗi CRITICAL).
 - Xe + kịch bản là dữ liệu tham chiếu đi theo migration (`ReferenceData.cs`, Id cố định): **19 kịch bản chính thức**
-  T-01…T-10 (F4D), G-01…G-09 (F16D) — SRS Table 26; hiện code mới có 4 kịch bản MẪU.
+  S01-F4D-…S10-F4D-… (F4D), S01-F16D-…S09-F16D-… (F16D) — SRS Table 26; 10 bài PRACTICE EX01–EX05-F4D-…, EX01–EX05-F16D-… — Table 27 (mã đổi 09/11, bảng đối chiếu ở `docs/exercises/README.md`); hiện code mới có 4 kịch bản MẪU.
 - Đổi schema → **luôn qua migration**, không sửa tay CSDL. Đặt tên migration rõ nghĩa (`AddExerciseMode`…).
 
 ## 9. Git

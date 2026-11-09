@@ -2235,7 +2235,7 @@ components:
       required: [id, code, name, exerciseGroup, vehicleId, vehicleCode, mapCode, status, updatedAt]
       properties:
         id: { type: string, format: uuid }
-        code: { type: string, description: T-01…T-10 (F4D), G-01…G-09 (F16D), example: G-07 }
+        code: { type: string, description: "S01-F4D-…S10-F4D-… (F4D), S01-F16D-…S09-F16D-… (F16D), SRS Table 26", example: S07-F16D-PushbackA320 }
         name: { type: string, example: Đẩy lùi A320 theo tuyến PB-01 }
         exerciseGroup: { $ref: '#/components/schemas/ExerciseGroup' }
         vehicleId: { type: string, format: uuid }

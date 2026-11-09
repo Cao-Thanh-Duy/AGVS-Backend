@@ -317,11 +317,12 @@ Results on 08/11/2026:
        sheet of the Project Tracking.
 
    • Analysis: the delivered features (vehicle exploration with operation demos, F4D driving, lesson
-       T-02, authentication API) are stable, with no failed case. The main risk is schedule: three of the
-       four workflows have no code yet, so their cases cannot run before the modules arrive. The Unity
-       suites run only in the Editor and the CI has no coverage gate yet (NFR-28, G-05). Actions: deliver
-the modules in workflow order, add the Unity tests and a 70% coverage gate to CI, and run
-Round 2 of all 122 system cases during the Verification stage (09/11 to 18/11/2026).
+       S02-F4D-KhoiDong, authentication API) are stable, with no failed case. The main risk is schedule:
+       three of the four workflows have no code yet, so their cases cannot run before the modules
+       arrive. The Unity suites run only in the Editor and the CI has no coverage gate yet (NFR-28, G-
+       05). Actions: deliver the modules in workflow order, add the Unity tests and a 70% coverage
+gate to CI, and run Round 2 of all 122 system cases during the Verification stage (09/11 to
+18/11/2026).
                                                                             TEST REPORT DOCUMENT
 
 Project Name                Airport Ground Vehicle Simulation SysteCreator                                               Cao Thanh Duy
@@ -391,21 +392,21 @@ No  Function Name                   Sheet Name         Description              
     demos
                                    Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
  9 Engine
-10 Lighting                                                                      /main/develop; no Launcher ticket
-11 Hitch, wipers and safety
-12 Equipment scenes                              Explore the BLISS-FOX F16D (UC-(Udneivtym6o0d0e0).6. .5f1 Editor, project
-13 Guided scenario T-02
-14 F4D driving                     Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
-15 Performance
-16 Portal and Launcher login                                                     /main/develop; no Launcher ticket
-
-                                                 Explore the BLISS-FOX F16D (UC-(Udneivtym6o0d0e0).6. .5f1 Editor, project
-
-                                   Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
-
                                                                                  /main/develop; no Launcher ticket
-
+10 Lighting
                                                  Explore the BLISS-FOX F16D (UC-(Udneivtym6o0d0e0).6. .5f1 Editor, project
+11 Hitch, wipers and safety
+                                   Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
+12 Equipment scenes
+                                                                                 /main/develop; no Launcher ticket
+13 Guided scenario S02-F4D-
+    KhoiDong                                     Explore the BLISS-FOX F16D (UC-(Udneivtym6o0d0e0).6. .5f1 Editor, project
+
+14 F4D driving                     Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
+
+15 Performance                                                                   /main/develop; no Launcher ticket
+
+16 Portal and Launcher login                     Explore the BLISS-FOX F16D (UC-(Udneivtym6o0d0e0).6. .5f1 Editor, project
 
                                    Explore F16D  25 to UC-31)                    AGVS-Simuation-Unity on
 
@@ -783,50 +784,49 @@ EQ-02            Dolly explore scene loads with 12 parts  Automated (Unity Test 
                                                           1. Load Dolly_Explore.                                               /main/develop; no Launcher                                                                                                g_loi_va_du_bo_phan (1.7 s)
                                                           2. Count parts.                                                      ticket (dev mode).
    Feature       Learn Operating Scenario and drive (UC-32, UC-33, UC-37)
-                 Guided scenario T-02 to the result screen, F4D driving on the apron, apron performance (NFR-14).
+                 Guided scenario S02-F4D-KhoiDong to the result screen, F4D driving on the apron, apron performance (NFR-14).
       Test
 requirement
 
-Number of TCs 5            Passed                                      Failed                                      Pending              N/A
+Number of TCs 5            Passed                                     Failed                     Pending                               N/A
 
-Testing Round                  5                                           0                                            0                 0
-                               0                                           0                                            0                 0
-    Round 1                    0                                           0                                            0                 0
+Testing Round                  5                                          0                           0                                  0
+                               0                                          0                           0                                  0
+    Round 1                    0                                          0                           0                                  0
     Round 2
     Round 3
 
-   Test Case ID  Test Case Description                     Test Case Procedure                    Expected Results                      Pre-conditions                    Round 1  Test date  Tester             Round 2 Test date Tester Round 3 Test date Tester  Note
+   Test Case ID            Test Case Description                     Test Case Procedure         Expected Results                      Pre-conditions                    Round 1  Test date  Tester             Round 2 Test date Tester Round 3 Test date Tester  Note
 Guided scenario
-T-02
+S02-F4D-         S02-F4D-KhoiDong played correctly        Automated (Unity Test Runner,          Result screen shows; LEARN session    Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Thai Minh Hoang                                                       Unity test
+KhoiDong         reaches the result and saves the record  PlayMode):                             record saved.                         AGVS-Simuation-Unity on                    03/11/2026 Thai Minh Hoang                                                       LearnT02SmokeTests.Chay_dun
+                                                          1. Load Apron_T02.                                                           /main/develop; no Launcher                 03/11/2026 Thai Minh Hoang                                                       g_duong_toi_ket_qua_va_ghi_b
+SD-01                                                     2. Do every step in order.                                                   ticket (dev mode).                         03/11/2026 Nguyen Quang Lanh                                                     an_ghi (8.8 s)
+F4D driving
+                                                                                                                                                                                                                                                                   Unity test
+SD-02            F4D drives forward and turns after       Automated (Unity Test Runner,          Vehicle moves forward and turns.      Unity 6000.6.5f1 Editor, project  Passed                                                                                    F4DDriveSmokeTests.Xe_nha_p
+                 releasing the brake in D                 PlayMode):                                                                   AGVS-Simuation-Unity on                                                                                                     hanh_tay_vao_so_D_thi_chay_t
+                                                          1. Release the parking brake.                                                /main/develop; no Launcher                                                                                                  oi_va_cua_duoc (9.1 s)
+                                                          2. Select D, throttle, steer.                                                ticket (dev mode).
+                                                                                                                                                                                                                                                                   Unity test
+                                                          Automated (Unity Test Runner,                                                Unity 6000.6.5f1 Editor, project                                                                                            F4DDriveSmokeTests.Chi_xuong
+                                                                                                                                                                                                                                                                   _xe_khi_da_gai_phanh_tay_roi_l
+                                                          PlayMode):                                                                   AGVS-Simuation-Unity on                                                                                                     en_lai_duoc (1.5 s)
+                                                                                                                                                                                                                                                                   Unity test
+                 Driver can only get out with the parking 1. Try to get out with the brake off. Exit refused first; allowed with the brake /main/develop; no Launcher                                                                                              F4DDriveSmokeTests.Tam_dung
+                                                                                                                                                                                                                                                                   _dung_thoi_gian_roi_chay_lai
+SD-03            brake on                                 2. Apply the brake, get out, get back in. on; re-entry works.                ticket (dev mode).                Passed                                                                                    (0.9 s)
+SD-04                                                                                                                                                                    Passed
+Performance      Pause stops time and resume              Automated (Unity Test Runner,          Vehicle does not move while paused;   Unity 6000.6.5f1 Editor, project
+                 continues                                PlayMode):                             continues after resume.               AGVS-Simuation-Unity on
+SD-05                                                     1. Drive.                                                                    /main/develop; no Launcher
+                                                          2. Pause, wait, resume.                                                      ticket (dev mode).
 
-SD-01            T-02 played correctly reaches the result  Automated (Unity Test Runner,          Result screen shows; LEARN session    Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Thai Minh Hoang                                                       Unity test
-F4D driving      and saves the record                      PlayMode):                             record saved.                         AGVS-Simuation-Unity on                    03/11/2026 Thai Minh Hoang                                                       LearnT02SmokeTests.Chay_dun
-                                                           1. Load Apron_T02.                                                           /main/develop; no Launcher                 03/11/2026 Thai Minh Hoang                                                       g_duong_toi_ket_qua_va_ghi_b
-                                                           2. Do every step in order.                                                   ticket (dev mode).                         03/11/2026 Nguyen Quang Lanh                                                     an_ghi (8.8 s)
-
-SD-02            F4D drives forward and turns after        Automated (Unity Test Runner,          Vehicle moves forward and turns.      Unity 6000.6.5f1 Editor, project  Passed                                                                                    Unity test
-                 releasing the brake in D                  PlayMode):                                                                   AGVS-Simuation-Unity on                                                                                                     F4DDriveSmokeTests.Xe_nha_p
-                                                           1. Release the parking brake.                                                /main/develop; no Launcher                                                                                                  hanh_tay_vao_so_D_thi_chay_t
-                                                           2. Select D, throttle, steer.                                                ticket (dev mode).                                                                                                          oi_va_cua_duoc (9.1 s)
-
-                                                           Automated (Unity Test Runner,                                                Unity 6000.6.5f1 Editor, project                                                                                            Unity test
-                                                                                                                                                                                                                                                                    F4DDriveSmokeTests.Chi_xuong
-                                                           PlayMode):                                                                   AGVS-Simuation-Unity on                                                                                                     _xe_khi_da_gai_phanh_tay_roi_l
-                                                                                                                                                                                                                                                                    en_lai_duoc (1.5 s)
-                 Driver can only get out with the parking 1. Try to get out with the brake off. Exit refused first; allowed with the brake /main/develop; no Launcher                                                                                               Unity test
-                                                                                                                                                                                                                                                                    F4DDriveSmokeTests.Tam_dung
-SD-03            brake on                                  2. Apply the brake, get out, get back in. on; re-entry works.                ticket (dev mode).                Passed                                                                                    _dung_thoi_gian_roi_chay_lai
-SD-04                                                                                                                                                                     Passed                                                                                    (0.9 s)
-Performance      Pause stops time and resume               Automated (Unity Test Runner,          Vehicle does not move while paused;   Unity 6000.6.5f1 Editor, project
-                 continues                                 PlayMode):                             continues after resume.               AGVS-Simuation-Unity on
-SD-05                                                      1. Drive.                                                                    /main/develop; no Launcher
-                                                           2. Pause, wait, resume.                                                      ticket (dev mode).
-
-                 TSN apron frame rate on 3 camera          Automated (Unity Test Runner,          Median frame rate >= 60 FPS on every  Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Nguyen Quang Lanh                                                     Unity test
-                 views x 3 quality levels (NFR-14)         PlayMode):                             view (measured 91 to 148 FPS on the   AGVS-Simuation-Unity on                                                                                                     ApronPerfTests.Do_hieu_nang_s
-                                                           1. Load Apron_TSN at 1920x1080.        dev laptop).                          /main/develop; no Launcher                                                                                                  an_do_TSN_ghi_bao_cao (16.2 s)
-                                                           2. Measure 3 views at High / Medium /                                        ticket (dev mode).
-                                                           Low.
+                 TSN apron frame rate on 3 camera         Automated (Unity Test Runner,          Median frame rate >= 60 FPS on every  Unity 6000.6.5f1 Editor, project  Passed   03/11/2026 Nguyen Quang Lanh                                                     Unity test
+                 views x 3 quality levels (NFR-14)        PlayMode):                             view (measured 91 to 148 FPS on the   AGVS-Simuation-Unity on                                                                                                     ApronPerfTests.Do_hieu_nang_s
+                                                          1. Load Apron_TSN at 1920x1080.        dev laptop).                          /main/develop; no Launcher                                                                                                  an_do_TSN_ghi_bao_cao (16.2 s)
+                                                          2. Measure 3 views at High / Medium /                                        ticket (dev mode).
+                                                          Low.
    Feature       Log in, log out and open the simulator (SRS 3.2, 3.8.2)
 
       Test       End-to-end login on Portal and Launcher, lockout, change password and opening Unity with a ticket. Planned: the API is built and unit tested (AUTH-01 to
@@ -990,8 +990,8 @@ No Requirement Name                 Class Name                                  
                                                                                           Add / TryDequeue / Flush /       SIM-03        SIM-03   Reads the command line the Launcher passes to Unity (ticket,    Static catalogue
 7 SRS 3.8.2 Launch Simulation Client LaunchArgs                                           Requeue                                                 API URL, exercise, language)                                    Parts registered for the vehicle
                                                                                                                                                   Reads the standard Backend error body { code, message,          Engine running unless stated
-                                                                                          Parse                                                   details[] }                                                     Lesson T-02 loaded: gear D, brake released, power
-                                                                                                                                                  BLISS-FOX F4D driving model: throttle, brake, parking brake,    off
+                                                                                          Parse                                                   details[] }                                                     Lesson S02-F4D-KhoiDong loaded: gear D, brake
+                                                                                                                                                  BLISS-FOX F4D driving model: throttle, brake, parking brake,    released, power off
 8 SRS 3.1.4 Non-Screen Functions (API errors) ApiError                                    TryParse                         SIM-04        SIM-04   gears R-N-D-L, steering and speed limits
                                                                                                                                          SIM-05   Builds the simulator main menu per role and the scenario list
 9 UC-37 Control Vehicle             TractorDriveModel                                     Step / TryShift /                SIM-05        SIM-06   S-09
@@ -999,9 +999,9 @@ No Requirement Name                 Class Name                                  
 10 UC-32 Learn Operating Scenario (main menu, S-09) MainMenuCatalog                       GetEntriesForRole / Scenarios /  SIM-07        SIM-08   and the easing used by the explore UI
 11 UC-26 Explore Vehicle Exterior, UC- ExploreProgress / 27 Explore Cab Interior UiTween  ParseRole                                               F4D engine and torque converter: torque curve, governor,
                                                                                           Register / MarkDiscovered /                             idle, stall, engine braking and pulling force per gear
-                                                                                          Evaluate                                                Guided lesson T-02 "Start the F4D engine": checks each cabin
-                                                                                                                                                  action against the step order, records mistakes and the
-12 UC-37 Control Vehicle            F4DPowertrain                                         Step / StepStopped / MaxTorqueAt SIM-08                 LEARN session record
+                                                                                          Evaluate                                                Guided lesson S02-F4D-KhoiDong "Start the F4D engine":
+                                                                                                                                                  checks each cabin action against the step order, records
+12 UC-37 Control Vehicle            F4DPowertrain                                         Step / StepStopped / MaxTorqueAt SIM-08                 mistakes and the LEARN session record
 
 13 UC-33 Follow Step Guidance, UC- 36 Start Up or Shut Down Engine F4DEngineStartLesson   Tick / Answer (driven by         SIM-09        SIM-09
                                                                                           F4DCabinLogic.TryDo)
@@ -1560,42 +1560,46 @@ Result   Passed/Failed                                                    PPPPPP
          Defect ID
 
 Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 passed, 0 failed.
-Function Code             SIM-06                                                Function Name                    GetEntriesForRole / Scenarios / ParseRole
-Created By                AGVS team (Unity)                                     Executed By                      Cao Thanh Duy
-Lines of code             261                                                   Lack of test cases               22
+Function Code             SIM-06                                                     Function Name                    GetEntriesForRole / Scenarios / ParseRole
+Created By
+Lines of code             AGVS team (Unity)                                          Executed By                      Cao Thanh Duy
 
-Test requirement          Each role sees the right menu items, the scenario list has 19 entries with T-02 available, Backend role strings map to menu roles.
+Test requirement          261                                                        Lack of test cases               22
 
-               Passed                        Failed                             Untested                           N/A/B  Total Test Cases
-                    4                           0                                     0                          301                 4
+               Passed     Each role sees the right menu items, the scenario list has 19 entries with S02-F4D-KhoiDong available, Backend role strings map to menu
+                    4     roles.
 
-                                                                                UTCID01
-                                                                                        UTCID02
-                                                                                                UTCID03
-                                                                                                        UTCID04
+                                             Failed                                  Untested                             N/A/B      Total Test Cases
 
-Condition  Precondition   Static catalogue                                      OOOO
+                                             0                                       0                                301            4
+
+                                                                                     UTCID01
+                                                                                             UTCID02
+                                                                                                     UTCID03
+                                                                                                             UTCID04
+
+Condition  Precondition        Static catalogue                                      OOOO
            Role
-Confirm                   TRAINEE                                               O
-           Return         INSTRUCTOR / TRAINING_MANAGER                               O
-                          any (scenario list)                                                O
-           Exception      role strings + null with fallback                                        O
+Confirm                        TRAINEE                                               O
+           Return              INSTRUCTOR / TRAINING_MANAGER                               O
+                               any (scenario list)                                                O
+           Exception           role strings + null with fallback                                        O
            Log message
-                          8 items, no "Approved exercises", Quit at the bottom  O
-                          5 items including "Approved exercises"                      O
-                          19 scenarios, T-02 opens Apron_T02, 18 not available               O
-                          yet                                                                      O
-                          TRAINEE, INSTRUCTOR, TRAINING_MANAGER
-                          mapped; null uses fallback                            NNN B
-                                                                                PPPP
+                               8 items, no "Approved exercises", Quit at the bottom  O
+                               5 items including "Approved exercises"                      O
+                               19 scenarios, S02-F4D-KhoiDong opens Apron_T02, 18                 O
+                               not available yet                                                        O
+                               TRAINEE, INSTRUCTOR, TRAINING_MANAGER
+                               mapped; null uses fallback                            NNN B
+                                                                                     PPPP
            Type(N : Normal, A : Abnormal, B : Boundary)
 
 Result     Passed/Failed
 
-           Executed Date                                                        03/11
-                                                                                        03/11
-                                                                                                03/11
-                                                                                                        03/11
+           Executed Date                                                             03/11
+                                                                                             03/11
+                                                                                                     03/11
+                                                                                                             03/11
 
            Defect ID
 Source: AGVS-Simulation Assets/_AGVS/Tests/EditMode (NUnit), run in Unity Test Runner on 03/11/2026: 150 passed, 0 failed.
@@ -1808,7 +1812,7 @@ Confirm                       At check step                                     
                         Mistake recorded, step not reverted                                                      O
                         Mistake, stays at check step, score 95                                                          O
                         mode LEARN, outcome COMPLETED, 8 steps, scenario                                                      O
-                        T-02, GUID session id
+                        S02-F4D-KhoiDong, GUID session id
                                                                           NN A A A B A AN
          Exception                                                        PPPPPPPPP
          Log message
