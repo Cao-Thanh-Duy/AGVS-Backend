@@ -1,6 +1,6 @@
-# Các điểm cần chốt sau khi điền S01, S02, S04, S06, S07 (xe F4D)
+# Các điểm cần chốt sau khi điền S01, S02, S04, S06, S07 và bài EX04 (xe F4D)
 
-Ngày 09/11/2026. PR: #103 (S01-F4D-KiemTraXe, Closes #59), #104 (S02-F4D-KhoiDong, Closes #60), #105 (S04-F4D-DungDoTatMay, Closes #62), #106 (S06-F4D-XeHangBangChuyen, Closes #64), #108 (S07-F4D-RoMoocGPU, Closes #65), repo Cao-Thanh-Duy/AGVS-Backend.
+Ngày 09/11/2026. PR: #103 (S01-F4D-KiemTraXe, Closes #59), #104 (S02-F4D-KhoiDong, Closes #60), #105 (S04-F4D-DungDoTatMay, Closes #62), #106 (S06-F4D-XeHangBangChuyen, Closes #64), #108 (S07-F4D-RoMoocGPU, Closes #65), #109 (EX04-F4D-GPUDemSuongMu, Closes #50), repo Cao-Thanh-Duy/AGVS-Backend.
 Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo (`docs/reports/`), seed BE-02 (`ReferenceData.cs`), 19-kich-ban-AGVS.md (16/10). **Chưa đối chiếu bộ docx "Final of Final"**.
 
 ## A. Chặn việc merge (cần Duy)
@@ -68,6 +68,23 @@ Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo 
 | S7-9 | Tài nguyên Unity: moóc GPU có càng dựng được, đèn chống va chạm nháy trên A320, người hướng dẫn có tín hiệu tay (tiến, chậm, dừng), ô GPU kẻ sơn trên sân đỗ, HUD khoảng lệch ô. | Kiểm tra với người làm Unity. |
 
 Khớp, không cần chốt: trạng thái kết thúc (GPU trong ô, N, phanh tay, máy nổ) khớp trạng thái bắt đầu S09-F4D chế độ THÁO; việc dựng càng GPU để phanh có hiệu lực (§5.2.4) đã có ở bước 9 trang S09-F4D (An).
+
+## D4. EX04-F4D-GPUDemSuongMu (PR #109, Closes #50)
+
+| # | Không đồng nhất / chưa rõ | Đang ghi trên trang / đề xuất |
+| --- | --- | --- |
+| E4-1 | SRS Table 27 ghi "bật đèn cốt và đèn xoay **khi sương mù**", sheet nhóm dòng EX-D04 cũng ghi "sương mù kéo đến thì phải bật". Nhưng bài chạy **ban đêm**: M-095 ch.7 lưu ý khi di chuyển 1 bắt bật đèn cốt và đèn xoay cả ban đêm, nên phải bật từ đầu bài. | Trang bắt bật trước khi lăn bánh (lỗi 12, Nặng 10) và giữ trong sương mù, không đèn pha (lỗi 13). Đề xuất sửa câu SRS: "bật đèn cốt và đèn xoay suốt bài (đêm, sương mù), không dùng đèn pha". |
+| E4-2 | GROUND_CONTROL_STOP có trong danh mục sự cố (seed, Table 27) nhưng **SRS §3.12.8 không nhắc tới** (chỉ liệt kê mất phanh, gãy chốt, tuột cần, vật cản / người, đèn cảnh báo) và §3.12.11 cũng không. Phản ứng mong đợi chỉ có ở `SettingsService` ("Dừng ngay, cài phanh tay, chờ lệnh tiếp"). | Bổ sung GROUND_CONTROL_STOP vào §3.12.8 (hoặc §3.12.11): sự kiện, phản ứng, thời gian phản ứng 5 giây. |
+| E4-3 | Không có định nghĩa **lệnh tiếp tục**: khi nào client cho học viên đi tiếp, có sự kiện telemetry nào (SRS chỉ có EMERGENCY_TRIGGERED / HANDLED / TIMEOUT). | Trang đề xuất client phát "TIẾP TỤC" khoảng 20 giây sau khi xe đã dừng và cài phanh tay (giá trị thử nghiệm). Cần Duy và người làm Unity chốt, có thể thêm sự kiện `GROUND_CONTROL_RESUME`. |
+| E4-4 | M-095 §6.2 mục 4 ghi khi có hiệu lệnh của đài kiểm soát mặt đất thì "dừng khai thác ... **di chuyển xe về khu vực an toàn**"; seed và trang ghi "dừng tại chỗ, cài phanh tay, chờ lệnh". | Giữ "dừng tại chỗ và chờ" vì xe đang sát tàu bay và SRS Table 27 ghi "stops and waits". Cần GVHD xác nhận cách hiểu này. |
+| E4-5 | Trigger mặc định của seed cho GROUND_CONTROL_STOP ở S07 là TIME 60 giây. Đèn chống va chạm nháy 20 giây đầu, học viên còn bật đèn và chờ tín hiệu, nên 60 giây có thể rơi lúc xe còn đứng yên, không tập được phản ứng. | Trang dùng trigger `ROUTE_POSITION` ở điểm vòng ngoài đầu cánh (hợp đồng đã có `routePositionCode`). Bản đồ S07 cần đặt mã điểm cho vạch đỏ (đổi thời tiết) và đầu cánh (sự cố). Seed bài EX04 sau này phải dùng trigger này, không dùng mặc định. |
+| E4-6 | Issue #50 ghi "trung bình điểm các stage **≥ 8**" (thang 10); SRS và seed `PASS_THRESHOLD` dùng **80/100**. | Trang ghi ≥ 80/100 (tức ≥ 8 thang 10). Nên sửa mẫu issue các bài còn lại cho cùng thang. |
+| E4-7 | "Đi tiếp khi chưa có lệnh tiếp tục" là điều kiện hoàn thành chính của SRS nhưng `SIGNAL_IGNORED` trong seed **không critical**. | Trang đặt Nghiêm trọng 25 (critical) riêng cho bài. Kiểm tra editor bài tập (3.6.2) có cho đặt mức CRITICAL cho rule không critical không; nếu không thì để Nặng 20 (mặc định seed). |
+| E4-8 | Dòng điều kiện hoàn thành chính trên khung trang ghi "điều phái" (sai chính tả). | Đã sửa thành "điều phối" trên trang EX04. |
+| E4-9 | Thời gian: sheet nhóm EX-D04 = 5 phút; seed `TIME_LIMIT_MIN` mặc định 15. SRS Table 27 không ghi thời gian tối đa. | Dự kiến 5, tối đa 12 phút (thử nghiệm). Preset Sương mù dày (150 m) cũng là lựa chọn của nhóm; Table 27 chỉ ghi "fog". |
+| E4-10 | Tài nguyên Unity thêm so với S07: hiệu ứng sương mù dày lên trong 10 giây ban đêm, lệnh dừng / tiếp tục của điều phối mặt đất (âm thanh + P-04), nút Báo cáo sự cố. | Kiểm tra với người làm Unity. |
+
+Khớp, không cần chốt: chỉ 1 sự cố mỗi stage (BR-10), thời điểm ngày/đêm cố định và thời tiết đổi một lần trong stage (BR-21), sự cố được chọn nằm trong `fault_options` của S07 (GROUND_CONTROL_STOP, OBSTACLE).
 
 ## E. Dọn nhánh
 
