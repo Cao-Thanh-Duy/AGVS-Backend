@@ -31,6 +31,32 @@ public interface IAuditLogRepository
     void Add(AuditLog entry);
 }
 
+/// <summary>Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3).</summary>
+public interface ICatalogRepository
+{
+    Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default);
+    /// <summary>Xe (đang theo dõi để sửa), kèm bộ phận nếu cần.</summary>
+    Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default);
+    Task<int> CountActiveVehiclesAsync(CancellationToken ct = default);
+    /// <summary>Mã giáo trình của từng xe, suy từ kịch bản của xe (bảng vehicles không có cột giáo trình).</summary>
+    Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default);
+    Task<VehicleComponent?> GetComponentAsync(Guid vehicleId, Guid componentId, CancellationToken ct = default);
+    Task<bool> HighlightKeyInUseAsync(Guid vehicleId, string highlightKey, Guid? exceptComponentId, CancellationToken ct = default);
+    void Add(VehicleComponent component);
+    void Remove(VehicleComponent component);
+
+    Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default);
+    Task<List<ApronMap>> ListMapsAsync(CancellationToken ct = default);
+
+    Task<List<Scenario>> ListScenariosAsync(Guid? vehicleId, ExerciseGroup? group, CatalogStatus? status, CancellationToken ct = default);
+    /// <summary>Kịch bản (đang theo dõi) kèm xe, bản đồ, giáo trình, mục tiêu và bước.</summary>
+    Task<Scenario?> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default);
+    /// <summary>Số bài có phiên bản READY/PUBLISHED dùng kịch bản (MSG-66).</summary>
+    Task<int> CountApprovedExercisesUsingAsync(Guid scenarioId, CancellationToken ct = default);
+    /// <summary>Mã sự cố mà stage của phiên bản READY/PUBLISHED đang dùng trong kịch bản.</summary>
+    Task<HashSet<string>> FaultCodesUsedByApprovedAsync(Guid scenarioId, CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
     Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default);

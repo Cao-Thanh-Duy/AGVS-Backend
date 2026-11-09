@@ -13,7 +13,8 @@
 | 1.21   | Vé mở Unity, khoá TK, phiên 8h, 1 phiên Launcher, đổi MK   | ✅ Xong    | 25/10                            |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
 | 1.7    | Quản lý người dùng + import Excel                         | ✅ Xong    | 09/11 · BE-03, API /users        |
-| 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng đủ theo ERD v7.0            |
+| 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | 🔄 Một phần | xe, bộ phận, kịch bản xong (BE-05) |
+| BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
 
@@ -21,6 +22,9 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.8 — BE-05:** `FaultCode` theo danh mục SRS (`OBSTACLE`, `GROUND_CONTROL_STOP`, `TOWBAR_DISCONNECTED`, `HEADSET_LOST`);
+  `ScenarioFaultOption.maxReactionSec`; `ApronMap.speedZones` thêm `vehicleCode`, `source`; `Scenario.apronTraffic` nullable.
+  Web W-04/W-05/P-08/P-09 (WEB-04) sinh lại type; Unity đọc mã sự cố mới.
 - [ ] **contract.6 — baseline v7.0 (UC-49):** trạng thái READY/PUBLISHED thay APPROVED; `publish`/`withdraw`; `EXERCISE_NOT_READY`.
   Web W-07/W-08/W-09 thêm nút Publish/Withdraw và trạng thái Ready/Published; Unity đọc bài PUBLISHED trong `predefined`.
 - [ ] **contract.5 — Launcher tự cập nhật (SRS v6.6, BR-45):** Launcher dùng `GET /launcher/update`; Web W-15 thêm `app`, `signature`.
@@ -49,6 +53,26 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · BE-05 (1.3, #90) · API danh mục xe, bộ phận, kịch bản
+
+**Đã làm**: 12 endpoint: `GET /vehicles` (lọc status), `GET/PUT /vehicles/{id}`, `PUT /vehicles/{id}/status` (MSG-27 `LAST_ACTIVE_VEHICLE`),
+`POST/PUT/DELETE /vehicles/{id}/components[/{componentId}]` (highlight key duy nhất trong xe, MSG-08), `GET /syllabi`, `GET /maps`,
+`GET /scenarios` (lọc xe, nhóm, status), `GET/PUT /scenarios/{id}` (mô tả, hướng dẫn + trích giáo trình của bước, vùng tốc độ ≤ giới hạn
+hệ thống của xe MSG-07, dung sai, sự cố trong danh mục tối đa một lần MSG-08, sự cố đang dùng trong bài READY/PUBLISHED không bỏ được),
+`PUT /scenarios/{id}/status` (MSG-66 `IN_USE`). Audit VEHICLE_SAVED (sửa xe, đổi trạng thái, thêm/sửa/xoá bộ phận), SCENARIO_SAVED.
+Policy mới `Policies.Portal` (PORTAL_ACCESS: Admin, Training Manager, Instructor) cho các GET; sửa dùng `Policies.Manager`.
+**Quyết định**: không có thêm xe / thêm kịch bản, request không nhận mã, loại, asset, thực thể tham gia (BR-09, BR-35). `fault_options` vẫn
+lưu dạng seed/Unity `{ code, trigger: { type, value }, maxReactionSec }`, API đổi sang dạng hợp đồng. ERD không có cột vùng tốc độ ở
+`scenarios` → vùng tốc độ riêng của kịch bản lưu trong `completion_tolerances.speedZones`; trả về là giới hạn hệ thống của xe (maps) hạ
+theo giá trị riêng. `syllabusCode` của xe suy từ kịch bản của xe. Enum `FaultCode` của openapi sửa theo SRS (contract.8).
+**Kiểm tra**: build 0 warning · test 73/73 (17 mới, VS-01..VS-08) · format sạch · gọi thử với Postgres: instructor xem xe 200 / sửa 403,
+sửa xe 200, rowVersion cũ 409, ngừng F4D rồi F16D 422 LAST_ACTIVE_VEHICLE, bộ phận 201 / trùng key 409 / xoá 204, lọc kịch bản theo xe +
+PUSHBACK, nhóm lạ 400, chi tiết S07-F16D (vùng tốc độ, sự cố), vùng 6 km/h 400, sửa hợp lệ 200, sự cố trùng 409, retire/reactivate 200,
+admin xem bản đồ + giáo trình 200, audit có dòng; 10 đường dẫn có trong `/openapi/v1.json`.
+**Thay đổi hợp đồng API**: có — contract.8 (README).
+**Ảnh hưởng Agent-Rules**: 01 §6, §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-04 (W-04, W-05, P-08, P-09) dùng được; `GET /faults` và giới hạn tốc độ hệ thống làm ở BE-06.
 
 ### 2026-11-09 · BE-02 phần 1 (3.3, #87) · Seed danh mục tham chiếu
 

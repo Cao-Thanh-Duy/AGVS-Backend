@@ -4,12 +4,19 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, IUnitOfWork
+public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
     public List<LaunchTicket> Tickets { get; } = [];
     public List<AuditLog> Audit { get; } = [];
+    public List<Vehicle> Vehicles { get; } = [];
+    public List<VehicleComponent> Components { get; } = [];
+    public List<Syllabus> Syllabi { get; } = [];
+    public List<ApronMap> Maps { get; } = [];
+    public List<Scenario> Scenarios { get; } = [];
+    /// <summary>Stage của các phiên bản bài tập (đặt sẵn Version để kiểm tra READY/PUBLISHED).</summary>
+    public List<ExerciseStage> Stages { get; } = [];
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
@@ -79,6 +86,62 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public void Add(LaunchTicket ticket) => Tickets.Add(ticket);
 
     public void Add(AuditLog entry) => Audit.Add(entry);
+
+    // ───────────────────────────── ICatalogRepository
+
+    private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
+
+    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
+        Task.FromResult(Vehicles.Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToList());
+
+    public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
+    {
+        var v = Vehicles.FirstOrDefault(x => x.Id == vehicleId);
+        if (v is not null && withComponents) v.Components = [.. Components.Where(c => c.VehicleId == v.Id)];
+        return Task.FromResult(v);
+    }
+
+    public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
+        Task.FromResult(Vehicles.Count(v => v.Status == CatalogStatus.Active));
+
+    public Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.GroupBy(s => s.VehicleId).ToDictionary(g => g.Key, g => Syllabi.First(y => y.Id == g.First().SyllabusId).Code));
+
+    public Task<VehicleComponent?> GetComponentAsync(Guid vehicleId, Guid componentId, CancellationToken ct = default) =>
+        Task.FromResult(Components.FirstOrDefault(c => c.Id == componentId && c.VehicleId == vehicleId));
+
+    public Task<bool> HighlightKeyInUseAsync(Guid vehicleId, string highlightKey, Guid? exceptComponentId, CancellationToken ct = default) =>
+        Task.FromResult(Components.Any(c => c.VehicleId == vehicleId && c.HighlightKey == highlightKey && c.Id != exceptComponentId));
+
+    public void Add(VehicleComponent component) => Components.Add(component);
+
+    public void Remove(VehicleComponent component) => Components.Remove(component);
+
+    public Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default) => Task.FromResult(Syllabi.ToList());
+
+    public Task<List<ApronMap>> ListMapsAsync(CancellationToken ct = default) => Task.FromResult(Maps.ToList());
+
+    public Task<List<Scenario>> ListScenariosAsync(Guid? vehicleId, ExerciseGroup? group, CatalogStatus? status, CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.Select(Link)
+            .Where(s => (vehicleId == null || s.VehicleId == vehicleId) && (group == null || s.ExerciseGroup == group) && (status == null || s.Status == status))
+            .OrderBy(s => s.Vehicle.Code).ThenBy(s => s.Code).ToList());
+
+    public Task<Scenario?> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.Where(s => s.Id == scenarioId).Select(Link).FirstOrDefault());
+
+    private Scenario Link(Scenario s)
+    {
+        s.Vehicle = Vehicles.First(v => v.Id == s.VehicleId);
+        s.Map = Maps.First(m => m.Id == s.MapId);
+        s.Syllabus = Syllabi.First(y => y.Id == s.SyllabusId);
+        return s;
+    }
+
+    public Task<int> CountApprovedExercisesUsingAsync(Guid scenarioId, CancellationToken ct = default) =>
+        Task.FromResult(Stages.Where(st => st.ScenarioId == scenarioId && Approved.Contains(st.Version.Status)).Select(st => st.Version.ExerciseId).Distinct().Count());
+
+    public Task<HashSet<string>> FaultCodesUsedByApprovedAsync(Guid scenarioId, CancellationToken ct = default) =>
+        Task.FromResult(Stages.Where(st => st.ScenarioId == scenarioId && st.FaultCode != null && Approved.Contains(st.Version.Status)).Select(st => st.FaultCode!).ToHashSet());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {

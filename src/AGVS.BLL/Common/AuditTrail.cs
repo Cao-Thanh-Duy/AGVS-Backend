@@ -40,4 +40,6 @@ public static class AuditActions
     public const string PasswordReset = "PASSWORD_RESET";
     public const string RoleAssigned = "ROLE_ASSIGNED";
     public const string UsersImported = "USERS_IMPORTED";
+    public const string VehicleSaved = "VEHICLE_SAVED";
+    public const string ScenarioSaved = "SCENARIO_SAVED";
 }
