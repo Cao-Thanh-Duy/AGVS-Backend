@@ -19,6 +19,7 @@ internal sealed class SyllabusConfiguration : IEntityTypeConfiguration<Syllabus>
         b.Property(x => x.Title).HasMaxLength(200);
         b.Property(x => x.Issue).HasMaxLength(8);
         b.Property(x => x.Revision).HasMaxLength(8);
+        b.HasData(ReferenceData.Syllabi);
     }
 }
 
@@ -35,6 +36,7 @@ internal sealed class ApronMapConfiguration : IEntityTypeConfiguration<ApronMap>
         b.Property(x => x.Stands).HasColumnType("jsonb");
         b.Property(x => x.StartPoints).HasColumnType("jsonb");
         b.Property(x => x.SpeedZones).HasColumnType("jsonb");
+        b.HasData(ReferenceData.Maps);
     }
 }
 
@@ -90,6 +92,7 @@ internal sealed class ScenarioConfiguration : IEntityTypeConfiguration<Scenario>
         b.HasOne(x => x.Vehicle).WithMany(v => v.Scenarios).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Map).WithMany().HasForeignKey(x => x.MapId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Syllabus).WithMany().HasForeignKey(x => x.SyllabusId).OnDelete(DeleteBehavior.Restrict);
+        b.HasData(ReferenceData.Scenarios);
     }
 }
 
@@ -135,6 +138,7 @@ internal sealed class WeatherPresetConfiguration : IEntityTypeConfiguration<Weat
         b.Property(x => x.Intensity).HasMaxLength(12);
         b.Property(x => x.SurfaceFriction).HasPrecision(3, 2);
         b.Property(x => x.Status).HasMaxLength(16);
+        b.HasData(ReferenceData.WeatherPresets);
     }
 }
 
@@ -147,6 +151,7 @@ internal sealed class ScoreRuleConfiguration : IEntityTypeConfiguration<ScoreRul
         b.Property(x => x.Id).HasColumnName("score_rule_id");
         b.Property(x => x.RuleKey).HasMaxLength(32);
         b.HasIndex(x => x.RuleKey).IsUnique();
+        b.HasData(ReferenceData.ScoreRules);
     }
 }
 
