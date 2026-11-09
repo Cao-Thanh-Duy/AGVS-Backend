@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.9
+  version: 1.0.0-contract.10
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2467,7 +2467,7 @@ components:
       type: object
       required: [kind, triggerEvent, detectionMethod, severity, penalty, feedbackMessage, source]
       properties:
-        kind: { type: string, enum: [MISTAKE, COMPLETION] }
+        kind: { type: string, enum: [MISTAKE, REACTION], description: "MISTAKE: lỗi theo score_rules; REACTION: phản ứng với sự cố (evaluation_rules.kind). Điều kiện hoàn thành nằm ở completionConditions" }
         mistakeType: { allOf: [{ $ref: '#/components/schemas/MistakeType' }], nullable: true, description: Bắt buộc khi kind = MISTAKE }
         triggerEvent: { type: string, example: SPEED_ABOVE_LIMIT }
         detectionMethod: { type: string, enum: [THRESHOLD, DURATION, ZONE, STEP, CONTACT, REACTION_TIME, POSITION] }

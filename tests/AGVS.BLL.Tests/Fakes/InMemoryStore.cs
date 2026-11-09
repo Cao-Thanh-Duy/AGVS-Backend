@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IUnitOfWork
+public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -19,6 +19,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<ExerciseStage> Stages { get; } = [];
     public List<WeatherPreset> Presets { get; } = [];
     public List<ScoreRule> ScoreRules { get; } = [];
+    public List<Exercise> Exercises { get; } = [];
+    public List<ExerciseVersion> Versions { get; } = [];
+    public List<ClassExercise> ClassExercises { get; } = [];
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
@@ -170,6 +173,74 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Scenarios.Where(s => s.Status == CatalogStatus.Active).Select(Link).ToList());
 
     public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) => Task.FromResult(Vehicles.Select(v => v.Code).ToList());
+
+    // ───────────────────────────── IExerciseRepository
+
+    private Exercise LinkExercise(Exercise e)
+    {
+        e.Owner = Users.First(u => u.Id == e.OwnerId);
+        e.Versions = [.. Versions.Where(v => v.ExerciseId == e.Id)];
+        foreach (var v in e.Versions)
+        {
+            v.Exercise = e;
+            v.ReviewedBy = v.ReviewedById is { } r ? Users.First(u => u.Id == r) : null;
+            foreach (var s in v.Stages)
+            {
+                s.Version = v;
+                s.Scenario = Link(Scenarios.First(x => x.Id == s.ScenarioId));
+                foreach (var rule in s.Rules) rule.ScoreRule = ScoreRules.FirstOrDefault(x => x.Id == rule.ScoreRuleId);
+            }
+        }
+        return e;
+    }
+
+    public Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default) => Task.FromResult(Exercises.Select(LinkExercise).ToList());
+
+    public Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default) =>
+        Task.FromResult(Exercises.Where(e => e.Id == exerciseId).Select(LinkExercise).FirstOrDefault());
+
+    public Task<ExerciseVersion?> GetVersionAsync(Guid versionId, CancellationToken ct = default)
+    {
+        var v = Versions.FirstOrDefault(x => x.Id == versionId);
+        if (v is not null) LinkExercise(Exercises.First(e => e.Id == v.ExerciseId));
+        return Task.FromResult(v);
+    }
+
+    public Task<bool> NameInUseAsync(string name, Guid? exceptExerciseId, CancellationToken ct = default) =>
+        Task.FromResult(Exercises.Any(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase) && e.Id != exceptExerciseId && e.Status == ExerciseStatus.Active));
+
+    public Task<List<string>> CodesWithPrefixAsync(string prefix, CancellationToken ct = default) =>
+        Task.FromResult(Exercises.Where(e => e.Code.StartsWith(prefix, StringComparison.Ordinal)).Select(e => e.Code).ToList());
+
+    public void Add(Exercise exercise)
+    {
+        Exercises.Add(exercise);
+        foreach (var v in exercise.Versions) Add(v);
+    }
+
+    public void Add(ExerciseVersion version)
+    {
+        if (!Versions.Contains(version)) Versions.Add(version);
+    }
+
+    public void Add(ExerciseStage stage)
+    {
+        var v = Versions.First(x => x.Id == stage.VersionId);
+        if (!v.Stages.Contains(stage)) v.Stages.Add(stage);
+    }
+
+    public void RemoveStages(ExerciseVersion version) => version.Stages.Clear();
+
+    public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    {
+        var list = Versions.Where(v => v.Status == VersionStatus.Pending).OrderBy(v => v.SubmittedAt).ToList();
+        foreach (var v in list) LinkExercise(Exercises.First(e => e.Id == v.ExerciseId));
+        IReadOnlyList<ExerciseVersion> items = [.. list.Skip((page - 1) * pageSize).Take(pageSize)];
+        return Task.FromResult((items, list.Count));
+    }
+
+    public Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(c => c.VersionId == versionId && c.Status == ClassExerciseStatus.Open).ToList());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {

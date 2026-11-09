@@ -76,6 +76,27 @@ public interface ISettingsRepository
     Task<List<string>> VehicleCodesAsync(CancellationToken ct = default);
 }
 
+/// <summary>Bài tập, phiên bản, stage, quy tắc chấm (SRS 3.6.1 – 3.6.4).</summary>
+public interface IExerciseRepository
+{
+    /// <summary>Mọi bài kèm chủ bài và các phiên bản (stage → kịch bản → xe) — lọc, phân trang ở BLL (vài trăm bài).</summary>
+    Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default);
+    /// <summary>Bài (đang theo dõi) kèm chủ bài, phiên bản, stage, quy tắc, kịch bản, người duyệt.</summary>
+    Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default);
+    /// <summary>Phiên bản (đang theo dõi) kèm bài, chủ bài, stage, quy tắc, kịch bản, người duyệt.</summary>
+    Task<ExerciseVersion?> GetVersionAsync(Guid versionId, CancellationToken ct = default);
+    Task<bool> NameInUseAsync(string name, Guid? exceptExerciseId, CancellationToken ct = default);
+    Task<List<string>> CodesWithPrefixAsync(string prefix, CancellationToken ct = default);
+    void Add(Exercise exercise);
+    void Add(ExerciseVersion version);
+    void Add(ExerciseStage stage);
+    /// <summary>Xoá stage + quy tắc của bản nháp trước khi ghi lại.</summary>
+    void RemoveStages(ExerciseVersion version);
+    /// <summary>Hàng chờ duyệt: phiên bản PENDING, nộp sớm nhất trước.</summary>
+    Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default);
+    Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
     Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default);
