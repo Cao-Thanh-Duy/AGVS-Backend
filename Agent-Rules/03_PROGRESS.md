@@ -48,6 +48,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · EX (#46) · Mẫu bài tập định sẵn EX-D01 – EX-D10
+
+**Đã làm**: `docs/exercises/`: diagram mẫu `_mau_F4D_F16D.drawio` (Duy soạn: bài dolly F4D, bài kéo đẩy tàu bay F16D) và
+README (các mục bắt buộc của một bài, danh sách 10 bài theo SRS Table 27, phân công, cách nộp). Issue #47–#56 giao cho
+Hoàng (D01, D03, D04, D06), An (D02, D05, D07), Lanh (D08, D09, D10).
+**Quyết định**: dùng mã EX-D01 – EX-D10 của SRS Table 27; mã trong file mẫu (EX-D06, EX-D12) là nháp. Người làm được tùy
+chỉnh bước, lỗi, vị trí nhưng giữ đủ mục và điều kiện hoàn thành chính. Đặc tả này là nguồn cho seed 10 bài PRACTICE (#13).
+**Kiểm tra**: chỉ tài liệu, không đổi code chạy.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-07 · 0.5 · Thực thể tham gia đặt sẵn trong kịch bản (contract.7)
 
 **Đã làm**: openapi `1.0.0-contract.7`: bỏ `PUT /scenarios/{scenarioId}/apron-traffic`, bỏ audit `TRAFFIC_SAVED`, `Scenario.apronTraffic` chỉ đọc; tham chiếu SRS 3.5.x đánh số lại.
