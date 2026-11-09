@@ -3,7 +3,7 @@ using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Auth.Dtos;
 using AGVS.BLL.Modules.Auth.Validators;
 using AGVS.DAL.Entities;
-using AGVS.DAL.Repositories;
+using AGVS.BLL.Tests.Fakes;
 
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -13,7 +13,7 @@ namespace AGVS.BLL.Tests.Auth;
 public class AuthServiceTests
 {
     private const string Password = "Agvs@123";
-    private readonly FakeStore _store = new();
+    private readonly InMemoryStore _store = new();
     private readonly ManualClock _clock = new(new DateTimeOffset(2026, 10, 25, 8, 0, 0, TimeSpan.Zero));
     private readonly AuthService _sut;
 
@@ -313,7 +313,8 @@ public class AuthServiceTests
 
     [Theory]
     [InlineData(Password, "ngan1A")]
-    [InlineData(Password, "khongcohoa123")]
+    [InlineData(Password, "khongcoso")]  // BR-05: thiếu chữ số
+    [InlineData(Password, "12345678")]   // BR-05: thiếu chữ cái
     [InlineData(Password, Password)]
     public async Task Mat_khau_moi_yeu_tra_VALIDATION_FAILED(string current, string next)
     {
@@ -322,6 +323,15 @@ public class AuthServiceTests
         var ex = await Assert.ThrowsAsync<AppException>(() =>
             _sut.ChangePasswordAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), new ChangePasswordRequest(current, next)));
         Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
+    }
+
+    [Fact]
+    public async Task Mat_khau_chi_chu_thuong_va_so_hop_le_theo_BR05()
+    {
+        await Login("trainee");
+        var user = UserOf("trainee");
+        var res = await _sut.ChangePasswordAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), new ChangePasswordRequest(Password, "khongcohoa123"));
+        Assert.False(string.IsNullOrEmpty(res.Tokens.AccessToken));
     }
 
     [Fact]
@@ -340,55 +350,5 @@ public class AuthServiceTests
         private DateTimeOffset _now = start;
         public override DateTimeOffset GetUtcNow() => _now;
         public void Advance(TimeSpan by) => _now += by;
-    }
-
-    /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL.</summary>
-    private sealed class FakeStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IUnitOfWork
-    {
-        public List<User> Users { get; } = [];
-        public List<RefreshToken> Tokens { get; } = [];
-        public List<LaunchTicket> Tickets { get; } = [];
-
-        public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
-            Task.FromResult(Users.FirstOrDefault(u => u.Id == id));
-
-        public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default) =>
-            Task.FromResult(Users.FirstOrDefault(u => u.Username == username.Trim().ToLowerInvariant()));
-
-        public Task<bool> AnyAsync(CancellationToken ct = default) => Task.FromResult(Users.Count > 0);
-
-        public void Add(User user) => Users.Add(user);
-
-        public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken ct = default)
-        {
-            var t = Tokens.FirstOrDefault(x => x.TokenHash == tokenHash);
-            if (t is not null) t.User = Users.First(u => u.Id == t.UserId);
-            return Task.FromResult(t);
-        }
-
-        public Task RevokeAllForUserAsync(Guid userId, DateTimeOffset now, CancellationToken ct = default)
-        {
-            foreach (var t in Tokens.Where(t => t.UserId == userId && t.RevokedAt is null)) t.RevokedAt = now;
-            return Task.CompletedTask;
-        }
-
-        public Task RevokeForClientsAsync(Guid userId, IReadOnlyCollection<string> clients, DateTimeOffset now, CancellationToken ct = default)
-        {
-            foreach (var t in Tokens.Where(t => t.UserId == userId && t.RevokedAt is null && clients.Contains(t.Client))) t.RevokedAt = now;
-            return Task.CompletedTask;
-        }
-
-        public void Add(RefreshToken token) => Tokens.Add(token);
-
-        Task<LaunchTicket?> ILaunchTicketRepository.GetByHashAsync(string ticketHash, CancellationToken ct)
-        {
-            var t = Tickets.FirstOrDefault(x => x.TicketHash == ticketHash);
-            if (t is not null) t.User = Users.First(u => u.Id == t.UserId);
-            return Task.FromResult(t);
-        }
-
-        public void Add(LaunchTicket ticket) => Tickets.Add(ticket);
-
-        public Task<int> SaveChangesAsync(CancellationToken ct = default) => Task.FromResult(0);
     }
 }

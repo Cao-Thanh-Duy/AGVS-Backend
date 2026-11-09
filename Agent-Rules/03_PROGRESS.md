@@ -12,7 +12,7 @@
 | 0.3    | Chốt hợp đồng API (openapi chính thức) cho Web/Launcher    | ✅ Xong    | `docs/api/openapi.yaml` · 25/10  |
 | 1.21   | Vé mở Unity, khoá TK, phiên 8h, 1 phiên Launcher, đổi MK   | ✅ Xong    | 25/10                            |
 | 1.6    | Đăng nhập + phân quyền theo vai trò (Portal)              | 🔄 Một phần | login/refresh/logout/me đã có    |
-| 1.7    | Quản lý người dùng + import Excel                         | ⏳ Chưa    |                                  |
+| 1.7    | Quản lý người dùng + import Excel                         | ✅ Xong    | 09/11 · BE-03, API /users        |
 | 1.8    | Phương tiện, kịch bản, tham số chấm điểm                  | ⏳ Chưa    | bảng đủ theo ERD v7.0            |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 
@@ -48,6 +48,24 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-09 · BE-03 (1.2, #88) · API người dùng, import Excel, đổi vai trò
+
+**Đã làm**: 9 endpoint `/users` theo contract.6 (Policies.Admin): danh sách lọc/tìm/sắp xếp/phân trang, tạo, xem, sửa (vô hiệu hoá thu hồi
+mọi phiên), đổi vai trò (BR-36 thu hồi token), cấp mật khẩu tạm 72 giờ (mở khoá, bắt đổi), mẫu import XLSX/CSV, xem trước import
+(header, 5 MB, 2.000 dòng, kiểm tra từng dòng, trùng trong file/CSDL — BR-31), xác nhận tạo TRAINEE kèm mật khẩu khởi tạo.
+`IAuditTrail` ghi USER_CREATED, USER_UPDATED, USER_DEACTIVATED, PASSWORD_RESET, ROLE_ASSIGNED, USERS_IMPORTED. Lỗi 422
+(`AppErrorKind.BusinessRule`, `LAST_ADMIN` BR-07). Middleware: request không bind được → 400 thay vì 500. Luật mật khẩu theo
+BR-05 của SRS v7.0 (≥ 8 ký tự, có chữ và số) dùng chung cho đổi mật khẩu — xong SR-31. Test dùng chung `Fakes/InMemoryStore`.
+**Quyết định**: bản xem trước import giữ trong IMemoryCache (một instance API; staging nhiều instance thì chuyển sang bảng/Redis);
+kiểm tra trùng lại khi xác nhận; mật khẩu không bao giờ vào audit.
+**Kiểm tra**: build 0 warning · test 52/52 (21 mới) · format sạch · gọi thử với Postgres: list + lọc ADMIN/TRAINING_MANAGER/INACTIVE,
+tạo 201, trùng 409, đổi vai trò 200, rowVersion cũ 409, vô hiệu hoá 200, admin cuối 422 LAST_ADMIN, mật khẩu tạm 200, mẫu XLSX,
+import xem trước 1 hợp lệ / 1 trùng, xác nhận tạo 1, sai header 400, Instructor gọi /users 403, JSON hỏng 400, 5 loại audit có dòng.
+**Thay đổi hợp đồng API**: không (làm theo contract.6).
+**Ảnh hưởng Agent-Rules**: 01 §2, §6; 03.
+**Gợi ý cho người làm tiếp**: Web W-03 (WEB-03) và Launcher login (LCH-01) dùng được API này; chặn API khi mustChangePassword (SR-30)
+và kiểm tra hạn mật khẩu tạm lúc đăng nhập (SR-16) chưa làm.
 
 ### 2026-11-09 · BE-01 (G-01, #37) · CSDL đủ 28 bảng theo Physical ERD v7.0
 

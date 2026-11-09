@@ -1,6 +1,8 @@
 using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Releases;
+using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
+using AGVS.BLL.Modules.Users;
 using AGVS.DAL;
 
 using FluentValidation;
@@ -30,6 +32,10 @@ public static class BllServiceCollection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IReleaseService, ReleaseService>();
+        services.AddMemoryCache();
+        services.AddScoped<IAuditTrail, AuditTrail>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IUserImportService, UserImportService>();
         services.AddScoped<DevSeedService>();
         return services;
     }

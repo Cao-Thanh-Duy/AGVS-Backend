@@ -19,6 +19,8 @@ public enum AppErrorKind
     Forbidden,
     NotFound,
     Conflict,
+    /// <summary>Vi phạm quy tắc nghiệp vụ → HTTP 422, Code là một BusinessErrorCode của openapi.yaml.</summary>
+    BusinessRule,
 }
 
 public sealed record ErrorDetail(string Field, string Message);

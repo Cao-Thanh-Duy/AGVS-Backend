@@ -41,7 +41,9 @@ Bản sao trong repo: `docs/reports/` (PDF + text) và `docs/diagrams/`; bản g
 | CSDL nghiệp vụ| PostgreSQL 17 + EF Core 10 (Npgsql), tên snake_case              | migration trong `AGVS.DAL/Postgres/Migrations`            |
 | Telemetry     | PostgreSQL (cột `jsonb`) — **không dùng MongoDB** (chốt 25/10)   | phiên + telemetry ghi trong 1 transaction                 |
 | Xác thực      | JWT (access 15') + refresh token xoay vòng (lưu SHA-256)         | mật khẩu BCrypt                                           |
-| Kiểm tra      | FluentValidation (ở BLL)                                         |                                                           |
+| Kiểm tra      | FluentValidation (ở BLL)                                         | luật dùng chung ở `Common/AccountRules` (BR-04, BR-05)    |
+| Excel         | ClosedXML (MIT, ở BLL)                                           | import/xuất file người dùng, kết quả                      |
+| Bộ nhớ đệm    | Microsoft.Extensions.Caching.Memory                               | bản xem trước import (30 phút)                            |
 | Log           | Serilog → Console + Seq (`http://localhost:8081`)                |                                                           |
 | Test          | xUnit (BLL dùng kho giả trong bộ nhớ)                            | test tích hợp (Testcontainers) thêm ở task sau            |
 | Hạ tầng dev   | `docker-compose.yml`: postgres (cổng **5433**), minio, seq        |                                                           |
@@ -126,7 +128,7 @@ Thêm một module mới (vd. `Exercises`):
 - **Hợp đồng chuẩn: [`docs/api/openapi.yaml`](../docs/api/openapi.yaml)** (task 0.3, design-first). Endpoint mới
   phải có trong file đó trước; `/openapi/v1.json` sinh từ code phải khớp đường dẫn, field, mã lỗi.
 - Đường dẫn `/api/v1/<module>`; JSON camelCase; enum dạng `UPPER_SNAKE` (vai trò `ADMIN`, `TRAINING_MANAGER`,
-  `INSTRUCTOR`, `TRAINEE`). Lỗi nghiệp vụ → HTTP 422 với mã trong `BusinessErrorCode` của openapi.yaml.
+  `INSTRUCTOR`, `TRAINEE`). Lỗi nghiệp vụ → HTTP 422 với mã trong `BusinessErrorCode` của openapi.yaml: BLL ném `AppException(code, msg, AppErrorKind.BusinessRule)`. Enum trong query string (UPPER_SNAKE) đọc bằng `QueryEnum.Parse<T>`, không để binder mặc định (sẽ lỗi). Mọi thay đổi dữ liệu ghi audit qua `IAuditTrail.Record` trước `SaveChanges` (cùng giao dịch); sửa có `rowVersion` thì so với `RowVersion` trước khi sửa, `ConcurrencyConflictException` → 409 `CONCURRENT_EDIT`.
 - **Lỗi chuẩn** (giống Web/Launcher đang đọc): `{ "code": "...", "message": "...", "details": [{ "field", "message" }] }`.
 
 | Mã                       | HTTP | Khi nào                                               |
