@@ -67,6 +67,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-10 · CI · Sửa CI đỏ do thứ tự using, hook kiểm tra giống CI
+
+**Đã làm**: CI (`.github/workflows/ci.yml`) chạy `dotnet format AGVS.slnx --verify-no-changes` đầy đủ nên đỏ từ BE-03 (#98) tới G-04 (#112) vì thứ tự `using` sai
+ở `Program.cs`, `BllServiceCollection.cs`, `AuthServiceTests.cs` — còn hook và quy tắc của nhóm chỉ kiểm tra `whitespace` nên không bắt được. Sửa 3 file bằng `dotnet format AGVS.slnx`;
+hook `pre-commit` đổi sang đúng lệnh của CI; Agent-Rules 01 §3, §5, §10 ghi lệnh đầy đủ và yêu cầu CI xanh trên PR.
+**Quyết định**: kiểm tra lệnh giống hệt CI ở máy dev để lỗi không lọt lên GitHub. Từ nay xem CI của PR trước khi merge.
+**Kiểm tra**: `dotnet format AGVS.slnx --verify-no-changes` sạch · `dotnet build -c Release -warnaserror` 0 warning · test 205/205.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §3, §5, §10; hook pre-commit; 03.
+
 ### 2026-11-10 · G-04 (#41, test trước #82) · WF-03, WF-04: phiên tập, chấm điểm, enrollment
 
 **Đã làm**: `POST /sessions/start` (201, gửi lại cùng sessionId trả 200), `POST /sessions/{id}/heartbeat`, `POST /sessions/{id}/telemetry`, `POST /sessions`

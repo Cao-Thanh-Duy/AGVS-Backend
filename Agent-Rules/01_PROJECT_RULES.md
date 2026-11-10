@@ -58,7 +58,7 @@ docker compose up -d postgres              # CSDL cho máy dev (seq/minio: thêm
 dotnet run --project src/AGVS.API          # http://localhost:5000 → /scalar ; tự migrate + seed ở Development
 dotnet build                               # 0 warning
 dotnet test
-dotnet format whitespace AGVS.slnx         # sửa định dạng (pre-commit kiểm tra)
+dotnet format AGVS.slnx                    # sửa định dạng đầy đủ như CI: khoảng trắng + thứ tự using (pre-commit kiểm tra)
 dotnet tool restore                        # lần đầu: cài dotnet-ef theo dotnet-tools.json
 dotnet ef migrations add <Ten> -p src/AGVS.DAL -s src/AGVS.API -o Postgres/Migrations
 git config core.hooksPath .githooks        # lần đầu: bật hook pre-commit / pre-push
@@ -121,7 +121,7 @@ Thêm một module mới (vd. `Exercises`):
 - Thời gian luôn `DateTimeOffset` UTC, lấy qua `TimeProvider` (test được), không `DateTime.Now`.
 - Khoá chính `Guid` v7 (`Guid.CreateVersion7()`). Enum lưu dạng chữ trong CSDL và JSON.
 - Tên đăng nhập lưu chữ thường, so sánh không phân biệt hoa thường.
-- Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format whitespace` trước khi commit.
+- Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format AGVS.slnx` (đầy đủ, không chỉ `whitespace`: CI kiểm tra cả thứ tự `using`) trước khi commit.
 
 ## 6. API & hợp đồng với client
 
@@ -210,7 +210,7 @@ Nhánh (`main` / `develop` / `feature`), commit, push, PR, phát hành: xem
 ## 10. Checklist trước khi báo xong
 
 - [ ] Đang ở nhánh `feature/`/`fix/` tách từ `develop`; PR nhắm vào `develop` (không phải `main`)
-- [ ] `dotnet build` 0 warning · `dotnet test` qua · `dotnet format whitespace --verify-no-changes` sạch
+- [ ] `dotnet build` 0 warning · `dotnet test` qua · `dotnet format AGVS.slnx --verify-no-changes` sạch (đúng lệnh CI chạy) · CI trên PR xanh
 - [ ] Chạy với Postgres thật, gọi thử endpoint mới (thành công + ít nhất 1 lỗi)
 - [ ] Endpoint mới có `.Produces`/`.WithSummary`, xuất hiện đúng trong `/openapi/v1.json`
 - [ ] Có migration nếu đổi schema; không có bí mật thật trong commit
