@@ -81,6 +81,25 @@ internal sealed class UserRepository(AgvsDbContext db) : IUserRepository
 internal sealed class AuditLogRepository(AgvsDbContext db) : IAuditLogRepository
 {
     public void Add(AuditLog entry) => db.AuditLogs.Add(entry);
+
+    private IQueryable<AuditLog> Filter(AuditQuery q)
+    {
+        var rows = db.AuditLogs.AsNoTracking().Include(a => a.User).Where(a => a.OccurredAt >= q.From && a.OccurredAt <= q.To);
+        if (q.UserId is { } user) rows = rows.Where(a => a.UserId == user);
+        if (!string.IsNullOrEmpty(q.Action)) rows = rows.Where(a => a.Action == q.Action);
+        if (!string.IsNullOrWhiteSpace(q.TargetType)) rows = rows.Where(a => a.TargetType == q.TargetType);
+        return rows.OrderByDescending(a => a.OccurredAt).ThenByDescending(a => a.Id);
+    }
+
+    public async Task<(IReadOnlyList<AuditLog> Items, int Total)> ListAsync(AuditQuery query, int page, int pageSize, CancellationToken ct = default)
+    {
+        var rows = Filter(query);
+        var total = await rows.CountAsync(ct);
+        return (await rows.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct), total);
+    }
+
+    public async Task<IReadOnlyList<AuditLog>> ListForExportAsync(AuditQuery query, int limit, CancellationToken ct = default) =>
+        await Filter(query).Take(limit).ToListAsync(ct);
 }
 
 internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository

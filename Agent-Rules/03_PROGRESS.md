@@ -17,6 +17,7 @@
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
+| BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
@@ -25,6 +26,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.11 — BE-04:** `GET /audit-logs/export` thêm `targetType`, 400 và 422 `EXPORT_TOO_LARGE`; nhật ký ghi thêm LOGIN, LOGOUT,
+  PASSWORD_CHANGED. Web W-14 (WEB-09) dùng được API này.
 - [ ] **contract.10 — G-02/BE-08:** `EvaluationRule.kind` = `MISTAKE` hoặc `REACTION` (thay `COMPLETION`); mã bài tự tạo `EX-0001`…
   Web W-07/W-08/W-09/P-10 (WEB-06, WEB-07) dùng được API bài tập.
 - [ ] **contract.9 — BE-06:** `MistakeType` = 15 `rule_key` của `score_rules` (`COLLISION_CRITICAL`, `OFF_ROUTE`, `STEP_MISSING`, `STEP_ORDER`,
@@ -60,6 +63,23 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · BE-04 (1.5, #89) · Nhật ký kiểm tra: xem và xuất CSV
+
+**Đã làm**: `GET /audit-logs` (Admin, AUDIT_VIEW): lọc người, hành động, loại đối tượng, khoảng thời gian; mặc định 7 ngày gần nhất, tối đa 12 tháng
+(MSG-07), kết thúc phải sau bắt đầu (MSG-31), 50 dòng / trang (tối đa 200), mới nhất trước, trả username, vai trò và detail dạng object.
+`GET /audit-logs/export`: CSV đúng các dòng đã lọc, cùng thứ tự; UTF-8 có BOM cho Excel, chặn công thức Excel (ô bắt đầu = + - @), tối đa 50.000
+dòng (422 `EXPORT_TOO_LARGE`). Chỉ đọc, không có sửa / xoá. `AuthService` ghi thêm LOGIN, LOGOUT, PASSWORD_CHANGED cùng transaction (trước đó
+chỉ ghi log) — đủ cho NFR-23. `AuditScrubber` trong `AuditTrail.Record` xoá mọi thuộc tính tên chứa password / token / secret / hash / signature
+khỏi detail, kể cả lồng nhau (lưới an toàn BR-05).
+**Quyết định**: đăng nhập sai không ghi audit (bản ghi cần người thực hiện, lỗi đã có log và bộ đếm khoá); danh sách lọc `action` theo hằng
+`AuditActions` (lạ → 400). Chưa có việc xoá bản ghi sau 12 tháng — chỉ cam kết "giữ ≥ 12 tháng", chưa có job dọn.
+**Kiểm tra**: build 0 warning · test 128/128 (10 mới: RS-11, RS-12, NF-23 + audit đăng nhập) · format sạch · gọi thử với Postgres: Manager và Instructor
+403, Admin xem 7 ngày 200, lọc LOGIN + phân trang, kết thúc trước bắt đầu 400, 18 tháng 400, hành động lạ 400, export 200 (BOM, đúng header,
+Content-Disposition), không dòng nào trong `audit_logs` chứa chữ password; 2 đường dẫn có trong `/openapi/v1.json`.
+**Thay đổi hợp đồng API**: có — contract.11 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-09 (W-14) dùng được; mọi service mới gọi `IAuditTrail.Record` trước `SaveChanges`.
 
 ### 2026-11-09 · G-02 (#39, test trước #80) + BE-08 (#93) · Bài tập: soạn bài và vòng đời phiên bản
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
@@ -26,14 +27,39 @@ public sealed class AuditTrail(IAuditLogRepository audit, TimeProvider clock) : 
             Action = action,
             TargetType = targetType,
             TargetId = targetId,
-            Detail = detail is null ? null : JsonSerializer.Serialize(detail, Json),
+            Detail = detail is null ? null : AuditScrubber.Scrub(JsonSerializer.SerializeToNode(detail, Json)).ToJsonString(),
             OccurredAt = clock.GetUtcNow(),
         });
+}
+
+public static class AuditScrubber
+{
+    private static readonly string[] Sensitive = ["password", "token", "secret", "hash", "signature"];
+
+    /// <summary>Xoá mọi thuộc tính có tên chứa password / token / secret / hash / signature — lưới an toàn cho BR-05.</summary>
+    public static JsonNode Scrub(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject o:
+                foreach (var key in o.Select(p => p.Key).Where(k => Sensitive.Any(s => k.Contains(s, StringComparison.OrdinalIgnoreCase))).ToList())
+                    o.Remove(key);
+                foreach (var child in o.Select(p => p.Value).ToList()) Scrub(child);
+                break;
+            case JsonArray a:
+                foreach (var child in a) Scrub(child);
+                break;
+        }
+        return node ?? JsonValue.Create<string?>(null)!;
+    }
 }
 
 /// <summary>Mã hành động audit dùng chung (SRS 3.5.5).</summary>
 public static class AuditActions
 {
+    public const string Login = "LOGIN";
+    public const string Logout = "LOGOUT";
+    public const string PasswordChanged = "PASSWORD_CHANGED";
     public const string UserCreated = "USER_CREATED";
     public const string UserUpdated = "USER_UPDATED";
     public const string UserDeactivated = "USER_DEACTIVATED";

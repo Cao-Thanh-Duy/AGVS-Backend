@@ -192,7 +192,7 @@ Thêm một module mới (vd. `Exercises`):
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).
 - Telemetry: bảng `session_telemetry(session_id, sequence, samples jsonb)`, khoá chính `(session_id, sequence)` để gửi
   lại không nhân đôi; lô lưu riêng khi đến. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + enrollment trong **một transaction**.
-- Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`).
+- Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`). `IAuditTrail.Record` tự xoá thuộc tính tên chứa password / token / secret / hash / signature khỏi detail (BR-05); xem và xuất CSV ở `Modules/Audit/AuditLogService` (mặc định 7 ngày, tối đa 12 tháng, xuất tối đa 50.000 dòng).
 - **Backend là bên chấm điểm chính thức** (BR-17): Unity tự tính điểm tạm để báo ngay, nhưng `training_sessions.score`
   do Backend tính lại từ violation events theo evaluation rules của từng stage (điểm stage = 100 − điểm trừ; điểm bài =
   trung bình stage; PASSED khi đủ điều kiện hoàn thành, ≥ ngưỡng đạt và không có lỗi CRITICAL).
