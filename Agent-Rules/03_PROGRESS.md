@@ -78,6 +78,26 @@ EX04-F4D; dung sai ô GPU 0,5 / 1 m, 10° / 15° là giá trị thử nghiệm; 
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-11-09 · EX (#50) · Trang bài luyện tập EX04-F4D-GPUDemSuongMu
+
+**Đã làm**: điền trang `EX04-F4D-GPUDemSuongMu` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu,
+trạng thái vào bài (như S07-F4D nhưng đèn cốt và đèn xoay đang tắt), đạt khi ≥ 80/100 và không lỗi Nghiêm trọng, 5 / 12 phút, 5 km/h;
+stage 1 (S07-F4D-RoMoocGPU): đêm, trời quang đổi sang Sương mù dày khi qua vạch đỏ; bước khác kịch bản gốc; GROUND_CONTROL_STOP chèn ở
+đầu cánh, 6 bước xử lý; bảng 21 lỗi (16 lỗi của S07, tách lỗi đèn, thêm 4 lỗi sự cố) kèm `rule_key`.
+**Quyết định**: trigger sự cố theo vị trí (đầu cánh) thay cho mặc định TIME 60 giây của seed để sự cố luôn rơi lúc xe đang chạy trong
+sương mù; bắt bật đèn từ đầu bài vì là ban đêm (M-095 ch.7 lưu ý 1); đi tiếp khi chưa có lệnh = Nghiêm trọng; lệnh tiếp tục sau 20 giây
+(giá trị thử nghiệm).
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang EX04-F4D đổi, 10 trang giữ thứ tự và tên; XML đọc được.
+### 2026-11-09 · SC (#58) · Ghi chú rà soát kịch bản F4D của Hoàng
+
+**Đã làm**: `docs/exercises/ra-soat/`: README, bản rà soát trang S01-F4D (#59) và danh sách điểm cần chốt sau khi điền S01, S02, S04,
+S06, S07-F4D (PR #103 – #106, #108): CI `develop` đỏ ở `dotnet format`, file drawio một dòng gây xung đột, điểm trừ 25 / 20 lệch seed BE-02, lỗi chưa có
+`rule_key`, chọn hư hỏng gài sẵn cho stage, câu hỏi cho học viện (đèn xông F4D, đèn khi bật khoá, mốc đo 10–15 cm…).
+**Quyết định**: để ghi chú trong repo cạnh file drawio để cả nhóm đọc khi duyệt PR và khi seed bước (#87).
+**Kiểm tra**: chỉ tài liệu.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · SC (#64) · Điền kịch bản S06-F4D-XeHangBangChuyen
 
 **Đã làm**: trang `S06-F4D-XeHangBangChuyen` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí (điểm chờ ngoài vạch đỏ vị trí đỗ A320),
