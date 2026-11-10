@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.10
+  version: 1.0.0-contract.12
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -531,10 +531,12 @@ paths:
       tags: [AuditLog]
       operationId: exportAuditLogs
       summary: Xuất CSV danh sách đã lọc
+      description: UTF-8 có BOM, cùng bộ lọc và thứ tự với danh sách; ô bắt đầu bằng = + - @ được chặn công thức Excel. Quá 50.000 dòng → 422 `EXPORT_TOO_LARGE` (MSG-48).
       x-permission: AUDIT_VIEW
       parameters:
         - { name: userId, in: query, schema: { type: string, format: uuid } }
         - { name: action, in: query, schema: { $ref: '#/components/schemas/AuditAction' } }
+        - { name: targetType, in: query, schema: { type: string, example: EXERCISE } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -543,6 +545,8 @@ paths:
           content:
             text/csv:
               schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   # ===================================================================== Vehicles
   /vehicles:
@@ -2659,7 +2663,7 @@ components:
         name: { type: string }
         instructorName: { type: string }
         joinedAt: { type: string, format: date-time, nullable: true }
-    AssignmentStatus: { type: string, enum: [OPEN, CANCELLED] }
+    AssignmentStatus: { type: string, enum: [OPEN, CANCELLED, CLOSED], description: 'CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)' }
     AssignExerciseRequest:
       type: object
       required: [exerciseId]
