@@ -76,7 +76,8 @@
 `AUTH_REFRESH_INVALID` 401, không qua validator nữa (trước đó trả 400 `VALIDATION_FAILED`). Phát hiện khi thử Web PR #34 (WEB-01) với
 Backend thật: mỗi lần mở trang khi đã đăng xuất, console trình duyệt có một lỗi 400.
 **Quyết định**: kiểm tra ở BLL, không ở endpoint (endpoint không chứa nghiệp vụ). Token quá 256 ký tự vẫn 400 như cũ.
-**Kiểm tra**: build 0 warning · test 120/120 (2 mới) · format sạch · gọi thử với Postgres: không token 401, token sai 401, cookie hợp lệ 200.
+**Kiểm tra**: build 0 warning · test 224/224 (2 mới, sau khi rebase lên develop 6c132c6) · format sạch · gọi thử với Postgres: không token
+401, token sai 401, cookie hợp lệ 200.
 **Thay đổi hợp đồng API**: không — `openapi.yaml` vốn chỉ có 200 / 401 cho `/auth/refresh`, nay code khớp.
 **Ảnh hưởng Agent-Rules**: 03.
 
