@@ -17,6 +17,9 @@
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
+| G-04   | WF-03/WF-04: phiên tập, chấm điểm, enrollment (#41, test trước #82) | ✅ Xong | 10/11 · `/sessions/*` |
+| G-03   | WF-02: lớp, vào lớp bằng mã, giao bài (#40, test trước #81) | ✅ Xong  | 10/11 · `/classes`, `/me/classes`, `/assignments` |
+| BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
@@ -25,6 +28,10 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.12 — G-03:** `AssignmentStatus` thêm `CLOSED` (đóng tự động khi retire phiên bản bài); mã lớp 6 ký tự không gồm 0, O, 1, I;
+  vào lớp bằng mã sai dạng cũng trả `CLASS_CODE_INVALID`. Web W-10/W-11/P-11/P-12 (WEB-08) và Launcher P-15 dùng được API này.
+- [ ] **contract.11 — BE-04:** `GET /audit-logs/export` thêm `targetType`, 400 và 422 `EXPORT_TOO_LARGE`; nhật ký ghi thêm LOGIN, LOGOUT,
+  PASSWORD_CHANGED. Web W-14 (WEB-09) dùng được API này.
 - [ ] **contract.10 — G-02/BE-08:** `EvaluationRule.kind` = `MISTAKE` hoặc `REACTION` (thay `COMPLETION`); mã bài tự tạo `EX-0001`…
   Web W-07/W-08/W-09/P-10 (WEB-06, WEB-07) dùng được API bài tập.
 - [ ] **contract.9 — BE-06:** `MistakeType` = 15 `rule_key` của `score_rules` (`COLLISION_CRITICAL`, `OFF_ROUTE`, `STEP_MISSING`, `STEP_ORDER`,
@@ -52,8 +59,7 @@
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
 - [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
-- [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
-      chấm điểm ở BLL (task 2.4); xoá bảng `attempts` cũ.
+- [ ] Heartbeat nhận `currentStage` nhưng chưa lưu (ERD không có cột); W-12 (BE-10) cần giai đoạn hiện tại thì thêm cột `current_stage` hoặc cache.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
@@ -71,6 +77,95 @@ stage 1 (S07-F4D-RoMoocGPU): đêm, trời quang đổi sang Sương mù dày kh
 sương mù; bắt bật đèn từ đầu bài vì là ban đêm (M-095 ch.7 lưu ý 1); đi tiếp khi chưa có lệnh = Nghiêm trọng; lệnh tiếp tục sau 20 giây
 (giá trị thử nghiệm).
 **Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang EX04-F4D đổi, 10 trang giữ thứ tự và tên; XML đọc được.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-10 · CI · Sửa CI đỏ do thứ tự using, hook kiểm tra giống CI
+
+**Đã làm**: CI (`.github/workflows/ci.yml`) chạy `dotnet format AGVS.slnx --verify-no-changes` đầy đủ nên đỏ từ BE-03 (#98) tới G-04 (#112) vì thứ tự `using` sai
+ở `Program.cs`, `BllServiceCollection.cs`, `AuthServiceTests.cs` — còn hook và quy tắc của nhóm chỉ kiểm tra `whitespace` nên không bắt được. Sửa 3 file bằng `dotnet format AGVS.slnx`;
+hook `pre-commit` đổi sang đúng lệnh của CI; Agent-Rules 01 §3, §5, §10 ghi lệnh đầy đủ và yêu cầu CI xanh trên PR.
+**Quyết định**: kiểm tra lệnh giống hệt CI ở máy dev để lỗi không lọt lên GitHub. Từ nay xem CI của PR trước khi merge.
+**Kiểm tra**: `dotnet format AGVS.slnx --verify-no-changes` sạch · `dotnet build -c Release -warnaserror` 0 warning · test 205/205.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §3, §5, §10; hook pre-commit; 03.
+
+### 2026-11-10 · G-04 (#41, test trước #82) · WF-03, WF-04: phiên tập, chấm điểm, enrollment
+
+**Đã làm**: `POST /sessions/start` (201, gửi lại cùng sessionId trả 200), `POST /sessions/{id}/heartbeat`, `POST /sessions/{id}/telemetry`, `POST /sessions`
+(CLIENT_ACCESS = `Policies.Client`: mọi vai trò trừ Admin). **Chấm điểm trên server** (`SessionScorer`, hàm thuần — BR-17, BR-29, NFR-26): điểm stage =
+100 − điểm trừ theo quy tắc của stage (tối thiểu 0), điểm bài = trung bình các stage làm tròn; PASSED khi mọi điều kiện hoàn thành của mọi stage đạt, điểm ≥ ngưỡng
+của phiên bản bài và không có lỗi CRITICAL, ngược lại FAILED; LEFT / LOGGED_OUT → ABORTED 0 điểm; lượt học = 100 − điểm trừ mặc định của score_rules, COMPLETED.
+Điểm tạm, điểm trừ và mức độ client gửi chỉ để đối chiếu: Backend dùng quy tắc của stage (chỉ số `ruleIndex` đúng loại lỗi thì tin, lệch thì tìm quy tắc cùng loại,
+không có thì lấy mặc định score_rules; loại lỗi lạ → 422 `SESSION_REJECTED`). Nộp phiên một transaction (phiên + giai đoạn + bước + vi phạm + enrollment, BR-18a); gửi lại
+cùng sessionId trả 200 kết quả cũ, không nhân đôi (NFR-11); phiên bất biến (BR-18). Enrollment (BR-27): đếm lượt, giữ điểm cao nhất, NOT_STARTED → PASSED / NOT_PASSED,
+NOT_PASSED → PASSED, PASSED không bị hạ, quá hạn vẫn nhận và đánh dấu trễ. Quyền theo loại phiên: PRACTICE chỉ học viên + bản PUBLISHED; ASSIGNED cần assignmentId, thành viên
+lớp, đúng phiên bản, bài giao còn mở; DEMO chỉ giảng viên / TM với bài READY/PUBLISHED; TEST_RUN chỉ bài của mình (TM: mọi bài); LEARN chỉ với bài học (purpose LEARN).
+Telemetry lưu theo (sessionId, sequence), đến trước hoặc sau bản ghi cuối. Job `StaleSessionJob` (mỗi phút) đóng ABORTED 0 điểm phiên IN_PROGRESS mất heartbeat > 10 phút
+(BR-41); bản ghi nộp sau thay kết quả đó và không tính lượt hai lần. `UnitOfWork` dịch vi phạm khoá duy nhất thành `UniqueViolationException` (hai yêu cầu cùng sessionId đồng thời).
+**Quyết định**: test viết trước và commit trước code (#82). Bước kịch bản không có trong dữ liệu (client dùng nội dung cũ) bị bỏ qua, không từ chối cả bản ghi. Bài thiếu stage trong
+bản ghi (hết giờ, lỗi nghiêm trọng) tính FAILED vì điều kiện hoàn thành của stage đó chưa đạt. Thêm `StepState.Explained` (cột chữ, không cần migration). Hợp đồng giữ nguyên
+(contract.12): `mistakeType` của bản ghi là rule_key dạng chuỗi.
+**Kiểm tra**: build 0 warning · test 205/205 (34 mới: SES-01..03, TC-ST-09..15, TC-F06-01..03, NFR-11, NFR-26) · format sạch · gọi thử với Postgres: Admin 403, Instructor luyện tập 403,
+start 201 / gửi lại 200, heartbeat 204 / phiên lạ 404 / stage 0 400, telemetry 204 ×3 chỉ lưu 2 lô, id lệch 400, nộp 1 lỗi quá tốc → 90 PASSED, gửi lại 200 cùng kết quả (1 phiên, 1 giai đoạn,
+2 bước, 1 vi phạm), điểm giả (khai 100, MINOR) → server tính 0 FAILED và lưu mức Critical, LEFT → ABORTED 0, loại lỗi lạ 422, thời gian ngược 422, thiếu stage 400, lượt học 90 COMPLETED,
+bài giao thiếu assignmentId 400 / start 201 / nộp PASSED, enrollment ASSIGNED dùng lại dòng tạo lúc giao bài, job đóng phiên mất heartbeat → ABORTED HEARTBEAT_LOST, heartbeat sau đó 409,
+bản ghi nộp sau → PASSED 90 (không tính lượt hai lần); 4 đường dẫn trong `/openapi/v1.json`. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: không (làm theo contract.12).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: Unity (U-xx) gọi các API này; BE-10 (kết quả, W-12 đang tập) đọc `training_sessions`, cần giai đoạn hiện tại từ heartbeat (chưa lưu); BE-09 `/client/exercises`
+đọc `IAssignmentService.ListForTraineeAsync`.
+
+### 2026-11-10 · G-03 (#40, test trước #81) · WF-02: lớp, vào lớp bằng mã, giao bài
+
+**Đã làm**: 13 endpoint: `GET/POST /classes`, `GET/PUT /classes/{id}`, `POST /classes/{id}/archive`, `POST /classes/{id}/class-code`,
+`GET/POST /classes/{id}/members`, `DELETE /classes/{id}/members/{userId}`, `GET /me/classes`, `POST /me/classes/lookup|join`,
+`GET/POST /classes/{id}/assignments`, `PUT /assignments/{id}`, `POST /assignments/{id}/cancel`. Lớp: mã 6 ký tự A-Z0-9 do hệ thống sinh (BR-40),
+tên duy nhất trong các lớp của một giảng viên (409), sinh lại mã thì mã cũ hết hiệu lực, archive ACTIVE → ARCHIVED (không vào lớp được nữa, bài giao
+đang mở vẫn mở). Instructor chỉ quản lý lớp của mình, Training Manager quản lý mọi lớp (BR-12). Thêm thành viên tối đa 500 tên, báo từng tên bị bỏ
+qua kèm lý do (không tồn tại, không phải TRAINEE ACTIVE, đã là thành viên, lặp — MSG-32). Học viên vào bằng mã không phân biệt hoa thường; mã sai /
+lớp đóng / lớp đã archive cùng `CLASS_CODE_INVALID` (MSG-77), đã là thành viên `ALREADY_MEMBER` (MSG-78). Giao bài chỉ với phiên bản READY hoặc
+PUBLISHED hiện hành (`EXERCISE_NOT_READY`, MSG-55; bản nháp mới hơn không bị giao — BR-20), lớp rỗng `CLASS_EMPTY`, hạn nộp phải ở tương lai (MSG-31),
+tạo đúng một enrollment ASSIGNED cho mỗi học viên, kể cả người vào lớp sau (BR-25); giao lại bài đã huỷ thì mở lại chính dòng cũ. Huỷ bài giao
+OPEN → CANCELLED: ẩn với học viên, giữ enrollment và phiên đã ghi. `IAssignmentService.ListForTraineeAsync` trả danh sách bài giao đang mở của học viên
+(nguồn cho `/client/exercises` ở BE-09). Audit CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED.
+**Quyết định**: test viết trước và commit trước code (#81). Khoá duy nhất `class_exercises(class, version)` và `exercise_enrollments(user, version, type)` nên
+giao lại mở lại dòng cũ và enrollment dùng chung giữa các lớp cùng bài. Mã lớp bỏ 0, O, 1, I cho dễ đọc. `class_code` duy nhất toàn bảng nên mã của lớp
+đã archive không bị tái sử dụng. Retire bài đóng bài giao (`CLOSED`, đã có từ G-02) — thêm `CLOSED` vào hợp đồng.
+**Kiểm tra**: build 0 warning · test 171/171 (43 mới: CLS-01..03, TC-ST-07, TC-ST-08, TC-F09-01..03) · format sạch · gọi thử với Postgres: trainee tạo lớp 403,
+trùng tên 409, thêm thành viên 1 hợp lệ + 3 bỏ qua, giao bài nháp 422, hạn quá khứ 400, giao bài READY 201 (1 enrollment), giao lại 409, vào lớp bằng mã chữ thường
+200 / vào lại 422 / mã lạ 422, đổi hạn, huỷ 200 và huỷ lại 422 (enrollment còn nguyên), giao lại sau huỷ mở lại cùng dòng, archive rồi vào bằng mã 422, retire bài
+→ bài giao CLOSED, audit đủ 4 loại; 12 đường dẫn trong `/openapi/v1.json`. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: có — contract.12 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-08 (W-10, W-11, P-11, P-12) và LCH P-15 dùng được; BE-09 `/client/exercises` đọc từ `ListForTraineeAsync`.
+
+### 2026-11-10 · BE-04 (1.5, #89) · Nhật ký kiểm tra: xem và xuất CSV
+
+**Đã làm**: `GET /audit-logs` (Admin, AUDIT_VIEW): lọc người, hành động, loại đối tượng, khoảng thời gian; mặc định 7 ngày gần nhất, tối đa 12 tháng
+(MSG-07), kết thúc phải sau bắt đầu (MSG-31), 50 dòng / trang (tối đa 200), mới nhất trước, trả username, vai trò và detail dạng object.
+`GET /audit-logs/export`: CSV đúng các dòng đã lọc, cùng thứ tự; UTF-8 có BOM cho Excel, chặn công thức Excel (ô bắt đầu = + - @), tối đa 50.000
+dòng (422 `EXPORT_TOO_LARGE`). Chỉ đọc, không có sửa / xoá. `AuthService` ghi thêm LOGIN, LOGOUT, PASSWORD_CHANGED cùng transaction (trước đó
+chỉ ghi log) — đủ cho NFR-23. `AuditScrubber` trong `AuditTrail.Record` xoá mọi thuộc tính tên chứa password / token / secret / hash / signature
+khỏi detail, kể cả lồng nhau (lưới an toàn BR-05).
+**Quyết định**: đăng nhập sai không ghi audit (bản ghi cần người thực hiện, lỗi đã có log và bộ đếm khoá); danh sách lọc `action` theo hằng
+`AuditActions` (lạ → 400). Chưa có việc xoá bản ghi sau 12 tháng — chỉ cam kết "giữ ≥ 12 tháng", chưa có job dọn.
+**Kiểm tra**: build 0 warning · test 128/128 (10 mới: RS-11, RS-12, NF-23 + audit đăng nhập) · format sạch · gọi thử với Postgres: Manager và Instructor
+403, Admin xem 7 ngày 200, lọc LOGIN + phân trang, kết thúc trước bắt đầu 400, 18 tháng 400, hành động lạ 400, export 200 (BOM, đúng header,
+Content-Disposition), không dòng nào trong `audit_logs` chứa chữ password; 2 đường dẫn có trong `/openapi/v1.json`.
+**Thay đổi hợp đồng API**: có — contract.11 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-09 (W-14) dùng được; mọi service mới gọi `IAuditTrail.Record` trước `SaveChanges`.
+### 2026-11-09 · SC (#59) · Điền kịch bản S01-F4D-KiemTraXe
+
+**Đã làm**: trang `S01-F4D-KiemTraXe` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí, trạng thái xe, 4 cách gài hư hỏng
+(ngẫu nhiên, chỉ loại khắc phục được, một hư hỏng cụ thể cho EX01-F4D, không gài), bảng 9 hư hỏng gài sẵn (bước phát hiện, khắc phục
+tại chỗ, kết luận đúng), 9 bước theo M-095 §4.1, §4.3, §4.4 kèm điều khiển tô sáng (có kiểm tra phanh khi máy tắt và ngoài cabin theo §4.4),
+đèn báo theo số §2.4 (16–22 là công tắc), điều kiện hoàn thành khớp trạng thái bắt đầu của S02-F4D, 8 lỗi có mức độ, điểm trừ và `rule_key`.
+**Quyết định**: mục động cơ của §4.3 để S02, hiệu lực phanh khi xe chạy để S03 (SRS 3.12.2 nêu đủ 8 mục, ghi chú trên trang). Đèn sáng
+khi bật khoá mà máy chưa nổ là giả định của nhóm. Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 25 như các trang đã điền; seed BE-02 đang để
+Nghiêm trọng 20, DEFECT_NOT_REPORTED 20, cần chốt khi seed bước (#87).
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ trang S01-F4D đổi, 19 trang giữ tên và thứ tự; ước lượng chữ không tràn ô.
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
 

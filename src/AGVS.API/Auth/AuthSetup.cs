@@ -20,6 +20,7 @@ public static class Policies
     public const string Manager = "manager";       // TrainingManager
     public const string Instructor = "instructor"; // TrainingManager + Instructor
     public const string Trainee = "trainee";
+    public const string Client = "client";         // CLIENT_ACCESS: mọi vai trò trừ Admin (Launcher, Simulation Client)
     public const string Portal = "portal";         // PORTAL_ACCESS: Admin + TrainingManager + Instructor (đọc danh mục)
 }
 
@@ -92,6 +93,8 @@ public static class AuthSetup
             .AddPolicy(Policies.Instructor, p => p.RequireRole(
                 nameof(UserRole.TrainingManager), nameof(UserRole.Instructor)))
             .AddPolicy(Policies.Trainee, p => p.RequireRole(nameof(UserRole.Trainee)))
+            .AddPolicy(Policies.Client, p => p.RequireRole(
+                nameof(UserRole.TrainingManager), nameof(UserRole.Instructor), nameof(UserRole.Trainee)))
             .AddPolicy(Policies.Portal, p => p.RequireRole(
                 nameof(UserRole.Admin), nameof(UserRole.TrainingManager), nameof(UserRole.Instructor)));
 

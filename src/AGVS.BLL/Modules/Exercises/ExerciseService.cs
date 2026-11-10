@@ -566,7 +566,7 @@ public sealed class ExerciseService(
 
     // ───────────────────────────── quyền (BR-12, BR-39)
 
-    private static bool IsApproved(VersionStatus s) => s is VersionStatus.Ready or VersionStatus.Published;
+    public static bool IsApproved(VersionStatus s) => s is VersionStatus.Ready or VersionStatus.Published;
 
     private static bool CanEditAll(User actor, Exercise e) => actor.Role == UserRole.TrainingManager || e.OwnerId == actor.Id;
 
@@ -587,7 +587,8 @@ public sealed class ExerciseService(
 
     private static ExerciseVersion Latest(Exercise e) => e.Versions.OrderByDescending(v => v.VersionNumber).First();
 
-    private static ExerciseVersion? CurrentApproved(Exercise e) =>
+    /// <summary>Phiên bản READY/PUBLISHED hiện hành cho giao bài mới (BR-20, BR-26).</summary>
+    public static ExerciseVersion? CurrentApproved(Exercise e) =>
         e.Versions.FirstOrDefault(v => v.Id == e.CurrentVersionId && IsApproved(v.Status))
         ?? e.Versions.Where(v => IsApproved(v.Status)).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
 
