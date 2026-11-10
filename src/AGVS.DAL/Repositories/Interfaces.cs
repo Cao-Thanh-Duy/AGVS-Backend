@@ -88,6 +88,8 @@ public interface IExerciseRepository
 {
     /// <summary>Mọi bài kèm chủ bài và các phiên bản (stage → kịch bản → xe) — lọc, phân trang ở BLL (vài trăm bài).</summary>
     Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default);
+    /// <summary>Mọi bài kèm chủ bài, người duyệt và các phiên bản đầy đủ (stage, quy tắc + score rule, kịch bản, xe) — để dựng gói bài cho Unity.</summary>
+    Task<List<Exercise>> ListForClientAsync(CancellationToken ct = default);
     /// <summary>Bài (đang theo dõi) kèm chủ bài, phiên bản, stage, quy tắc, kịch bản, người duyệt.</summary>
     Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default);
     /// <summary>Phiên bản (đang theo dõi) kèm bài, chủ bài, stage, quy tắc, kịch bản, người duyệt.</summary>
@@ -114,6 +116,8 @@ public interface ISessionRepository
     /// <summary>Phiên (đang theo dõi) kèm enrollment, giai đoạn, bước, vi phạm.</summary>
     Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default);
     Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default);
+    /// <summary>Mọi enrollment của người dùng (số lượng nhỏ) — kết quả tốt nhất hiển thị trong Unity.</summary>
+    Task<List<ExerciseEnrollment>> ListEnrollmentsAsync(Guid userId, CancellationToken ct = default);
     void Add(TrainingSession session);
     /// <summary>Thêm giai đoạn (kèm bước, vi phạm) vào phiên đã có — EF coi là bản ghi mới dù khoá Guid đã đặt sẵn.</summary>
     void Add(SessionStage stage);

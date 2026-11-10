@@ -17,6 +17,7 @@
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
+| BE-09  | API nội dung cho Unity: /client/content, /client/exercises (2.19) | ✅ Xong | 10/11 · ETag theo hash nội dung |
 | G-04   | WF-03/WF-04: phiên tập, chấm điểm, enrollment (#41, test trước #82) | ✅ Xong | 10/11 · `/sessions/*` |
 | G-03   | WF-02: lớp, vào lớp bằng mã, giao bài (#40, test trước #81) | ✅ Xong  | 10/11 · `/classes`, `/me/classes`, `/assignments` |
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
@@ -28,6 +29,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.13 — BE-09:** `EnrollmentStatus` thêm `COMPLETED` (enrollment LEARN); `/client/content` chỉ có xe và kịch bản ACTIVE, `contentVersion` là hash nội dung
+  (`c-` + 16 hex), `ETag` = `"<contentVersion>"`, `If-None-Match` nhận mã trần / có ngoặc kép / `W/"…"` / danh sách. Unity (U-01, U-10, U-11) dùng được.
 - [ ] **contract.12 — G-03:** `AssignmentStatus` thêm `CLOSED` (đóng tự động khi retire phiên bản bài); mã lớp 6 ký tự không gồm 0, O, 1, I;
   vào lớp bằng mã sai dạng cũng trả `CLASS_CODE_INVALID`. Web W-10/W-11/P-11/P-12 (WEB-08) và Launcher P-15 dùng được API này.
 - [ ] **contract.11 — BE-04:** `GET /audit-logs/export` thêm `targetType`, 400 và 422 `EXPORT_TOO_LARGE`; nhật ký ghi thêm LOGIN, LOGOUT,
@@ -66,6 +69,23 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · BE-09 (2.19, #94) · API nội dung và bài tập cho Unity
+
+**Đã làm**: `GET /client/content` (CLIENT_ACCESS = mọi vai trò trừ Admin): xe ACTIVE kèm bộ phận, bản đồ, giáo trình, kịch bản ACTIVE của xe ACTIVE (mục tiêu, bước, sự cố cho phép,
+vùng tốc độ), preset thời tiết ACTIVE, quy tắc chấm, giới hạn tốc độ, danh mục sự cố; `contentVersion` = hash SHA-256 của nội dung (không gồm `generatedAt`) nên chỉ đổi khi dữ liệu đổi,
+`ETag` = `"<contentVersion>"`, `If-None-Match` khớp (mã trần, có ngoặc kép, `W/"…"`, danh sách, `*`) → 304. `GET /client/exercises`: `learn` (bài học PUBLISHED, mọi vai trò);
+học viên: `predefined` (bài PUBLISHED mới nhất không phải bài học: 10 bài định sẵn + thư viện luyện tập, UC-49) và `assigned` (bài giao OPEN của lớp mình, đúng phiên bản đã giao, kèm lớp, hạn,
+trạng thái — BR-11); giảng viên và Training Manager: `demo` (mọi bài READY / PUBLISHED hiện hành) và `testRun` (phiên bản mới nhất DRAFT / RETURNED / READY của chính mình — BR-30).
+Mỗi bài kèm phiên bản đầy đủ (giai đoạn, quy tắc, điều kiện hoàn thành) và kết quả tốt nhất theo loại enrollment. Bài dùng kịch bản của xe ngừng dùng bị ẩn. Chỉ dùng danh sách, không dùng map (JsonUtility).
+**Quyết định**: tái dùng `CatalogService`, `SettingsService`, `AssignmentService.ListForTraineeAsync` và bộ ánh xạ `ExerciseService.ToVersionDto` thay vì viết truy vấn mới; gói tính lại mỗi request
+(hai xe, 19 kịch bản, ~27 KB; chỉ gọi lúc Unity khởi động), chưa cần cache. Thêm `COMPLETED` vào `EnrollmentStatus` của hợp đồng vì lượt học hoàn thành đặt enrollment LEARN ở trạng thái này.
+**Kiểm tra**: build 0 warning · `dotnet format` đầy đủ sạch · test 222/222 (17 mới, ES-01) · gọi thử với Postgres: Admin 403 / không token 401, gói 2 xe, 19 kịch bản, 5 preset, 15 quy tắc, 7 sự cố;
+If-None-Match 4 dạng đúng (304, 304, 304, 200); đổi tên xe thì mã đổi và mã cũ không còn 304; học viên thấy đúng học / luyện tập / bài giao, giảng viên và Training Manager thấy đúng demo / chạy thử,
+huỷ bài giao thì biến mất khỏi học viên; 2 đường dẫn mới trong `/openapi/v1.json`. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: có — contract.13 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: U-01 (Duy), U-10, U-11 (Hoàng) gọi được API thật; dữ liệu bước và bộ phận của kịch bản còn trống tới khi seed BE-02 phần 2 (chờ đặc tả nhóm); BE-10 (kết quả) tiếp theo.
 
 ### 2026-11-09 · SC (#65) · Trang kịch bản S07-F4D-RoMoocGPU
 

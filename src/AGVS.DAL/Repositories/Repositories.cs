@@ -204,6 +204,13 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
             .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Scenario).ThenInclude(s => s.Vehicle)
             .AsSplitQuery().ToListAsync(ct);
 
+    public Task<List<Exercise>> ListForClientAsync(CancellationToken ct = default) =>
+        db.Exercises.AsNoTracking().Include(e => e.Owner)
+            .Include(e => e.Versions).ThenInclude(v => v.ReviewedBy)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Rules).ThenInclude(r => r.ScoreRule)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Scenario).ThenInclude(s => s.Vehicle)
+            .AsSplitQuery().ToListAsync(ct);
+
     public Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default) =>
         Full().FirstOrDefaultAsync(e => e.Id == exerciseId, ct);
 
@@ -256,6 +263,9 @@ internal sealed class SessionRepository(AgvsDbContext db) : ISessionRepository
 
     public Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default) =>
         db.ExerciseEnrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.VersionId == versionId && e.EnrollmentType == type, ct);
+
+    public Task<List<ExerciseEnrollment>> ListEnrollmentsAsync(Guid userId, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.AsNoTracking().Where(e => e.UserId == userId).ToListAsync(ct);
 
     public void Add(TrainingSession session) => db.TrainingSessions.Add(session);
 

@@ -84,6 +84,7 @@ api.MapExerciseEndpoints();
 api.MapAuditEndpoints();
 api.MapClassEndpoints();
 api.MapSessionEndpoints();
+api.MapClientContentEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
