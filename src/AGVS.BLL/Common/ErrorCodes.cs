@@ -28,6 +28,7 @@ public static class ErrorCodes
     public const string InvalidState = "INVALID_STATE";
     public const string LastActiveVehicle = "LAST_ACTIVE_VEHICLE";
     public const string InUse = "IN_USE";
+    public const string ExportTooLarge = "EXPORT_TOO_LARGE";
     public const string ExerciseIncomplete = "EXERCISE_INCOMPLETE";
     public const string OutOfRange = "OUT_OF_RANGE";
     public const string StagesVehicleMismatch = "STAGES_VEHICLE_MISMATCH";

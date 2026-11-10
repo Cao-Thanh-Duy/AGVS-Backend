@@ -92,6 +92,25 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void Add(AuditLog entry) => Audit.Add(entry);
 
+    private List<AuditLog> FilterAudit(AuditQuery q)
+    {
+        var rows = Audit.Where(a => a.OccurredAt >= q.From && a.OccurredAt <= q.To
+            && (q.UserId == null || a.UserId == q.UserId) && (string.IsNullOrEmpty(q.Action) || a.Action == q.Action)
+            && (string.IsNullOrWhiteSpace(q.TargetType) || a.TargetType == q.TargetType)).OrderByDescending(a => a.OccurredAt).ToList();
+        foreach (var a in rows) a.User = Users.First(u => u.Id == a.UserId);
+        return rows;
+    }
+
+    public Task<(IReadOnlyList<AuditLog> Items, int Total)> ListAsync(AuditQuery query, int page, int pageSize, CancellationToken ct = default)
+    {
+        var rows = FilterAudit(query);
+        IReadOnlyList<AuditLog> items = [.. rows.Skip((page - 1) * pageSize).Take(pageSize)];
+        return Task.FromResult((items, rows.Count));
+    }
+
+    public Task<IReadOnlyList<AuditLog>> ListForExportAsync(AuditQuery query, int limit, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<AuditLog>>([.. FilterAudit(query).Take(limit)]);
+
     // ───────────────────────────── ICatalogRepository
 
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];

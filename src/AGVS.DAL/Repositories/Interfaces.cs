@@ -29,7 +29,14 @@ public sealed record UserQuery(int Page, int PageSize, string? Sort, string? Q, 
 public interface IAuditLogRepository
 {
     void Add(AuditLog entry);
+    /// <summary>Trang bản ghi khớp bộ lọc, mới nhất trước (kèm người thực hiện).</summary>
+    Task<(IReadOnlyList<AuditLog> Items, int Total)> ListAsync(AuditQuery query, int page, int pageSize, CancellationToken ct = default);
+    /// <summary>Tối đa <paramref name="limit"/> bản ghi khớp bộ lọc, mới nhất trước — dùng xuất CSV.</summary>
+    Task<IReadOnlyList<AuditLog>> ListForExportAsync(AuditQuery query, int limit, CancellationToken ct = default);
 }
+
+/// <summary>Bộ lọc nhật ký: [From, To], tuỳ chọn người, hành động, loại đối tượng.</summary>
+public sealed record AuditQuery(DateTimeOffset From, DateTimeOffset To, Guid? UserId, string? Action, string? TargetType);
 
 /// <summary>Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3).</summary>
 public interface ICatalogRepository
