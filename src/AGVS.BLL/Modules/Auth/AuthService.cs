@@ -38,6 +38,7 @@ public sealed class AuthService(
     IRefreshTokenRepository refreshTokens,
     ILaunchTicketRepository tickets,
     IUnitOfWork uow,
+    IAuditTrail audit,
     ITokenService tokens,
     IPasswordHasher hasher,
     IValidator<LoginRequest> loginValidator,
@@ -104,6 +105,7 @@ public sealed class AuthService(
         }
 
         var result = IssueTokens(user, request.Client, sessionId, now);
+        audit.Record(user, AuditActions.Login, "USER", user.Id.ToString(), new { request.Client });
         await uow.SaveChangesAsync(ct);
         logger.LogInformation(
             "Đăng nhập: {Username} ({Role}) qua {Client}, ghi nhớ = {RememberMe}",
@@ -156,6 +158,7 @@ public sealed class AuthService(
             stored.User.LauncherSessionId = null;
             stored.User.LauncherSessionStartedAt = null;
         }
+        audit.Record(stored.User, AuditActions.Logout, "USER", stored.UserId.ToString(), new { stored.Client });
         await uow.SaveChangesAsync(ct);
     }
 
@@ -185,6 +188,7 @@ public sealed class AuthService(
         // Giữ mốc 8 giờ của phiên Launcher; Portal tính lại từ lúc đổi
         var started = IsLauncherSession(caller.Client) ? user.LauncherSessionStartedAt ?? now : now;
         var result = IssueTokens(user, caller.Client, caller.SessionId, started);
+        audit.Record(user, AuditActions.PasswordChanged, "USER", user.Id.ToString(), new { caller.Client });
         await uow.SaveChangesAsync(ct);
         logger.LogInformation("Đổi mật khẩu: {Username}", user.Username);
         return result;
