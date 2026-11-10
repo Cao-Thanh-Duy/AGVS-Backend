@@ -77,4 +77,8 @@ public static class AuditActions
     public const string ExercisePublished = "EXERCISE_PUBLISHED";
     public const string ExerciseWithdrawn = "EXERCISE_WITHDRAWN";
     public const string ExerciseRetired = "EXERCISE_RETIRED";
+    public const string ClassSaved = "CLASS_SAVED";
+    public const string ClassJoined = "CLASS_JOINED";
+    public const string ExerciseAssigned = "EXERCISE_ASSIGNED";
+    public const string AssignmentCancelled = "ASSIGNMENT_CANCELLED";
 }

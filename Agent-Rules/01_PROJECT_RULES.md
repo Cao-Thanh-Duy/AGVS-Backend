@@ -187,6 +187,7 @@ Thêm một module mới (vd. `Exercises`):
   READY hoặc PUBLISHED → RETIRED. READY và PUBLISHED đều giao được cho lớp; PUBLISHED thì mọi học viên luyện được
   không cần vào lớp (enrollment PRACTICE).
 - **Code bài tập (G-02, BE-08)**: `Modules/Exercises/ExerciseService`. Mã bài tự tạo `EX-0001`…; stage lưu `start_condition`, `fault_trigger`, `weather_change_trigger`, `completion_conditions` dạng JSON của hợp đồng (enum UPPER_SNAKE); `evaluation_rules.score_rule_id` = dòng score_rules của `mistakeType`; duyệt xong đặt `exercises.current_version_id`.
+- **Lớp và giao bài (G-03)**: `Modules/Classes/{ClassService, AssignmentService}`. Mã lớp 6 ký tự (bỏ 0, O, 1, I), lưu chữ hoa, so không phân biệt hoa thường; mọi lỗi mã (sai dạng, không có, đóng, archive) là `CLASS_CODE_INVALID`. Giao bài lấy `ExerciseService.CurrentApproved`; enrollment ASSIGNED dùng chung theo khoá (người, phiên bản, loại) nên giao lại / giao qua lớp khác không nhân đôi. Quyền theo chủ lớp ở `ClassSupport.EnsureCanManage` (BR-12).
 - **Phiên tập**: "attempt" đổi thành **training session** (`/sessions/...`, `sessionId` do client sinh). **Mọi phiên
   đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).

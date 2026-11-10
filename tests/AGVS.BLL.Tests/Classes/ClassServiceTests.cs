@@ -304,7 +304,7 @@ public class ClassServiceTests
 
         Assert.Empty(await _classes.ListMembersAsync(_instructor.Id, cls.Id));
         Assert.Same(enrollment, _store.Enrollments.Single(e => e.UserId == _t1.Id && e.VersionId == v.Id));
-        Assert.Equal(92, enrollment.BestScore);
+        Assert.Equal((short?)92, enrollment.BestScore);
         Assert.Equal(ErrorCodes.NotFound, (await Fails(() => _classes.RemoveMemberAsync(_instructor.Id, cls.Id, _t1.Id))).Code);
     }
 
@@ -585,7 +585,7 @@ public class ClassServiceTests
         Assert.Equal(ClassExerciseStatus.Cancelled, cancelled.Status);
         Assert.Empty(await _assign.ListForTraineeAsync(_t1.Id));
         Assert.Same(enrollment, _store.Enrollments.Single()); // kết quả đã ghi giữ nguyên
-        Assert.Equal(88, enrollment.BestScore);
+        Assert.Equal((short?)88, enrollment.BestScore);
         Assert.Contains(_store.Audit, x => x.Action == "ASSIGNMENT_CANCELLED");
         Assert.Equal(0, (await _classes.GetAsync(_instructor.Id, cls.Id)).OpenAssignmentCount);
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _assign.CancelAsync(_instructor.Id, a.Id))).Code);

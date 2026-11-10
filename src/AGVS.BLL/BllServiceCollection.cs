@@ -1,5 +1,6 @@
 using AGVS.BLL.Modules.Audit;
 using AGVS.BLL.Modules.Auth;
+using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Releases;
@@ -43,6 +44,9 @@ public static class BllServiceCollection
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IExerciseService, ExerciseService>();
+        services.AddSingleton<IClassCodeGenerator, RandomClassCodeGenerator>();
+        services.AddScoped<IClassService, ClassService>();
+        services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<DevSeedService>();
         return services;
