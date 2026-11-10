@@ -159,11 +159,14 @@ public interface IResultRepository
     Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default);
     /// <summary>
     /// Phiên mới nhất trước, kèm người học, phiên bản, bài, kịch bản các stage. <paramref name="userIds"/> null = mọi người;
-    /// <paramref name="endedOnly"/> bỏ phiên IN_PROGRESS.
+    /// <paramref name="endedOnly"/> bỏ phiên IN_PROGRESS; <paramref name="traineesOnly"/> bỏ phiên trình diễn / chạy thử của giảng viên.
     /// </summary>
     Task<List<TrainingSession>> ListSessionsAsync(
-        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, int limit, CancellationToken ct = default);
-    Task<int> CountSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default);
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, CancellationToken ct = default);
+    /// <summary>Số phiên của học viên (vai trò TRAINEE) ở trạng thái <paramref name="outcome"/>.</summary>
+    Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default);
+    /// <summary>Giảng viên phụ trách lớp; null = không có lớp.</summary>
+    Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default);
     /// <summary>Enrollment của người dùng kèm phiên bản, bài và kịch bản các stage.</summary>
     Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default);
 

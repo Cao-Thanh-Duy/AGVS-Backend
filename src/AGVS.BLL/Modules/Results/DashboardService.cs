@@ -1,4 +1,6 @@
+using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Results.Dtos;
+using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
 
 namespace AGVS.BLL.Modules.Results;
@@ -13,8 +15,42 @@ public sealed class DashboardService(IResultRepository results, IUserRepository 
 {
     /// <summary>Số phiên gần đây hiện trên trang chủ.</summary>
     public const int RecentSessionCount = 10;
-    // Tạm giữ phụ thuộc tới khi cài đặt (test viết trước)
-    private readonly object[] _pending = [results, users, releases];
 
-    public Task<DashboardDto> GetAsync(Guid actorId, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<DashboardDto> GetAsync(Guid actorId, CancellationToken ct = default)
+    {
+        var actor = await users.GetByIdAsync(actorId, ct)
+            ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
+        switch (actor.Role)
+        {
+            case UserRole.Admin:
+                var release = await releases.GetLatestAsync(ReleaseApp.Simulator, ct);
+                return new DashboardDto(actor.Role, await results.CountActiveUsersAsync(ct), release?.Version, null, null, null, null, null, null, []);
+
+            case UserRole.TrainingManager:
+                // Training Manager: hàng chờ duyệt của mọi tác giả, số liệu mọi lớp; bài nháp / bị trả lại là của chính mình
+                return new DashboardDto(actor.Role, null, null,
+                    await results.CountLatestVersionsAsync(VersionStatus.Pending, null, ct),
+                    await results.CountLatestVersionsAsync(VersionStatus.Draft, actor.Id, ct),
+                    await results.CountLatestVersionsAsync(VersionStatus.Returned, actor.Id, ct),
+                    await results.CountActiveClassesAsync(null, ct),
+                    await results.CountOpenAssignmentsAsync(null, ct),
+                    await results.CountTraineeSessionsAsync(null, SessionOutcome.InProgress, ct),
+                    [.. (await results.ListSessionsAsync(null, null, endedOnly: true, traineesOnly: true, RecentSessionCount, ct)).Select(ResultService.ToSummary)]);
+
+            case UserRole.Instructor:
+                var trainees = await results.ListTraineeIdsAsync(actor.Id, null, ct);
+                var inProgress = trainees.Count == 0 ? 0 : await results.CountTraineeSessionsAsync(trainees, SessionOutcome.InProgress, ct);
+                var recent = trainees.Count == 0 ? []
+                    : await results.ListSessionsAsync(trainees, null, endedOnly: true, traineesOnly: true, RecentSessionCount, ct);
+                return new DashboardDto(actor.Role, null, null, null,
+                    await results.CountLatestVersionsAsync(VersionStatus.Draft, actor.Id, ct),
+                    await results.CountLatestVersionsAsync(VersionStatus.Returned, actor.Id, ct),
+                    await results.CountActiveClassesAsync(actor.Id, ct),
+                    await results.CountOpenAssignmentsAsync(actor.Id, ct),
+                    inProgress, [.. recent.Select(ResultService.ToSummary)]);
+
+            default:
+                return new DashboardDto(actor.Role, null, null, null, null, null, null, null, null, []);
+        }
+    }
 }

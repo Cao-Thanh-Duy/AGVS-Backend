@@ -488,13 +488,20 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     private IEnumerable<TrainingSession> SessionsOf(IReadOnlyCollection<Guid>? userIds) =>
         Sessions.Where(s => userIds == null || userIds.Contains(Enrollments.First(e => e.Id == s.EnrollmentId).UserId));
 
+    private bool IsTraineeSession(TrainingSession s) =>
+        Users.First(u => u.Id == Enrollments.First(e => e.Id == s.EnrollmentId).UserId).Role == UserRole.Trainee;
+
     public Task<List<TrainingSession>> ListSessionsAsync(
-        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, int limit, CancellationToken ct = default) =>
-        Task.FromResult(SessionsOf(userIds).Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress))
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, CancellationToken ct = default) =>
+        Task.FromResult(SessionsOf(userIds).Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress)
+                && (!traineesOnly || IsTraineeSession(s)))
             .OrderByDescending(s => s.StartedAt).ThenBy(s => s.Id).Take(limit).Select(LinkSessionFull).ToList());
 
-    public Task<int> CountSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
-        Task.FromResult(SessionsOf(userIds).Count(s => s.Outcome == outcome));
+    public Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
+        Task.FromResult(SessionsOf(userIds).Count(s => s.Outcome == outcome && IsTraineeSession(s)));
+
+    public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefault());
 
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default)
     {

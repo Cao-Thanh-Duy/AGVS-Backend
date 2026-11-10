@@ -512,17 +512,21 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         db.TrainingSessions.AsNoTracking().Where(s => userIds == null || userIds.Contains(s.Enrollment.UserId));
 
     public Task<List<TrainingSession>> ListSessionsAsync(
-        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, int limit, CancellationToken ct = default) =>
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, CancellationToken ct = default) =>
         Sessions(userIds)
             .Include(s => s.Enrollment).ThenInclude(e => e.User)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
-            .Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress))
+            .Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress)
+                && (!traineesOnly || s.Enrollment.User.Role == UserRole.Trainee))
             .OrderByDescending(s => s.StartedAt).ThenBy(s => s.Id).Take(limit)
             .AsSplitQuery().ToListAsync(ct);
 
-    public Task<int> CountSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
-        Sessions(userIds).CountAsync(s => s.Outcome == outcome, ct);
+    public Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
+        Sessions(userIds).CountAsync(s => s.Outcome == outcome && s.Enrollment.User.Role == UserRole.Trainee, ct);
+
+    public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
+        db.Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefaultAsync(ct);
 
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default) =>
         db.ExerciseEnrollments.AsNoTracking()
