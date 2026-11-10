@@ -58,7 +58,7 @@ docker compose up -d postgres              # CSDL cho máy dev (seq/minio: thêm
 dotnet run --project src/AGVS.API          # http://localhost:5000 → /scalar ; tự migrate + seed ở Development
 dotnet build                               # 0 warning
 dotnet test
-dotnet format whitespace AGVS.slnx         # sửa định dạng (pre-commit kiểm tra)
+dotnet format AGVS.slnx                    # sửa định dạng đầy đủ như CI: khoảng trắng + thứ tự using (pre-commit kiểm tra)
 dotnet tool restore                        # lần đầu: cài dotnet-ef theo dotnet-tools.json
 dotnet ef migrations add <Ten> -p src/AGVS.DAL -s src/AGVS.API -o Postgres/Migrations
 git config core.hooksPath .githooks        # lần đầu: bật hook pre-commit / pre-push
@@ -121,7 +121,7 @@ Thêm một module mới (vd. `Exercises`):
 - Thời gian luôn `DateTimeOffset` UTC, lấy qua `TimeProvider` (test được), không `DateTime.Now`.
 - Khoá chính `Guid` v7 (`Guid.CreateVersion7()`). Enum lưu dạng chữ trong CSDL và JSON.
 - Tên đăng nhập lưu chữ thường, so sánh không phân biệt hoa thường.
-- Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format whitespace` trước khi commit.
+- Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format AGVS.slnx` (đầy đủ, không chỉ `whitespace`: CI kiểm tra cả thứ tự `using`) trước khi commit.
 
 ## 6. API & hợp đồng với client
 
@@ -187,12 +187,14 @@ Thêm một module mới (vd. `Exercises`):
   READY hoặc PUBLISHED → RETIRED. READY và PUBLISHED đều giao được cho lớp; PUBLISHED thì mọi học viên luyện được
   không cần vào lớp (enrollment PRACTICE).
 - **Code bài tập (G-02, BE-08)**: `Modules/Exercises/ExerciseService`. Mã bài tự tạo `EX-0001`…; stage lưu `start_condition`, `fault_trigger`, `weather_change_trigger`, `completion_conditions` dạng JSON của hợp đồng (enum UPPER_SNAKE); `evaluation_rules.score_rule_id` = dòng score_rules của `mistakeType`; duyệt xong đặt `exercises.current_version_id`.
+- **Lớp và giao bài (G-03)**: `Modules/Classes/{ClassService, AssignmentService}`. Mã lớp 6 ký tự (bỏ 0, O, 1, I), lưu chữ hoa, so không phân biệt hoa thường; mọi lỗi mã (sai dạng, không có, đóng, archive) là `CLASS_CODE_INVALID`. Giao bài lấy `ExerciseService.CurrentApproved`; enrollment ASSIGNED dùng chung theo khoá (người, phiên bản, loại) nên giao lại / giao qua lớp khác không nhân đôi. Quyền theo chủ lớp ở `ClassSupport.EnsureCanManage` (BR-12).
+- **Chấm điểm (G-04)**: `Modules/Sessions/SessionScorer` là hàm thuần, Backend không tin điểm / điểm trừ / mức độ client gửi; điểm trừ lấy từ `evaluation_rules` của stage (`ruleIndex` đúng loại lỗi thì tin, lệch thì tìm quy tắc cùng loại, không có thì `score_rules`). Phiên bị job đóng do mất heartbeat có `end_reason = HEARTBEAT_LOST`; bản ghi nộp sau thay kết quả và không tính lượt hai lần. Policy `Policies.Client` (CLIENT_ACCESS): mọi vai trò trừ Admin.
 - **Phiên tập**: "attempt" đổi thành **training session** (`/sessions/...`, `sessionId` do client sinh). **Mọi phiên
   đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).
 - Telemetry: bảng `session_telemetry(session_id, sequence, samples jsonb)`, khoá chính `(session_id, sequence)` để gửi
   lại không nhân đôi; lô lưu riêng khi đến. Nộp phiên (BR-18a): phiên + giai đoạn + bước + vi phạm + enrollment trong **một transaction**.
-- Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`).
+- Audit log: bảng `audit_logs` (cột `detail jsonb`, index `(at, user_id, action)`). `IAuditTrail.Record` tự xoá thuộc tính tên chứa password / token / secret / hash / signature khỏi detail (BR-05); xem và xuất CSV ở `Modules/Audit/AuditLogService` (mặc định 7 ngày, tối đa 12 tháng, xuất tối đa 50.000 dòng).
 - **Backend là bên chấm điểm chính thức** (BR-17): Unity tự tính điểm tạm để báo ngay, nhưng `training_sessions.score`
   do Backend tính lại từ violation events theo evaluation rules của từng stage (điểm stage = 100 − điểm trừ; điểm bài =
   trung bình stage; PASSED khi đủ điều kiện hoàn thành, ≥ ngưỡng đạt và không có lỗi CRITICAL).
@@ -208,7 +210,7 @@ Nhánh (`main` / `develop` / `feature`), commit, push, PR, phát hành: xem
 ## 10. Checklist trước khi báo xong
 
 - [ ] Đang ở nhánh `feature/`/`fix/` tách từ `develop`; PR nhắm vào `develop` (không phải `main`)
-- [ ] `dotnet build` 0 warning · `dotnet test` qua · `dotnet format whitespace --verify-no-changes` sạch
+- [ ] `dotnet build` 0 warning · `dotnet test` qua · `dotnet format AGVS.slnx --verify-no-changes` sạch (đúng lệnh CI chạy) · CI trên PR xanh
 - [ ] Chạy với Postgres thật, gọi thử endpoint mới (thành công + ít nhất 1 lỗi)
 - [ ] Endpoint mới có `.Produces`/`.WithSummary`, xuất hiện đúng trong `/openapi/v1.json`
 - [ ] Có migration nếu đổi schema; không có bí mật thật trong commit

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Kiểm tra định dạng code theo .editorconfig (sửa: dotnet format)
-dotnet format whitespace --verify-no-changes --no-restore AGVS.slnx || {
-  echo "✖ Code chưa đúng định dạng. Chạy: dotnet format whitespace AGVS.slnx"
+# Kiểm tra định dạng code theo .editorconfig, giống bước "dotnet format --verify-no-changes" của CI (khoảng trắng + thứ tự using)
+dotnet format --verify-no-changes --no-restore AGVS.slnx || {
+  echo "✖ Code chưa đúng định dạng (CI sẽ đỏ). Chạy: dotnet format AGVS.slnx"
   exit 1
 }

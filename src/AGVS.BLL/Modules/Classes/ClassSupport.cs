@@ -1,0 +1,40 @@
+using AGVS.BLL.Common;
+using AGVS.DAL.Entities;
+using AGVS.DAL.Repositories;
+
+namespace AGVS.BLL.Modules.Classes;
+
+/// <summary>Quy tắc chung của lớp và bài giao: quyền quản lý (BR-12), enrollment ASSIGNED (BR-25, BR-26).</summary>
+internal static class ClassSupport
+{
+    /// <summary>BR-12: Instructor chỉ quản lý lớp của mình; Training Manager quản lý mọi lớp.</summary>
+    public static void EnsureCanManage(User actor, TrainingClass trainingClass)
+    {
+        if (actor.Role != UserRole.TrainingManager && trainingClass.InstructorId != actor.Id)
+            throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ quản lý được lớp của mình (BR-12)", AppErrorKind.Forbidden);
+    }
+
+    /// <summary>
+    /// Tạo enrollment ASSIGNED cho mỗi người của mỗi bài giao đang mở. Khoá duy nhất (người, phiên bản, loại): người đã có enrollment
+    /// của phiên bản đó (ví dụ qua lớp khác) thì dùng lại, không tạo thêm.
+    /// </summary>
+    public static async Task EnsureAssignedEnrollmentsAsync(
+        IClassRepository classes, DateTimeOffset now, IReadOnlyCollection<Guid> userIds, IEnumerable<ClassExercise> openAssignments, CancellationToken ct)
+    {
+        if (userIds.Count == 0) return;
+        foreach (var versionId in openAssignments.Select(a => a.VersionId).Distinct())
+        {
+            var existing = (await classes.GetAssignedEnrollmentsAsync(versionId, userIds, ct)).Select(e => e.UserId).ToHashSet();
+            foreach (var userId in userIds.Where(id => !existing.Contains(id)))
+                classes.Add(new ExerciseEnrollment
+                {
+                    Id = Guid.CreateVersion7(),
+                    UserId = userId,
+                    VersionId = versionId,
+                    EnrollmentType = EnrollmentType.Assigned,
+                    Status = EnrollmentStatus.NotStarted,
+                    CreatedAt = now,
+                });
+        }
+    }
+}

@@ -2,8 +2,8 @@ using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Auth.Dtos;
 using AGVS.BLL.Modules.Auth.Validators;
-using AGVS.DAL.Entities;
 using AGVS.BLL.Tests.Fakes;
+using AGVS.DAL.Entities;
 
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -29,6 +29,7 @@ public class AuthServiceTests
 
         _sut = new AuthService(
             _store, _store, _store, _store,
+            new AuditTrail(_store, _clock),
             new TokenService(jwt, _clock),
             hasher,
             new LoginRequestValidator(),
@@ -342,6 +343,30 @@ public class AuthServiceTests
         var ex = await Assert.ThrowsAsync<AppException>(() =>
             _sut.ChangePasswordAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), new ChangePasswordRequest("Sai12345", "MoiMoi123")));
         Assert.Equal(ErrorCodes.AuthInvalid, ex.Code);
+    }
+
+    // ───────────────────────────── audit đăng nhập, đăng xuất, đổi mật khẩu (SRS 3.5.5, NFR-23, BR-05)
+
+    [Fact]
+    public async Task Dang_nhap_dang_xuat_doi_mat_khau_deu_ghi_audit_khong_chua_mat_khau()
+    {
+        var login = await Login("instructor", AuthClients.Portal);
+        var user = UserOf("instructor");
+        await _sut.ChangePasswordAsync(Caller(user, AuthClients.Portal, Guid.NewGuid()), new ChangePasswordRequest(Password, "MoiMoi123"));
+        var again = await _sut.LoginAsync(new LoginRequest("instructor", "MoiMoi123", AuthClients.Portal));
+        await _sut.LogoutAsync(new LogoutRequest(again.Tokens.RefreshToken!));
+
+        Assert.Equal([AuditActions.Login, AuditActions.PasswordChanged, AuditActions.Login, AuditActions.Logout], _store.Audit.Select(a => a.Action));
+        Assert.All(_store.Audit, a => Assert.Equal(user.Id, a.UserId));
+        Assert.DoesNotContain(_store.Audit, a => (a.Detail ?? "").Contains("MoiMoi123", StringComparison.Ordinal) || (a.Detail ?? "").Contains(Password, StringComparison.Ordinal));
+        Assert.NotNull(login.Tokens.AccessToken);
+    }
+
+    [Fact]
+    public async Task Dang_nhap_sai_khong_ghi_audit_dang_nhap()
+    {
+        await Assert.ThrowsAsync<AppException>(() => _sut.LoginAsync(new LoginRequest("trainee", "SaiMatKhau1", AuthClients.Launcher)));
+        Assert.DoesNotContain(_store.Audit, a => a.Action == AuditActions.Login);
     }
 
     /// <summary>Đồng hồ chỉnh tay để thử khoá 15 phút, phiên 8 giờ, vé 60 giây.</summary>
