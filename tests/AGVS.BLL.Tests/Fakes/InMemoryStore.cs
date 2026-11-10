@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, IUnitOfWork
+public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -25,6 +25,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<TrainingClass> Classes { get; } = [];
     public List<ClassMember> Members { get; } = [];
     public List<ExerciseEnrollment> Enrollments { get; } = [];
+    public List<TrainingSession> Sessions { get; } = [];
+    public List<SessionTelemetry> Telemetry { get; } = [];
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
@@ -368,6 +370,37 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         Task.FromResult(Enrollments.Count(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned
             && e.Status == EnrollmentStatus.Passed && userIds.Contains(e.UserId)));
+
+    // ───────────────────────────── ISessionRepository
+
+    private TrainingSession LinkSession(TrainingSession s)
+    {
+        s.Enrollment = Enrollments.First(e => e.Id == s.EnrollmentId);
+        return s;
+    }
+
+    public Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(s => s.Id == sessionId).Select(LinkSession).FirstOrDefault());
+
+    public Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.FirstOrDefault(e => e.UserId == userId && e.VersionId == versionId && e.EnrollmentType == type));
+
+    public void Add(TrainingSession session) => Sessions.Add(session);
+
+    public void RemoveStages(TrainingSession session) => session.Stages.Clear();
+
+    public Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.Where(sc => scenarioIds.Contains(sc.Id)).ToDictionary(sc => sc.Id,
+            sc => sc.Objectives.SelectMany(o => o.Steps).ToDictionary(st => (int)st.StepOrder, st => st.Id)));
+
+    public Task<bool> TelemetryExistsAsync(Guid sessionId, int sequence, CancellationToken ct = default) =>
+        Task.FromResult(Telemetry.Any(t => t.SessionId == sessionId && t.Sequence == sequence));
+
+    public void Add(SessionTelemetry batch) => Telemetry.Add(batch);
+
+    public Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(x => x.Outcome == SessionOutcome.InProgress && (x.LastHeartbeatAt ?? x.StartedAt) < cutoff)
+            .Take(limit).Select(LinkSession).ToList());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
