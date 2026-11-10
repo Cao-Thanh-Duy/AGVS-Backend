@@ -167,4 +167,6 @@ public enum StepState
     Completed,
     Missing,
     OutOfOrder,
+    /// <summary>Phiên học: bước làm sai đã được giải thích (BR-29).</summary>
+    Explained,
 }
