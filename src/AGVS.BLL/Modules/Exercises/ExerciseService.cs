@@ -119,7 +119,7 @@ public sealed class ExerciseService(
         var actor = await LoadActor(actorId, ct);
         var version = await LoadVersion(versionId, ct);
         EnsureCanViewVersion(actor, version);
-        return ToDto(version);
+        return ToVersionDto(version);
     }
 
     public async Task<ExerciseVersionPageDto> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
@@ -198,7 +198,7 @@ public sealed class ExerciseService(
         exercise.UpdatedAt = now;
         audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name, target.VersionNumber });
         await Save(ct);
-        return ToDto(target);
+        return ToVersionDto(target);
     }
 
     public async Task<ExerciseDetailDto> DuplicateAsync(Guid actorId, Guid exerciseId, DuplicateExerciseRequest request, CancellationToken ct = default)
@@ -607,7 +607,7 @@ public sealed class ExerciseService(
         var latest = VisibleLatest(actor, e)!;
         var current = CurrentApproved(e);
         return new ExerciseDetailDto(e.Id, e.Code, e.Name, VehicleCode(latest), e.Purpose, e.IsPredefined, e.Owner.Username, latest.Status,
-            current?.Id, latest.Stages.Count, e.UpdatedAt, current is null ? null : ToDto(current), ToDto(latest));
+            current?.Id, latest.Stages.Count, e.UpdatedAt, current is null ? null : ToVersionDto(current), ToVersionDto(latest));
     }
 
     private static string VehicleCode(ExerciseVersion v) =>
@@ -617,7 +617,8 @@ public sealed class ExerciseService(
         new(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username, v.ReviewedAt,
             v.ReturnReason, v.RetiredAt);
 
-    private static ExerciseVersionDto ToDto(ExerciseVersion v)
+    /// <summary>Phiên bản đầy đủ (giai đoạn, quy tắc, điều kiện hoàn thành) — dùng chung với gói bài cho Unity (BE-09).</summary>
+    public static ExerciseVersionDto ToVersionDto(ExerciseVersion v)
     {
         var e = v.Exercise;
         return new ExerciseVersionDto(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username,

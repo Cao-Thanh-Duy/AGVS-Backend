@@ -46,6 +46,7 @@ npx openapi-typescript ../AGVS-Backend/docs/api/openapi.yaml -o src/api/schema.d
 | contract.10 (09/11, G-02/BE-08): `EvaluationRule.kind` = `MISTAKE` hoặc `REACTION` (khớp `evaluation_rules.kind`; điều kiện hoàn thành ở `completionConditions`); mã bài tự tạo `EX-0001`… | Backend, Web, Unity |
 | contract.11 (10/11, BE-04): `GET /audit-logs/export` thêm `targetType`, 400 và 422 `EXPORT_TOO_LARGE`; nhật ký ghi thêm `LOGIN`, `LOGOUT`, `PASSWORD_CHANGED` | Backend, Web |
 | contract.12 (10/11, G-03): `AssignmentStatus` thêm `CLOSED` (đóng tự động khi retire phiên bản bài); mã lớp 6 ký tự không gồm 0, O, 1, I; `POST /me/classes/join` mã sai dạng cũng trả `CLASS_CODE_INVALID` | Backend, Web, Launcher |
+| contract.13 (10/11, BE-09): `EnrollmentStatus` thêm `COMPLETED` (enrollment LEARN sau lượt học hoàn thành); `/client/content` chỉ có xe ACTIVE và kịch bản ACTIVE của xe ACTIVE, `contentVersion` là hash nội dung (`c-` + 16 ký tự hex), `ETag` là `"<contentVersion>"`, `If-None-Match` nhận mã trần, có ngoặc kép, `W/"…"` hoặc danh sách; `/client/exercises` ẩn bài dùng kịch bản của xe ngừng dùng | Backend, Unity |
 | Mã lỗi mới: `AUTH_ACCOUNT_LOCKED`, `AUTH_TICKET_INVALID`, `DUPLICATE`, `CONCURRENT_EDIT`, `AUTH_SESSION_REPLACED` + `BusinessErrorCode` | Backend, mọi client |
 
 Đổi hợp đồng: sửa file này trước, tăng `info.version`, ghi `Agent-Rules/03_PROGRESS.md` mục "Thay đổi hợp đồng API".

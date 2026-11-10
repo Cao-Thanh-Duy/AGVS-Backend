@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.12
+  version: 1.0.0-contract.13
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2692,7 +2692,7 @@ components:
       type: object
       required: [contentVersion, generatedAt, vehicles, maps, syllabi, scenarios, weatherPresets, scoring, speedLimits, faults]
       properties:
-        contentVersion: { type: string, description: Đổi khi bất kỳ nội dung nào đổi, example: c-20261025-0807 }
+        contentVersion: { type: string, description: 'Hash nội dung (không gồm generatedAt) — đổi khi và chỉ khi nội dung đổi', example: c-9f2a61c04b7d3e18 }
         generatedAt: { type: string, format: date-time }
         vehicles: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' } }
         maps: { type: array, items: { $ref: '#/components/schemas/ApronMap' } }
@@ -2707,7 +2707,7 @@ components:
       type: string
       enum: [LEARN, PRACTICE, CUSTOM]
       description: 'LEARN = 19 bài học (mỗi kịch bản 1 bài, 1 stage) · PRACTICE = 10 bài luyện tập định sẵn · CUSTOM = bài giảng viên / TM soạn'
-    EnrollmentStatus: { type: string, enum: [NOT_STARTED, PASSED, NOT_PASSED] }
+    EnrollmentStatus: { type: string, enum: [NOT_STARTED, PASSED, NOT_PASSED, COMPLETED], description: 'COMPLETED: chỉ enrollment LEARN sau lượt học hoàn thành (BR-29)' }
     EnrollmentInfo:
       type: object
       required: [type, status, attemptCount]
