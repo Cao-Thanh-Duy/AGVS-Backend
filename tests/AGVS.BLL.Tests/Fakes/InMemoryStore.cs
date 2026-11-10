@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IUnitOfWork
+public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -22,6 +22,11 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<Exercise> Exercises { get; } = [];
     public List<ExerciseVersion> Versions { get; } = [];
     public List<ClassExercise> ClassExercises { get; } = [];
+    public List<TrainingClass> Classes { get; } = [];
+    public List<ClassMember> Members { get; } = [];
+    public List<ExerciseEnrollment> Enrollments { get; } = [];
+    public List<TrainingSession> Sessions { get; } = [];
+    public List<SessionTelemetry> Telemetry { get; } = [];
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
@@ -91,6 +96,25 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public void Add(LaunchTicket ticket) => Tickets.Add(ticket);
 
     public void Add(AuditLog entry) => Audit.Add(entry);
+
+    private List<AuditLog> FilterAudit(AuditQuery q)
+    {
+        var rows = Audit.Where(a => a.OccurredAt >= q.From && a.OccurredAt <= q.To
+            && (q.UserId == null || a.UserId == q.UserId) && (string.IsNullOrEmpty(q.Action) || a.Action == q.Action)
+            && (string.IsNullOrWhiteSpace(q.TargetType) || a.TargetType == q.TargetType)).OrderByDescending(a => a.OccurredAt).ToList();
+        foreach (var a in rows) a.User = Users.First(u => u.Id == a.UserId);
+        return rows;
+    }
+
+    public Task<(IReadOnlyList<AuditLog> Items, int Total)> ListAsync(AuditQuery query, int page, int pageSize, CancellationToken ct = default)
+    {
+        var rows = FilterAudit(query);
+        IReadOnlyList<AuditLog> items = [.. rows.Skip((page - 1) * pageSize).Take(pageSize)];
+        return Task.FromResult((items, rows.Count));
+    }
+
+    public Task<IReadOnlyList<AuditLog>> ListForExportAsync(AuditQuery query, int limit, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<AuditLog>>([.. FilterAudit(query).Take(limit)]);
 
     // ───────────────────────────── ICatalogRepository
 
@@ -241,6 +265,148 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default) =>
         Task.FromResult(ClassExercises.Where(c => c.VersionId == versionId && c.Status == ClassExerciseStatus.Open).ToList());
+
+    // ───────────────────────────── IClassRepository
+
+    private TrainingClass LinkClass(TrainingClass c)
+    {
+        c.Instructor = Users.First(u => u.Id == c.InstructorId);
+        return c;
+    }
+
+    private ClassExercise LinkAssignment(ClassExercise a)
+    {
+        a.Class = LinkClass(Classes.First(c => c.Id == a.ClassId));
+        a.Version = Versions.First(v => v.Id == a.VersionId);
+        a.Version.Exercise = Exercises.First(e => e.Id == a.Version.ExerciseId);
+        a.AssignedBy = Users.First(u => u.Id == a.AssignedById);
+        return a;
+    }
+
+    public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Where(c => string.Equals(c.Code, code.Trim(), StringComparison.OrdinalIgnoreCase)).Select(LinkClass).FirstOrDefault());
+
+    public Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Where(c => c.Id == classId).Select(LinkClass).FirstOrDefault());
+
+    public Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default)
+    {
+        var rows = Classes.Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status)
+                && (string.IsNullOrWhiteSpace(q) || c.Name.Contains(q.Trim(), StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id).Select(LinkClass).ToList();
+        IReadOnlyList<TrainingClass> items = [.. rows.Skip((page - 1) * pageSize).Take(pageSize)];
+        return Task.FromResult((items, rows.Count));
+    }
+
+    public Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default) =>
+        Task.FromResult(classIds.ToDictionary(id => id, id => new ClassCounts(
+            Members.Count(m => m.ClassId == id), ClassExercises.Count(a => a.ClassId == id && a.Status == ClassExerciseStatus.Open))));
+
+    public Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Any(c => string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase)));
+
+    public Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Any(c => c.InstructorId == instructorId && c.Id != exceptClassId && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+    public void Add(TrainingClass trainingClass) => Classes.Add(trainingClass);
+
+    public Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default)
+    {
+        var rows = Members.Where(m => m.ClassId == classId).OrderBy(m => m.JoinedAt).ToList();
+        foreach (var m in rows)
+        {
+            m.User = Users.First(u => u.Id == m.UserId);
+            m.AddedBy = Users.First(u => u.Id == m.AddedById);
+        }
+        return Task.FromResult(rows);
+    }
+
+    public Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default) =>
+        Task.FromResult(Members.FirstOrDefault(m => m.ClassId == classId && m.UserId == userId));
+
+    public void Add(ClassMember member) => Members.Add(member);
+
+    public void Remove(ClassMember member) => Members.Remove(member);
+
+    public Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
+        Task.FromResult(Users.Where(u => usernames.Contains(u.Username)).ToList());
+
+    public Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default)
+    {
+        var rows = Members.Where(m => m.UserId == userId).OrderBy(m => m.JoinedAt).ToList();
+        foreach (var m in rows) m.Class = LinkClass(Classes.First(c => c.Id == m.ClassId));
+        return Task.FromResult(rows);
+    }
+
+    public Task<List<ClassExercise>> ListAssignmentsAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(a => a.ClassId == classId).OrderByDescending(a => a.CreatedAt).Select(LinkAssignment).ToList());
+
+    public Task<ClassExercise?> GetAssignmentAsync(Guid assignmentId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(a => a.Id == assignmentId).Select(LinkAssignment).FirstOrDefault());
+
+    public Task<ClassExercise?> FindAssignmentAsync(Guid classId, Guid versionId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(a => a.ClassId == classId && a.VersionId == versionId).Select(LinkAssignment).FirstOrDefault());
+
+    public Task<List<ClassExercise>> ListOpenAssignmentsAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(a => a.ClassId == classId && a.Status == ClassExerciseStatus.Open).Select(LinkAssignment).ToList());
+
+    public Task<List<ClassExercise>> ListOpenAssignmentsForUserAsync(Guid userId, CancellationToken ct = default)
+    {
+        var classIds = Members.Where(m => m.UserId == userId).Select(m => m.ClassId).ToHashSet();
+        return Task.FromResult(ClassExercises.Where(a => classIds.Contains(a.ClassId) && a.Status == ClassExerciseStatus.Open)
+            .OrderBy(a => a.CreatedAt).Select(LinkAssignment).ToList());
+    }
+
+    public void Add(ClassExercise assignment) => ClassExercises.Add(assignment);
+
+    public Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.Where(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned && userIds.Contains(e.UserId)).ToList());
+
+    public Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.Where(e => e.UserId == userId && e.EnrollmentType == EnrollmentType.Assigned && versionIds.Contains(e.VersionId)).ToList());
+
+    public void Add(ExerciseEnrollment enrollment) => Enrollments.Add(enrollment);
+
+    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.Count(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned
+            && e.Status == EnrollmentStatus.Passed && userIds.Contains(e.UserId)));
+
+    // ───────────────────────────── ISessionRepository
+
+    private TrainingSession LinkSession(TrainingSession s)
+    {
+        s.Enrollment = Enrollments.First(e => e.Id == s.EnrollmentId);
+        return s;
+    }
+
+    public Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(s => s.Id == sessionId).Select(LinkSession).FirstOrDefault());
+
+    public Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.FirstOrDefault(e => e.UserId == userId && e.VersionId == versionId && e.EnrollmentType == type));
+
+    public void Add(TrainingSession session) => Sessions.Add(session);
+
+    public void Add(SessionStage stage)
+    {
+        var session = Sessions.First(x => x.Id == stage.SessionId);
+        if (!session.Stages.Contains(stage)) session.Stages.Add(stage);
+    }
+
+    public void RemoveStages(TrainingSession session) => session.Stages.Clear();
+
+    public Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>
+        Task.FromResult(Scenarios.Where(sc => scenarioIds.Contains(sc.Id)).ToDictionary(sc => sc.Id,
+            sc => sc.Objectives.SelectMany(o => o.Steps).ToDictionary(st => (int)st.StepOrder, st => st.Id)));
+
+    public Task<bool> TelemetryExistsAsync(Guid sessionId, int sequence, CancellationToken ct = default) =>
+        Task.FromResult(Telemetry.Any(t => t.SessionId == sessionId && t.Sequence == sequence));
+
+    public void Add(SessionTelemetry batch) => Telemetry.Add(batch);
+
+    public Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(x => x.Outcome == SessionOutcome.InProgress && (x.LastHeartbeatAt ?? x.StartedAt) < cutoff)
+            .Take(limit).Select(LinkSession).ToList());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
