@@ -220,6 +220,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default) => Task.FromResult(Exercises.Select(LinkExercise).ToList());
 
+    public Task<List<Exercise>> ListForClientAsync(CancellationToken ct = default) => Task.FromResult(Exercises.Select(LinkExercise).ToList());
+
     public Task<Exercise?> GetAsync(Guid exerciseId, CancellationToken ct = default) =>
         Task.FromResult(Exercises.Where(e => e.Id == exerciseId).Select(LinkExercise).FirstOrDefault());
 
@@ -384,6 +386,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default) =>
         Task.FromResult(Enrollments.FirstOrDefault(e => e.UserId == userId && e.VersionId == versionId && e.EnrollmentType == type));
+
+    public Task<List<ExerciseEnrollment>> ListEnrollmentsAsync(Guid userId, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.Where(e => e.UserId == userId).ToList());
 
     public void Add(TrainingSession session) => Sessions.Add(session);
 
