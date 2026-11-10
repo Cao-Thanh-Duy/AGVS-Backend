@@ -79,6 +79,17 @@ OBSTACLE khi làm stage (EX03-F4D).
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-11-09 · SC (#62) · Điền kịch bản S04-F4D-DungDoTatMay
+
+**Đã làm**: trang `S04-F4D-DungDoTatMay` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí (làn vào bãi, cách ô ~20 m), trạng thái
+bắt đầu khớp kết thúc của S02-F4D, 2 thiết bị đỗ sẵn hai bên, 8 bước theo M-095 §3.2 (vào số, nhả phanh tay) và §3.4 (phanh chân, về N,
+cài phanh tay, tắt máy) cộng đặt chèn khi rời xe (§5.2.2), đèn báo theo số §2.4, điều kiện hoàn thành, 11 lỗi có mức độ, điểm trừ và
+`rule_key`, cách xử lý sự cố BRAKE_FAILURE khi làm stage.
+**Quyết định**: tiến thẳng vào ô (lùi dolly là S08); 5 km/h trong bãi, tắt đèn và rút chìa là giá trị / đề xuất của nhóm.
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ trang S04-F4D đổi; ước lượng chữ không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · SC (#60) · Điền kịch bản S02-F4D-KhoiDong
 
 **Đã làm**: trang `S02-F4D-KhoiDong` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí và trạng thái bắt đầu khớp kết thúc của
