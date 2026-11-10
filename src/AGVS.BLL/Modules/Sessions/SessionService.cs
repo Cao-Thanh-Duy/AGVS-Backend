@@ -93,6 +93,7 @@ public sealed class SessionService(
             throw new AppException(ErrorCodes.InvalidState, "Phiên đã kết thúc", AppErrorKind.Conflict);
 
         session.LastHeartbeatAt = clock.GetUtcNow();
+        session.CurrentStage = (short)Math.Min(request.CurrentStage, short.MaxValue);
         await uow.SaveChangesAsync(ct);
     }
 

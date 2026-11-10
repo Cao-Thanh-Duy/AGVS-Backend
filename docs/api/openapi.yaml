@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.13
+  version: 1.0.0-contract.14
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1665,7 +1665,10 @@ paths:
       tags: [Results]
       operationId: listTraineeResults
       summary: Kết quả học viên theo bài giao (W-12)
-      description: Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39).
+      description: >-
+        Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39). Mỗi dòng = một học viên × một bài giao
+        (bài giao đã huỷ bị bỏ). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ).
+        `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
       x-permission: RESULT_VIEW_OWN
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -1689,10 +1692,13 @@ paths:
       tags: [Results]
       operationId: getResultSummary
       summary: Ô tóm tắt của W-12 (số học viên, tỉ lệ đạt, điểm TB, lỗi hay gặp)
+      description: Cùng bộ lọc với `/results`; điểm trung bình là trung bình điểm cao nhất của các dòng có điểm, lỗi hay gặp là 5 loại nhiều nhất.
       x-permission: RESULT_VIEW_OWN
       parameters:
         - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: traineeId, in: query, schema: { type: string, format: uuid } }
         - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
+        - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -1712,6 +1718,7 @@ paths:
         - { name: classId, in: query, schema: { type: string, format: uuid } }
         - { name: traineeId, in: query, schema: { type: string, format: uuid } }
         - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
+        - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -2899,6 +2906,22 @@ components:
                 allOf:
                   - $ref: '#/components/schemas/SessionStageRecord'
                   - $ref: '#/components/schemas/StageResult'
+                  - type: object
+                    description: Thêm ở contract.14 — mã kịch bản của stage, và mỗi vi phạm kèm điểm trừ Backend đã tính cùng lời nhắc của quy tắc.
+                    properties:
+                      scenarioCode: { type: string, nullable: true, example: S07-F16D-PushbackA320 }
+                      violations:
+                        type: array
+                        items: { $ref: '#/components/schemas/SessionViolation' }
+    SessionViolation:
+      description: Vi phạm đã lưu của một phiên (W-13, S-06). `ruleIndex` = thứ tự quy tắc của stage (0-based), −1 khi lấy điểm trừ mặc định của score_rules.
+      allOf:
+        - $ref: '#/components/schemas/ViolationRecord'
+        - type: object
+          required: [penalty]
+          properties:
+            penalty: { type: integer, description: Điểm trừ chính thức do Backend tính (BR-17), example: 10 }
+            feedbackMessage: { type: string, nullable: true, description: Lời nhắc của quy tắc chấm, example: Quá 5 km/h khi đẩy }
     InProgressSession:
       type: object
       required: [sessionId, traineeUsername, mode, startedAt, currentStage, lastHeartbeatAt]

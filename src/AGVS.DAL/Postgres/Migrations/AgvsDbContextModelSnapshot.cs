@@ -1907,6 +1907,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("client_version");
 
+                    b.Property<short?>("CurrentStage")
+                        .HasColumnType("smallint")
+                        .HasColumnName("current_stage");
+
                     b.Property<string>("EndReason")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")

@@ -1,0 +1,78 @@
+using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Sessions.Dtos;
+using AGVS.DAL.Entities;
+
+namespace AGVS.BLL.Modules.Results.Dtos;
+
+// Schema SessionSummary, SessionDetail, PracticeHistory, InProgressSession, TraineeResult(Page), ResultSummary, Dashboard
+// của docs/api/openapi.yaml (SRS 3.13.1 – 3.13.3, W-02).
+
+public sealed record SessionSummaryDto(
+    Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
+    DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment);
+
+/// <summary>
+/// Vi phạm trong chi tiết phiên: các field của ViolationRecord kèm điểm trừ chính thức Backend đã tính và lời nhận xét của quy tắc
+/// (W-13 hiện quy tắc, phản hồi và phần điểm bị trừ). RuleIndex = vị trí quy tắc trong stage.rules, -1 khi không gắn quy tắc.
+/// </summary>
+public sealed record SessionViolationDto(
+    decimal AtSec, decimal? X, decimal? Z, string MistakeType, Severity Severity, int RuleIndex, int? ProvisionalPenalty,
+    string? CollisionObject, decimal? SpeedKmh, decimal? DeviationM, decimal? ReactionTimeSec, int? StepOrder, int Penalty,
+    string? FeedbackMessage);
+
+public sealed record SessionDetailStageDto(
+    int StageNumber, Guid? ScenarioId, string? ScenarioCode, string? FaultInjected, decimal? FaultTriggeredAtSec, Guid? WeatherPresetId,
+    decimal? WeatherChangedAtSec, IReadOnlyList<int> CompletionMet, int? ProvisionalScore, IReadOnlyList<StepProgressRecord> Steps,
+    IReadOnlyList<SessionViolationDto> Violations, int Score, StageOutcome Outcome);
+
+public sealed record SessionDetailDto(
+    Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
+    DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
+    string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages);
+
+public sealed record SessionTrackDto(Guid SessionId, IReadOnlyList<TelemetrySampleDto> Samples);
+
+public sealed record CommentSessionRequest(string Comment);
+
+public sealed record LearnedScenarioDto(string ScenarioCode, string ScenarioName, int RunCount, int? BestScore, DateTimeOffset? LastRunAt);
+
+public sealed record PracticeHistoryDto(
+    IReadOnlyList<LearnedScenarioDto> LearnedScenarios, IReadOnlyList<ClientExerciseDto> Practice, IReadOnlyList<ClientExerciseDto> Assigned,
+    IReadOnlyList<SessionSummaryDto> Sessions);
+
+public sealed record InProgressSessionDto(
+    Guid SessionId, string TraineeUsername, string TraineeName, EnrollmentType Mode, string? ExerciseName, string? ScenarioCode,
+    int CurrentStage, DateTimeOffset StartedAt, DateTimeOffset LastHeartbeatAt);
+
+public sealed record TraineeResultDto(
+    Guid TraineeId, string TraineeUsername, string TraineeName, string ClassName, Guid ExerciseId, string ExerciseName, Guid AssignmentId,
+    EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes);
+
+public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
+
+public sealed record ExercisePassRateDto(Guid ExerciseId, string ExerciseName, decimal PassRate);
+
+public sealed record MistakeFrequencyDto(string MistakeType, int Count);
+
+public sealed record ResultSummaryDto(
+    int TraineeCount, decimal? AverageScore, IReadOnlyList<ExercisePassRateDto> PassRateByExercise, IReadOnlyList<MistakeFrequencyDto> FrequentMistakes);
+
+/// <summary>Bộ lọc của W-12; <see cref="From"/>, <see cref="To"/> lọc theo lần làm gần nhất của học viên.</summary>
+public sealed record ResultFilter(
+    Guid? ClassId = null, Guid? TraineeId = null, Guid? ExerciseId = null, EnrollmentStatus? Outcome = null,
+    DateTimeOffset? From = null, DateTimeOffset? To = null);
+
+public sealed record ListResultsRequest(ResultFilter Filter, int Page = 1, int PageSize = 20, string? Sort = null);
+
+public enum ResultExportFormat
+{
+    Pdf,
+    Csv,
+}
+
+public sealed record ResultExport(string FileName, string ContentType, byte[] Content);
+
+/// <summary>Ô trang chủ Portal theo vai trò (W-02); ô không thuộc vai trò để null.</summary>
+public sealed record DashboardDto(
+    UserRole Role, int? ActiveUserCount, string? PublishedClientVersion, int? PendingReviewCount, int? MyDraftCount, int? MyReturnedCount,
+    int? MyClassCount, int? OpenAssignmentCount, int? InProgressSessionCount, IReadOnlyList<SessionSummaryDto> RecentSessions);

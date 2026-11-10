@@ -57,23 +57,15 @@ public sealed class AuditLogService(IAuditLogRepository audit, TimeProvider cloc
         if (rows.Count > MaxExportRows)
             throw new AppException(ErrorCodes.ExportTooLarge, $"Quá {MaxExportRows} dòng, hãy thu hẹp bộ lọc", AppErrorKind.BusinessRule);
 
-        // UTF-8 có BOM để Excel đọc đúng tiếng Việt
         var csv = new StringBuilder("at,userId,username,role,action,targetType,targetId,detail\r\n");
         foreach (var r in rows)
-            csv.Append(string.Join(',', new[]
-            {
+            csv.AppendRow(
+            [
                 r.OccurredAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture), r.UserId.ToString(),
                 r.User?.Username ?? "", r.Role, r.Action, r.TargetType, r.TargetId ?? "", r.Detail ?? "",
-            }.Select(Cell))).Append("\r\n");
+            ]);
         var name = $"audit-logs-{query.From.UtcDateTime:yyyyMMdd}-{query.To.UtcDateTime:yyyyMMdd}.csv";
-        return new AuditExport(name, [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv.ToString())]);
-    }
-
-    /// <summary>Ô CSV: bọc nháy kép khi cần, và chặn công thức Excel (ô bắt đầu bằng = + - @ bị thêm dấu nháy đơn).</summary>
-    private static string Cell(string value)
-    {
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r') value = "'" + value;
-        return value.IndexOfAny([',', '"', '\r', '\n']) >= 0 ? $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : value;
+        return new AuditExport(name, CsvText.ToBytes(csv));
     }
 
     private AuditQuery ToQuery(ListAuditLogsRequest r)

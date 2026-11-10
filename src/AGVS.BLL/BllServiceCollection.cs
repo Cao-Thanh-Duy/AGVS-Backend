@@ -6,6 +6,7 @@ using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Client;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Releases;
+using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Seed;
 using AGVS.BLL.Modules.Sessions;
 using AGVS.BLL.Modules.Settings;
@@ -52,6 +53,8 @@ public static class BllServiceCollection
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IClientContentService, ClientContentService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IResultService, ResultService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<DevSeedService>();
         return services;
     }
