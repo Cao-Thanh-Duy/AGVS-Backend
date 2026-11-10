@@ -29,7 +29,14 @@ public sealed record UserQuery(int Page, int PageSize, string? Sort, string? Q, 
 public interface IAuditLogRepository
 {
     void Add(AuditLog entry);
+    /// <summary>Trang bản ghi khớp bộ lọc, mới nhất trước (kèm người thực hiện).</summary>
+    Task<(IReadOnlyList<AuditLog> Items, int Total)> ListAsync(AuditQuery query, int page, int pageSize, CancellationToken ct = default);
+    /// <summary>Tối đa <paramref name="limit"/> bản ghi khớp bộ lọc, mới nhất trước — dùng xuất CSV.</summary>
+    Task<IReadOnlyList<AuditLog>> ListForExportAsync(AuditQuery query, int limit, CancellationToken ct = default);
 }
+
+/// <summary>Bộ lọc nhật ký: [From, To], tuỳ chọn người, hành động, loại đối tượng.</summary>
+public sealed record AuditQuery(DateTimeOffset From, DateTimeOffset To, Guid? UserId, string? Action, string? TargetType);
 
 /// <summary>Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3).</summary>
 public interface ICatalogRepository
@@ -97,10 +104,65 @@ public interface IExerciseRepository
     Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default);
 }
 
+/// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>
+public sealed record ClassCounts(int Members, int OpenAssignments);
+
+/// <summary>Lớp, thành viên, bài giao, enrollment ASSIGNED (SRS 3.7.1 – 3.7.3).</summary>
+/// <summary>Phiên tập, enrollment, telemetry (SRS 3.12.10, BR-17, BR-18a, BR-41).</summary>
+public interface ISessionRepository
+{
+    /// <summary>Phiên (đang theo dõi) kèm enrollment, giai đoạn, bước, vi phạm.</summary>
+    Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default);
+    Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default);
+    void Add(TrainingSession session);
+    /// <summary>Thêm giai đoạn (kèm bước, vi phạm) vào phiên đã có — EF coi là bản ghi mới dù khoá Guid đã đặt sẵn.</summary>
+    void Add(SessionStage stage);
+    void Add(ExerciseEnrollment enrollment);
+    /// <summary>Xoá giai đoạn, bước, vi phạm của phiên (khi bản ghi nộp sau thay kết quả ABORTED do mất heartbeat).</summary>
+    void RemoveStages(TrainingSession session);
+    /// <summary>Bước của từng kịch bản: scenarioId → (số thứ tự bước → stepId).</summary>
+    Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default);
+    Task<bool> TelemetryExistsAsync(Guid sessionId, int sequence, CancellationToken ct = default);
+    void Add(SessionTelemetry batch);
+    /// <summary>Phiên IN_PROGRESS có heartbeat cuối (hoặc lúc bắt đầu) trước <paramref name="cutoff"/> — job đóng phiên (BR-41).</summary>
+    Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
+    /// <summary>Lớp theo mã (không phân biệt hoa thường), mọi trạng thái, kèm giảng viên.</summary>
     Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default);
+    /// <summary>Lớp (đang theo dõi) kèm giảng viên.</summary>
+    Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default);
+    Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default);
+    Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
+    /// <summary>Mã đã có ở bất kỳ lớp nào (kể cả đã archive — cột class_code là duy nhất toàn bảng).</summary>
+    Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default);
+    Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default);
     void Add(TrainingClass trainingClass);
+
+    Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default);
+    Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default);
+    void Add(ClassMember member);
+    void Remove(ClassMember member);
+    Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default);
+    /// <summary>Các lớp học viên đã tham gia, kèm lớp và giảng viên.</summary>
+    Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Bài giao của lớp, mới nhất trước, kèm phiên bản, bài và người giao.</summary>
+    Task<List<ClassExercise>> ListAssignmentsAsync(Guid classId, CancellationToken ct = default);
+    Task<ClassExercise?> GetAssignmentAsync(Guid assignmentId, CancellationToken ct = default);
+    Task<ClassExercise?> FindAssignmentAsync(Guid classId, Guid versionId, CancellationToken ct = default);
+    Task<List<ClassExercise>> ListOpenAssignmentsAsync(Guid classId, CancellationToken ct = default);
+    /// <summary>Bài giao OPEN của mọi lớp mà học viên là thành viên (kể cả lớp đã archive).</summary>
+    Task<List<ClassExercise>> ListOpenAssignmentsForUserAsync(Guid userId, CancellationToken ct = default);
+    void Add(ClassExercise assignment);
+
+    Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+    Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default);
+    void Add(ExerciseEnrollment enrollment);
+    Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
 }
 
 public interface IRefreshTokenRepository
@@ -136,4 +198,7 @@ public interface IUnitOfWork
 }
 
 /// <summary>Sửa đồng thời: BLL đổi thành CONCURRENT_EDIT (409) mà không phải biết EF Core.</summary>
+/// <summary>Vi phạm khoá duy nhất (hai yêu cầu cùng ghi một khoá, ví dụ gửi lại cùng sessionId đồng thời).</summary>
+public sealed class UniqueViolationException(Exception inner) : Exception("Khoá duy nhất đã tồn tại", inner);
+
 public sealed class ConcurrencyConflictException(Exception inner) : Exception("Dữ liệu đã bị người khác sửa", inner);
