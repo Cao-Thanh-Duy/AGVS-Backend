@@ -2,8 +2,8 @@ using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Auth.Dtos;
 using AGVS.BLL.Modules.Auth.Validators;
-using AGVS.DAL.Entities;
 using AGVS.BLL.Tests.Fakes;
+using AGVS.DAL.Entities;
 
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

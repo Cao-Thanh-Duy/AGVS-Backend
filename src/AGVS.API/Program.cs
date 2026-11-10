@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 using AGVS.API.Auth;
-using AGVS.API.Jobs;
 using AGVS.API.Endpoints;
+using AGVS.API.Jobs;
 using AGVS.API.Middleware;
 using AGVS.API.OpenApi;
 using AGVS.BLL;

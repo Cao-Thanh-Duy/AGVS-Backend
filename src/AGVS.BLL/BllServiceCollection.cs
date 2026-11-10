@@ -1,10 +1,10 @@
+using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Audit;
 using AGVS.BLL.Modules.Auth;
-using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Catalog;
+using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Releases;
-using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
 using AGVS.BLL.Modules.Sessions;
 using AGVS.BLL.Modules.Settings;
