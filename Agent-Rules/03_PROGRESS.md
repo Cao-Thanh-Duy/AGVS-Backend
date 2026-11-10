@@ -17,6 +17,7 @@
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
+| G-03   | WF-02: lớp, vào lớp bằng mã, giao bài (#40, test trước #81) | ✅ Xong  | 10/11 · `/classes`, `/me/classes`, `/assignments` |
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
@@ -26,6 +27,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.12 — G-03:** `AssignmentStatus` thêm `CLOSED` (đóng tự động khi retire phiên bản bài); mã lớp 6 ký tự không gồm 0, O, 1, I;
+  vào lớp bằng mã sai dạng cũng trả `CLASS_CODE_INVALID`. Web W-10/W-11/P-11/P-12 (WEB-08) và Launcher P-15 dùng được API này.
 - [ ] **contract.11 — BE-04:** `GET /audit-logs/export` thêm `targetType`, 400 và 422 `EXPORT_TOO_LARGE`; nhật ký ghi thêm LOGIN, LOGOUT,
   PASSWORD_CHANGED. Web W-14 (WEB-09) dùng được API này.
 - [ ] **contract.10 — G-02/BE-08:** `EvaluationRule.kind` = `MISTAKE` hoặc `REACTION` (thay `COMPLETION`); mã bài tự tạo `EX-0001`…
@@ -63,6 +66,30 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · G-03 (#40, test trước #81) · WF-02: lớp, vào lớp bằng mã, giao bài
+
+**Đã làm**: 13 endpoint: `GET/POST /classes`, `GET/PUT /classes/{id}`, `POST /classes/{id}/archive`, `POST /classes/{id}/class-code`,
+`GET/POST /classes/{id}/members`, `DELETE /classes/{id}/members/{userId}`, `GET /me/classes`, `POST /me/classes/lookup|join`,
+`GET/POST /classes/{id}/assignments`, `PUT /assignments/{id}`, `POST /assignments/{id}/cancel`. Lớp: mã 6 ký tự A-Z0-9 do hệ thống sinh (BR-40),
+tên duy nhất trong các lớp của một giảng viên (409), sinh lại mã thì mã cũ hết hiệu lực, archive ACTIVE → ARCHIVED (không vào lớp được nữa, bài giao
+đang mở vẫn mở). Instructor chỉ quản lý lớp của mình, Training Manager quản lý mọi lớp (BR-12). Thêm thành viên tối đa 500 tên, báo từng tên bị bỏ
+qua kèm lý do (không tồn tại, không phải TRAINEE ACTIVE, đã là thành viên, lặp — MSG-32). Học viên vào bằng mã không phân biệt hoa thường; mã sai /
+lớp đóng / lớp đã archive cùng `CLASS_CODE_INVALID` (MSG-77), đã là thành viên `ALREADY_MEMBER` (MSG-78). Giao bài chỉ với phiên bản READY hoặc
+PUBLISHED hiện hành (`EXERCISE_NOT_READY`, MSG-55; bản nháp mới hơn không bị giao — BR-20), lớp rỗng `CLASS_EMPTY`, hạn nộp phải ở tương lai (MSG-31),
+tạo đúng một enrollment ASSIGNED cho mỗi học viên, kể cả người vào lớp sau (BR-25); giao lại bài đã huỷ thì mở lại chính dòng cũ. Huỷ bài giao
+OPEN → CANCELLED: ẩn với học viên, giữ enrollment và phiên đã ghi. `IAssignmentService.ListForTraineeAsync` trả danh sách bài giao đang mở của học viên
+(nguồn cho `/client/exercises` ở BE-09). Audit CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED.
+**Quyết định**: test viết trước và commit trước code (#81). Khoá duy nhất `class_exercises(class, version)` và `exercise_enrollments(user, version, type)` nên
+giao lại mở lại dòng cũ và enrollment dùng chung giữa các lớp cùng bài. Mã lớp bỏ 0, O, 1, I cho dễ đọc. `class_code` duy nhất toàn bảng nên mã của lớp
+đã archive không bị tái sử dụng. Retire bài đóng bài giao (`CLOSED`, đã có từ G-02) — thêm `CLOSED` vào hợp đồng.
+**Kiểm tra**: build 0 warning · test 171/171 (43 mới: CLS-01..03, TC-ST-07, TC-ST-08, TC-F09-01..03) · format sạch · gọi thử với Postgres: trainee tạo lớp 403,
+trùng tên 409, thêm thành viên 1 hợp lệ + 3 bỏ qua, giao bài nháp 422, hạn quá khứ 400, giao bài READY 201 (1 enrollment), giao lại 409, vào lớp bằng mã chữ thường
+200 / vào lại 422 / mã lạ 422, đổi hạn, huỷ 200 và huỷ lại 422 (enrollment còn nguyên), giao lại sau huỷ mở lại cùng dòng, archive rồi vào bằng mã 422, retire bài
+→ bài giao CLOSED, audit đủ 4 loại; 12 đường dẫn trong `/openapi/v1.json`. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: có — contract.12 (README).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: WEB-08 (W-10, W-11, P-11, P-12) và LCH P-15 dùng được; BE-09 `/client/exercises` đọc từ `ListForTraineeAsync`.
 
 ### 2026-11-10 · BE-04 (1.5, #89) · Nhật ký kiểm tra: xem và xuất CSV
 

@@ -248,10 +248,98 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
 
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
-    public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default) =>
-        db.Classes.FirstOrDefaultAsync(c => c.Code == code, ct);
+    private IQueryable<ClassExercise> Assignments() =>
+        db.ClassExercises.Include(a => a.Class).Include(a => a.Version).ThenInclude(v => v.Exercise).Include(a => a.AssignedBy);
+
+    public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default)
+    {
+        var normalized = code.Trim().ToUpperInvariant();
+        return db.Classes.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Code == normalized, ct);
+    }
+
+    public Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default) =>
+        db.Classes.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Id == classId, ct);
+
+    public async Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default)
+    {
+        var rows = db.Classes.AsNoTracking().Include(c => c.Instructor)
+            .Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status));
+        if (!string.IsNullOrWhiteSpace(q)) rows = rows.Where(c => EF.Functions.ILike(c.Name, $"%{q.Trim()}%"));
+        var total = await rows.CountAsync(ct);
+        var items = await rows.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return (items, total);
+    }
+
+    public async Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default)
+    {
+        var members = await db.ClassMembers.Where(m => classIds.Contains(m.ClassId)).GroupBy(m => m.ClassId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        var open = await db.ClassExercises.Where(a => classIds.Contains(a.ClassId) && a.Status == ClassExerciseStatus.Open).GroupBy(a => a.ClassId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        return classIds.ToDictionary(id => id, id => new ClassCounts(members.GetValueOrDefault(id), open.GetValueOrDefault(id)));
+    }
+
+    public Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default)
+    {
+        var normalized = code.Trim().ToUpperInvariant();
+        return db.Classes.AnyAsync(c => c.Code == normalized, ct);
+    }
+
+    public Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default) =>
+        db.Classes.AnyAsync(c => c.InstructorId == instructorId && c.Id != exceptClassId && EF.Functions.ILike(c.Name, name), ct);
 
     public void Add(TrainingClass trainingClass) => db.Classes.Add(trainingClass);
+
+    public Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default) =>
+        db.ClassMembers.Include(m => m.User).Include(m => m.AddedBy).Where(m => m.ClassId == classId)
+            .OrderBy(m => m.JoinedAt).ThenBy(m => m.User.Username).ToListAsync(ct);
+
+    public Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default) =>
+        db.ClassMembers.FirstOrDefaultAsync(m => m.ClassId == classId && m.UserId == userId, ct);
+
+    public void Add(ClassMember member) => db.ClassMembers.Add(member);
+
+    public void Remove(ClassMember member) => db.ClassMembers.Remove(member);
+
+    public Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
+        db.Users.Where(u => usernames.Contains(u.Username)).ToListAsync(ct);
+
+    public Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default) =>
+        db.ClassMembers.AsNoTracking().Include(m => m.Class).ThenInclude(c => c.Instructor)
+            .Where(m => m.UserId == userId).OrderBy(m => m.JoinedAt).ToListAsync(ct);
+
+    public Task<List<ClassExercise>> ListAssignmentsAsync(Guid classId, CancellationToken ct = default) =>
+        Assignments().Where(a => a.ClassId == classId).OrderByDescending(a => a.CreatedAt).ThenBy(a => a.Id).ToListAsync(ct);
+
+    public Task<ClassExercise?> GetAssignmentAsync(Guid assignmentId, CancellationToken ct = default) =>
+        Assignments().FirstOrDefaultAsync(a => a.Id == assignmentId, ct);
+
+    public Task<ClassExercise?> FindAssignmentAsync(Guid classId, Guid versionId, CancellationToken ct = default) =>
+        Assignments().FirstOrDefaultAsync(a => a.ClassId == classId && a.VersionId == versionId, ct);
+
+    public Task<List<ClassExercise>> ListOpenAssignmentsAsync(Guid classId, CancellationToken ct = default) =>
+        Assignments().Where(a => a.ClassId == classId && a.Status == ClassExerciseStatus.Open).ToListAsync(ct);
+
+    public Task<List<ClassExercise>> ListOpenAssignmentsForUserAsync(Guid userId, CancellationToken ct = default) =>
+        Assignments().AsNoTracking()
+            .Where(a => a.Status == ClassExerciseStatus.Open && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == userId))
+            .OrderBy(a => a.CreatedAt).ThenBy(a => a.Id).ToListAsync(ct);
+
+    public void Add(ClassExercise assignment) => db.ClassExercises.Add(assignment);
+
+    public Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.Where(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned && userIds.Contains(e.UserId)).ToListAsync(ct);
+
+    public Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.AsNoTracking()
+            .Where(e => e.UserId == userId && e.EnrollmentType == EnrollmentType.Assigned && versionIds.Contains(e.VersionId)).ToListAsync(ct);
+
+    public void Add(ExerciseEnrollment enrollment) => db.ExerciseEnrollments.Add(enrollment);
+
+    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.CountAsync(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned
+            && e.Status == EnrollmentStatus.Passed && userIds.Contains(e.UserId), ct);
 }
 
 internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRepository

@@ -104,10 +104,45 @@ public interface IExerciseRepository
     Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default);
 }
 
+/// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>
+public sealed record ClassCounts(int Members, int OpenAssignments);
+
+/// <summary>Lớp, thành viên, bài giao, enrollment ASSIGNED (SRS 3.7.1 – 3.7.3).</summary>
 public interface IClassRepository
 {
+    /// <summary>Lớp theo mã (không phân biệt hoa thường), mọi trạng thái, kèm giảng viên.</summary>
     Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default);
+    /// <summary>Lớp (đang theo dõi) kèm giảng viên.</summary>
+    Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default);
+    Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default);
+    Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
+    /// <summary>Mã đã có ở bất kỳ lớp nào (kể cả đã archive — cột class_code là duy nhất toàn bảng).</summary>
+    Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default);
+    Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default);
     void Add(TrainingClass trainingClass);
+
+    Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default);
+    Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default);
+    void Add(ClassMember member);
+    void Remove(ClassMember member);
+    Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default);
+    /// <summary>Các lớp học viên đã tham gia, kèm lớp và giảng viên.</summary>
+    Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Bài giao của lớp, mới nhất trước, kèm phiên bản, bài và người giao.</summary>
+    Task<List<ClassExercise>> ListAssignmentsAsync(Guid classId, CancellationToken ct = default);
+    Task<ClassExercise?> GetAssignmentAsync(Guid assignmentId, CancellationToken ct = default);
+    Task<ClassExercise?> FindAssignmentAsync(Guid classId, Guid versionId, CancellationToken ct = default);
+    Task<List<ClassExercise>> ListOpenAssignmentsAsync(Guid classId, CancellationToken ct = default);
+    /// <summary>Bài giao OPEN của mọi lớp mà học viên là thành viên (kể cả lớp đã archive).</summary>
+    Task<List<ClassExercise>> ListOpenAssignmentsForUserAsync(Guid userId, CancellationToken ct = default);
+    void Add(ClassExercise assignment);
+
+    Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+    Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default);
+    void Add(ExerciseEnrollment enrollment);
+    Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
 }
 
 public interface IRefreshTokenRepository

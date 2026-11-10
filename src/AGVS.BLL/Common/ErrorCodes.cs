@@ -29,6 +29,10 @@ public static class ErrorCodes
     public const string LastActiveVehicle = "LAST_ACTIVE_VEHICLE";
     public const string InUse = "IN_USE";
     public const string ExportTooLarge = "EXPORT_TOO_LARGE";
+    public const string ClassCodeInvalid = "CLASS_CODE_INVALID";
+    public const string AlreadyMember = "ALREADY_MEMBER";
+    public const string ExerciseNotReady = "EXERCISE_NOT_READY";
+    public const string ClassEmpty = "CLASS_EMPTY";
     public const string ExerciseIncomplete = "EXERCISE_INCOMPLETE";
     public const string OutOfRange = "OUT_OF_RANGE";
     public const string StagesVehicleMismatch = "STAGES_VEHICLE_MISMATCH";
