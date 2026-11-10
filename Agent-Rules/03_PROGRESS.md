@@ -73,6 +73,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-10 · SC (#58) · Chốt mức Nghiêm trọng 20 trên các trang F4D của Hoàng
+
+**Đã làm**: đổi điểm trừ mức Nghiêm trọng từ 25 thành 20 trên các trang `S01-F4D-KiemTraXe`, `S02-F4D-KhoiDong`, `S04-F4D-DungDoTatMay`, `S06-F4D-XeHangBangChuyen`,
+`S07-F4D-RoMoocGPU` (`AGVS_Scenarios_19.drawio`) và `EX04-F4D-GPUDemSuongMu` (`AGVS_Exercises_10.drawio`): 17 ô điểm trừ và 6 ghi chú; cập nhật điểm cần chốt B1, S7-1, E4-7.
+**Quyết định** (Hoàng chốt 10/11): Nhẹ 5 / Nặng 10 / Nghiêm trọng 20, khớp mặc định seed BE-02 và StepEngine Unity. Va chạm tàu bay / người vẫn là `COLLISION_CRITICAL` 100 (BR-16).
+**Kiểm tra**: chỉ tài liệu; XML đọc được; chỉ 6 trang trên đổi; 20 nằm trong khoảng min–max của từng `rule_key` trong seed.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-10 · BE-10 (#95) · Kết quả học viên, chi tiết phiên, lịch sử, đang tập, dashboard
 
 **Đã làm**: 9 endpoint: `GET /me/history` (học viên, S-07: bài học đã học gom theo kịch bản, luyện tập đã làm, bài giao, 200 phiên gần nhất); `GET /sessions/{id}` và

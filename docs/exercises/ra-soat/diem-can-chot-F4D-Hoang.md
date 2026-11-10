@@ -15,7 +15,7 @@ Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo 
 
 | # | Vấn đề | Đề xuất |
 | --- | --- | --- |
-| B1 | Các trang dùng Nhẹ 5 / Nặng 10 / **Nghiêm trọng 25**; seed BE-02 và StepEngine Unity để Nghiêm trọng **20**. `DEFECT_NOT_REPORTED` và `COLLISION` mặc định 20 trong seed, trang S01/S04 để 10/25. | Chốt một bộ số rồi sửa trang hoặc seed cho khớp. |
+| B1 | Các trang dùng Nhẹ 5 / Nặng 10 / **Nghiêm trọng 25**; seed BE-02 và StepEngine Unity để Nghiêm trọng **20**. `DEFECT_NOT_REPORTED` và `COLLISION` mặc định 20 trong seed, trang S01/S04 để 10/25. | **Đã chốt 10/11/2026 (Hoàng): Nghiêm trọng 20**, khớp seed. Đã sửa các trang S01, S02, S04, S06, S07-F4D và EX04-F4D (25 → 20). Nhẹ 5 / Nặng 10 giữ nguyên. |
 | B2 | Một số lỗi không có `rule_key` riêng trong 15 mã của score_rules: giữ START > 30 giây, phanh gấp, rời ghế khi máy nổ, châm nước quá vạch Max, đổi số khi xe chưa dừng. Trang tạm dùng `STEP_ORDER` (kèm "critical" khi là Nghiêm trọng). | Hoặc chấp nhận `STEP_ORDER`, hoặc thêm mã (ví dụ `LEAVE_SEAT_ENGINE_ON`, `PROCEDURE_VIOLATION`). Thêm mã là đổi hợp đồng API (contract), Duy quyết. |
 | B3 | Một hư hỏng có thể bị trừ hai lần (không báo + kết luận sai). Trang S01 ghi "không cộng dồn". | Code chấm điểm (task 2.4) cần làm đúng quy tắc này. |
 
@@ -57,7 +57,7 @@ Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo 
 
 | # | Không đồng nhất / chưa rõ | Đang ghi trên trang / đề xuất |
 | --- | --- | --- |
-| S7-1 | Mức lỗi "tiếp cận khi đèn chống va chạm còn sáng": 19-kich-ban (T-07) để **Nghiêm trọng**, trang S06 (#106) để **Nặng**. Cùng một quy tắc §5.1 n) nhưng hai trang hai mức. | S07 để Nghiêm trọng 25. Đề xuất sửa S06 lên Nghiêm trọng cho khớp (Claude sửa được trong #106 nếu nhóm đồng ý). |
+| S7-1 | Mức lỗi "tiếp cận khi đèn chống va chạm còn sáng": 19-kich-ban (T-07) để **Nghiêm trọng**, trang S06 (#106) để **Nặng**. Cùng một quy tắc §5.1 n) nhưng hai trang hai mức. | S07 để Nghiêm trọng (20 sau khi chốt B1). Đề xuất sửa S06 lên Nghiêm trọng cho khớp (Claude sửa được trong #106 nếu nhóm đồng ý). |
 | S7-2 | 19-kich-ban cho Instructor chọn đèn chống va chạm "tắt" hoặc "còn sáng rồi mới tắt", nhưng contract.7 (07/11) không cho chỉnh thực thể. EX04-F4D (SRS Table 27) lại cần bước "chờ đèn tắt". | Cố định: đèn nháy khoảng 20 giây đầu bài rồi tắt, bài nào cũng tập bước chờ. |
 | S7-3 | Tốc độ 5 km/h: §5.2.4 không ghi tốc độ, SRS Table 26 dòng S07 cũng không. | Lấy theo BR-14 (vùng 5 km/h gần tàu bay của F4D trong seed) và §5.2.2. |
 | S7-4 | Vị trí ô GPU chỉ ghi "~ 3m" (ngoài càng trước, cách trục giữa), không có dung sai, không nói bên trái hay bên phải trục tàu bay. | Dung sai thử nghiệm 0,5 m / 1 m, 10° / 15°. Bên đặt ô chọn theo sơ đồ phục vụ A320 khi dựng bản đồ (§5.1 n) gạch 3), cần học viện xác nhận. |
@@ -79,7 +79,7 @@ Khớp, không cần chốt: trạng thái kết thúc (GPU trong ô, N, phanh t
 | E4-4 | M-095 §6.2 mục 4 ghi khi có hiệu lệnh của đài kiểm soát mặt đất thì "dừng khai thác ... **di chuyển xe về khu vực an toàn**"; seed và trang ghi "dừng tại chỗ, cài phanh tay, chờ lệnh". | Giữ "dừng tại chỗ và chờ" vì xe đang sát tàu bay và SRS Table 27 ghi "stops and waits". Cần GVHD xác nhận cách hiểu này. |
 | E4-5 | Trigger mặc định của seed cho GROUND_CONTROL_STOP ở S07 là TIME 60 giây. Đèn chống va chạm nháy 20 giây đầu, học viên còn bật đèn và chờ tín hiệu, nên 60 giây có thể rơi lúc xe còn đứng yên, không tập được phản ứng. | Trang dùng trigger `ROUTE_POSITION` ở điểm vòng ngoài đầu cánh (hợp đồng đã có `routePositionCode`). Bản đồ S07 cần đặt mã điểm cho vạch đỏ (đổi thời tiết) và đầu cánh (sự cố). Seed bài EX04 sau này phải dùng trigger này, không dùng mặc định. |
 | E4-6 | Issue #50 ghi "trung bình điểm các stage **≥ 8**" (thang 10); SRS và seed `PASS_THRESHOLD` dùng **80/100**. | Trang ghi ≥ 80/100 (tức ≥ 8 thang 10). Nên sửa mẫu issue các bài còn lại cho cùng thang. |
-| E4-7 | "Đi tiếp khi chưa có lệnh tiếp tục" là điều kiện hoàn thành chính của SRS nhưng `SIGNAL_IGNORED` trong seed **không critical**. | Trang đặt Nghiêm trọng 25 (critical) riêng cho bài. Kiểm tra editor bài tập (3.6.2) có cho đặt mức CRITICAL cho rule không critical không; nếu không thì để Nặng 20 (mặc định seed). |
+| E4-7 | "Đi tiếp khi chưa có lệnh tiếp tục" là điều kiện hoàn thành chính của SRS nhưng `SIGNAL_IGNORED` trong seed **không critical**. | Trang đặt Nghiêm trọng 20 (critical) riêng cho bài. Đã kiểm tra code BE-08: quy tắc của stage tự chọn mức (chỉ `COLLISION_CRITICAL` bị ép CRITICAL), nên đặt được. |
 | E4-8 | Dòng điều kiện hoàn thành chính trên khung trang ghi "điều phái" (sai chính tả). | Đã sửa thành "điều phối" trên trang EX04. |
 | E4-9 | Thời gian: sheet nhóm EX-D04 = 5 phút; seed `TIME_LIMIT_MIN` mặc định 15. SRS Table 27 không ghi thời gian tối đa. | Dự kiến 5, tối đa 12 phút (thử nghiệm). Preset Sương mù dày (150 m) cũng là lựa chọn của nhóm; Table 27 chỉ ghi "fog". |
 | E4-10 | Tài nguyên Unity thêm so với S07: hiệu ứng sương mù dày lên trong 10 giây ban đêm, lệnh dừng / tiếp tục của điều phối mặt đất (âm thanh + P-04), nút Báo cáo sự cố. | Kiểm tra với người làm Unity. |
