@@ -67,6 +67,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · SC (#65) · Trang kịch bản S07-F4D-RoMoocGPU
+
+**Đã làm**: điền trang `S07-F4D-RoMoocGPU` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí bắt đầu phía sau tàu bay, kéo 1 moóc GPU,
+A320 đặt sẵn (đèn chống va chạm nháy 20 giây đầu rồi tắt), người hướng dẫn; 7 bước có tô sáng và trích M-095 §5.1 n), §5.2.4, ch.7;
+đèn báo / đồng hồ; điều kiện hoàn thành (GPU trong ô, N, phanh tay, khớp S09-F4D chế độ THÁO); 4 phút; bảng 16 lỗi kèm `rule_key`.
+**Quyết định**: đèn chống va chạm cố định "sáng rồi tắt" (thực thể không cấu hình được, contract.7) để bài nào cũng tập bước chờ và khớp
+EX04-F4D; dung sai ô GPU 0,5 / 1 m, 10° / 15° là giá trị thử nghiệm; dựng càng GPU để ở S09-F4D THÁO.
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang S07-F4D đổi, 19 trang giữ thứ tự và tên.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · EX (#50) · Trang bài luyện tập EX04-F4D-GPUDemSuongMu
 
 **Đã làm**: điền trang `EX04-F4D-GPUDemSuongMu` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu,
