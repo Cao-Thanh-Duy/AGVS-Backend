@@ -143,6 +143,18 @@ Content-Disposition), không dòng nào trong `audit_logs` chứa chữ password
 **Thay đổi hợp đồng API**: có — contract.11 (README).
 **Ảnh hưởng Agent-Rules**: 01 §8; 03.
 **Gợi ý cho người làm tiếp**: WEB-09 (W-14) dùng được; mọi service mới gọi `IAuditTrail.Record` trước `SaveChanges`.
+### 2026-11-09 · SC (#59) · Điền kịch bản S01-F4D-KiemTraXe
+
+**Đã làm**: trang `S01-F4D-KiemTraXe` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí, trạng thái xe, 4 cách gài hư hỏng
+(ngẫu nhiên, chỉ loại khắc phục được, một hư hỏng cụ thể cho EX01-F4D, không gài), bảng 9 hư hỏng gài sẵn (bước phát hiện, khắc phục
+tại chỗ, kết luận đúng), 9 bước theo M-095 §4.1, §4.3, §4.4 kèm điều khiển tô sáng (có kiểm tra phanh khi máy tắt và ngoài cabin theo §4.4),
+đèn báo theo số §2.4 (16–22 là công tắc), điều kiện hoàn thành khớp trạng thái bắt đầu của S02-F4D, 8 lỗi có mức độ, điểm trừ và `rule_key`.
+**Quyết định**: mục động cơ của §4.3 để S02, hiệu lực phanh khi xe chạy để S03 (SRS 3.12.2 nêu đủ 8 mục, ghi chú trên trang). Đèn sáng
+khi bật khoá mà máy chưa nổ là giả định của nhóm. Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 25 như các trang đã điền; seed BE-02 đang để
+Nghiêm trọng 20, DEFECT_NOT_REPORTED 20, cần chốt khi seed bước (#87).
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ trang S01-F4D đổi, 19 trang giữ tên và thứ tự; ước lượng chữ không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-09 · G-02 (#39, test trước #80) + BE-08 (#93) · Bài tập: soạn bài và vòng đời phiên bản
 
