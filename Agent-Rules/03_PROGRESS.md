@@ -77,6 +77,18 @@ S06, S07-F4D (PR #103 – #106, #108): CI `develop` đỏ ở `dotnet format`, f
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-11-09 · SC (#60) · Điền kịch bản S02-F4D-KhoiDong
+
+**Đã làm**: trang `S02-F4D-KhoiDong` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí và trạng thái bắt đầu khớp kết thúc của
+S01-F4D, tiên quyết S01 (L4, BR-13), 9 bước theo M-095 §3.1 (số N, phanh tay, khoá ¼ vòng, chờ đèn xông, START ≤ 30 giây, chờ 20 giây
+khi thử lại, đọc đèn báo và đồng hồ) cộng thu chèn trước khi nổ máy và kiểm tra khi máy nổ (§4.3 gạch 4, §4.4), đèn báo theo số §2.4,
+điều kiện hoàn thành khớp bắt đầu của S03-F4D (L7), 10 lỗi có mức độ, điểm trừ và `rule_key`, cách xử lý sự cố WARNING_LIGHT khi làm stage.
+**Quyết định**: thu chèn bánh trước khi nổ máy vì ch.7 cấm rời vị trí điều khiển khi động cơ đang hoạt động. Đèn xông của F4D không có
+trong §2.4, mô phỏng hiện trên màn hình (15) là giả định chờ học viện xác nhận. Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 25 như các trang khác.
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ trang S02-F4D đổi; ước lượng chữ không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-10 · CI · Sửa CI đỏ do thứ tự using, hook kiểm tra giống CI
 
 **Đã làm**: CI (`.github/workflows/ci.yml`) chạy `dotnet format AGVS.slnx --verify-no-changes` đầy đủ nên đỏ từ BE-03 (#98) tới G-04 (#112) vì thứ tự `using` sai
