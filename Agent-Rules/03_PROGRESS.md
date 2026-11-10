@@ -70,6 +70,21 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-10 · SC (#61, #68, #71, #75, #76) + EX (#54, #55, #56) · Phần của Duy: 5 kịch bản và 3 bài luyện tập
+
+**Đã làm**: điền 5 trang trong `docs/exercises/AGVS_Scenarios_19.drawio`: `S03-F4D-TienLuiLai` (9 bước, 14 lỗi), `S10-F4D-KeoDuongCongVu` (7 bước, 15 lỗi),
+`S03-F16D-TienLuiCheDoLai` (10 bước, 15 lỗi), `S07-F16D-PushbackA320` (8 bước, 16 lỗi), `S08-F16D-KeoTienA320` (8 bước, 17 lỗi); và 3 trang trong
+`AGVS_Exercises_10.drawio`: `EX03-F16D-PushbackHoanChinh` (5 stage, sự cố SHEAR_PIN_SHEARED), `EX04-F16D-PushbackDem` (2 stage, đêm, HEADSET_LOST),
+`EX05-F16D-KeoTienSuongMu` (2 stage, sương mù dày, OBSTACLE). Mỗi lỗi có mức, điểm và mã `score_rules` như trang của Hoàng; trích giáo trình theo M-095 §5.1, §3.2 – 3.4
+và M-096 §2.5.2 – 2.5.5, §8.1, §8.5, §8.6, §9.3 (A gãy chốt, C hướng đẩy bị giới hạn, F hỏng thông thoại). Ghi chú rà soát: `docs/exercises/ra-soat/diem-can-chot-F16D-Duy.md`.
+**Quyết định**: ghép 8 trang vào một PR vì bài tập đọc lại bảng lỗi của kịch bản; đầu ra có từ mô hình Unity U-04 (cần kéo, hai ngưỡng góc càng mũi, tuyến PB-01).
+Khớp trạng thái đầu / cuối giữa S02-F4D → S03-F4D → S04-F4D (luật L7) và S09-F4D → S10-F4D → S05/S07-F4D. Sửa mục giáo trình của S07-F16D từ §8.4 thành §8.5 trên trang
+(seed vẫn ghi 8.4, xem điểm cần chốt A1). Bảng lỗi stage 3, 5 của EX03 là bản tạm chờ S09-F16D (#77) và S04-F16D (#72) của Lanh.
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ 8 trang trên đổi, 19 và 10 trang giữ thứ tự và tên; XML đúng; id ô không trùng; đo chữ từng ô trong trình duyệt: không ô nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+**Gợi ý cho người làm tiếp**: seed bước và 29 bài (#87) dùng 8 trang này; cần thêm tuyến `TW-01` vào bản đồ TSN và rút cầu hành khách stand 20 (điểm cần chốt C2, C3).
+
 ### 2026-11-10 · BE-09 (2.19, #94) · API nội dung và bài tập cho Unity
 
 **Đã làm**: `GET /client/content` (CLIENT_ACCESS = mọi vai trò trừ Admin): xe ACTIVE kèm bộ phận, bản đồ, giáo trình, kịch bản ACTIVE của xe ACTIVE (mục tiêu, bước, sự cố cho phép,
