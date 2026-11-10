@@ -67,6 +67,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-09 · SC (#64) · Điền kịch bản S06-F4D-XeHangBangChuyen
+
+**Đã làm**: trang `S06-F4D-XeHangBangChuyen` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí (điểm chờ ngoài vạch đỏ vị trí đỗ A320),
+xe kéo 1 moóc HH-HL có hàng, thực thể đặt sẵn (A320 sẵn sàng, xe băng chuyền ổn định sau ~20 giây, nhân viên xi-nhan, 2 nhân viên bốc xếp),
+9 bước theo M-095 §5.1 n) và bảng kéo Mooc HH-HL §5.2.2 (chờ băng chuyền ổn định, chèn chóp, tín hiệu, ≤ 5 km/h, hướng song song thân tàu bay,
+dừng 10–15 cm, sẵn sàng, rời đi ≤ 5 km/h), đèn báo, điều kiện hoàn thành, 14 lỗi có mức độ, điểm trừ và `rule_key`, cách xử lý BRAKE_FAILURE,
+OBSTACLE khi làm stage (EX03-F4D).
+**Quyết định**: khoảng 10–15 cm đo từ cửa moóc tới đầu băng chuyền; dừng trong 3 giây theo SRS 3.12.11; dưới 10 cm là Nặng, chạm là Nghiêm trọng.
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ trang S06-F4D đổi; ước lượng chữ không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-09 · SC (#62) · Điền kịch bản S04-F4D-DungDoTatMay
 
 **Đã làm**: trang `S04-F4D-DungDoTatMay` trong `docs/exercises/AGVS_Scenarios_19.drawio`: vị trí (làn vào bãi, cách ô ~20 m), trạng thái
