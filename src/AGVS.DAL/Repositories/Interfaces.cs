@@ -108,6 +108,26 @@ public interface IExerciseRepository
 public sealed record ClassCounts(int Members, int OpenAssignments);
 
 /// <summary>Lớp, thành viên, bài giao, enrollment ASSIGNED (SRS 3.7.1 – 3.7.3).</summary>
+/// <summary>Phiên tập, enrollment, telemetry (SRS 3.12.10, BR-17, BR-18a, BR-41).</summary>
+public interface ISessionRepository
+{
+    /// <summary>Phiên (đang theo dõi) kèm enrollment, giai đoạn, bước, vi phạm.</summary>
+    Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default);
+    Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default);
+    void Add(TrainingSession session);
+    /// <summary>Thêm giai đoạn (kèm bước, vi phạm) vào phiên đã có — EF coi là bản ghi mới dù khoá Guid đã đặt sẵn.</summary>
+    void Add(SessionStage stage);
+    void Add(ExerciseEnrollment enrollment);
+    /// <summary>Xoá giai đoạn, bước, vi phạm của phiên (khi bản ghi nộp sau thay kết quả ABORTED do mất heartbeat).</summary>
+    void RemoveStages(TrainingSession session);
+    /// <summary>Bước của từng kịch bản: scenarioId → (số thứ tự bước → stepId).</summary>
+    Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default);
+    Task<bool> TelemetryExistsAsync(Guid sessionId, int sequence, CancellationToken ct = default);
+    void Add(SessionTelemetry batch);
+    /// <summary>Phiên IN_PROGRESS có heartbeat cuối (hoặc lúc bắt đầu) trước <paramref name="cutoff"/> — job đóng phiên (BR-41).</summary>
+    Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
     /// <summary>Lớp theo mã (không phân biệt hoa thường), mọi trạng thái, kèm giảng viên.</summary>
@@ -178,4 +198,7 @@ public interface IUnitOfWork
 }
 
 /// <summary>Sửa đồng thời: BLL đổi thành CONCURRENT_EDIT (409) mà không phải biết EF Core.</summary>
+/// <summary>Vi phạm khoá duy nhất (hai yêu cầu cùng ghi một khoá, ví dụ gửi lại cùng sessionId đồng thời).</summary>
+public sealed class UniqueViolationException(Exception inner) : Exception("Khoá duy nhất đã tồn tại", inner);
+
 public sealed class ConcurrencyConflictException(Exception inner) : Exception("Dữ liệu đã bị người khác sửa", inner);

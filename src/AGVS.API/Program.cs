@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 using AGVS.API.Auth;
+using AGVS.API.Jobs;
 using AGVS.API.Endpoints;
 using AGVS.API.Middleware;
 using AGVS.API.OpenApi;
@@ -26,6 +27,7 @@ builder.Services.AddBll(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(
     new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
 builder.Services.AddJwtAuth(builder.Configuration);
+builder.Services.AddHostedService<StaleSessionJob>(); // BR-41: đóng phiên mất heartbeat > 10 phút
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerSecurityTransformer>());
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
@@ -81,6 +83,7 @@ api.MapSettingsEndpoints();
 api.MapExerciseEndpoints();
 api.MapAuditEndpoints();
 api.MapClassEndpoints();
+api.MapSessionEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 

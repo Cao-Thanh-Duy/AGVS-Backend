@@ -387,6 +387,12 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void Add(TrainingSession session) => Sessions.Add(session);
 
+    public void Add(SessionStage stage)
+    {
+        var session = Sessions.First(x => x.Id == stage.SessionId);
+        if (!session.Stages.Contains(stage)) session.Stages.Add(stage);
+    }
+
     public void RemoveStages(TrainingSession session) => session.Stages.Clear();
 
     public Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>

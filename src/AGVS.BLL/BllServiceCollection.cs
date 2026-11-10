@@ -6,6 +6,7 @@ using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Releases;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
+using AGVS.BLL.Modules.Sessions;
 using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Users;
 using AGVS.DAL;
@@ -47,6 +48,7 @@ public static class BllServiceCollection
         services.AddSingleton<IClassCodeGenerator, RandomClassCodeGenerator>();
         services.AddScoped<IClassService, ClassService>();
         services.AddScoped<IAssignmentService, AssignmentService>();
+        services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<DevSeedService>();
         return services;

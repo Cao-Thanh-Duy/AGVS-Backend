@@ -17,6 +17,7 @@
 | BE-05  | API danh mục: xe, bộ phận, kịch bản (SRS 3.4.1 – 3.4.3)   | ✅ Xong    | 09/11 · `/vehicles`, `/scenarios` |
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
+| G-04   | WF-03/WF-04: phiên tập, chấm điểm, enrollment (#41, test trước #82) | ✅ Xong | 10/11 · `/sessions/*` |
 | G-03   | WF-02: lớp, vào lớp bằng mã, giao bài (#40, test trước #81) | ✅ Xong  | 10/11 · `/classes`, `/me/classes`, `/assignments` |
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
@@ -58,14 +59,39 @@
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
 - [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
-- [ ] Module phiên tập: `/sessions/start`, `/sessions/{id}/heartbeat`, `/sessions/{id}/telemetry`, `POST /sessions` +
-      chấm điểm ở BLL (task 2.4); xoá bảng `attempts` cũ.
+- [ ] Heartbeat nhận `currentStage` nhưng chưa lưu (ERD không có cột); W-12 (BE-10) cần giai đoạn hiện tại thì thêm cột `current_stage` hoặc cache.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-10 · G-04 (#41, test trước #82) · WF-03, WF-04: phiên tập, chấm điểm, enrollment
+
+**Đã làm**: `POST /sessions/start` (201, gửi lại cùng sessionId trả 200), `POST /sessions/{id}/heartbeat`, `POST /sessions/{id}/telemetry`, `POST /sessions`
+(CLIENT_ACCESS = `Policies.Client`: mọi vai trò trừ Admin). **Chấm điểm trên server** (`SessionScorer`, hàm thuần — BR-17, BR-29, NFR-26): điểm stage =
+100 − điểm trừ theo quy tắc của stage (tối thiểu 0), điểm bài = trung bình các stage làm tròn; PASSED khi mọi điều kiện hoàn thành của mọi stage đạt, điểm ≥ ngưỡng
+của phiên bản bài và không có lỗi CRITICAL, ngược lại FAILED; LEFT / LOGGED_OUT → ABORTED 0 điểm; lượt học = 100 − điểm trừ mặc định của score_rules, COMPLETED.
+Điểm tạm, điểm trừ và mức độ client gửi chỉ để đối chiếu: Backend dùng quy tắc của stage (chỉ số `ruleIndex` đúng loại lỗi thì tin, lệch thì tìm quy tắc cùng loại,
+không có thì lấy mặc định score_rules; loại lỗi lạ → 422 `SESSION_REJECTED`). Nộp phiên một transaction (phiên + giai đoạn + bước + vi phạm + enrollment, BR-18a); gửi lại
+cùng sessionId trả 200 kết quả cũ, không nhân đôi (NFR-11); phiên bất biến (BR-18). Enrollment (BR-27): đếm lượt, giữ điểm cao nhất, NOT_STARTED → PASSED / NOT_PASSED,
+NOT_PASSED → PASSED, PASSED không bị hạ, quá hạn vẫn nhận và đánh dấu trễ. Quyền theo loại phiên: PRACTICE chỉ học viên + bản PUBLISHED; ASSIGNED cần assignmentId, thành viên
+lớp, đúng phiên bản, bài giao còn mở; DEMO chỉ giảng viên / TM với bài READY/PUBLISHED; TEST_RUN chỉ bài của mình (TM: mọi bài); LEARN chỉ với bài học (purpose LEARN).
+Telemetry lưu theo (sessionId, sequence), đến trước hoặc sau bản ghi cuối. Job `StaleSessionJob` (mỗi phút) đóng ABORTED 0 điểm phiên IN_PROGRESS mất heartbeat > 10 phút
+(BR-41); bản ghi nộp sau thay kết quả đó và không tính lượt hai lần. `UnitOfWork` dịch vi phạm khoá duy nhất thành `UniqueViolationException` (hai yêu cầu cùng sessionId đồng thời).
+**Quyết định**: test viết trước và commit trước code (#82). Bước kịch bản không có trong dữ liệu (client dùng nội dung cũ) bị bỏ qua, không từ chối cả bản ghi. Bài thiếu stage trong
+bản ghi (hết giờ, lỗi nghiêm trọng) tính FAILED vì điều kiện hoàn thành của stage đó chưa đạt. Thêm `StepState.Explained` (cột chữ, không cần migration). Hợp đồng giữ nguyên
+(contract.12): `mistakeType` của bản ghi là rule_key dạng chuỗi.
+**Kiểm tra**: build 0 warning · test 205/205 (34 mới: SES-01..03, TC-ST-09..15, TC-F06-01..03, NFR-11, NFR-26) · format sạch · gọi thử với Postgres: Admin 403, Instructor luyện tập 403,
+start 201 / gửi lại 200, heartbeat 204 / phiên lạ 404 / stage 0 400, telemetry 204 ×3 chỉ lưu 2 lô, id lệch 400, nộp 1 lỗi quá tốc → 90 PASSED, gửi lại 200 cùng kết quả (1 phiên, 1 giai đoạn,
+2 bước, 1 vi phạm), điểm giả (khai 100, MINOR) → server tính 0 FAILED và lưu mức Critical, LEFT → ABORTED 0, loại lỗi lạ 422, thời gian ngược 422, thiếu stage 400, lượt học 90 COMPLETED,
+bài giao thiếu assignmentId 400 / start 201 / nộp PASSED, enrollment ASSIGNED dùng lại dòng tạo lúc giao bài, job đóng phiên mất heartbeat → ABORTED HEARTBEAT_LOST, heartbeat sau đó 409,
+bản ghi nộp sau → PASSED 90 (không tính lượt hai lần); 4 đường dẫn trong `/openapi/v1.json`. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: không (làm theo contract.12).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: Unity (U-xx) gọi các API này; BE-10 (kết quả, W-12 đang tập) đọc `training_sessions`, cần giai đoạn hiện tại từ heartbeat (chưa lưu); BE-09 `/client/exercises`
+đọc `IAssignmentService.ListForTraineeAsync`.
 
 ### 2026-11-10 · G-03 (#40, test trước #81) · WF-02: lớp, vào lớp bằng mã, giao bài
 

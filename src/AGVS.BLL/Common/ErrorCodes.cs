@@ -33,6 +33,7 @@ public static class ErrorCodes
     public const string AlreadyMember = "ALREADY_MEMBER";
     public const string ExerciseNotReady = "EXERCISE_NOT_READY";
     public const string ClassEmpty = "CLASS_EMPTY";
+    public const string SessionRejected = "SESSION_REJECTED";
     public const string ExerciseIncomplete = "EXERCISE_INCOMPLETE";
     public const string OutOfRange = "OUT_OF_RANGE";
     public const string StagesVehicleMismatch = "STAGES_VEHICLE_MISMATCH";

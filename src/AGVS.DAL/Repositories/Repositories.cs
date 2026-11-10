@@ -246,6 +246,47 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
         db.ClassExercises.Where(c => c.VersionId == versionId && c.Status == ClassExerciseStatus.Open).ToListAsync(ct);
 }
 
+internal sealed class SessionRepository(AgvsDbContext db) : ISessionRepository
+{
+    public Task<TrainingSession?> GetSessionAsync(Guid sessionId, CancellationToken ct = default) =>
+        db.TrainingSessions.Include(s => s.Enrollment)
+            .Include(s => s.Stages).ThenInclude(g => g.Steps)
+            .Include(s => s.Stages).ThenInclude(g => g.Violations)
+            .AsSplitQuery().FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+
+    public Task<ExerciseEnrollment?> GetEnrollmentAsync(Guid userId, Guid versionId, EnrollmentType type, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.VersionId == versionId && e.EnrollmentType == type, ct);
+
+    public void Add(TrainingSession session) => db.TrainingSessions.Add(session);
+
+    public void Add(SessionStage stage) => db.SessionStages.Add(stage);
+
+    public void Add(ExerciseEnrollment enrollment) => db.ExerciseEnrollments.Add(enrollment);
+
+    public void RemoveStages(TrainingSession session)
+    {
+        db.SessionStages.RemoveRange(session.Stages); // vi phạm và bước xoá dây chuyền theo khoá ngoại
+        session.Stages.Clear();
+    }
+
+    public async Task<Dictionary<Guid, Dictionary<int, Guid>>> StepIdsByScenarioAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default)
+    {
+        var rows = await db.ScenarioSteps.AsNoTracking().Where(st => scenarioIds.Contains(st.Objective.ScenarioId))
+            .Select(st => new { st.Objective.ScenarioId, st.StepOrder, st.Id }).ToListAsync(ct);
+        return rows.GroupBy(r => r.ScenarioId).ToDictionary(g => g.Key, g => g.ToDictionary(r => (int)r.StepOrder, r => r.Id));
+    }
+
+    public Task<bool> TelemetryExistsAsync(Guid sessionId, int sequence, CancellationToken ct = default) =>
+        db.SessionTelemetry.AnyAsync(t => t.SessionId == sessionId && t.Sequence == sequence, ct);
+
+    public void Add(SessionTelemetry batch) => db.SessionTelemetry.Add(batch);
+
+    public Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default) =>
+        db.TrainingSessions.Include(s => s.Enrollment)
+            .Where(s => s.Outcome == SessionOutcome.InProgress && (s.LastHeartbeatAt ?? s.StartedAt) < cutoff)
+            .OrderBy(s => s.StartedAt).Take(limit).ToListAsync(ct);
+}
+
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
     private IQueryable<ClassExercise> Assignments() =>
@@ -389,6 +430,10 @@ internal sealed class UnitOfWork(AgvsDbContext db) : IUnitOfWork
         catch (DbUpdateConcurrencyException ex)
         {
             throw new ConcurrencyConflictException(ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            throw new UniqueViolationException(ex);
         }
     }
 }

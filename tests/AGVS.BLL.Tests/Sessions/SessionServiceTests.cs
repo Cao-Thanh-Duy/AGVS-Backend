@@ -256,7 +256,7 @@ public class SessionServiceTests
         Assert.Equal(0, result.Score); // 100 − 100 − 10, sàn 0
         Assert.Equal(SessionOutcome.Failed, result.Outcome);
         var session = _store.Sessions.Single(s => s.Id == id);
-        Assert.Equal(0, session.Score);
+        Assert.Equal((short?)0, session.Score);
         var stored = session.Stages.Single().Violations.OrderBy(x => x.MistakeType).ToList();
         Assert.Equal(["COLLISION_CRITICAL", "OVERSPEED"], stored.Select(x => x.MistakeType));
         Assert.Equal([(short)100, (short)10], stored.Select(x => x.Penalty));
@@ -512,8 +512,7 @@ public class SessionServiceTests
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.StartAsync(_ins2.Id, Start(Guid.NewGuid(), EnrollmentType.TestRun, draft)))).Code);
         await _sut.StartAsync(_mgr.Id, Start(Guid.NewGuid(), EnrollmentType.TestRun, draft)); // Training Manager thử mọi bài
 
-        Assert.Equal([EnrollmentType.Demo, EnrollmentType.TestRun, EnrollmentType.TestRun],
-            _store.Enrollments.Select(e => e.EnrollmentType).OrderBy(t => t));
+        Assert.Equal(["Demo", "TestRun", "TestRun"], _store.Enrollments.Select(e => e.EnrollmentType.ToString()).Order());
     }
 
     [Fact]
