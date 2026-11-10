@@ -22,6 +22,7 @@ public static class DalServiceCollection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IClassRepository, ClassRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IResultRepository, ResultRepository>();
         services.AddScoped<ICatalogRepository, CatalogRepository>();
         services.AddScoped<ISettingsRepository, SettingsRepository>();
         services.AddScoped<IExerciseRepository, ExerciseRepository>();

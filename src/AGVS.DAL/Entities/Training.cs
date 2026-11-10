@@ -63,6 +63,11 @@ public class TrainingSession
     public DateTimeOffset? EndedAt { get; set; }
     /// <summary>Heartbeat 30 giây; quá 10 phút không có → ABORTED (BR-41).</summary>
     public DateTimeOffset? LastHeartbeatAt { get; set; }
+    /// <summary>
+    /// Giai đoạn hiện tại theo heartbeat cuối (W-12 "đang tập"). Lệch ERD có chủ ý: ERD không có cột này, heartbeat cần lưu
+    /// để giảng viên biết học viên đang ở stage nào.
+    /// </summary>
+    public short? CurrentStage { get; set; }
     public TimeOfDay TimeOfDay { get; set; }
     public SessionOutcome Outcome { get; set; } = SessionOutcome.InProgress;
     public string? EndReason { get; set; }

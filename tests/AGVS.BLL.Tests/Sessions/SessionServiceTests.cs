@@ -570,6 +570,18 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Heartbeat_luu_giai_doan_hien_tai_cho_W12()
+    {
+        var v = Version(stages: 2);
+        var id = Guid.NewGuid();
+        await _sut.StartAsync(_t1.Id, Start(id, EnrollmentType.Practice, v));
+
+        await _sut.HeartbeatAsync(_t1.Id, id, new SessionHeartbeat(Now, 2, 300));
+
+        Assert.Equal((short)2, _store.Sessions.Single().CurrentStage);
+    }
+
+    [Fact]
     public async Task ST12_Phien_IN_PROGRESS_qua_10_phut_khong_heartbeat_thanh_ABORTED_0_diem_BR41()
     {
         var v = Version();

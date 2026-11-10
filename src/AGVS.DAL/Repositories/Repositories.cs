@@ -447,3 +447,98 @@ internal sealed class UnitOfWork(AgvsDbContext db) : IUnitOfWork
         }
     }
 }
+
+internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
+{
+    public Task<List<ClassExercise>> ListAssignmentsAsync(Guid? instructorId, Guid? classId, Guid? exerciseId, CancellationToken ct = default) =>
+        db.ClassExercises.AsNoTracking().Include(a => a.Class).Include(a => a.Version).ThenInclude(v => v.Exercise)
+            .Where(a => a.Status != ClassExerciseStatus.Cancelled
+                && (instructorId == null || a.Class.InstructorId == instructorId)
+                && (classId == null || a.ClassId == classId)
+                && (exerciseId == null || a.Version.ExerciseId == exerciseId))
+            .ToListAsync(ct);
+
+    public Task<List<ClassMember>> ListMembersAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default) =>
+        db.ClassMembers.AsNoTracking().Include(m => m.User).Where(m => classIds.Contains(m.ClassId)).ToListAsync(ct);
+
+    public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
+        IReadOnlyCollection<Guid> versionIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.AsNoTracking()
+            .Where(e => e.EnrollmentType == EnrollmentType.Assigned && versionIds.Contains(e.VersionId) && userIds.Contains(e.UserId))
+            .ToListAsync(ct);
+
+    public async Task<List<MistakeCount>> CountMistakesAsync(
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
+    {
+        var rows = await db.ViolationEvents.AsNoTracking()
+            .Where(v => enrollmentIds.Contains(v.SessionStage.Session.EnrollmentId)
+                && (from == null || v.SessionStage.Session.StartedAt >= from)
+                && (to == null || v.SessionStage.Session.StartedAt <= to))
+            .GroupBy(v => new { v.SessionStage.Session.EnrollmentId, v.MistakeType })
+            .Select(g => new { g.Key.EnrollmentId, g.Key.MistakeType, Count = g.Count() })
+            .ToListAsync(ct);
+        return [.. rows.Select(r => new MistakeCount(r.EnrollmentId, r.MistakeType, r.Count))];
+    }
+
+    public Task<TrainingSession?> GetSessionDetailAsync(Guid sessionId, CancellationToken ct = default) =>
+        db.TrainingSessions.AsNoTracking()
+            .Include(s => s.WeatherPreset)
+            .Include(s => s.Enrollment).ThenInclude(e => e.User)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
+            .Include(s => s.Stages).ThenInclude(g => g.Steps).ThenInclude(p => p.Step)
+            .Include(s => s.Stages).ThenInclude(g => g.Violations).ThenInclude(v => v.Rule)
+            .AsSplitQuery().FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+
+    public Task<TrainingSession?> GetSessionForUpdateAsync(Guid sessionId, CancellationToken ct = default) =>
+        db.TrainingSessions.Include(s => s.Enrollment).ThenInclude(e => e.User)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
+            .AsSplitQuery().FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+
+    public Task<List<SessionTelemetry>> ListTelemetryAsync(Guid sessionId, CancellationToken ct = default) =>
+        db.SessionTelemetry.AsNoTracking().Where(t => t.SessionId == sessionId).OrderBy(t => t.Sequence).ToListAsync(ct);
+
+    public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
+        db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
+
+    public Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default) =>
+        db.ClassMembers.AsNoTracking()
+            .Where(m => (instructorId == null || m.Class.InstructorId == instructorId) && (classId == null || m.ClassId == classId)
+                && m.User.Role == UserRole.Trainee)
+            .Select(m => m.UserId).Distinct().ToListAsync(ct);
+
+    private IQueryable<TrainingSession> Sessions(IReadOnlyCollection<Guid>? userIds) =>
+        db.TrainingSessions.AsNoTracking().Where(s => userIds == null || userIds.Contains(s.Enrollment.UserId));
+
+    public Task<List<TrainingSession>> ListSessionsAsync(
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, int limit, CancellationToken ct = default) =>
+        Sessions(userIds)
+            .Include(s => s.Enrollment).ThenInclude(e => e.User)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
+            .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
+            .Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress))
+            .OrderByDescending(s => s.StartedAt).ThenBy(s => s.Id).Take(limit)
+            .AsSplitQuery().ToListAsync(ct);
+
+    public Task<int> CountSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
+        Sessions(userIds).CountAsync(s => s.Outcome == outcome, ct);
+
+    public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.AsNoTracking()
+            .Include(e => e.Version).ThenInclude(v => v.Exercise)
+            .Include(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
+            .Where(e => e.UserId == userId).AsSplitQuery().ToListAsync(ct);
+
+    public Task<int> CountActiveUsersAsync(CancellationToken ct = default) => db.Users.CountAsync(u => u.Status == UserStatus.Active, ct);
+
+    public Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default) =>
+        db.Exercises.CountAsync(e => (ownerId == null || e.OwnerId == ownerId)
+            && e.Versions.OrderByDescending(v => v.VersionNumber).Select(v => v.Status).FirstOrDefault() == status, ct);
+
+    public Task<int> CountActiveClassesAsync(Guid? instructorId, CancellationToken ct = default) =>
+        db.Classes.CountAsync(c => c.Status == ClassStatus.Active && (instructorId == null || c.InstructorId == instructorId), ct);
+
+    public Task<int> CountOpenAssignmentsAsync(Guid? instructorId, CancellationToken ct = default) =>
+        db.ClassExercises.CountAsync(a => a.Status == ClassExerciseStatus.Open && (instructorId == null || a.Class.InstructorId == instructorId), ct);
+}

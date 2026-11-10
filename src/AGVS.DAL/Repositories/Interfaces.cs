@@ -132,6 +132,50 @@ public interface ISessionRepository
     Task<List<TrainingSession>> ListStaleSessionsAsync(DateTimeOffset cutoff, int limit, CancellationToken ct = default);
 }
 
+/// <summary>Số lần mỗi loại lỗi xuất hiện trong các phiên của một enrollment.</summary>
+public sealed record MistakeCount(Guid EnrollmentId, string MistakeType, int Count);
+
+/// <summary>Truy vấn chỉ đọc cho kết quả, lịch sử, chi tiết phiên và dashboard (SRS 3.13.1 – 3.13.3, W-02).</summary>
+public interface IResultRepository
+{
+    /// <summary>Bài giao (trừ CANCELLED) kèm lớp, phiên bản và bài; <paramref name="instructorId"/> null = mọi lớp.</summary>
+    Task<List<ClassExercise>> ListAssignmentsAsync(Guid? instructorId, Guid? classId, Guid? exerciseId, CancellationToken ct = default);
+    /// <summary>Thành viên các lớp, kèm người dùng.</summary>
+    Task<List<ClassMember>> ListMembersAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
+    Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
+        IReadOnlyCollection<Guid> versionIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+    /// <summary>Đếm lỗi theo enrollment trong các phiên bắt đầu trong khoảng [from, to] (null = không giới hạn).</summary>
+    Task<List<MistakeCount>> CountMistakesAsync(
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default);
+
+    /// <summary>Phiên (chỉ đọc) kèm người học, phiên bản, bài, kịch bản các stage, giai đoạn, bước, vi phạm, quy tắc.</summary>
+    Task<TrainingSession?> GetSessionDetailAsync(Guid sessionId, CancellationToken ct = default);
+    /// <summary>Phiên (đang theo dõi) chỉ kèm enrollment — để ghi nhận xét.</summary>
+    Task<TrainingSession?> GetSessionForUpdateAsync(Guid sessionId, CancellationToken ct = default);
+    Task<List<SessionTelemetry>> ListTelemetryAsync(Guid sessionId, CancellationToken ct = default);
+    /// <summary>Người dùng là thành viên một lớp của giảng viên (BR-11).</summary>
+    Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default);
+    /// <summary>Học viên thuộc các lớp của giảng viên (null = mọi lớp), lọc thêm theo lớp.</summary>
+    Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default);
+    /// <summary>
+    /// Phiên mới nhất trước, kèm người học, phiên bản, bài, kịch bản các stage. <paramref name="userIds"/> null = mọi người;
+    /// <paramref name="endedOnly"/> bỏ phiên IN_PROGRESS.
+    /// </summary>
+    Task<List<TrainingSession>> ListSessionsAsync(
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, int limit, CancellationToken ct = default);
+    Task<int> CountSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default);
+    /// <summary>Enrollment của người dùng kèm phiên bản, bài và kịch bản các stage.</summary>
+    Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default);
+
+    Task<int> CountActiveUsersAsync(CancellationToken ct = default);
+    /// <summary>Số bài có phiên bản mới nhất ở trạng thái <paramref name="status"/>; <paramref name="ownerId"/> null = mọi tác giả.</summary>
+    Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default);
+    /// <summary>Lớp ACTIVE; <paramref name="instructorId"/> null = mọi lớp.</summary>
+    Task<int> CountActiveClassesAsync(Guid? instructorId, CancellationToken ct = default);
+    /// <summary>Bài giao OPEN; <paramref name="instructorId"/> null = mọi lớp.</summary>
+    Task<int> CountOpenAssignmentsAsync(Guid? instructorId, CancellationToken ct = default);
+}
+
 public interface IClassRepository
 {
     /// <summary>Lớp theo mã (không phân biệt hoa thường), mọi trạng thái, kèm giảng viên.</summary>
