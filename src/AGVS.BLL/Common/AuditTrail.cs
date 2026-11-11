@@ -81,4 +81,5 @@ public static class AuditActions
     public const string ClassJoined = "CLASS_JOINED";
     public const string ExerciseAssigned = "EXERCISE_ASSIGNED";
     public const string AssignmentCancelled = "ASSIGNMENT_CANCELLED";
+    public const string ResultsExported = "RESULTS_EXPORTED";
 }

@@ -18,6 +18,7 @@
 | G-02   | Vòng đời Exercise Version WF-01 (#39, test trước #80)     | ✅ Xong    | 09/11 · `/exercise-versions/*`   |
 | BE-08  | Soạn bài nhiều stage, quy tắc chấm (3.6.1, 3.6.2)         | 🔄 Gần xong | 09/11 · còn snapshot kịch bản (BR-20) |
 | BE-09  | API nội dung cho Unity: /client/content, /client/exercises (2.19) | ✅ Xong | 10/11 · ETag theo hash nội dung |
+| BE-10  | Kết quả W-12, chi tiết phiên W-13, lịch sử S-07, đang tập, dashboard W-02 (3.13) | ✅ Xong | 10/11 · `/results`, `/sessions/{id}`, `/dashboard` |
 | G-04   | WF-03/WF-04: phiên tập, chấm điểm, enrollment (#41, test trước #82) | ✅ Xong | 10/11 · `/sessions/*` |
 | G-03   | WF-02: lớp, vào lớp bằng mã, giao bài (#40, test trước #81) | ✅ Xong  | 10/11 · `/classes`, `/me/classes`, `/assignments` |
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
@@ -29,6 +30,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.14 — BE-10:** vi phạm trong `SessionDetail` thêm `penalty` (Backend tính) và `feedbackMessage`; stage thêm `scenarioCode`;
+  `/results/summary` thêm `traineeId`, `outcome`; `/results/export` thêm `outcome`. Web W-02, W-12, W-13 (WEB-10) và Unity S-06, S-07 dùng được.
 - [ ] **contract.13 — BE-09:** `EnrollmentStatus` thêm `COMPLETED` (enrollment LEARN); `/client/content` chỉ có xe và kịch bản ACTIVE, `contentVersion` là hash nội dung
   (`c-` + 16 hex), `ETag` = `"<contentVersion>"`, `If-None-Match` nhận mã trần / có ngoặc kép / `W/"…"` / danh sách. Unity (U-01, U-10, U-11) dùng được.
 - [ ] **contract.12 — G-03:** `AssignmentStatus` thêm `CLOSED` (đóng tự động khi retire phiên bản bài); mã lớp 6 ký tự không gồm 0, O, 1, I;
@@ -62,13 +65,82 @@
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
 - [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
-- [ ] Heartbeat nhận `currentStage` nhưng chưa lưu (ERD không có cột); W-12 (BE-10) cần giai đoạn hiện tại thì thêm cột `current_stage` hoặc cache.
+- [ ] ERD cần thêm cột `training_sessions.current_stage` (smallint, null) — đã có trong CSDL từ BE-10 (migration `AddSessionCurrentStage`), lệch ERD có chủ ý.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-11 · EX (#49) · Trang bài luyện tập EX03-F4D-BangChuyenMua
+
+**Đã làm**: điền trang `EX03-F4D-BangChuyenMua` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu, trạng thái vào bài (như S06-F4D nhưng
+đèn cốt và đèn xoay đang tắt), đạt khi ≥ 80/100 và không lỗi Nghiêm trọng, 5 / 12 phút, 5 km/h; stage 1 (S06-F4D-XeHangBangChuyen): ngày, Mưa to cả stage; bước khác kịch bản gốc;
+BRAKE_FAILURE chèn khi còn cách ô dừng khoảng 10 m, 7 bước xử lý (phanh tay và phanh động cơ, đèn khẩn nguy, N, báo cáo, chờ phanh hoạt động lại); bảng 20 lỗi (14 lỗi của S06, nâng lỗi đèn,
+thêm 6 lỗi sự cố) kèm `rule_key`. Điểm cần chốt mục D5 trong `docs/exercises/ra-soat/diem-can-chot-F4D-Hoang.md`.
+**Quyết định**: trigger theo vị trí thay cho mặc định TIME 60 giây của seed để sự cố luôn rơi lúc đang tiếp cận (SRS Table 27); sau khi báo cáo, client báo phanh hoạt động lại sau 20 giây
+để vẫn chấm được điều kiện dừng 10–15 cm (giả định, chờ GVHD chọn, E3-1); lỗi đèn nâng lên Nặng 10 vì mưa là bối cảnh của bài.
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang EX03-F4D đổi, 10 trang giữ thứ tự và tên; XML đọc được; đo chữ từng ô trong trình duyệt: không ô nội dung nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-11 · ST-R2 (#83) · Bước chi tiết 20 case cam kết WF-04 (Cao Thành Duy)
+
+**Đã làm**: Report 5 Test Report thêm sheet **Committed Cases** (định dạng như sheet Workflows, một dòng ở Test Cases cho mỗi nhóm): 20 case Duy cam kết ở BM04 §7.1 —
+TC-F02-01..03 (nối cần, góc càng mũi, dừng đúng vạch PB-01), TC-F04-01..03 (tìm hiểu xe F4D / F16D, Xem hoạt động), TC-F06-01..03 (điểm trừ theo quy tắc, điều kiện đạt, enrollment giữ điểm cao nhất / trễ hạn),
+TC-F11-01..03 (khoá tài khoản, vai trò theo client, đổi mật khẩu lần đầu), TC-WF04-E2E (DS-04a + DS-04b), TC-ST-10..15, TC-NFR-26. Mỗi case có bước, kết quả mong đợi, điều kiện trước, case Report 5 liên kết
+(DT-, ES-, LS-, AR-, ST-, NF-, WF-07/08) và test tự động đang có (xUnit Backend trong CI; Unity Test Runner chạy máy dev). Test Documentation 4.x ghi sheet mới. `docs/reports/Report05_Test_v7.0.pdf` + text xuất lại (101 trang).
+**Quyết định**: theo bản cam kết đã ký (BM04 §7.1: F-02, F-04, F-06, F-11), không theo danh sách trong #83 (F-01 thuộc thành viên khác). Sheet riêng thay vì sửa dòng cũ để giữ mã cam kết; không đếm lại trong
+Test Statistics (trùng case đã đếm). 13 / 20 case tự động trong CI (Backend), 6 case Unity tự động nhưng chưa chạy trong CI (G-05, cam kết ghi 18), 1 case thủ công (E2E). Mức độ lỗi lấy từ quy tắc TOW_ANGLE của stage
+(tác giả EX06-F16D phải đặt CRITICAL cho DS-04b); stage không có quy tắc đó mới dùng score_rules (không critical) và giữ mức client gửi — sửa ghi chú TC-F02-02 ngày 11/11.
+**Kiểm tra**: chỉ tài liệu; mở lại workbook (xlsx đọc được, 26 sheet), xem PDF sheet mới đủ 20 case, không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-10 · SC (#58) · Chốt mức Nghiêm trọng 20 trên các trang F4D của Hoàng
+
+**Đã làm**: đổi điểm trừ mức Nghiêm trọng từ 25 thành 20 trên các trang `S01-F4D-KiemTraXe`, `S02-F4D-KhoiDong`, `S04-F4D-DungDoTatMay`, `S06-F4D-XeHangBangChuyen`,
+`S07-F4D-RoMoocGPU` (`AGVS_Scenarios_19.drawio`) và `EX04-F4D-GPUDemSuongMu` (`AGVS_Exercises_10.drawio`): 17 ô điểm trừ và 6 ghi chú; cập nhật điểm cần chốt B1, S7-1, E4-7.
+**Quyết định** (Hoàng chốt 10/11): Nhẹ 5 / Nặng 10 / Nghiêm trọng 20, khớp mặc định seed BE-02 và StepEngine Unity. Va chạm tàu bay / người vẫn là `COLLISION_CRITICAL` 100 (BR-16).
+**Kiểm tra**: chỉ tài liệu; XML đọc được; chỉ 6 trang trên đổi; 20 nằm trong khoảng min–max của từng `rule_key` trong seed.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-10 · BE-10 (#95) · Kết quả học viên, chi tiết phiên, lịch sử, đang tập, dashboard
+
+**Đã làm**: 9 endpoint: `GET /me/history` (học viên, S-07: bài học đã học gom theo kịch bản, luyện tập đã làm, bài giao, 200 phiên gần nhất); `GET /sessions/{id}` và
+`/sessions/{id}/track` (CLIENT_ACCESS: chủ phiên, giảng viên của lớp, Training Manager — BR-11; vi phạm kèm điểm trừ Backend tính và lời nhắc của quy tắc, đường đi lấy 1 mẫu mỗi N mẫu);
+`PUT /sessions/{id}/comment` (giảng viên của lớp / TM, tối đa 1000 ký tự, chuỗi trống xoá nhận xét); `GET /sessions/in-progress` (phiên IN_PROGRESS của học viên kèm giai đoạn hiện tại,
+kịch bản, heartbeat cuối); `GET /results` (W-12: mỗi dòng = học viên × bài giao, chỉ enrollment ASSIGNED, bỏ bài giao huỷ; lọc lớp, học viên, bài, trạng thái, khoảng thời gian theo lần làm
+gần nhất; sắp xếp nhiều trường; 3 lỗi hay gặp mỗi dòng), `/results/summary` (số học viên, trung bình điểm cao nhất, tỉ lệ đạt theo bài, 5 lỗi hay gặp), `/results/export` (CSV hoặc PDF A4 ngang
+đúng các dòng đã lọc, tối đa 10.000 dòng → 422 `EXPORT_TOO_LARGE`, audit `RESULTS_EXPORTED`); `GET /dashboard` (PORTAL_ACCESS: Admin số tài khoản + bản Simulator mới nhất; Training Manager hàng chờ
+duyệt, bài nháp / bị trả lại của mình, lớp, bài giao mở, đang tập, 10 phiên gần nhất; giảng viên theo lớp mình). Heartbeat lưu `current_stage` (migration `AddSessionCurrentStage`).
+**Quyết định**: test viết trước và commit trước code. Kết quả, đang tập và dashboard chỉ tính phiên của học viên (phiên trình diễn / chạy thử của giảng viên không vào). Học viên ở hai lớp cùng được giao
+một bài chỉ đếm lỗi một lần ở ô tóm tắt. PDF dùng PDFsharp (MIT) với font Be Vietnam Pro nhúng vì server Linux không có font tiếng Việt; ghim `System.Security.Cryptography.Pkcs` 10.0.15 (PDFsharp kéo bản
+có lỗ hổng). CSV của nhật ký và kết quả dùng chung `Common/CsvText`. Giai đoạn hiện tại lưu ở cột mới `current_stage` (ngoài ERD) thay vì cache, vì phiên có thể do job khác đọc.
+**Kiểm tra**: build 0 warning · test 254/254 (32 mới: kết quả, chi tiết, nhận xét, đường đi, lịch sử, đang tập, dashboard, heartbeat lưu giai đoạn) · format sạch · gọi thử với Postgres (thêm tạm 1 bước cho S07-F16D
+rồi xoá): giảng viên tạo bài → TM duyệt → giao lớp K18-01 → học viên nộp 1 phiên (quá tốc 7,2 km/h → 90 PASSED) và mở 1 phiên đang tập; in-progress 1 dòng giai đoạn 1; results 1 dòng PASSED 90 lỗi OVERSPEED;
+summary 1 học viên, TB 90, tỉ lệ đạt 1; chi tiết phiên có penalty 10, feedback "Quá 5 km/h khi đẩy"; track everyNth=3 trả 4/10 mẫu, everyNth=0 400; nhận xét: học viên 403, giảng viên 200 (đã trim), quá dài 400;
+Admin xem phiên 403, học viên xem dashboard / results 403; sort lạ, outcome lạ, to < from, thiếu format 400; CSV có BOM, PDF hiện đúng tiếng Việt; audit 2 dòng RESULTS_EXPORTED. Đã xoá dữ liệu thử.
+**Thay đổi hợp đồng API**: có — contract.14 (README).
+**Ảnh hưởng Agent-Rules**: 01 §2 (PDFsharp), §8 (kết quả); 03.
+**Gợi ý cho người làm tiếp**: WEB-10 (W-02, W-12, W-13) và Unity S-06, S-07 dùng được; ERD v7.0 cần thêm cột `current_stage`.
+
+### 2026-11-10 · SC (#61, #68, #71, #75, #76) + EX (#54, #55, #56) · Phần của Duy: 5 kịch bản và 3 bài luyện tập
+
+**Đã làm**: điền 5 trang trong `docs/exercises/AGVS_Scenarios_19.drawio`: `S03-F4D-TienLuiLai` (9 bước, 14 lỗi), `S10-F4D-KeoDuongCongVu` (7 bước, 15 lỗi),
+`S03-F16D-TienLuiCheDoLai` (10 bước, 15 lỗi), `S07-F16D-PushbackA320` (8 bước, 16 lỗi), `S08-F16D-KeoTienA320` (8 bước, 17 lỗi); và 3 trang trong
+`AGVS_Exercises_10.drawio`: `EX03-F16D-PushbackHoanChinh` (5 stage, sự cố SHEAR_PIN_SHEARED), `EX04-F16D-PushbackDem` (2 stage, đêm, HEADSET_LOST),
+`EX05-F16D-KeoTienSuongMu` (2 stage, sương mù dày, OBSTACLE). Mỗi lỗi có mức, điểm và mã `score_rules` như trang của Hoàng; trích giáo trình theo M-095 §5.1, §3.2 – 3.4
+và M-096 §2.5.2 – 2.5.5, §8.1, §8.5, §8.6, §9.3 (A gãy chốt, C hướng đẩy bị giới hạn, F hỏng thông thoại). Ghi chú rà soát: `docs/exercises/ra-soat/diem-can-chot-F16D-Duy.md`.
+**Quyết định**: ghép 8 trang vào một PR vì bài tập đọc lại bảng lỗi của kịch bản; đầu ra có từ mô hình Unity U-04 (cần kéo, hai ngưỡng góc càng mũi, tuyến PB-01).
+Khớp trạng thái đầu / cuối giữa S02-F4D → S03-F4D → S04-F4D (luật L7) và S09-F4D → S10-F4D → S05/S07-F4D. Sửa mục giáo trình của S07-F16D từ §8.4 thành §8.5 trên trang
+(seed vẫn ghi 8.4, xem điểm cần chốt A1). Bảng lỗi stage 3, 5 của EX03 là bản tạm chờ S09-F16D (#77) và S04-F16D (#72) của Lanh.
+**Kiểm tra**: chỉ tài liệu; so từng trang với `develop`: chỉ 8 trang trên đổi, 19 và 10 trang giữ thứ tự và tên; XML đúng; id ô không trùng; đo chữ từng ô trong trình duyệt: không ô nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+**Gợi ý cho người làm tiếp**: seed bước và 29 bài (#87) dùng 8 trang này; cần thêm tuyến `TW-01` vào bản đồ TSN và rút cầu hành khách stand 20 (điểm cần chốt C2, C3).
 
 ### 2026-11-10 · 1.6 · Refresh không có token trả 401 thay vì 400
 

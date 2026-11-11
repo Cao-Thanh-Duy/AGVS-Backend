@@ -1,0 +1,387 @@
+using System.Text.Json;
+
+using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Results.Dtos;
+using AGVS.BLL.Modules.Sessions.Dtos;
+using AGVS.DAL.Entities;
+using AGVS.DAL.Repositories;
+
+using FluentValidation;
+
+namespace AGVS.BLL.Modules.Results;
+
+/// <summary>
+/// Kết quả học viên (W-12), chi tiết và nhận xét phiên (W-13, S-06), lịch sử của học viên (S-07), học viên đang tập (SRS 3.13.1 – 3.13.3).
+/// BR-11: giảng viên chỉ thấy học viên các lớp của mình, Training Manager thấy tất cả; kết quả chỉ tính enrollment ASSIGNED (BR-30, BR-39).
+/// </summary>
+public interface IResultService
+{
+    Task<PracticeHistoryDto> GetHistoryAsync(Guid userId, CancellationToken ct = default);
+    Task<SessionDetailDto> GetSessionAsync(Guid actorId, Guid sessionId, CancellationToken ct = default);
+    Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default);
+    Task<SessionSummaryDto> CommentAsync(Guid actorId, Guid sessionId, CommentSessionRequest request, CancellationToken ct = default);
+    Task<IReadOnlyList<InProgressSessionDto>> ListInProgressAsync(Guid actorId, Guid? classId, CancellationToken ct = default);
+    Task<TraineeResultPageDto> ListResultsAsync(Guid actorId, ListResultsRequest request, CancellationToken ct = default);
+    Task<ResultSummaryDto> GetSummaryAsync(Guid actorId, ResultFilter filter, CancellationToken ct = default);
+    /// <summary>Xuất đúng các dòng đã lọc; quá 10.000 dòng → 422 EXPORT_TOO_LARGE (MSG-48); ghi audit RESULTS_EXPORTED.</summary>
+    Task<ResultExport> ExportAsync(Guid actorId, ResultExportFormat format, ResultFilter filter, CancellationToken ct = default);
+}
+
+public sealed class ResultService(
+    IResultRepository results,
+    IUserRepository users,
+    IClientContentService client,
+    IAuditTrail audit,
+    IUnitOfWork uow,
+    IValidator<CommentSessionRequest> commentValidator,
+    TimeProvider clock) : IResultService
+{
+    /// <summary>Quá số dòng này thì không xuất, yêu cầu thu hẹp bộ lọc (MSG-48).</summary>
+    public const int MaxExportRows = 10_000;
+    public const int MaxPageSize = 200;
+    /// <summary>Số phiên gần nhất trong lịch sử S-07.</summary>
+    public const int HistorySessionLimit = 200;
+    /// <summary>Số loại lỗi hay gặp hiện trên mỗi dòng (W-12) và trên ô tóm tắt.</summary>
+    public const int RowMistakeCount = 3, SummaryMistakeCount = 5;
+    private const int InProgressLimit = 500;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    // Trường sắp xếp của W-12 (?sort=a,-b); chuỗi so không phân biệt hoa thường
+    private static readonly Dictionary<string, Func<TraineeResultDto, object?>> SortKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["className"] = r => r.ClassName,
+        ["traineeName"] = r => r.TraineeName,
+        ["traineeUsername"] = r => r.TraineeUsername,
+        ["exerciseName"] = r => r.ExerciseName,
+        ["status"] = r => r.Status,
+        ["attemptCount"] = r => r.AttemptCount,
+        ["bestScore"] = r => r.BestScore,
+        ["late"] = r => r.Late,
+        ["lastAttemptAt"] = r => r.LastAttemptAt,
+    };
+
+    // ───────────────────────────── lịch sử của học viên (S-07, SRS 3.13.1)
+
+    public async Task<PracticeHistoryDto> GetHistoryAsync(Guid userId, CancellationToken ct = default)
+    {
+        await ActorAsync(userId, ct);
+        var enrollments = await results.ListEnrollmentsWithVersionAsync(userId, ct);
+        // Bài học = 1 stage = 1 kịch bản; gộp theo kịch bản phòng khi bài học có nhiều phiên bản
+        var learned = enrollments.Where(e => e.EnrollmentType == EnrollmentType.Learn && e.AttemptCount > 0)
+            .Select(e => (Enrollment: e, Scenario: FirstStage(e.Version)?.Scenario))
+            .Where(x => x.Scenario is not null)
+            .GroupBy(x => x.Scenario!.Code, StringComparer.Ordinal)
+            .Select(g => new LearnedScenarioDto(g.Key, g.First().Scenario!.Name, g.Sum(x => x.Enrollment.AttemptCount),
+                g.Max(x => (int?)x.Enrollment.BestScore), g.Max(x => x.Enrollment.LastAttemptAt)))
+            .OrderBy(l => l.ScenarioCode, StringComparer.Ordinal).ToList();
+
+        var delivery = await client.GetExercisesAsync(userId, ct);
+        var sessions = await results.ListSessionsAsync([userId], null, endedOnly: false, traineesOnly: false, HistorySessionLimit, ct);
+        return new PracticeHistoryDto(learned, [.. delivery.Predefined.Where(e => e.Enrollment.AttemptCount > 0)], delivery.Assigned,
+            [.. sessions.Select(ToSummary)]);
+    }
+
+    // ───────────────────────────── chi tiết, đường đi, nhận xét (W-13, S-06, SRS 3.13.3)
+
+    public async Task<SessionDetailDto> GetSessionAsync(Guid actorId, Guid sessionId, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
+        await EnsureCanViewAsync(actor, session, ct);
+        return ToDetail(session);
+    }
+
+    public async Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default)
+    {
+        if (everyNth < 1)
+            throw new AppException(ErrorCodes.ValidationFailed, "Bước lấy mẫu phải từ 1") { Details = [new ErrorDetail("everyNth", "Phải từ 1")] };
+        var actor = await ActorAsync(actorId, ct);
+        var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
+        await EnsureCanViewAsync(actor, session, ct);
+
+        var samples = (await results.ListTelemetryAsync(sessionId, ct))
+            .SelectMany(batch => JsonSerializer.Deserialize<List<TelemetrySampleDto>>(batch.Samples, Json) ?? [])
+            .Where((_, i) => i % everyNth == 0).ToList();
+        return new SessionTrackDto(sessionId, samples);
+    }
+
+    public async Task<SessionSummaryDto> CommentAsync(Guid actorId, Guid sessionId, CommentSessionRequest request, CancellationToken ct = default)
+    {
+        await commentValidator.EnsureValidAsync(request, ct);
+        var actor = await ActorAsync(actorId, ct);
+        var session = await results.GetSessionForUpdateAsync(sessionId, ct) ?? throw SessionNotFound();
+        // BR-18: dữ liệu phiên chỉ đọc; chỉ giảng viên của lớp hoặc Training Manager được ghi nhận xét
+        var allowed = actor.Role == UserRole.TrainingManager
+            || (actor.Role == UserRole.Instructor && await results.IsInInstructorClassAsync(actor.Id, session.Enrollment.UserId, ct));
+        if (!allowed) throw OutsideClass();
+
+        var comment = request.Comment.Trim();
+        session.InstructorComment = comment.Length == 0 ? null : comment;
+        await uow.SaveChangesAsync(ct);
+        return ToSummary(session);
+    }
+
+    // ───────────────────────────── học viên đang tập (W-12)
+
+    public async Task<IReadOnlyList<InProgressSessionDto>> ListInProgressAsync(Guid actorId, Guid? classId, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var instructorId = await ScopeAsync(actor, classId, ct);
+        IReadOnlyCollection<Guid>? userIds = null;
+        if (instructorId is not null || classId is not null)
+        {
+            userIds = await results.ListTraineeIdsAsync(instructorId, classId, ct);
+            if (userIds.Count == 0) return [];
+        }
+        var sessions = await results.ListSessionsAsync(userIds, SessionOutcome.InProgress, endedOnly: false, traineesOnly: true, InProgressLimit, ct);
+        return [.. sessions.Select(s =>
+        {
+            var stage = s.CurrentStage ?? 1;
+            var scenario = s.Enrollment.Version.Stages.FirstOrDefault(st => st.StageNumber == stage)?.Scenario ?? FirstStage(s.Enrollment.Version)?.Scenario;
+            return new InProgressSessionDto(s.Id, s.Enrollment.User.Username, s.Enrollment.User.FullName, s.Mode, s.Enrollment.Version.Exercise.Name,
+                scenario?.Code, stage, s.StartedAt, s.LastHeartbeatAt ?? s.StartedAt);
+        })];
+    }
+
+    // ───────────────────────────── kết quả theo bài giao (W-12, SRS 3.13.2)
+
+    public async Task<TraineeResultPageDto> ListResultsAsync(Guid actorId, ListResultsRequest request, CancellationToken ct = default)
+    {
+        var sort = ParseSort(request.Sort);
+        var actor = await ActorAsync(actorId, ct);
+        var rows = await BuildRowsAsync(actor, request.Filter, ct);
+        var page = Math.Max(1, request.Page);
+        var pageSize = Math.Clamp(request.PageSize, 1, MaxPageSize);
+        var sorted = Sort(rows.Select(r => r.Dto), sort);
+        return new TraineeResultPageDto([.. sorted.Skip((page - 1) * pageSize).Take(pageSize)], rows.Count, page, pageSize);
+    }
+
+    public async Task<ResultSummaryDto> GetSummaryAsync(Guid actorId, ResultFilter filter, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var rows = await BuildRowsAsync(actor, filter, ct);
+        var scored = rows.Where(r => r.Dto.BestScore is not null).Select(r => (decimal)r.Dto.BestScore!.Value).ToList();
+        var passRates = rows.GroupBy(r => r.Dto.ExerciseId)
+            .Select(g => new ExercisePassRateDto(g.Key, g.First().Dto.ExerciseName,
+                Math.Round((decimal)g.Count(r => r.Dto.Status == EnrollmentStatus.Passed) / g.Count(), 4)))
+            .OrderBy(p => p.ExerciseName, StringComparer.OrdinalIgnoreCase).ToList();
+        // Một enrollment có thể xuất hiện ở hai dòng (học viên ở hai lớp cùng được giao một bài): chỉ đếm lỗi một lần
+        var mistakes = rows.Where(r => r.EnrollmentId is not null).DistinctBy(r => r.EnrollmentId).SelectMany(r => r.Mistakes)
+            .GroupBy(m => m.MistakeType, StringComparer.Ordinal)
+            .Select(g => new MistakeFrequencyDto(g.Key, g.Sum(m => m.Count)))
+            .OrderByDescending(m => m.Count).ThenBy(m => m.MistakeType, StringComparer.Ordinal).Take(SummaryMistakeCount).ToList();
+        return new ResultSummaryDto(rows.Select(r => r.Dto.TraineeId).Distinct().Count(),
+            scored.Count == 0 ? null : Math.Round(scored.Average(), 1), passRates, mistakes);
+    }
+
+    public async Task<ResultExport> ExportAsync(Guid actorId, ResultExportFormat format, ResultFilter filter, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var rows = await BuildRowsAsync(actor, filter, ct);
+        if (rows.Count > MaxExportRows)
+            throw new AppException(ErrorCodes.ExportTooLarge, $"Quá {MaxExportRows:N0} dòng, hãy thu hẹp bộ lọc", AppErrorKind.BusinessRule);
+
+        var sorted = Sort(rows.Select(r => r.Dto), ParseSort(null)).ToList();
+        var now = clock.GetUtcNow();
+        var stamp = now.UtcDateTime.ToString("yyyyMMdd-HHmm", System.Globalization.CultureInfo.InvariantCulture);
+        var file = format == ResultExportFormat.Pdf
+            ? new ResultExport($"ket-qua-{stamp}.pdf", "application/pdf", ResultFileWriter.Pdf(sorted, Describe(filter), now))
+            : new ResultExport($"ket-qua-{stamp}.csv", "text/csv", ResultFileWriter.Csv(sorted));
+
+        audit.Record(actor, AuditActions.ResultsExported, "RESULT", null, new
+        {
+            format = format.ToString().ToUpperInvariant(),
+            rowCount = sorted.Count,
+            filter = new { filter.ClassId, filter.TraineeId, filter.ExerciseId, outcome = filter.Outcome is { } o ? JsonNamingPolicy.SnakeCaseUpper.ConvertName(o.ToString()) : null, filter.From, filter.To },
+        });
+        await uow.SaveChangesAsync(ct);
+        return file;
+    }
+
+    private sealed record ResultRow(TraineeResultDto Dto, Guid? EnrollmentId, IReadOnlyList<MistakeCount> Mistakes);
+
+    /// <summary>Mỗi dòng = một học viên của lớp × một bài giao của lớp đó; số liệu lấy từ enrollment ASSIGNED dùng chung (BR-27).</summary>
+    private async Task<List<ResultRow>> BuildRowsAsync(User actor, ResultFilter filter, CancellationToken ct)
+    {
+        ValidatePeriod(filter);
+        var instructorId = await ScopeAsync(actor, filter.ClassId, ct);
+        var assignments = await results.ListAssignmentsAsync(instructorId, filter.ClassId, filter.ExerciseId, ct);
+        if (assignments.Count == 0) return [];
+
+        var members = (await results.ListMembersAsync([.. assignments.Select(a => a.ClassId).Distinct()], ct))
+            .Where(m => m.User.Role == UserRole.Trainee && (filter.TraineeId is null || m.UserId == filter.TraineeId))
+            .ToLookup(m => m.ClassId);
+        var userIds = members.SelectMany(g => g).Select(m => m.UserId).Distinct().ToList();
+        var versionIds = assignments.Select(a => a.VersionId).Distinct().ToList();
+        var enrollments = userIds.Count == 0 ? [] : (await results.ListAssignedEnrollmentsAsync(versionIds, userIds, ct))
+            .ToDictionary(e => (e.UserId, e.VersionId));
+        var mistakes = enrollments.Count == 0 ? Enumerable.Empty<MistakeCount>().ToLookup(m => m.EnrollmentId)
+            : (await results.CountMistakesAsync([.. enrollments.Values.Select(e => e.Id)], filter.From, filter.To, ct)).ToLookup(m => m.EnrollmentId);
+
+        var rows = new List<ResultRow>();
+        foreach (var a in assignments)
+            foreach (var m in members[a.ClassId])
+            {
+                var e = enrollments.GetValueOrDefault((m.UserId, a.VersionId));
+                var status = e?.Status ?? EnrollmentStatus.NotStarted;
+                if (filter.Outcome is not null && status != filter.Outcome) continue;
+                // Khoảng thời gian lọc theo lần làm gần nhất; học viên chưa làm lần nào bị bỏ khi có khoảng thời gian
+                if ((filter.From is not null || filter.To is not null)
+                    && (e?.LastAttemptAt is not { } last || (filter.From is not null && last < filter.From) || (filter.To is not null && last > filter.To)))
+                    continue;
+                var own = e is null ? [] : mistakes[e.Id].ToList();
+                var frequent = own.OrderByDescending(x => x.Count).ThenBy(x => x.MistakeType, StringComparer.Ordinal)
+                    .Take(RowMistakeCount).Select(x => x.MistakeType).ToList();
+                rows.Add(new ResultRow(new TraineeResultDto(m.UserId, m.User.Username, m.User.FullName, a.Class.Name, a.Version.ExerciseId,
+                    a.Version.Exercise.Name, a.Id, status, e?.AttemptCount ?? 0, e?.BestScore, e?.Late ?? false, e?.LastAttemptAt, frequent), e?.Id, own));
+            }
+        return rows;
+    }
+
+    private static void ValidatePeriod(ResultFilter filter)
+    {
+        // MSG-31: kết thúc không trước ngày bắt đầu
+        if (filter.From is { } from && filter.To is { } to && to < from)
+            throw new AppException(ErrorCodes.ValidationFailed, "Bộ lọc không hợp lệ") { Details = [new ErrorDetail("to", "Ngày kết thúc phải sau ngày bắt đầu")] };
+    }
+
+    private static List<(Func<TraineeResultDto, object?> Key, bool Descending)> ParseSort(string? sort)
+    {
+        var parts = string.IsNullOrWhiteSpace(sort) ? ["className", "traineeName", "exerciseName"]
+            : sort.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var keys = new List<(Func<TraineeResultDto, object?>, bool)>();
+        foreach (var part in parts)
+        {
+            var descending = part.StartsWith('-');
+            var name = descending ? part[1..] : part;
+            if (!SortKeys.TryGetValue(name, out var key))
+                throw new AppException(ErrorCodes.ValidationFailed, "Bộ lọc không hợp lệ") { Details = [new ErrorDetail("sort", $"Không sắp xếp được theo {name}")] };
+            keys.Add((key, descending));
+        }
+        return keys;
+    }
+
+    private static IEnumerable<TraineeResultDto> Sort(IEnumerable<TraineeResultDto> rows, List<(Func<TraineeResultDto, object?> Key, bool Descending)> keys)
+    {
+        IOrderedEnumerable<TraineeResultDto>? ordered = null;
+        foreach (var (key, descending) in keys)
+            ordered = ordered is null
+                ? descending ? rows.OrderByDescending(key, SortComparer.Instance) : rows.OrderBy(key, SortComparer.Instance)
+                : descending ? ordered.ThenByDescending(key, SortComparer.Instance) : ordered.ThenBy(key, SortComparer.Instance);
+        // Thứ tự ổn định giữa các trang
+        return ordered!.ThenBy(r => r.TraineeId).ThenBy(r => r.AssignmentId);
+    }
+
+    /// <summary>Chuỗi so không phân biệt hoa thường; giá trị null đứng trước (nên đứng cuối khi sắp giảm dần).</summary>
+    private sealed class SortComparer : IComparer<object?>
+    {
+        public static readonly SortComparer Instance = new();
+
+        public int Compare(object? x, object? y) => (x, y) switch
+        {
+            (null, null) => 0,
+            (null, _) => -1,
+            (_, null) => 1,
+            (string a, string b) => StringComparer.OrdinalIgnoreCase.Compare(a, b),
+            _ => Comparer<object>.Default.Compare(x, y),
+        };
+    }
+
+    private static string Describe(ResultFilter f)
+    {
+        var parts = new List<string>();
+        if (f.ClassId is not null) parts.Add("theo lớp");
+        if (f.TraineeId is not null) parts.Add("theo học viên");
+        if (f.ExerciseId is not null) parts.Add("theo bài");
+        if (f.From is not null || f.To is not null) parts.Add($"lần làm gần nhất {f.From?.UtcDateTime:yyyy-MM-dd} – {f.To?.UtcDateTime:yyyy-MM-dd}");
+        return parts.Count == 0 ? "Mọi kết quả trong phạm vi được xem" : "Lọc " + string.Join(", ", parts);
+    }
+
+    // ───────────────────────────── phạm vi (BR-11)
+
+    private async Task<User> ActorAsync(Guid actorId, CancellationToken ct) =>
+        await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
+
+    /// <summary>
+    /// Phạm vi lớp của người xem W-12: giảng viên = các lớp của mình (trả id giảng viên), Training Manager = mọi lớp (null).
+    /// Lọc theo lớp của người khác → 403 (MSG-30).
+    /// </summary>
+    private async Task<Guid?> ScopeAsync(User actor, Guid? classId, CancellationToken ct)
+    {
+        if (actor.Role is not (UserRole.Instructor or UserRole.TrainingManager)) throw OutsideClass();
+        if (classId is { } id)
+        {
+            var owner = await results.GetClassInstructorIdAsync(id, ct)
+                ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy lớp", AppErrorKind.NotFound);
+            if (actor.Role == UserRole.Instructor && owner != actor.Id) throw OutsideClass();
+        }
+        return actor.Role == UserRole.Instructor ? actor.Id : null;
+    }
+
+    private async Task EnsureCanViewAsync(User actor, TrainingSession session, CancellationToken ct)
+    {
+        if (session.Enrollment.UserId == actor.Id || actor.Role == UserRole.TrainingManager) return;
+        if (actor.Role == UserRole.Instructor && await results.IsInInstructorClassAsync(actor.Id, session.Enrollment.UserId, ct)) return;
+        throw OutsideClass();
+    }
+
+    private static AppException OutsideClass() =>
+        new(ErrorCodes.Forbidden, "Bạn không có quyền xem dữ liệu ngoài lớp của mình", AppErrorKind.Forbidden);
+
+    private static AppException SessionNotFound() => new(ErrorCodes.NotFound, "Không tìm thấy phiên tập", AppErrorKind.NotFound);
+
+    // ───────────────────────────── ánh xạ
+
+    private static ExerciseStage? FirstStage(ExerciseVersion version) => version.Stages.OrderBy(st => st.StageNumber).FirstOrDefault();
+
+    internal static SessionSummaryDto ToSummary(TrainingSession s) =>
+        new(s.Id, s.Mode, s.Enrollment.User?.Username, s.Enrollment.Version?.Exercise?.Name,
+            s.Enrollment.Version is null ? null : FirstStage(s.Enrollment.Version)?.Scenario?.Code,
+            s.StartedAt, s.EndedAt, s.Outcome, s.Score, s.Late, s.InstructorComment);
+
+    private static SessionDetailDto ToDetail(TrainingSession s)
+    {
+        var summary = ToSummary(s);
+        var versionStages = s.Enrollment.Version.Stages.ToDictionary(st => (int)st.StageNumber);
+        var stages = s.Stages.OrderBy(st => st.StageNumber).Select(st =>
+        {
+            var definition = versionStages.GetValueOrDefault(st.StageNumber);
+            var steps = st.Steps.OrderBy(p => p.Step.StepOrder)
+                .Select(p => new StepProgressRecord(p.Step.StepOrder, ToState(p.State), p.PerformedAtSec)).ToList();
+            var violations = st.Violations.OrderBy(v => v.AtSec).Select(ToViolation).ToList();
+            return new SessionDetailStageDto(st.StageNumber, st.ScenarioId, definition?.Scenario?.Code, st.FaultInjected, st.FaultTriggeredAtSec,
+                st.WeatherPresetId, st.WeatherChangedAtSec, [], null, steps, violations, st.Score ?? 0, st.Outcome ?? StageOutcome.Failed);
+        }).ToList();
+        return new SessionDetailDto(summary.SessionId, summary.Mode, summary.TraineeUsername, summary.ExerciseName, summary.ScenarioCode,
+            summary.StartedAt, summary.EndedAt, summary.Outcome, summary.Score, summary.Late, summary.InstructorComment, s.TimeOfDay,
+            s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages);
+    }
+
+    private static StepProgressState ToState(StepState state) => state switch
+    {
+        StepState.Completed => StepProgressState.DoneInOrder,
+        StepState.OutOfOrder => StepProgressState.DoneOutOfOrder,
+        StepState.Explained => StepProgressState.Explained,
+        _ => StepProgressState.Skipped,
+    };
+
+    /// <summary>Chi tiết phụ của vi phạm (cột detail jsonb, ghi lúc nộp phiên).</summary>
+    private sealed record ViolationDetail(string? CollisionObject, decimal? SpeedKmh, decimal? DeviationM, decimal? ReactionTimeSec, int? StepOrder);
+
+    private static readonly JsonSerializerOptions DetailJson = new() { PropertyNameCaseInsensitive = true };
+
+    private static SessionViolationDto ToViolation(ViolationEvent v)
+    {
+        ViolationDetail? detail = null;
+        if (!string.IsNullOrWhiteSpace(v.Detail))
+        {
+            try { detail = JsonSerializer.Deserialize<ViolationDetail>(v.Detail, DetailJson); }
+            catch (JsonException) { /* dữ liệu cũ khác dạng: bỏ phần chi tiết phụ */ }
+        }
+        return new SessionViolationDto(v.AtSec, v.X, v.Z, v.MistakeType, v.Severity, v.Rule is null ? -1 : v.Rule.RuleOrder - 1, null,
+            detail?.CollisionObject, detail?.SpeedKmh, detail?.DeviationM, detail?.ReactionTimeSec, detail?.StepOrder, v.Penalty,
+            v.Rule?.FeedbackMessage);
+    }
+}
