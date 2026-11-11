@@ -115,6 +115,9 @@ public sealed class AuthService(
 
     public async Task<AuthResult> RefreshAsync(RefreshRequest request, CancellationToken ct = default)
     {
+        // Không có token (Portal mở trang khi chưa đăng nhập → không có cookie agvs_rt) là "chưa có phiên",
+        // không phải dữ liệu sai: hợp đồng chỉ có 200 / 401 cho /auth/refresh.
+        if (string.IsNullOrWhiteSpace(request.RefreshToken)) throw RefreshInvalid();
         await refreshValidator.EnsureValidAsync(request, ct);
         var now = clock.GetUtcNow();
         var stored = await refreshTokens.GetByHashAsync(tokens.Hash(request.RefreshToken), ct);
