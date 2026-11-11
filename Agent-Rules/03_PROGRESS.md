@@ -73,6 +73,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-11 · EX (#49) · Trang bài luyện tập EX03-F4D-BangChuyenMua
+
+**Đã làm**: điền trang `EX03-F4D-BangChuyenMua` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu, trạng thái vào bài (như S06-F4D nhưng
+đèn cốt và đèn xoay đang tắt), đạt khi ≥ 80/100 và không lỗi Nghiêm trọng, 5 / 12 phút, 5 km/h; stage 1 (S06-F4D-XeHangBangChuyen): ngày, Mưa to cả stage; bước khác kịch bản gốc;
+BRAKE_FAILURE chèn khi còn cách ô dừng khoảng 10 m, 7 bước xử lý (phanh tay và phanh động cơ, đèn khẩn nguy, N, báo cáo, chờ phanh hoạt động lại); bảng 20 lỗi (14 lỗi của S06, nâng lỗi đèn,
+thêm 6 lỗi sự cố) kèm `rule_key`. Điểm cần chốt mục D5 trong `docs/exercises/ra-soat/diem-can-chot-F4D-Hoang.md`.
+**Quyết định**: trigger theo vị trí thay cho mặc định TIME 60 giây của seed để sự cố luôn rơi lúc đang tiếp cận (SRS Table 27); sau khi báo cáo, client báo phanh hoạt động lại sau 20 giây
+để vẫn chấm được điều kiện dừng 10–15 cm (giả định, chờ GVHD chọn, E3-1); lỗi đèn nâng lên Nặng 10 vì mưa là bối cảnh của bài.
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ trang EX03-F4D đổi, 10 trang giữ thứ tự và tên; XML đọc được; đo chữ từng ô trong trình duyệt: không ô nội dung nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-11 · ST-R2 (#83) · Bước chi tiết 20 case cam kết WF-04 (Cao Thành Duy)
 
 **Đã làm**: Report 5 Test Report thêm sheet **Committed Cases** (định dạng như sheet Workflows, một dòng ở Test Cases cho mỗi nhóm): 20 case Duy cam kết ở BM04 §7.1 —
@@ -80,8 +92,8 @@ TC-F02-01..03 (nối cần, góc càng mũi, dừng đúng vạch PB-01), TC-F04
 TC-F11-01..03 (khoá tài khoản, vai trò theo client, đổi mật khẩu lần đầu), TC-WF04-E2E (DS-04a + DS-04b), TC-ST-10..15, TC-NFR-26. Mỗi case có bước, kết quả mong đợi, điều kiện trước, case Report 5 liên kết
 (DT-, ES-, LS-, AR-, ST-, NF-, WF-07/08) và test tự động đang có (xUnit Backend trong CI; Unity Test Runner chạy máy dev). Test Documentation 4.x ghi sheet mới. `docs/reports/Report05_Test_v7.0.pdf` + text xuất lại (101 trang).
 **Quyết định**: theo bản cam kết đã ký (BM04 §7.1: F-02, F-04, F-06, F-11), không theo danh sách trong #83 (F-01 thuộc thành viên khác). Sheet riêng thay vì sửa dòng cũ để giữ mã cam kết; không đếm lại trong
-Test Statistics (trùng case đã đếm). 13 / 20 case tự động trong CI (Backend), 6 case Unity tự động nhưng chưa chạy trong CI (G-05, cam kết ghi 18), 1 case thủ công (E2E). TOW_ANGLE trong seed không critical:
-lỗi nghiêm trọng khi vượt ngưỡng 2 dựa vào mức CRITICAL Unity gửi (U-08).
+Test Statistics (trùng case đã đếm). 13 / 20 case tự động trong CI (Backend), 6 case Unity tự động nhưng chưa chạy trong CI (G-05, cam kết ghi 18), 1 case thủ công (E2E). Mức độ lỗi lấy từ quy tắc TOW_ANGLE của stage
+(tác giả EX06-F16D phải đặt CRITICAL cho DS-04b); stage không có quy tắc đó mới dùng score_rules (không critical) và giữ mức client gửi — sửa ghi chú TC-F02-02 ngày 11/11.
 **Kiểm tra**: chỉ tài liệu; mở lại workbook (xlsx đọc được, 26 sheet), xem PDF sheet mới đủ 20 case, không tràn ô.
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
