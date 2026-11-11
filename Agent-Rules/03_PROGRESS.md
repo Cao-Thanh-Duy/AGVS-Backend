@@ -73,6 +73,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-11 · ST-R2 (#83) · Bước chi tiết 20 case cam kết WF-04 (Cao Thành Duy)
+
+**Đã làm**: Report 5 Test Report thêm sheet **Committed Cases** (định dạng như sheet Workflows, một dòng ở Test Cases cho mỗi nhóm): 20 case Duy cam kết ở BM04 §7.1 —
+TC-F02-01..03 (nối cần, góc càng mũi, dừng đúng vạch PB-01), TC-F04-01..03 (tìm hiểu xe F4D / F16D, Xem hoạt động), TC-F06-01..03 (điểm trừ theo quy tắc, điều kiện đạt, enrollment giữ điểm cao nhất / trễ hạn),
+TC-F11-01..03 (khoá tài khoản, vai trò theo client, đổi mật khẩu lần đầu), TC-WF04-E2E (DS-04a + DS-04b), TC-ST-10..15, TC-NFR-26. Mỗi case có bước, kết quả mong đợi, điều kiện trước, case Report 5 liên kết
+(DT-, ES-, LS-, AR-, ST-, NF-, WF-07/08) và test tự động đang có (xUnit Backend trong CI; Unity Test Runner chạy máy dev). Test Documentation 4.x ghi sheet mới. `docs/reports/Report05_Test_v7.0.pdf` + text xuất lại (101 trang).
+**Quyết định**: theo bản cam kết đã ký (BM04 §7.1: F-02, F-04, F-06, F-11), không theo danh sách trong #83 (F-01 thuộc thành viên khác). Sheet riêng thay vì sửa dòng cũ để giữ mã cam kết; không đếm lại trong
+Test Statistics (trùng case đã đếm). 13 / 20 case tự động trong CI (Backend), 6 case Unity tự động nhưng chưa chạy trong CI (G-05, cam kết ghi 18), 1 case thủ công (E2E). TOW_ANGLE trong seed không critical:
+lỗi nghiêm trọng khi vượt ngưỡng 2 dựa vào mức CRITICAL Unity gửi (U-08).
+**Kiểm tra**: chỉ tài liệu; mở lại workbook (xlsx đọc được, 26 sheet), xem PDF sheet mới đủ 20 case, không tràn ô.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-10 · SC (#58) · Chốt mức Nghiêm trọng 20 trên các trang F4D của Hoàng
 
 **Đã làm**: đổi điểm trừ mức Nghiêm trọng từ 25 thành 20 trên các trang `S01-F4D-KiemTraXe`, `S02-F4D-KhoiDong`, `S04-F4D-DungDoTatMay`, `S06-F4D-XeHangBangChuyen`,
