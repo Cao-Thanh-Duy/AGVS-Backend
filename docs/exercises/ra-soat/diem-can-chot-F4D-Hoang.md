@@ -1,4 +1,4 @@
-# Các điểm cần chốt sau khi điền S01, S02, S04, S06, S07 và bài EX04 (xe F4D)
+# Các điểm cần chốt sau khi điền S01, S02, S04, S06, S07 và bài EX03, EX04 (xe F4D)
 
 Ngày 09/11/2026. PR: #103 (S01-F4D-KiemTraXe, Closes #59), #104 (S02-F4D-KhoiDong, Closes #60), #105 (S04-F4D-DungDoTatMay, Closes #62), #106 (S06-F4D-XeHangBangChuyen, Closes #64), #108 (S07-F4D-RoMoocGPU, Closes #65), #109 (EX04-F4D-GPUDemSuongMu, Closes #50), repo Cao-Thanh-Duy/AGVS-Backend.
 Nguồn đối chiếu: M-095 (bản .txt đã tải lên), SRS v7.0 trong repo (`docs/reports/`), seed BE-02 (`ReferenceData.cs`), 19-kich-ban-AGVS.md (16/10). **Chưa đối chiếu bộ docx "Final of Final"**.
@@ -85,6 +85,17 @@ Khớp, không cần chốt: trạng thái kết thúc (GPU trong ô, N, phanh t
 | E4-10 | Tài nguyên Unity thêm so với S07: hiệu ứng sương mù dày lên trong 10 giây ban đêm, lệnh dừng / tiếp tục của điều phối mặt đất (âm thanh + P-04), nút Báo cáo sự cố. | Kiểm tra với người làm Unity. |
 
 Khớp, không cần chốt: chỉ 1 sự cố mỗi stage (BR-10), thời điểm ngày/đêm cố định và thời tiết đổi một lần trong stage (BR-21), sự cố được chọn nằm trong `fault_options` của S07 (GROUND_CONTROL_STOP, OBSTACLE).
+
+## D5. EX03-F4D-BangChuyenMua (Closes #49)
+
+| # | Điểm | Trên trang đang để |
+| --- | --- | --- |
+| E3-1 | SRS cần cả "dừng 10–15 cm" và "xử lý mất phanh", sự cố lại chèn lúc đang tiếp cận. Muốn tập được đoạn dừng 10–15 cm thì sau sự cố phải có bước "phanh đã hoạt động lại", nhưng M-095 ch.7 cấm vận hành xe đang hư hỏng. Cách khác: kết thúc stage ngay sau EMERGENCY_HANDLED, khi đó điều kiện 10–15 cm không còn chấm được. | Giữ bước "phanh đã hoạt động lại" sau 20 giây (giả định của nhóm). Cần GVHD chọn. |
+| E3-2 | Hợp đồng API chưa có sự kiện cho thông báo "phanh đã hoạt động lại" (giống lệnh tiếp tục của EX04, E4-3). | Client tự phát thông báo; Backend chỉ thấy EMERGENCY_HANDLED. |
+| E3-3 | Seed BE-02 để BRAKE_FAILURE của S06 trigger TIME 60 giây; trang dùng trigger theo vị trí (cách ô dừng 10 m) để sự cố luôn rơi lúc đang tiếp cận. | Trigger ROUTE, cần Unity đặt điểm trên tuyến. |
+| E3-4 | SRS 3.12.9 nói dừng bằng phanh tay và phanh động cơ; F4D số tự động nên cần Unity mô phỏng phanh động cơ khi nhả ga, và quãng dừng trên ma sát 0,55 (Mưa to). | Preset Mưa to; dừng trong 10 giây (seed). |
+| E3-5 | Issue ghi "trung bình điểm ≥ 8" trong khi SRS và seed dùng 80/100 (như E4-6). | Ghi rõ 80/100 trên trang. |
+| E3-6 | Tài nguyên Unity thêm so với S06: mưa to (hạt mưa, mặt đường ướt, gạt mưa), mất phanh chân, đèn khẩn nguy, thông báo phanh hoạt động lại, nút Báo cáo sự cố. | Kiểm tra với người làm Unity. |
 
 ## E. Dọn nhánh
 
