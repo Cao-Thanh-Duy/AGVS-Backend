@@ -17,7 +17,7 @@ Nguồn đối chiếu: M-095, M-096 (bản PDF trong `AGVS_Material/Giáo Trìn
 | --- | --- | --- |
 | B1 | Mức Nghiêm trọng 25 như các trang đã điền, trong khi seed để 20 (xem `diem-can-chot-F4D-Hoang.md` mục B1). | Giữ 25 cho khớp; sửa một chỗ khi chốt. |
 | B2 | Vài lỗi chưa có `rule_key` riêng: không nhường tàu bay ở chỗ cắt X1 (dùng `STEP_ORDER (critical)`), đổi chế độ lái khi xe chạy, chọn cua bò khi không có chướng ngại, kéo / đẩy khi chưa đóng cửa tàu bay (dùng `STEP_ORDER`). | Hoặc chấp nhận `STEP_ORDER`, hoặc thêm mã (vd. `STEERING_MODE`, `RIGHT_OF_WAY`); thêm mã là đổi hợp đồng API, Duy quyết. |
-| B3 | `TOW_ANGLE` có hai ngưỡng (cảnh báo và giới hạn, SRS 3.12.6) nhưng seed chỉ có một dòng `TOW_ANGLE` (10, khoảng 5 – 30). Trang ghi cảnh báo = Nặng 10, ngưỡng thứ hai = Nghiêm trọng 25 + kết thúc phiên FAILED. | Ngưỡng độ do giảng viên chốt (Unity đang dùng 60° và 90° làm giá trị thử nghiệm). Điểm trừ ngưỡng thứ hai nằm ngoài khoảng 5 – 30 nên cần quy tắc "ngưỡng 2 = FAILED", không cần điểm. |
+| B3 | `TOW_ANGLE` có hai ngưỡng (cảnh báo và giới hạn, SRS 3.12.6) nhưng seed chỉ có một dòng `TOW_ANGLE` (10, khoảng 5 – 30). Trang ghi cảnh báo = Nặng 10, ngưỡng thứ hai = Nghiêm trọng 25 + kết thúc phiên FAILED. | **Đã chốt theo giáo trình (13/11):** A320 cảnh báo 71°, giới hạn 75° (M-096 Phụ lục 1, tr.12-1); thân xe so với cần kéo không quá 90° (ch.10, tr.10-5). Điểm trừ ngưỡng thứ hai nằm ngoài khoảng 5 – 30 nên cần quy tắc "ngưỡng 2 = FAILED", không cần điểm. |
 | B4 | Lỗi `EMERGENCY_TIMEOUT` lấy mặc định 20 của seed (Nặng 20) như EX04-F4D; các lỗi `COLLISION_CRITICAL` điểm 100. | Giữ như trang của Hoàng. |
 
 ## C. Hình học và bản đồ (cần người làm map xác nhận)
@@ -36,7 +36,7 @@ Nguồn đối chiếu: M-095, M-096 (bản PDF trong `AGVS_Material/Giáo Trìn
 | --- | --- | --- |
 | D1 | Tốc độ đẩy: M-096 §8.2.2 ghi 5 – 7 km/h khi đẩy, §8.1.2 a) ghi không quá 10 km/h khi kéo, đẩy; SRS BR-14 ghi 5 km/h. | Dùng 5 km/h của SRS, ghi cả hai giá trị của giáo trình ở chú thích. |
 | D2 | Hiệu lệnh của kéo tiến (§8.6) dùng lại nguyên các câu của đẩy lùi ("ARE YOU READY FOR PUSH BACK…", "PUSH BACK COMPLETED…"). | S08 dùng đúng các câu đó và ghi chú; cần xác nhận có câu riêng cho kéo tiến không. |
-| D3 | Ngưỡng góc càng mũi: giáo trình dùng **vạch đỏ giới hạn** trên càng mũi hoặc nắp càng mũi (§8.6 lưu ý), không nêu số độ; A320 cho phép càng mũi quay rộng. | 60° cảnh báo, 90° giới hạn (giá trị thử nghiệm). |
+| D3 | **Đã xử lý (13/11).** Ngưỡng góc càng mũi lấy theo M-096 Phụ lục 1 (tr.12-1): A320 cảnh báo 71°, giới hạn 75°; vạch đỏ trên càng mũi (§8.6 lưu ý) vẽ lại theo hai ngưỡng này. Thêm giới hạn thân xe – cần kéo 90° (ch.10, tr.10-5). | Trang S07, S08 và Unity dùng 71° / 75° / 90°. |
 | D4 | Chế độ lái cua bò (§2.5.2) "bình thường cấm", chỉ dùng khi gặp chướng ngại lúc kéo tàu bay. S03-F16D cho tập cua bò ở một đoạn có cọc chắn; EX05 dùng đúng một lần. Ngưỡng 5 km/h khi cua bò là của chương khác (TLD-TMX), không áp cho F16D. | Ghi là giá trị thử nghiệm; không đặt giới hạn riêng cho cua bò của F16D. |
 | D5 | Đổi chiều tiến / lùi khi dưới 2 km/h: lấy từ yêu cầu task U-02, M-096 §2.5.3, §2.5.4 chỉ yêu cầu chuyển số đúng thứ tự. | Lỗi "chuyển số khi từ 2 km/h trở lên" ghi nguồn là ngưỡng của mô phỏng. |
 | D6 | Thời gian chờ mô phỏng của sự cố (khoảng 20 giây chờ thay chốt, 15 giây chờ tay hiệu, 15 giây chờ tín hiệu tiếp tục) và thời điểm chèn sự cố theo vị trí tuyến. | Giá trị thử nghiệm, cần thử trên Unity. |
