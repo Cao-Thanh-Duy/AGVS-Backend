@@ -73,6 +73,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-13 · EX (#48) · Điền bài luyện tập EX02-F4D-DollyULD
+
+**Đã làm**: điền trang `EX02-F4D-DollyULD` trong `docs/exercises/AGVS_Exercises_10.drawio`: trạng thái vào bài, mục tiêu hoàn thành (trung bình 5 stage ≥ 80, không lỗi Nghiêm trọng), 26 / 40 phút, 5 stage
+(nối S09, đi S10, S05 lùi tiếp cận, về S10, S08 ô 90°), mỗi stage có trạng thái trước, bước khác với kịch bản gốc, điều kiện hoàn thành, bảng lỗi kèm mã `score_rules`; sự cố OBSTACLE (người đi bộ sau dolly) ở stage 5 với 6 bước xử lý và 5 lỗi riêng.
+**Quyết định**: stage 3 chọn LÙI tiếp cận để xe tiến thẳng ra ở stage 4; stage 5 chọn ô 90° theo điều kiện hoàn thành chính của SRS. ULD được client bốc đi giữa stage 3 và 4 (dolly rỗng ở stage 4, 5). Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 20 theo seed
+và các trang bài đã điền (các trang S05, S08, S09, S10 còn ghi 25, cần thống nhất khi seed #87). Mã lỗi cho lỗi gốc của S05, S08, S09 là đề xuất vì các trang đó chưa có cột mã.
+**Kiểm tra**: chỉ tài liệu; XML đọc được; chỉ trang EX02-F4D đổi, 10 trang giữ tên và thứ tự; đo chữ từng ô trong trình duyệt, không ô nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-11 · EX (#49) · Trang bài luyện tập EX03-F4D-BangChuyenMua
 
 **Đã làm**: điền trang `EX03-F4D-BangChuyenMua` trong `docs/exercises/AGVS_Exercises_10.drawio`: mục tiêu học tập, quy trình tham chiếu, trạng thái vào bài (như S06-F4D nhưng
