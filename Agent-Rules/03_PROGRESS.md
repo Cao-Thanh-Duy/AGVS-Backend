@@ -73,6 +73,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-15 · EX (#51) · Điền bài luyện tập EX05-F4D-CaDemULD
+
+**Đã làm**: điền trang `EX05-F4D-CaDemULD` trong `docs/exercises/AGVS_Exercises_10.drawio`: trạng thái vào bài, mục tiêu hoàn thành (trung bình 5 stage ≥ 80, không lỗi Nghiêm trọng), 25 / 40 phút, 5 stage ban đêm
+(S01 kiểm tra xe, S02 khởi động, phần NỐI của S09, S10 đi, S05 lùi tiếp cận), mỗi stage có trạng thái trước, bước khác với kịch bản gốc, điều kiện hoàn thành, bảng lỗi kèm mã `score_rules`; sự cố WARNING_LIGHT (áp suất dầu thấp)
+ở stage 4 với 8 bước xử lý (dừng, đèn khẩn nguy, tắt máy, báo cáo trong 15 giây, chờ kỹ thuật cho chạy lại) và 6 lỗi riêng.
+**Quyết định**: stage 1 không gài hư hỏng để bài không kết thúc sớm (luật L6 của S01); sự cố chỉ ở stage 4 (WARNING_LIGHT có trong fault_options của S10-F4D); sau khi báo cáo, client mô phỏng kỹ thuật cho phép khởi động lại sau khoảng 20 giây
+để stage 5 vẫn làm được. Ban đêm nâng lỗi đèn lên Nặng 10; lỗi đổi số lùi khi chưa dừng hẳn nâng lên Nghiêm trọng 20 vì là điều kiện chính của SRS Table 27. Điểm trừ Nhẹ 5 / Nặng 10 / Nghiêm trọng 20 theo seed
+và các trang bài đã điền (S05, S09, S10 còn ghi 25, cần thống nhất khi seed #87). Cùng nhánh và PR với EX02 (#48) vì file drawio là một dòng, hai PR riêng sẽ xung đột.
+**Kiểm tra**: chỉ tài liệu; XML đọc được, id ô không trùng; chỉ trang EX02 và EX05-F4D đổi, 10 trang giữ tên và thứ tự; đo chữ từng ô trong trình duyệt, không ô nào tràn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-13 · EX (#48) · Điền bài luyện tập EX02-F4D-DollyULD
 
 **Đã làm**: điền trang `EX02-F4D-DollyULD` trong `docs/exercises/AGVS_Exercises_10.drawio`: trạng thái vào bài, mục tiêu hoàn thành (trung bình 5 stage ≥ 80, không lỗi Nghiêm trọng), 26 / 40 phút, 5 stage
