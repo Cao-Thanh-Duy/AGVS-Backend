@@ -56,6 +56,7 @@ public static class BllServiceCollection
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<DevSeedService>();
+        services.AddScoped<ContentSeedService>();
         return services;
     }
 }
