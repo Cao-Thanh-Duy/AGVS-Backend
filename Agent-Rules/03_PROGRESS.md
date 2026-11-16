@@ -30,6 +30,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.15 — BE-07:** `ClientRelease` thêm `app`, `fileName`, `signed`; trạng thái thêm `SUPERSEDED` (bản bị bản mới thay); `GET /downloads/{app}/{version}/{fileName}` công khai, có Range (Launcher tải tiếp). Web W-15 và Launcher LCH-02 dùng được.
+
 - [ ] **contract.14 — BE-10:** vi phạm trong `SessionDetail` thêm `penalty` (Backend tính) và `feedbackMessage`; stage thêm `scenarioCode`;
   `/results/summary` thêm `traineeId`, `outcome`; `/results/export` thêm `outcome`. Web W-02, W-12, W-13 (WEB-10) và Unity S-06, S-07 dùng được.
 - [ ] **contract.13 — BE-09:** `EnrollmentStatus` thêm `COMPLETED` (enrollment LEARN); `/client/content` chỉ có xe và kịch bản ACTIVE, `contentVersion` là hash nội dung
@@ -62,17 +64,25 @@
 
 ### Việc còn treo
 
-- [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
+- [x] `POST /client-releases` (app, signature), `GET /client-releases`, rollback, `GET /downloads/...` — BE-07 16/11 (lưu đĩa máy chủ; MinIO khi cần chỉ thay `IReleaseStorage`).
 - [x] BE-02 phần 2a (16/11): mục tiêu (tuyến, điểm xuất phát) + 165 bước của 19 kịch bản — `SeedScenarioSteps`.
 - [x] BE-02 phần 2b (16/11): 19 bài LEARN + 10 bài PRACTICE (`ContentSeedService`). Cũ: theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
 - [ ] ERD cần thêm cột `training_sessions.current_stage` (smallint, null) — đã có trong CSDL từ BE-10 (migration `AddSessionCurrentStage`), lệch ERD có chủ ý.
-- [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
+- [ ] (tuỳ chọn) Lưu gói lên MinIO thay đĩa máy chủ: cài `IReleaseStorage` mới; hiện `LocalReleaseStorage` (`Releases:Root`).
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-16 · BE-07 (#92) · Bản phát hành: tải lên, danh sách, rollback, tải gói (W-15, UC-04, UC-05)
+
+**Đã làm**: `ReleaseService`: `ListAsync` (W-15, lọc ứng dụng, phân trang), `PublishAsync` (phiên bản X.Y.Z phải lớn hơn bản đang phát hành → 422 `VERSION_NOT_GREATER` MSG-29; Launcher bắt buộc `signature` BR-45; lưu gói + tính SHA-256 khi tải, gói rỗng / quá `Releases:MaxPackageBytes` → 400; bản đang phát hành → SUPERSEDED; `downloadUrl` = `Releases:PublicBaseUrl` (trống thì theo request) + `/api/v1/downloads/...`), `RollbackAsync` (bản đang phát hành → WITHDRAWN, bản SUPERSEDED liền trước → PUBLISHED; không có → 422 `NO_PREVIOUS_RELEASE`; bản không đang phát hành → `INVALID_STATE`). Audit `RELEASE_PUBLISHED`, `RELEASE_ROLLED_BACK`. `IReleaseStorage` + `LocalReleaseStorage` (`Releases:Root`, mặc định `storage/releases`; ghi file tạm rồi đổi tên; chặn tên lạ / ../). Endpoint `/client-releases` (Admin; POST multipart bỏ giới hạn body riêng route), `/client-releases/{id}/rollback`, `GET /downloads/{app}/{version}/{fileName}` công khai có Range. `ReleaseStatus.Superseded`.
+**Quyết định**: chưa dùng MinIO (thêm gói S3 + hạ tầng) — lưu đĩa máy chủ sau interface, đổi sau không phải sửa service.
+**Kiểm tra**: `dotnet build` 0 warning; `dotnet test` 260/260 (4 test mới: phát hành + SHA-256 + URL + thay bản cũ, MSG-29, chữ ký Launcher + định dạng phiên bản, rollback + NO_PREVIOUS_RELEASE). curl trên API thật: tải lên 300 KB → PUBLISHED, SHA-256 khớp `sha256sum`; cùng phiên bản → 422; danh sách 9.0.0 PUBLISHED / 1.0.0 SUPERSEDED; Range 1000–1999 → 206; học viên → 403; `/client/version` trả bản mới; rollback → 1.0.0 PUBLISHED, 9.0.0 WITHDRAWN, rollback lần nữa → INVALID_STATE.
+**Thay đổi hợp đồng API**: contract.15 (mục "Thay đổi hợp đồng API").
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-16 · BE-02 phần 2b (#87) · Bước kịch bản theo Unity, 19 bài LEARN + 10 bài PRACTICE
 

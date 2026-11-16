@@ -239,6 +239,14 @@ public interface IReleaseRepository
     Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
     void Add(Release release);
+    /// <summary>W-15: lịch sử bản phát hành (mới nhất trước) kèm người phát hành; <paramref name="app"/> null = mọi ứng dụng.</summary>
+    Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default);
+    /// <summary>Bản (đang theo dõi) kèm người phát hành.</summary>
+    Task<Release?> GetAsync(Guid id, CancellationToken ct = default);
+    /// <summary>Các bản đang PUBLISHED của ứng dụng (đang theo dõi) — thường chỉ một.</summary>
+    Task<List<Release>> ListPublishedAsync(ReleaseApp app, CancellationToken ct = default);
+    /// <summary>Bản SUPERSEDED mới nhất của ứng dụng phát hành trước <paramref name="before"/> (đang theo dõi, kèm người phát hành) — đích rollback.</summary>
+    Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default);
 }
 
 /// <summary>Lưu mọi thay đổi Postgres trong một giao dịch — BLL gọi một lần ở cuối mỗi nghiệp vụ.</summary>

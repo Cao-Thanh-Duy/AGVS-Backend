@@ -1,11 +1,15 @@
 using System.Reflection;
 
+using AGVS.API.Auth;
 using AGVS.API.Middleware;
+using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Releases;
 using AGVS.DAL.Entities;
 
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 
 namespace AGVS.API.Endpoints;
 
@@ -62,6 +66,57 @@ public static class SystemEndpoints
             .Produces<ClientVersionDto>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .RequireAuthorization();
+
+        // W-15 (RELEASE_MANAGE = Admin, BR-12)
+        var releases = api.MapGroup("/client-releases").WithTags("Releases").RequireAuthorization(Policies.Admin);
+
+        releases.MapGet("", (string? app, int? page, int? pageSize, IReleaseService service, CancellationToken ct) =>
+                service.ListAsync(QueryEnum.Parse<ReleaseApp>(app, "app"), page ?? 1, pageSize ?? 20, ct))
+            .WithSummary("Lịch sử bản phát hành Simulation Client và Launcher (W-15)")
+            .Produces<ClientReleasePageDto>();
+
+        releases.MapPost("", async (HttpContext http, IReleaseService service, IOptions<ReleaseStorageOptions> options, CancellationToken ct) =>
+            {
+                var form = await http.Request.ReadFormAsync(ct);
+                var package = form.Files.GetFile("package")
+                    ?? throw new AppException(ErrorCodes.ValidationFailed, "Chọn file gói cài") { Details = [new ErrorDetail("package", "Chọn file gói cài")] };
+                var app = QueryEnum.Parse<ReleaseApp>(form["app"].ToString(), "app") ?? ReleaseApp.Simulator;
+                var baseUrl = string.IsNullOrWhiteSpace(options.Value.PublicBaseUrl)
+                    ? $"{http.Request.Scheme}://{http.Request.Host}{http.Request.PathBase}"
+                    : options.Value.PublicBaseUrl;
+                await using var stream = package.OpenReadStream();
+                var created = await service.PublishAsync(http.User.GetUserId(), new UploadReleaseCommand(
+                    app, form["version"].ToString(), package.FileName, stream,
+                    form["signature"].ToString() is { Length: > 0 } sig ? sig : null,
+                    bool.TryParse(form["mandatory"].ToString(), out var mandatory) && mandatory,
+                    form["releaseNotes"].ToString(), baseUrl), ct);
+                return Results.Created($"/api/v1/client-releases/{created.Id}", created);
+            })
+            .WithSummary("Tải lên và phát hành bản mới (UC-04): SHA-256 tính khi tải, phiên bản phải lớn hơn bản đang phát hành")
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<ClientReleaseDto>(StatusCodes.Status201Created)
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity)
+            // bản build Simulator ~2 GB: bỏ giới hạn body của Kestrel cho riêng route này, form giới hạn theo Releases:MaxPackageBytes
+            .WithMetadata(new DisableRequestSizeLimitAttribute(), new RequestFormLimitsAttribute { MultipartBodyLengthLimit = long.MaxValue })
+            .DisableAntiforgery();
+
+        releases.MapPost("/{releaseId:guid}/rollback", (Guid releaseId, HttpContext http, IReleaseService service, CancellationToken ct) =>
+                service.RollbackAsync(http.User.GetUserId(), releaseId, ct))
+            .WithSummary("Thu hồi bản đang phát hành, phát hành lại bản trước (UC-05)")
+            .Produces<ClientReleaseDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        // Tải gói: công khai như trang tải Launcher; Range để Launcher tải tiếp khi đứt mạng (LCH-02)
+        api.MapGet("/downloads/{app}/{version}/{fileName}", (string app, string version, string fileName, IReleaseStorage storage) =>
+                storage.Resolve(app, version, fileName) is { } path
+                    ? Results.File(path, "application/octet-stream", fileName, enableRangeProcessing: true)
+                    : Results.NotFound())
+            .WithTags("Releases")
+            .WithSummary("Tải gói cài của bản phát hành (hỗ trợ Range — tải tiếp)")
+            .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
+            .Produces(StatusCodes.Status404NotFound)
+            .AllowAnonymous();
         return api;
     }
 }

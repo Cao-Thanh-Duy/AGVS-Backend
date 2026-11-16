@@ -56,6 +56,8 @@ public enum ReleaseStatus
 {
     Published,
     Withdrawn,
+    /// <summary>Đã có bản mới hơn của cùng ứng dụng thay thế (rollback phát hành lại được).</summary>
+    Superseded,
 }
 
 /// <summary>Trạng thái dữ liệu danh mục (xe, kịch bản, preset thời tiết): retire thì ẩn với học viên, lịch sử giữ nguyên.</summary>

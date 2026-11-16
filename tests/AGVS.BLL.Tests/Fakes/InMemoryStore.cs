@@ -532,6 +532,21 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void Add(Release release) => Releases.Add(release);
 
+    Task<(IReadOnlyList<Release> Items, int Total)> IReleaseRepository.ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct)
+    {
+        var q = Releases.Where(r => app is null || r.App == app).OrderByDescending(r => r.ReleasedAt).ToList();
+        return Task.FromResult<(IReadOnlyList<Release>, int)>(([.. q.Skip((page - 1) * pageSize).Take(pageSize)], q.Count));
+    }
+
+    Task<Release?> IReleaseRepository.GetAsync(Guid id, CancellationToken ct) => Task.FromResult(Releases.FirstOrDefault(r => r.Id == id));
+
+    public Task<List<Release>> ListPublishedAsync(ReleaseApp app, CancellationToken ct = default) =>
+        Task.FromResult(Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Published).ToList());
+
+    public Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default) =>
+        Task.FromResult(Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before)
+            .OrderByDescending(r => r.ReleasedAt).FirstOrDefault());
+
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         if (FailNextSaveWithConflict)

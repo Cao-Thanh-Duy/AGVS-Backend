@@ -37,4 +37,6 @@ public static class ErrorCodes
     public const string ExerciseIncomplete = "EXERCISE_INCOMPLETE";
     public const string OutOfRange = "OUT_OF_RANGE";
     public const string StagesVehicleMismatch = "STAGES_VEHICLE_MISMATCH";
+    public const string VersionNotGreater = "VERSION_NOT_GREATER";
+    public const string NoPreviousRelease = "NO_PREVIOUS_RELEASE";
 }

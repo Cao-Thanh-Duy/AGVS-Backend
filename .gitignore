@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Module nghiệp vụ "Releases" (bản phát hành) — không phải thư mục build, phải commit
 !src/**/Modules/Releases/
+
+# gói cài của bản phát hành (Releases:Root) — không đưa vào git
+storage/
+src/AGVS.API/storage/
