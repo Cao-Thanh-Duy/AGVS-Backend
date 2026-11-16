@@ -427,6 +427,26 @@ internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Releases.AnyAsync(ct);
 
     public void Add(Release release) => db.Releases.Add(release);
+
+    public async Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default)
+    {
+        var q = db.Releases.AsNoTracking().Include(r => r.PublishedBy).AsQueryable();
+        if (app is { } a) q = q.Where(r => r.App == a);
+        var total = await q.CountAsync(ct);
+        var items = await q.OrderByDescending(r => r.ReleasedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return (items, total);
+    }
+
+    public Task<Release?> GetAsync(Guid id, CancellationToken ct = default) =>
+        db.Releases.Include(r => r.PublishedBy).FirstOrDefaultAsync(r => r.Id == id, ct);
+
+    public Task<List<Release>> ListPublishedAsync(ReleaseApp app, CancellationToken ct = default) =>
+        db.Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Published).ToListAsync(ct);
+
+    public Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default) =>
+        db.Releases.Include(r => r.PublishedBy)
+            .Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before)
+            .OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
 }
 
 internal sealed class UnitOfWork(AgvsDbContext db) : IUnitOfWork
