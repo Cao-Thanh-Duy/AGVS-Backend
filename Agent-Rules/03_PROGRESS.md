@@ -24,7 +24,7 @@
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
-| BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản; phần 2a: mục tiêu + bước) | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`; 16/11 · `SeedScenarioSteps` (còn 29 bài LEARN/PRACTICE) |
+| BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
 
@@ -66,7 +66,7 @@
 
 - [x] `POST /client-releases` (app, signature), `GET /client-releases`, rollback, `GET /downloads/...` — BE-07 16/11 (lưu đĩa máy chủ; MinIO khi cần chỉ thay `IReleaseStorage`).
 - [x] BE-02 phần 2a (16/11): mục tiêu (tuyến, điểm xuất phát) + 165 bước của 19 kịch bản — `SeedScenarioSteps`.
-- [ ] BE-02 phần 2b (#87): 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
+- [x] BE-02 phần 2b (16/11): 19 bài LEARN + 10 bài PRACTICE (`ContentSeedService`). Cũ: theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
 - [ ] ERD cần thêm cột `training_sessions.current_stage` (smallint, null) — đã có trong CSDL từ BE-10 (migration `AddSessionCurrentStage`), lệch ERD có chủ ý.
 - [ ] (tuỳ chọn) Lưu gói lên MinIO thay đĩa máy chủ: cài `IReleaseStorage` mới; hiện `LocalReleaseStorage` (`Releases:Root`).
@@ -83,6 +83,18 @@
 **Kiểm tra**: `dotnet build` 0 warning; `dotnet test` 260/260 (4 test mới: phát hành + SHA-256 + URL + thay bản cũ, MSG-29, chữ ký Launcher + định dạng phiên bản, rollback + NO_PREVIOUS_RELEASE). curl trên API thật: tải lên 300 KB → PUBLISHED, SHA-256 khớp `sha256sum`; cùng phiên bản → 422; danh sách 9.0.0 PUBLISHED / 1.0.0 SUPERSEDED; Range 1000–1999 → 206; học viên → 403; `/client/version` trả bản mới; rollback → 1.0.0 PUBLISHED, 9.0.0 WITHDRAWN, rollback lần nữa → INVALID_STATE.
 **Thay đổi hợp đồng API**: contract.15 (mục "Thay đổi hợp đồng API").
 **Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-16 · BE-02 phần 2b (#87) · Bước kịch bản theo Unity, 19 bài LEARN + 10 bài PRACTICE
+
+**Đã làm**
+- Bước của 19 kịch bản lấy lại từ **code Unity** (bản quyết định — Duy 16/11: drawio chỉ để tham khảo): lệnh Editor dựng bài học chính của từng kịch bản (bài có nhánh tiến / lùi, đi / về, lắp / tháo thì gộp các nhánh) và xuất bằng `LessonContentApplier.Export` → 168 bước, `check_key` = mã bước của lớp bài học Unity (Unity ghép nội dung máy chủ theo mã này — S07 khớp 8/8), `highlight_key` từ bài học. Migration `SyncScenarioStepsFromUnity` (chỉ dữ liệu). Mục tiêu / tuyến giữ như phần 2a.
+- `Modules/Seed/ContentSeedService`: chạy sau seed demo trong `InitializeDatabaseAsync` (mọi môi trường bật migrate lúc khởi động), bỏ qua bài đã có theo mã. Chủ bài là tài khoản hệ thống `agvs-system` (Training Manager, Inactive, mật khẩu ngẫu nhiên). Tạo qua `IExerciseService` (tạo → nộp → đăng) nên dữ liệu + kiểm tra giống bài soạn trên Web, rồi gắn mã, `purpose`, `is_predefined`.
+  - 19 bài LEARN: mã = mã kịch bản, tên "Học: <kịch bản> (<xe>)", 1 stage, mọi bước bắt buộc, trời quang, 120 phút.
+  - 10 bài PRACTICE EX01 – EX05 mỗi xe: chuỗi stage, ngày / đêm, thời tiết (mưa to, sương nhẹ / dày, sương giữa stage), sự cố theo bảng README (tham khảo), trigger sự cố = trigger mặc định của kịch bản.
+  - Quy tắc chung mỗi stage: COLLISION_CRITICAL (BR-16), COLLISION 20, OVERSPEED 10 theo tốc độ tối đa của mục tiêu kịch bản (đẩy lùi / tiếp cận 5 km/h), STEP_MISSING 10, STEP_ORDER 5; điều kiện: đủ bước đúng thứ tự + dừng gài phanh tay.
+**Kiểm tra**: `dotnet build` 0 warning; khởi động API: migrate + "đã tạo 29 bài định sẵn", không cảnh báo; `/client/exercises` học viên: learn 19, predefined 10 bài định sẵn (+ 2 bài thử); Unity (vé học viên) nhận đủ, S-10 hiện 12 bài chạy được.
+**Thay đổi hợp đồng API**: không (dữ liệu; `check_key` của bước đổi sang mã bước Unity).
+**Ảnh hưởng Agent-Rules**: 01 §8 (bài định sẵn seed lúc chạy, bước theo Unity); 03.
 
 ### 2026-11-16 · BE-02 phần 2a (#87) · Mục tiêu + bước của 19 kịch bản
 
