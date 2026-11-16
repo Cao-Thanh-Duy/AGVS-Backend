@@ -8,7 +8,7 @@ namespace AGVS.DAL.Postgres;
 /// Bước chi tiết của kịch bản (scenario_objectives, scenario_steps) và 29 bài LEARN/PRACTICE seed ở BE-02 phần 2,
 /// theo đặc tả trong docs/exercises/AGVS_Scenarios_19.drawio và AGVS_Exercises_10.drawio.
 /// </summary>
-public static class ReferenceData
+public static partial class ReferenceData
 {
     public static readonly Guid F16dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000016");
     public static readonly Guid F4dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000004");

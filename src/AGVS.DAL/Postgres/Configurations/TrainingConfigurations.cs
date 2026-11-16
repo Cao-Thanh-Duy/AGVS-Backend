@@ -106,6 +106,7 @@ internal sealed class ScenarioObjectiveConfiguration : IEntityTypeConfiguration<
         b.Property(x => x.Parameters).HasColumnType("jsonb");
         b.HasIndex(x => new { x.ScenarioId, x.ObjectiveOrder }).IsUnique();
         b.HasOne(x => x.Scenario).WithMany(s => s.Objectives).HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Cascade);
+        b.HasData(ReferenceData.ScenarioObjectives);
     }
 }
 
@@ -119,6 +120,7 @@ internal sealed class ScenarioStepConfiguration : IEntityTypeConfiguration<Scena
         b.Property(x => x.HighlightKey).HasMaxLength(100);
         b.Property(x => x.CheckKey).HasMaxLength(64);
         b.HasOne(x => x.Objective).WithMany(o => o.Steps).HasForeignKey(x => x.ObjectiveId).OnDelete(DeleteBehavior.Cascade);
+        b.HasData(ReferenceData.ScenarioSteps);
     }
 }
 

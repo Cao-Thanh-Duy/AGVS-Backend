@@ -24,7 +24,7 @@
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
-| BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
+| BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản; phần 2a: mục tiêu + bước) | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`; 16/11 · `SeedScenarioSteps` (còn 29 bài LEARN/PRACTICE) |
 
 ## Đang mở
 
@@ -63,7 +63,8 @@
 ### Việc còn treo
 
 - [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
-- [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
+- [x] BE-02 phần 2a (16/11): mục tiêu (tuyến, điểm xuất phát) + 165 bước của 19 kịch bản — `SeedScenarioSteps`.
+- [ ] BE-02 phần 2b (#87): 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
 - [ ] ERD cần thêm cột `training_sessions.current_stage` (smallint, null) — đã có trong CSDL từ BE-10 (migration `AddSessionCurrentStage`), lệch ERD có chủ ý.
 - [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
@@ -72,6 +73,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-16 · BE-02 phần 2a (#87) · Mục tiêu + bước của 19 kịch bản
+
+**Đã làm**: `ReferenceData.ScenarioSteps.cs` (sinh từ `docs/exercises/AGVS_Scenarios_19.drawio`): 20 `scenario_objectives` (1 mục tiêu / kịch bản, S10-F4D có 2: ĐI `SVC-T1`, VỀ `SVC-T1-RETURN`) với `routeCode`, `startPointCode`, `targetCode`, dung sai, tốc độ tối đa; 165 `scenario_steps` (chữ bước = tên + mô tả trên trang, `manualReference` = "Căn cứ" cắt 64 ký tự, `checkKey` = `Sxx-<xe>-nn`). HasData + migration `SeedScenarioSteps` (chỉ InsertData). `ReferenceData` thành `partial`.
+**Lý do**: trước đây `ScenarioDto.routeCodes` rỗng nên Web W-08 không chọn được tuyến (validator bắt buộc `routeCode`) → không tạo được bài tập nào trên Backend thật.
+**Quyết định**: bài không di chuyển (kiểm tra xe, khởi động) dùng tuyến `CHECK-COURSE` + `PARKING-AREA` (bãi tập). `highlightKey` để null (trang drawio chỉ có mô tả, chưa có key mesh). Sửa nội dung bước thì sửa drawio rồi sinh lại file bằng script (không sửa tay từng dòng).
+**Kiểm tra**: `dotnet build` 0 warning; migrate trên Postgres dev (165 bước). Web W-08 tạo bài S07-F16D (tuyến PB-01 tự điền, 8 bước bắt buộc) → nộp → Publish; học viên `/client/exercises.predefined` có bài; Unity (vé học viên) mở bài, gửi `/sessions/start`, heartbeat, telemetry, `POST /sessions` → Backend chấm FAILED (chưa đi hết tuyến) 100 điểm.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-11 · EX (#49) · Trang bài luyện tập EX03-F4D-BangChuyenMua
 
