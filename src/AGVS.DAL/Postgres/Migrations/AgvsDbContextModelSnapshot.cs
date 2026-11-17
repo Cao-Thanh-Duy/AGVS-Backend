@@ -1354,6 +1354,168 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_scenario_objectives_scenario_id_objective_order");
 
                     b.ToTable("scenario_objectives", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000001")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000002")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000003")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "PARK_IN_BOX",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":0.5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "STOP_AT_LINE",
+                            Parameters = "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"ULD-LOADER-A320\",\"toleranceM\":0.5,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000005")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "STOP_AT_LINE",
+                            Parameters = "{\"routeCode\":\"BELT-LOADER-A320\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"BELT-LOADER-A320\",\"toleranceM\":0.15,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000006")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "PARK_IN_BOX",
+                            Parameters = "{\"routeCode\":\"GPU-A320\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"GPU-A320\",\"toleranceM\":0.5,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000007")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "PARK_IN_BOX",
+                            Parameters = "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"DOLLY-BAY\",\"toleranceM\":0.5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000008")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_DOLLY",
+                            Parameters = "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"DOLLY-BAY\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000009")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000010")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000102"),
+                            ObjectiveOrder = (short)2,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000010")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000011")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000012")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"maxSpeedKmh\":25}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000013")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "PARK_IN_BOX",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":0.5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000014")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "REACH_ZONE",
+                            Parameters = "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"WAITING-POINT\",\"toleranceM\":1,\"maxSpeedKmh\":25}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000015")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_TOWBAR",
+                            Parameters = "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\",\"targetCode\":\"STAND-12-NOSE\",\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"PB-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000017")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000018")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_TOWBAR",
+                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000019")
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.ScenarioStep", b =>
@@ -1403,6 +1565,1693 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_scenario_steps_objective_id");
 
                     b.ToTable("scenario_steps", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000101"),
+                            CheckKey = "walk",
+                            Instruction = "Đi quanh xe: xem gầm xe và khoang động cơ tìm rò rỉ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.1; §4.3 gạch 1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000102"),
+                            CheckKey = "tyres",
+                            Instruction = "Kiểm tra 4 lốp và chèn bánh (thiếu thì đặt chèn)",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.1; §4.3 gạch 2; §5.1 u)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000103"),
+                            CheckKey = "extinguisher",
+                            Instruction = "Kiểm tra bình chữa cháy trên xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.1; ch.7",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000104"),
+                            CheckKey = "coolant",
+                            Instruction = "Kiểm tra nước làm mát ở bình nước phụ (giữa min – max)",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000105"),
+                            CheckKey = "cabin",
+                            Instruction = "Xem gương, kính, gạt mưa; lên xe chỉnh gương trái, phải",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.4; §4.3 gạch 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000106"),
+                            CheckKey = "dash",
+                            Instruction = "Bật khoá điện (không khởi động), đọc đèn báo và đồng hồ nhiên liệu",
+                            Mandatory = true,
+                            ManualReference = "M-095 §2.4; §4.3 gạch 4, 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000107"),
+                            CheckKey = "controls",
+                            Instruction = "Thử còi, xi-nhan trái / phải, đèn pha cốt, đèn nhận biết (16), gạt mưa (19)",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.1; §4.3 gạch 6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000108"),
+                            CheckKey = "brakes",
+                            Instruction = "Thử phanh khi máy tắt, làm quen chân ga và cần số (không chuyển số), tắt khoá điện",
+                            Mandatory = true,
+                            ManualReference = "M-095 §4.4; §4.3 gạch 7, 8",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000109"),
+                            CheckKey = "report",
+                            Instruction = "Báo hư hỏng, kết luận tình trạng xe, xuống xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.1 mục 4; ch.7",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000011"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000201"),
+                            CheckKey = "look-gear",
+                            Instruction = "Quan sát cần số",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000202"),
+                            CheckKey = "gear-n",
+                            HighlightKey = "Interior_GearLever",
+                            Instruction = "Đưa cần số về N",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000203"),
+                            CheckKey = "parking-brake",
+                            HighlightKey = "Interior_HandBrake_Lever",
+                            Instruction = "Kéo phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000204"),
+                            CheckKey = "main-switch",
+                            HighlightKey = "Dash_MainSwitch",
+                            Instruction = "Bật công tắc nguồn chính",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000205"),
+                            CheckKey = "key-on",
+                            HighlightKey = "Interior_Key",
+                            Instruction = "Xoay chìa khoá ¼ vòng sang ON",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000206"),
+                            CheckKey = "wait-glow",
+                            Instruction = "Chờ đèn xông tắt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000207"),
+                            CheckKey = "start",
+                            HighlightKey = "Interior_Key",
+                            Instruction = "Xoay chìa sang START, giữ đến khi máy nổ (không quá 30 giây)",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1 – 3-2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000208"),
+                            CheckKey = "check",
+                            Instruction = "Kiểm tra đèn báo và đồng hồ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §2.4 (tr. 2-8 – 2-10); §3.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000021"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000301"),
+                            CheckKey = "check",
+                            Instruction = "Đọc đèn báo và đồng hồ trước khi chạy",
+                            Mandatory = true,
+                            ManualReference = "M-095 §2.4; §3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000302"),
+                            CheckKey = "start",
+                            Instruction = "Đạp phanh, vào D, nhả phanh tay, từ từ tăng ga",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000303"),
+                            CheckKey = "brake-test",
+                            Instruction = "Chạy thẳng 30 m, thử phanh: dừng êm đúng vạch",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; SRS Table 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000304"),
+                            CheckKey = "low-gear",
+                            Instruction = "Xe đứng yên, giữ phanh: thử số L rồi về D",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000305"),
+                            CheckKey = "curve",
+                            Instruction = "Qua khúc cua phải: giảm ga, đánh lái đều, ≤ 5 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 ch.7 lưu ý khi di chuyển 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000306"),
+                            CheckKey = "to-reverse",
+                            Instruction = "Chạy hết làn cọc, dừng hẳn rồi mới vào số R",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3; ch.7 lưu ý khi di chuyển 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000307"),
+                            CheckKey = "reverse",
+                            Instruction = "Lùi thẳng giữa hai hàng cọc, ≤ 5 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000308"),
+                            CheckKey = "park",
+                            Instruction = "Phanh dừng hẳn, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000309"),
+                            CheckKey = "return",
+                            Instruction = "Chạy về đích, đầu xe hướng vào bãi; về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2, §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000401"),
+                            CheckKey = "start",
+                            Instruction = "Đạp phanh, vào số D, nhả phanh tay, đi chậm vào bãi",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000402"),
+                            CheckKey = "look",
+                            Instruction = "Quan sát, xác định ô đỗ quy định",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 c), y)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000403"),
+                            CheckKey = "enter",
+                            Instruction = "Lái thẳng vào giữa ô, không lấn vạch",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000404"),
+                            CheckKey = "stop",
+                            Instruction = "Nhả ga, đạp phanh từ từ cho xe dừng hẳn trong ô",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; ch.7",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000405"),
+                            CheckKey = "neutral",
+                            Instruction = "Trả cần số về N",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000406"),
+                            CheckKey = "parking-brake",
+                            Instruction = "Gài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000407"),
+                            CheckKey = "engine-off",
+                            Instruction = "Xoay khoá điện về tắt máy, rút chìa khoá",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000408"),
+                            CheckKey = "chock",
+                            Instruction = "Xuống xe, đặt chèn bánh",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §5.1 v)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000041"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000501"),
+                            CheckKey = "wait",
+                            Instruction = "Dừng chờ ngoài vạch đỏ đến khi có tín hiệu",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 b mục 3; §5.1 n)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000502"),
+                            CheckKey = "enter",
+                            Instruction = "Về D, nhả phanh tay, vào khu phục vụ ≤ 5 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 (5 km/h); §5.1 i); ch.7 Nghiêm cấm 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000503"),
+                            CheckKey = "approach",
+                            Instruction = "Tiến thẳng tới xe nâng hàng theo tín hiệu tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §8.2.1; M-095 §5.2.2 b mục 3; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000504"),
+                            CheckKey = "signal-lost",
+                            Instruction = "Mất tín hiệu: dừng ngay, chờ có tín hiệu lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 b mục 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000505"),
+                            CheckKey = "stop",
+                            Instruction = "Dừng đúng điểm trước xe nâng, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000051"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000601"),
+                            CheckKey = "observe",
+                            Instruction = "Chờ ngoài vạch đỏ, quan sát tàu bay và xe băng chuyền",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 3; §5.1 n)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000602"),
+                            CheckKey = "signal",
+                            Instruction = "Nhận tín hiệu, giữ phanh chân, về D, nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 3; §3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000603"),
+                            CheckKey = "approach",
+                            Instruction = "Tiếp cận chậm ≤ 5 km/h, song song thân tàu bay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 3; ch.7 Nghiêm cấm 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000604"),
+                            CheckKey = "signal-lost",
+                            Instruction = "Mất tín hiệu: dừng ngay trong 3 giây, chờ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 3; SRS 3.12.11",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000605"),
+                            CheckKey = "stop",
+                            Instruction = "Dừng hẳn khi cửa moóc cách đầu băng chuyền 10 – 15 cm",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 3; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000606"),
+                            CheckKey = "ready",
+                            Instruction = "Về N, cài phanh tay, ra tín hiệu Sẵn sàng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; §5.1 v); M-095 §5.2.2 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000607"),
+                            CheckKey = "loading",
+                            Instruction = "Ngồi yên ở ghế lái trong lúc bốc xếp",
+                            Mandatory = true,
+                            ManualReference = "M-095 ch.7 Nghiêm cấm 3; §5.1 m)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000608"),
+                            CheckKey = "leave",
+                            Instruction = "Có tín hiệu rời đi: về D, nhả phanh tay, rời ≤ 5 km/h ra ngoài vạch đỏ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000609"),
+                            CheckKey = "park",
+                            Instruction = "Dừng hẳn ngoài vạch đỏ, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; M-095 §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000061"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000701"),
+                            CheckKey = "wait",
+                            Instruction = "Chờ tàu bay dừng, chèn bánh, tắt máy, tắt đèn chống va chạm",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 n) gạch 1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000702"),
+                            CheckKey = "signal",
+                            Instruction = "Nhận tín hiệu tiến: đạp phanh, vào D, nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 n) gạch 4; §5.2.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000703"),
+                            CheckKey = "approach",
+                            Instruction = "Tiếp cận từ phía sau, đi vòng ngoài đầu cánh, ≤ 5 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; §5.1 b), i); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000704"),
+                            CheckKey = "hold",
+                            Instruction = "Có tín hiệu dừng: dừng ngay trong 3 giây, chờ tín hiệu lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 n) gạch 4; SRS 3.12.11",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000705"),
+                            CheckKey = "position",
+                            Instruction = "Đánh lái vừa phải, đưa GPU vào ô dọc trục tàu bay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; ch.7 lưu ý khi di chuyển 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000706"),
+                            CheckKey = "stop",
+                            Instruction = "Phanh nhẹ, dừng hẳn khi GPU nằm trong ô",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; §5.1 b); ch.7",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000707"),
+                            CheckKey = "park",
+                            Instruction = "Về N, cài phanh tay, ngồi yên ở ghế lái",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; §5.1 v)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000071"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000801"),
+                            CheckKey = "observe",
+                            Instruction = "Dừng hẳn trước ô, quan sát hai bên và phía sau qua gương",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 c); §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000802"),
+                            CheckKey = "reverse",
+                            Instruction = "Đạp giữ phanh, chuyển R khi xe đã dừng hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000803"),
+                            CheckKey = "release",
+                            Instruction = "Nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000804"),
+                            CheckKey = "back",
+                            Instruction = "Lùi thật chậm thẳng vào ô",
+                            Mandatory = true,
+                            ManualReference = "M-095 §8.2.1; §3.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000805"),
+                            CheckKey = "follow",
+                            Instruction = "Trả lái từ từ cho xe đi theo dolly, giữ góc gập nhỏ",
+                            Mandatory = true,
+                            ManualReference = "M-095 ch.7 mục 3; Phụ lục 1 §1.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000806"),
+                            CheckKey = "align",
+                            Instruction = "Lệch / gập góc: dừng, D tiến chỉnh rồi R lùi lại (tối đa 2 lần)",
+                            Mandatory = true,
+                            ManualReference = "M-095 ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000807"),
+                            CheckKey = "park",
+                            Instruction = "Dolly nằm trọn trong ô, thẳng hàng: dừng hẳn, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000901"),
+                            CheckKey = "reverse",
+                            Instruction = "NỐI · Quan sát gương, về R, nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000902"),
+                            CheckKey = "approach",
+                            Instruction = "Lùi chậm tới càng, dừng khi móc sát vòng càng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 b); §8.2.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000903"),
+                            CheckKey = "leave-cab",
+                            Instruction = "N, phanh tay, tắt máy; xuống xe, chèn bánh xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 m); ch.7 mục 3; §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000904"),
+                            CheckKey = "hitch",
+                            Instruction = "Rút chốt, đặt vòng càng vào móc, cắm chốt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000905"),
+                            CheckKey = "uld",
+                            Instruction = "Kiểm tra chốt khoá ULD trên dolly",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; Phụ lục 3 §3.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000906"),
+                            CheckKey = "dolly-brake-off",
+                            Instruction = "Nhả phanh tay dolly",
+                            Mandatory = true,
+                            ManualReference = "M-095 Phụ lục 1 §1.3.5; Phụ lục 3 §3.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000907"),
+                            CheckKey = "board",
+                            Instruction = "Cất chèn bánh, lên xe, nổ máy, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000908"),
+                            CheckKey = "secure",
+                            Instruction = "THÁO · N, phanh tay, tắt máy; xuống xe, chèn bánh",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 j), m); ch.7 mục 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000909"),
+                            CheckKey = "dolly-secure",
+                            Instruction = "Cài phanh tay dolly, chèn bánh dolly",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; Phụ lục 1 §1.3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000910"),
+                            CheckKey = "unhitch",
+                            Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000000911"),
+                            CheckKey = "pull-away",
+                            Instruction = "Cất chèn bánh, lên xe, tiến tách ~2 m, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
+                            StepOrder = (short)11
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001001"),
+                            CheckKey = "start",
+                            Instruction = "Kiểm tra đoàn xe; đạp phanh, vào D, nhả phanh tay, tăng ga từ từ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §5.1 j)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001002"),
+                            CheckKey = "leave-yard",
+                            Instruction = "Ra khỏi bãi GSE ≤ 10 km/h, vào đường nối, cua rộng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 f); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001003"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001004"),
+                            CheckKey = "road",
+                            Instruction = "Hết tàu bay: qua chỗ cắt không dừng, chạy trên SVC-1 ≤ 20 km/h trong làn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), g); §5.2.2; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001005"),
+                            CheckKey = "approach",
+                            Instruction = "Tới khu phục vụ tàu bay: giảm tốc, không đi dưới thân, cánh tàu bay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §5.1 h), i)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001006"),
+                            CheckKey = "stop",
+                            Instruction = "Nhả ga, phanh êm, dừng thẳng đoàn xe ở điểm chờ ngoài vạch đỏ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 g); §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001007"),
+                            CheckKey = "park",
+                            Instruction = "Về N, cài phanh tay, giữ máy nổ, ngồi lại ghế lái",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.4; §5.1 v)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000101"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001101"),
+                            CheckKey = "task",
+                            Instruction = "Đọc phiếu nhiệm vụ, xác nhận trạng thái an toàn",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.4.3 – 2.4.4; §2.5.1; §7.4 tr.7-5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001102"),
+                            CheckKey = "underbody",
+                            Instruction = "Kiểm tra gầm xe và khoang động cơ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §7.1; §7.3 tr.7-1 – 7-2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001103"),
+                            CheckKey = "fluids",
+                            Instruction = "Kiểm tra dầu động cơ và nước làm mát khi máy nguội",
+                            Mandatory = true,
+                            ManualReference = "M-096 §7.1; §7.4 tr.7-4 – 7-5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001104"),
+                            CheckKey = "exterior",
+                            Instruction = "Kiểm tra ngoại thất, 4 lốp và thiết bị an toàn",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.3.2.7; §7.1; §7.3; §7.4 tr.7-3, 7-6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001105"),
+                            CheckKey = "hydraulic",
+                            Instruction = "Kiểm tra mức dầu và đường ống thủy lực",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.3.2.9, §2.3.2.11; §7.1 tr.7-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001106"),
+                            CheckKey = "cabin",
+                            Instruction = "Lên cabin, nhận biết điều khiển, bật điện đọc màn hình (không đề)",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.4.1 – 2.4.12; §2.5.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001107"),
+                            CheckKey = "electric",
+                            Instruction = "Thử còi, đèn, gạt mưa, bàn đạp; trả điện OFF, xuống xe",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.4.1, §2.4.12; §7.3 tr.7-3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001108"),
+                            CheckKey = "select-bar",
+                            Instruction = "Đọc nhãn, chọn cần kéo dùng cho A320",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.3.1; §12.4.1; §12.6 tr.12-11",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001109"),
+                            CheckKey = "bar-body",
+                            Instruction = "Kiểm tra thân cần và hai đầu nối",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.3.3 – 12.3.5; §12.5.1 – 12.5.2; §12.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001110"),
+                            CheckKey = "shear-pin",
+                            Instruction = "Kiểm tra chốt cắt và chốt dẫn hướng",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.3.6; §12.5.3; §12.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001111"),
+                            CheckKey = "spare-pin",
+                            Instruction = "Kiểm tra chốt dự phòng (số lượng, chủng loại)",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.6 tr.12-11",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)11
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001112"),
+                            CheckKey = "bar-hydraulic",
+                            Instruction = "Kiểm tra thủy lực nâng hạ và 2 bánh cần",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.3.4 tr.12-5; §12.5.2; §12.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)12
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001113"),
+                            CheckKey = "report",
+                            Instruction = "Báo hư hỏng (đối tượng, vị trí, loại)",
+                            Mandatory = true,
+                            ManualReference = "M-096 §7.3; §7.4 tr.7-6; §12.6; SRS §3.12.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)13
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001114"),
+                            CheckKey = "conclude",
+                            Instruction = "Kết luận riêng xe và cần, bàn giao trạng thái",
+                            Mandatory = true,
+                            ManualReference = "M-096 §7.1, §7.3 – 7.4, §12.6; SRS §3.12.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000111"),
+                            StepOrder = (short)14
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001201"),
+                            CheckKey = "ready",
+                            Instruction = "Xác nhận xe đã kiểm tra đạt, được phép khởi động",
+                            Mandatory = true,
+                            ManualReference = "M-096 ch.10, tr.10-1; SRS BR-13",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001202"),
+                            CheckKey = "board",
+                            Instruction = "Thu chèn bánh khi máy còn tắt, lên ghế lái, thắt dây",
+                            Mandatory = true,
+                            ManualReference = "SRS §3.11.1; M-096 §2.3.2.2, §7.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001203"),
+                            CheckKey = "brake-gear",
+                            Instruction = "Xác nhận phanh tay ON và cần số N",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1 gạch 1 – 2, tr.2-20",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001204"),
+                            CheckKey = "isolator",
+                            Instruction = "Bật công tắc cắt mát (21) sang ON",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.4.12, tr.2-20",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001205"),
+                            CheckKey = "key-on",
+                            Instruction = "Xoay khoá điện (17) sang ON, đọc đèn và màn hình",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1 gạch 3, tr.2-20; §2.4.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001206"),
+                            CheckKey = "start",
+                            Instruction = "Đề START không quá 30 giây, thả tay khi máy nổ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1 gạch 4 và lưu ý, tr.2-20 – 2-21",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001207"),
+                            CheckKey = "warm-up",
+                            Instruction = "Để máy chạy không tải hâm nóng, không đạp ga",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1 gạch 5, tr.2-20",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001208"),
+                            CheckKey = "gauges",
+                            Instruction = "Kiểm tra đèn báo và đồng hồ sau khi nổ máy",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1; §2.4.5, §2.4.7; ch.10 tr.10-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001209"),
+                            CheckKey = "observe",
+                            Instruction = "Quan sát tiếng máy, rung và khí xả ở không tải",
+                            Mandatory = true,
+                            ManualReference = "M-096 §7.1 (khoang động cơ c, e); §7.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001210"),
+                            CheckKey = "handover",
+                            Instruction = "Kết luận sẵn sàng, bàn giao sang bài chạy xe",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.1; §2.5.2; trạng thái vào S03",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000121"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001301"),
+                            CheckKey = "gauges",
+                            Instruction = "Đọc bảng đồng hồ: tốc độ, số, phanh tay, chế độ lái",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.4.2 – 2.4.6; §2.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001302"),
+                            CheckKey = "mode",
+                            Instruction = "Chọn chế độ lái 2 bánh trước cho đường công vụ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2; §2.4.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001303"),
+                            CheckKey = "start",
+                            Instruction = "Đạp giữ phanh, vào số tiến, nhả phanh tay, tăng ga từ từ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.3; §2.5.2 lưu ý",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001304"),
+                            CheckKey = "brake-test",
+                            Instruction = "Chạy thẳng tới khoảng 20 km/h, phanh dừng êm đúng vạch thử phanh",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.1.2 b); §2.5.5; SRS Table 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001305"),
+                            CheckKey = "four-wheel",
+                            Instruction = "Dừng hẳn, chọn 4 bánh, chạy thử ngắn, dừng, trả về 2 bánh trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2; §2.4.6; SRS Table 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001306"),
+                            CheckKey = "curve",
+                            Instruction = "Qua khúc cua phải bằng 2 bánh trước, giữ trong làn",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.1.2 a); §2.5.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001307"),
+                            CheckKey = "crab",
+                            Instruction = "Tránh cọc chắn bằng cua bò, rồi trả về 2 bánh trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2 (chướng ngại phía trước); §2.4.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001308"),
+                            CheckKey = "reverse",
+                            Instruction = "Dừng hẳn ở đầu làn lùi, vào số lùi, lùi thẳng giữa hai hàng cọc",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.4; §2.4.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001309"),
+                            CheckKey = "park-reverse",
+                            Instruction = "Lùi hết làn, phanh dừng, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001310"),
+                            CheckKey = "return",
+                            Instruction = "Chạy về đích bằng 2 bánh trước, dừng hướng vào bãi, N, phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.3; §2.5.5; trạng thái vào S04",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000131"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001401"),
+                            CheckKey = "confirm",
+                            Instruction = "Xác nhận ô đỗ được giao và đường vào",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2 – 2.5.3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001402"),
+                            CheckKey = "start",
+                            Instruction = "Giữ phanh, nhả phanh tay, vào số tiến, tăng ga từ từ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.3, tr.2-21",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001403"),
+                            CheckKey = "align",
+                            Instruction = "Tiến chậm, căn xe thẳng giữa ô",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.3; ch.10 lưu ý f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001404"),
+                            CheckKey = "stop",
+                            Instruction = "Nhả ga, từ từ phanh chân dừng hẳn trong ô",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5 dòng 1, tr.2-22",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001405"),
+                            CheckKey = "neutral",
+                            Instruction = "Giữ phanh chân, trả cần số về N",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5 dòng 2, tr.2-22",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001406"),
+                            CheckKey = "parking-brake",
+                            Instruction = "Cài phanh tay ON, rồi mới nhả phanh chân",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5 dòng 3; §2.4.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001407"),
+                            CheckKey = "key-off",
+                            Instruction = "Tắt khoá điện (17) về OFF, xác nhận máy dừng",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5 dòng 4; §2.4.12",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001408"),
+                            CheckKey = "isolator",
+                            Instruction = "Xuống xe, ngắt công tắc cắt mát (21) ở hông phải",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5 dòng cuối; §2.4.12",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001409"),
+                            CheckKey = "chocks",
+                            Instruction = "Lấy 2 chèn trên giá, đặt trước và sau bánh sau trái",
+                            Mandatory = true,
+                            ManualReference = "SRS Table 26; M-096 ch.10, tr.10-1 – 10-2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000141"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001501"),
+                            CheckKey = "check-bar",
+                            Instruction = "Xuống xe kiểm tra cần kéo đã khoá chắc vào chốt đuôi",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 1; §8.4.2 e",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001502"),
+                            CheckKey = "mode",
+                            Instruction = "Khi xe đang dừng, chọn lái 2 bánh trước (không dùng cua bò)",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001503"),
+                            CheckKey = "depart",
+                            Instruction = "Bật đèn xoay, vào số, nhả phanh tay, đi theo luồng ≤ 25 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 1; ch.10",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001504"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới giao cắt vệt lăn: giảm tốc / dừng nhường tàu bay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 1; M-095 §5.1 e)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001505"),
+                            CheckKey = "crosswalk",
+                            Instruction = "Dừng nhường luồng hành khách, không cắt ngang",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 1; M-095 §5.1 h)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001506"),
+                            CheckKey = "curve",
+                            Instruction = "Vào khúc cua hẹp với góc rộng, cần kéo không quét vật cản",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.2; §9.1; M-095 §5.1 f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001507"),
+                            CheckKey = "brake-test",
+                            Instruction = "Trước vạch 7,5 m: nhích chậm, đạp phanh thử hiệu lực",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001508"),
+                            CheckKey = "arrive",
+                            Instruction = "Tới chỗ chờ trước vạch 7,5 m: dừng hẳn, N, phanh tay ON",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 2; §8.5.3 bước 30",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000151"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001601"),
+                            CheckKey = "brake-test",
+                            Instruction = "Nhích chậm, thử phanh trước vạch 7,5 m",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001602"),
+                            CheckKey = "park-6m",
+                            Instruction = "Tiến vào cách càng mũi ~6 m, về N, phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.2.2 b mục 2; ch.10",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001603"),
+                            CheckKey = "fit-bar",
+                            Instruction = "Lắp cần vào càng mũi, kiểm tra chốt ngắt lái",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.1; ch.10",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001604"),
+                            CheckKey = "board",
+                            Instruction = "Lên xe, cất chèn bánh, chờ cầu hành khách rút",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.2; ch.10",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001605"),
+                            CheckKey = "approach",
+                            Instruction = "Tiến rất chậm vào vòng móc (dưới 5 km/h)",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.2 b; §8.5.2; §8.6",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001606"),
+                            CheckKey = "couple",
+                            Instruction = "Phanh tay ON, báo đã nối, cài chốt kéo",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.2 c; §8.3.1 f",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001607"),
+                            CheckKey = "lift-wheels",
+                            Instruction = "Nâng hết bánh cần kéo",
+                            Mandatory = true,
+                            ManualReference = "M-096 ch.10; §8.3.1 f",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001701"),
+                            CheckKey = "check",
+                            Instruction = "Kiểm tra trước khi đẩy",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.2; §8.6 bước 1, 3, 4; §2.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001702"),
+                            CheckKey = "signal",
+                            Instruction = "Chờ tín hiệu, giữ xe đứng yên",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 2 – 5; SRS BR-15",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001703"),
+                            CheckKey = "start",
+                            Instruction = "Nhả phanh tay, vào số tiến, đi chậm",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 7, 8; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001704"),
+                            CheckKey = "straight",
+                            Instruction = "Đẩy thẳng theo vạch dẫn",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 13 – 17; §8.6 lưu ý",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001705"),
+                            CheckKey = "curve",
+                            Instruction = "Vào cua: đánh lái nhẹ và đều",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 15, 16, 18; SRS 3.12.6 (TOW_ANGLE)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001706"),
+                            CheckKey = "stop",
+                            Instruction = "Giảm tốc, dừng đúng mốc dừng",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 19, 20; SRS 3.12.6 (STOP_POSITION)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001707"),
+                            CheckKey = "park",
+                            Instruction = "Về số N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 21",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001708"),
+                            CheckKey = "calls",
+                            Instruction = "Báo hiệu lệnh kết thúc cho tổ bay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 22 – 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000171"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001801"),
+                            CheckKey = "check",
+                            Instruction = "Kiểm tra trước khi kéo",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 1 – 3; §2.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001802"),
+                            CheckKey = "route",
+                            Instruction = "Xem tuyến kéo và mốc dừng",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001803"),
+                            CheckKey = "signal",
+                            Instruction = "Chờ tín hiệu, giữ xe đứng yên",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 5 – 7; SRS BR-15",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001804"),
+                            CheckKey = "start",
+                            Instruction = "Nhả phanh tay, vào số tiến, đi chậm",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 8, 9; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001805"),
+                            CheckKey = "straight",
+                            Instruction = "Kéo thẳng theo vạch dẫn",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 11 – 17 và lưu ý",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001806"),
+                            CheckKey = "curve",
+                            Instruction = "Vào cua nhẹ bằng 2 bánh trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.2; §8.6 bước 9, 15, 18",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001807"),
+                            CheckKey = "stop",
+                            Instruction = "Dừng đúng mốc, về N, cài phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 19 – 21; SRS 3.12.6 (STOP_POSITION)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001808"),
+                            CheckKey = "calls",
+                            Instruction = "Báo hiệu lệnh kết thúc cho tổ bay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.6 bước 21 – 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000181"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001901"),
+                            CheckKey = "l01-check",
+                            Instruction = "Xác nhận xe đã giữ và cần đúng loại",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.6; §8.4.2; SRS §3.12.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001902"),
+                            CheckKey = "l02-open",
+                            Instruction = "Mở chốt đuôi, bơm chỉnh cao vòng kéo",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 b–c",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001903"),
+                            CheckKey = "l03-insert",
+                            Instruction = "Đưa vòng kéo vào đúng móc sau",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 d; SRS §3.12.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001904"),
+                            CheckKey = "l04-lock",
+                            Instruction = "Đóng chốt và cài khoá giữ",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 e",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001905"),
+                            CheckKey = "l05-shake",
+                            Instruction = "Lắc nhẹ để thử khoá",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1, tr.12-8",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001906"),
+                            CheckKey = "l06-ready",
+                            Instruction = "Nhận OK, sẵn sàng bàn giao",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 f; SRS Table 27",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001907"),
+                            CheckKey = "t01-permit",
+                            Instruction = "Xác nhận đã dừng và được phép tháo",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 20–26; SRS §3.12.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001908"),
+                            CheckKey = "t02-detach-tug",
+                            Instruction = "Tháo cần khỏi xe trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.1 a; §8.5.3 bước 26",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001909"),
+                            CheckKey = "t03-move",
+                            Instruction = "Đưa xe ra điểm tổ bay nhìn thấy",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 27",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001910"),
+                            CheckKey = "t04-unlock",
+                            Instruction = "Mở khoá đầu nối càng mũi, đỡ cần bằng bánh",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.1 b–c; §12.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001911"),
+                            CheckKey = "t05-withdraw",
+                            Instruction = "Rút cần khỏi càng mũi",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.1 d; §12.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)11
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001912"),
+                            CheckKey = "t06-stow",
+                            Instruction = "Đưa cần về móc đuôi xe",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 a–d; §8.5.3 bước 28",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)12
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001913"),
+                            CheckKey = "t07-lock",
+                            Instruction = "Khoá móc đuôi và lắc thử",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 e–f; §12.5.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)13
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001914"),
+                            CheckKey = "t08-handover",
+                            Instruction = "Xác nhận trả lái tàu bay và bàn giao",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.5.3 bước 29–31",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000191"),
+                            StepOrder = (short)14
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.ScoreRule", b =>

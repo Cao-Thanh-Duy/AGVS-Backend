@@ -24,11 +24,13 @@
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
-| BE-02  | Seed tham chiếu (phần 1: danh mục, 19 kịch bản)           | 🔄 Một phần | 09/11 · `SeedReferenceCatalog`  |
+| BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
+
+- [ ] **contract.15 — BE-07:** `ClientRelease` thêm `app`, `fileName`, `signed`; trạng thái thêm `SUPERSEDED` (bản bị bản mới thay); `GET /downloads/{app}/{version}/{fileName}` công khai, có Range (Launcher tải tiếp). Web W-15 và Launcher LCH-02 dùng được.
 
 - [ ] **contract.14 — BE-10:** vi phạm trong `SessionDetail` thêm `penalty` (Backend tính) và `feedbackMessage`; stage thêm `scenarioCode`;
   `/results/summary` thêm `traineeId`, `outcome`; `/results/export` thêm `outcome`. Web W-02, W-12, W-13 (WEB-10) và Unity S-06, S-07 dùng được.
@@ -62,16 +64,46 @@
 
 ### Việc còn treo
 
-- [ ] `POST /client-releases` (app, signature), `GET /client-releases` và rollback cho W-15: chưa có code, chờ upload MinIO.
-- [ ] BE-02 phần 2 (#87): bước của 19 kịch bản (scenario_objectives, scenario_steps) + 19 bài LEARN + 10 bài PRACTICE, theo đặc tả
+- [x] `POST /client-releases` (app, signature), `GET /client-releases`, rollback, `GET /downloads/...` — BE-07 16/11 (lưu đĩa máy chủ; MinIO khi cần chỉ thay `IReleaseStorage`).
+- [x] BE-02 phần 2a (16/11): mục tiêu (tuyến, điểm xuất phát) + 165 bước của 19 kịch bản — `SeedScenarioSteps`.
+- [x] BE-02 phần 2b (16/11): 19 bài LEARN + 10 bài PRACTICE (`ContentSeedService`). Cũ: theo đặc tả
       `docs/exercises/AGVS_Scenarios_19.drawio`, `AGVS_Exercises_10.drawio` (nhóm soạn xong 12/11 – 15/11).
 - [ ] ERD cần thêm cột `training_sessions.current_stage` (smallint, null) — đã có trong CSDL từ BE-10 (migration `AddSessionCurrentStage`), lệch ERD có chủ ý.
-- [ ] Upload bản build lên MinIO (pre-signed URL); hiện `releases.download_url` là link ghi tay.
+- [ ] (tuỳ chọn) Lưu gói lên MinIO thay đĩa máy chủ: cài `IReleaseStorage` mới; hiện `LocalReleaseStorage` (`Releases:Root`).
 - [ ] Test tích hợp với Testcontainers (Postgres thật) cho endpoint.
 - [ ] CI GitHub Actions: build + test + xuất `openapi.json`.
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-16 · BE-07 (#92) · Bản phát hành: tải lên, danh sách, rollback, tải gói (W-15, UC-04, UC-05)
+
+**Đã làm**: `ReleaseService`: `ListAsync` (W-15, lọc ứng dụng, phân trang), `PublishAsync` (phiên bản X.Y.Z phải lớn hơn bản đang phát hành → 422 `VERSION_NOT_GREATER` MSG-29; Launcher bắt buộc `signature` BR-45; lưu gói + tính SHA-256 khi tải, gói rỗng / quá `Releases:MaxPackageBytes` → 400; bản đang phát hành → SUPERSEDED; `downloadUrl` = `Releases:PublicBaseUrl` (trống thì theo request) + `/api/v1/downloads/...`), `RollbackAsync` (bản đang phát hành → WITHDRAWN, bản SUPERSEDED liền trước → PUBLISHED; không có → 422 `NO_PREVIOUS_RELEASE`; bản không đang phát hành → `INVALID_STATE`). Audit `RELEASE_PUBLISHED`, `RELEASE_ROLLED_BACK`. `IReleaseStorage` + `LocalReleaseStorage` (`Releases:Root`, mặc định `storage/releases`; ghi file tạm rồi đổi tên; chặn tên lạ / ../). Endpoint `/client-releases` (Admin; POST multipart bỏ giới hạn body riêng route), `/client-releases/{id}/rollback`, `GET /downloads/{app}/{version}/{fileName}` công khai có Range. `ReleaseStatus.Superseded`.
+**Quyết định**: chưa dùng MinIO (thêm gói S3 + hạ tầng) — lưu đĩa máy chủ sau interface, đổi sau không phải sửa service.
+**Kiểm tra**: `dotnet build` 0 warning; `dotnet test` 260/260 (4 test mới: phát hành + SHA-256 + URL + thay bản cũ, MSG-29, chữ ký Launcher + định dạng phiên bản, rollback + NO_PREVIOUS_RELEASE). curl trên API thật: tải lên 300 KB → PUBLISHED, SHA-256 khớp `sha256sum`; cùng phiên bản → 422; danh sách 9.0.0 PUBLISHED / 1.0.0 SUPERSEDED; Range 1000–1999 → 206; học viên → 403; `/client/version` trả bản mới; rollback → 1.0.0 PUBLISHED, 9.0.0 WITHDRAWN, rollback lần nữa → INVALID_STATE.
+**Thay đổi hợp đồng API**: contract.15 (mục "Thay đổi hợp đồng API").
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-16 · BE-02 phần 2b (#87) · Bước kịch bản theo Unity, 19 bài LEARN + 10 bài PRACTICE
+
+**Đã làm**
+- Bước của 19 kịch bản lấy lại từ **code Unity** (bản quyết định — Duy 16/11: drawio chỉ để tham khảo): lệnh Editor dựng bài học chính của từng kịch bản (bài có nhánh tiến / lùi, đi / về, lắp / tháo thì gộp các nhánh) và xuất bằng `LessonContentApplier.Export` → 168 bước, `check_key` = mã bước của lớp bài học Unity (Unity ghép nội dung máy chủ theo mã này — S07 khớp 8/8), `highlight_key` từ bài học. Migration `SyncScenarioStepsFromUnity` (chỉ dữ liệu). Mục tiêu / tuyến giữ như phần 2a.
+- `Modules/Seed/ContentSeedService`: chạy sau seed demo trong `InitializeDatabaseAsync` (mọi môi trường bật migrate lúc khởi động), bỏ qua bài đã có theo mã. Chủ bài là tài khoản hệ thống `agvs-system` (Training Manager, Inactive, mật khẩu ngẫu nhiên). Tạo qua `IExerciseService` (tạo → nộp → đăng) nên dữ liệu + kiểm tra giống bài soạn trên Web, rồi gắn mã, `purpose`, `is_predefined`.
+  - 19 bài LEARN: mã = mã kịch bản, tên "Học: <kịch bản> (<xe>)", 1 stage, mọi bước bắt buộc, trời quang, 120 phút.
+  - 10 bài PRACTICE EX01 – EX05 mỗi xe: chuỗi stage, ngày / đêm, thời tiết (mưa to, sương nhẹ / dày, sương giữa stage), sự cố theo bảng README (tham khảo), trigger sự cố = trigger mặc định của kịch bản.
+  - Quy tắc chung mỗi stage: COLLISION_CRITICAL (BR-16), COLLISION 20, OVERSPEED 10 theo tốc độ tối đa của mục tiêu kịch bản (đẩy lùi / tiếp cận 5 km/h), STEP_MISSING 10, STEP_ORDER 5; điều kiện: đủ bước đúng thứ tự + dừng gài phanh tay.
+**Kiểm tra**: `dotnet build` 0 warning; khởi động API: migrate + "đã tạo 29 bài định sẵn", không cảnh báo; `/client/exercises` học viên: learn 19, predefined 10 bài định sẵn (+ 2 bài thử); Unity (vé học viên) nhận đủ, S-10 hiện 12 bài chạy được.
+**Thay đổi hợp đồng API**: không (dữ liệu; `check_key` của bước đổi sang mã bước Unity).
+**Ảnh hưởng Agent-Rules**: 01 §8 (bài định sẵn seed lúc chạy, bước theo Unity); 03.
+
+### 2026-11-16 · BE-02 phần 2a (#87) · Mục tiêu + bước của 19 kịch bản
+
+**Đã làm**: `ReferenceData.ScenarioSteps.cs` (sinh từ `docs/exercises/AGVS_Scenarios_19.drawio`): 20 `scenario_objectives` (1 mục tiêu / kịch bản, S10-F4D có 2: ĐI `SVC-T1`, VỀ `SVC-T1-RETURN`) với `routeCode`, `startPointCode`, `targetCode`, dung sai, tốc độ tối đa; 165 `scenario_steps` (chữ bước = tên + mô tả trên trang, `manualReference` = "Căn cứ" cắt 64 ký tự, `checkKey` = `Sxx-<xe>-nn`). HasData + migration `SeedScenarioSteps` (chỉ InsertData). `ReferenceData` thành `partial`.
+**Lý do**: trước đây `ScenarioDto.routeCodes` rỗng nên Web W-08 không chọn được tuyến (validator bắt buộc `routeCode`) → không tạo được bài tập nào trên Backend thật.
+**Quyết định**: bài không di chuyển (kiểm tra xe, khởi động) dùng tuyến `CHECK-COURSE` + `PARKING-AREA` (bãi tập). `highlightKey` để null (trang drawio chỉ có mô tả, chưa có key mesh). Sửa nội dung bước thì sửa drawio rồi sinh lại file bằng script (không sửa tay từng dòng).
+**Kiểm tra**: `dotnet build` 0 warning; migrate trên Postgres dev (165 bước). Web W-08 tạo bài S07-F16D (tuyến PB-01 tự điền, 8 bước bắt buộc) → nộp → Publish; học viên `/client/exercises.predefined` có bài; Unity (vé học viên) mở bài, gửi `/sessions/start`, heartbeat, telemetry, `POST /sessions` → Backend chấm FAILED (chưa đi hết tuyến) 100 điểm.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-15 · EX (#51) · Điền bài luyện tập EX05-F4D-CaDemULD
 

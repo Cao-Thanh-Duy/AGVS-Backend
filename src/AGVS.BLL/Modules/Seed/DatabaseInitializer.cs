@@ -15,5 +15,7 @@ public static class DatabaseInitializer
         await services.MigrateDatabasesAsync(ct);
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevSeedService>().SeedAsync(ct);
+        // sau seed demo: tài khoản hệ thống của bài định sẵn không được làm "đã có người dùng" trước khi tạo tài khoản demo
+        await scope.ServiceProvider.GetRequiredService<ContentSeedService>().SeedAsync(ct);
     }
 }
