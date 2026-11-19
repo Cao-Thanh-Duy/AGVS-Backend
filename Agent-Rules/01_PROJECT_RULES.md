@@ -48,6 +48,7 @@ Bản sao trong repo: `docs/reports/` (PDF + text) và `docs/diagrams/`; bản g
 | Log           | Serilog → Console + Seq (`http://localhost:8081`)                |                                                           |
 | Test          | xUnit (BLL dùng kho giả trong bộ nhớ)                            | test tích hợp (Testcontainers) thêm ở task sau            |
 | Hạ tầng dev   | `docker-compose.yml`: postgres (cổng **5433**), minio, seq        |                                                           |
+| Triển khai    | `Dockerfile` + `deploy/docker-compose.prod.yml` (postgres, api, nginx, seq) | VPS Hisoft; hướng dẫn `deploy/README.md` |
 
 Thêm thư viện: phải có lý do, ghi vào bảng trên + nhật ký PROGRESS. Ưu tiên thư viện giấy phép MIT/Apache. **Không
 dùng MediatR/AutoMapper bản thương mại** — handler là service thường, ánh xạ DTO viết tay.
@@ -70,7 +71,7 @@ Tài khoản demo (seed, chỉ Development): `admin`, `manager`, `instructor`, `
 
 Cấu hình: `appsettings.json` (mặc định, không chứa bí mật) + `appsettings.Development.json` (chỉ máy dev). Môi
 trường thật đặt bằng biến môi trường: `ConnectionStrings__Postgres`, `Jwt__SigningKey` (≥ 32 ký tự),
-`Cors__Origins__0`…
+`Cors__Origins__0`…; tạo Administrator đầu tiên bằng `Bootstrap__AdminPassword` (chỉ khi chưa có admin, phải đổi mật khẩu lần đầu); sau reverse proxy đặt `ReverseProxy__KnownNetworks__0` (CIDR mạng của proxy) để đọc IP thật từ `X-Forwarded-For`. Triển khai: `deploy/README.md`.
 
 ## 4. Kiến trúc 3 lớp
 
@@ -143,6 +144,7 @@ Thêm một module mới (vd. `Exercises`):
 | `AUTH_ROLE_NOT_ALLOWED`  | 403  | Launcher = Admin, hoặc Portal = Trainee               |
 | `AUTH_ACCOUNT_DISABLED`  | 403  | tài khoản bị vô hiệu                                  |
 | `AUTH_ACCOUNT_LOCKED`    | 403  | sai 5 lần / 15' → khoá 15' (BR-01)                    |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | tài khoản `mustChangePassword` gọi API khác ngoài `GET /me`, `PUT /me/password`, refresh, logout (BR-05) |
 | `FORBIDDEN`              | 403  | không đủ quyền với endpoint                           |
 | `NOT_FOUND`              | 404  |                                                       |
 | `DUPLICATE`              | 409  | trùng tên / mã / email                                |
@@ -162,7 +164,7 @@ Thêm một module mới (vd. `Exercises`):
   body trả `refreshToken = null`; Web + API cùng tên miền (API dưới `/api`). Launcher → trong body, chỉ lưu khi
   `rememberMe` (BR-44). **Một phiên Launcher / tài khoản** (BR-43): đăng nhập Launcher mới thu hồi refresh token
   `launcher` cũ + token Unity của phiên đó → 401 `AUTH_SESSION_REPLACED`. Khoá tài khoản đếm chung Portal + Launcher.
-  Không có tự khôi phục mật khẩu — Admin cấp mật khẩu tạm.
+  Không có tự khôi phục mật khẩu — Admin cấp mật khẩu tạm (72 giờ, quá hạn → `AUTH_INVALID`). Trước khi đổi mật khẩu tạm, middleware `PasswordChangeGate` (sau `UseAuthentication`, cờ do `ValidateAccessAsync` trả trong `AccessCheck`) chặn mọi API khác bằng 403 `PASSWORD_CHANGE_REQUIRED`, kể cả xin vé mở Unity.
 - Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`, `sid` (phiên đăng nhập). Mỗi request
   `OnTokenValidated` gọi `IAuthService.ValidateAccessAsync`: tài khoản còn ACTIVE, `iat` ≥ `users.token_valid_after`,
   client launcher/simulator thì `sid` = `users.launcher_session_id` (lệch → 401 `AUTH_SESSION_REPLACED`).

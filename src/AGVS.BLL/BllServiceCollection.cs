@@ -32,6 +32,7 @@ public static class BllServiceCollection
             .Validate(o => o.SigningKey.Length >= 32, "Jwt:SigningKey phải dài ít nhất 32 ký tự")
             .ValidateOnStart();
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
+        services.Configure<BootstrapOptions>(configuration.GetSection(BootstrapOptions.Section));
         services.Configure<ReleaseStorageOptions>(configuration.GetSection(ReleaseStorageOptions.Section));
         services.AddSingleton<IReleaseStorage, LocalReleaseStorage>();
 
@@ -58,6 +59,7 @@ public static class BllServiceCollection
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<DevSeedService>();
+        services.AddScoped<BootstrapAdminService>();
         services.AddScoped<ContentSeedService>();
         return services;
     }

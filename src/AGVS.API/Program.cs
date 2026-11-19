@@ -11,6 +11,8 @@ using AGVS.BLL;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Seed;
 
+using Microsoft.AspNetCore.HttpOverrides;
+
 using Scalar.AspNetCore;
 
 using Serilog;
@@ -47,6 +49,18 @@ builder.Services.AddRateLimiter(o =>
         new ErrorResponse(ErrorCodes.RateLimited, "Thử quá nhiều lần, vui lòng đợi 1 phút", [])));
 });
 
+// Sau reverse proxy (VPS): lấy IP thật của người gọi từ X-Forwarded-For để rate limit đăng nhập tính theo từng người,
+// không gộp cả nhóm vào IP của proxy. Chỉ tin proxy trong các dải ReverseProxy:KnownNetworks (mạng nội bộ docker).
+var proxyNetworks = builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [];
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    o.ForwardLimit = 1;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+    foreach (var cidr in proxyNetworks) o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
+});
+
 builder.Services.AddHealthChecks()
     .AddNpgSql(builder.Configuration.GetConnectionString("Postgres")!, name: "postgres");
 
@@ -59,11 +73,15 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 }
 
 // --- Pipeline ---
-app.UseMiddleware<ExceptionMiddleware>();
+if (proxyNetworks.Length > 0) app.UseForwardedHeaders();
+// Log request đứng NGOÀI ExceptionMiddleware: lỗi nghiệp vụ (400/401/404…) được ghi đúng mã đã trả,
+// không thành "responded 500" kèm stack trace như khi đứng trong.
 app.UseSerilogRequestLogging();
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<PasswordChangeGate>(); // BR-05: mật khẩu tạm chỉ được đổi mật khẩu
 app.UseAuthorization();
 
 app.MapOpenApi(); // /openapi/v1.json — Web/Launcher sinh type TS từ đây (npm run gen:api)

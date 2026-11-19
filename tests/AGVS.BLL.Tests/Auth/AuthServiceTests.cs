@@ -232,10 +232,10 @@ public class AuthServiceTests
         var oldSid = user.LauncherSessionId!.Value;
         await Login("trainee");
 
-        var code = await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, oldSid), _clock.GetUtcNow());
+        var code = (await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, oldSid), _clock.GetUtcNow())).RejectCode;
         Assert.Equal(ErrorCodes.AuthSessionReplaced, code);
-        Assert.Null(await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow()));
-        Assert.Null(await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, oldSid), _clock.GetUtcNow()));
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow())).RejectCode);
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, oldSid), _clock.GetUtcNow())).RejectCode);
     }
 
     // ───────────────────────────── vé mở Unity
@@ -318,8 +318,8 @@ public class AuthServiceTests
         Assert.Equal(ErrorCodes.AuthRefreshInvalid,
             (await Assert.ThrowsAsync<AppException>(() => _sut.RefreshAsync(new RefreshRequest(portal.Tokens.RefreshToken!)))).Code);
         Assert.Equal(ErrorCodes.AuthRequired,
-            await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, Guid.NewGuid()), oldIssuedAt));
-        Assert.Null(await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow()));
+            (await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, Guid.NewGuid()), oldIssuedAt)).RejectCode);
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow())).RejectCode);
         await _sut.RefreshAsync(new RefreshRequest(res.Tokens.RefreshToken!));
         await _sut.LoginAsync(new LoginRequest("instructor", "MoiMoi123", AuthClients.Portal));
     }
@@ -379,6 +379,49 @@ public class AuthServiceTests
     {
         await Assert.ThrowsAsync<AppException>(() => _sut.LoginAsync(new LoginRequest("trainee", "SaiMatKhau1", AuthClients.Launcher)));
         Assert.DoesNotContain(_store.Audit, a => a.Action == AuditActions.Login);
+    }
+
+    // ───────────────────────────── mật khẩu tạm (BR-05)
+
+    [Fact]
+    public async Task Mat_khau_tam_het_han_thi_khong_dang_nhap_duoc()
+    {
+        var user = UserOf("trainee");
+        user.MustChangePassword = true;
+        user.TempPasswordExpiresAt = _clock.GetUtcNow().AddHours(72);
+        _clock.Advance(TimeSpan.FromHours(73));
+
+        var ex = await Assert.ThrowsAsync<AppException>(() => Login("trainee"));
+        Assert.Equal(ErrorCodes.AuthInvalid, ex.Code);
+        Assert.Empty(_store.Tokens);
+    }
+
+    [Fact]
+    public async Task Mat_khau_tam_con_han_dang_nhap_duoc_va_bi_danh_dau_phai_doi()
+    {
+        var user = UserOf("trainee");
+        user.MustChangePassword = true;
+        user.TempPasswordExpiresAt = _clock.GetUtcNow().AddHours(72);
+
+        var res = await Login("trainee");
+        Assert.True(res.Tokens.User.MustChangePassword);
+        var check = await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow());
+        Assert.Null(check.RejectCode);
+        Assert.True(check.MustChangePassword);
+    }
+
+    [Fact]
+    public async Task Doi_mat_khau_xong_thi_het_co_phai_doi()
+    {
+        var user = UserOf("instructor");
+        user.MustChangePassword = true;
+        await Login("instructor");
+        _clock.Advance(TimeSpan.FromSeconds(5));
+
+        await _sut.ChangePasswordAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), new ChangePasswordRequest(Password, "MoiMoi123"));
+
+        var check = await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow());
+        Assert.False(check.MustChangePassword);
     }
 
     /// <summary>Đồng hồ chỉnh tay để thử khoá 15 phút, phiên 8 giờ, vé 60 giây.</summary>

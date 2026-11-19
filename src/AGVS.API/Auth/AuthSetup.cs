@@ -27,6 +27,8 @@ public static class Policies
 public static class AuthSetup
 {
     private const string RejectCodeKey = "agvs.auth.reject";
+    /// <summary>Items: tài khoản đang dùng mật khẩu tạm — PasswordChangeGate chặn request khác (BR-05).</summary>
+    public const string MustChangePasswordKey = "agvs.auth.mustChangePassword";
 
     public static IServiceCollection AddJwtAuth(this IServiceCollection services, IConfiguration configuration)
     {
@@ -63,8 +65,13 @@ public static class AuthSetup
                             ? DateTimeOffset.FromUnixTimeSeconds(sec)
                             : DateTimeOffset.MinValue;
                         var auth = ctx.HttpContext.RequestServices.GetRequiredService<IAuthService>();
-                        var code = await auth.ValidateAccessAsync(caller, iat, ctx.HttpContext.RequestAborted);
-                        if (code is null) return;
+                        var check = await auth.ValidateAccessAsync(caller, iat, ctx.HttpContext.RequestAborted);
+                        var code = check.RejectCode;
+                        if (code is null)
+                        {
+                            if (check.MustChangePassword) ctx.HttpContext.Items[MustChangePasswordKey] = true;
+                            return;
+                        }
                         ctx.HttpContext.Items[RejectCodeKey] = code;
                         ctx.Fail(code);
                     },
