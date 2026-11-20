@@ -24,7 +24,7 @@
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
-| BE-11  | Triển khai VPS (Docker, nginx, sao lưu), log đúng mã lỗi, IP thật sau proxy, BR-05 chặn ở server, Administrator đầu tiên | 🔄 Review | 19/11 · `deploy/` |
+| BE-11  | Triển khai VPS (Docker, nginx, sao lưu), log đúng mã lỗi, IP thật sau proxy, BR-05 chặn ở server, Administrator đầu tiên | ✅ Merge | 19/11 · `deploy/`; 20/11 nginx 4 tên miền Hisoft (PR fix/BE-11-nginx-4-ten-mien) |
 | BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
@@ -78,6 +78,22 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-20 · BE-11 (sửa) · nginx theo cách Hisoft: cổng 80, 4 tên miền, chặn gọi thẳng IP
+
+**Đã làm** (nhánh `fix/BE-11-nginx-4-ten-mien`; Hisoft: 4 tên miền deploy ở cổng 80 của VPS, Hisoft tự map lên tên miền)
+- Kiểm tra: 4 tên miền `agvs`, `agvs-api`, `agvs-portal`, `agvs-launcher`.hisoft.vn đi qua Cloudflare do Hisoft đặt (IPv6 2606:4700::, `Server: cloudflare`), VPS chưa chạy thì trả trang bảo trì của Hisoft. Gửi thử: 50 MB qua, 101 MB bị Cloudflare trả 413 → **tải lên tối đa 100 MB / request** qua tên miền.
+- `deploy/nginx/agvs.conf.template` viết lại: chỉ cổng 80 (bỏ 443, chứng chỉ, chuyển hướng https — Hisoft giữ HTTPS); `agvs-api` → API (chỉ `/api`, `/openapi` và đường khác 404); `agvs-portal` → Web + `/api` (cookie `agvs_rt` SameSite=Strict cần cùng tên miền); `agvs`, `agvs-launcher` → 302 sang Portal; tên miền lạ / gọi bằng IP → cắt kết nối (444); cửa quản trị cổng 8088 (docker chỉ mở 127.0.0.1) không giới hạn kích thước tải lên, có `/openapi` — vào bằng SSH tunnel để tải gói Simulator > 100 MB ở W-15.
+- Bảo mật: IP người dùng lấy từ `CF-Connecting-IP` chỉ khi request đến từ dải proxy tin cậy (`nginx/agvs/trusted-proxies.*`, dải Cloudflare) — gọi thẳng IP VPS kèm header giả không lách được rate limit đăng nhập; `PROXY_ONLY=on` cắt mọi request không qua proxy (docker mở cổng không đi qua ufw nên chặn ở nginx); `X-Forwarded-Proto: https` cho Backend; giới hạn 50 request/giây/IP cho `/api` (dồn 200); header bảo mật (HSTS, nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, include lại ở location có add_header); `server_tokens off`; log ghi cả IP proxy để dò. `backup.sh` thêm `umask 077` (bản sao lưu chứa hash mật khẩu, trước đó ai trên VPS cũng đọc được). `nginx/update-trusted-proxies.sh` cập nhật dải Cloudflare (cron thứ Hai), nhận thêm dải Hisoft.
+- `docker-compose.prod.yml`: biến `API_DOMAIN`, `PORTAL_DOMAIN`, `SITE_DOMAIN`, `LAUNCHER_DOMAIN`, `PROXY_ONLY` thay `AGVS_DOMAIN`; CORS `https://PORTAL_DOMAIN`, `Releases__PublicBaseUrl` `https://API_DOMAIN`; bỏ cổng 443 và thư mục `certs`.
+- README viết lại: siết SSH (khoá, tắt mật khẩu, tắt root), fail2ban, tự cập nhật bản vá, ufw chỉ SSH + 80, kiểm tra gọi thẳng IP bị chặn, tải gói lớn qua SSH, dò lỗi proxy.
+- CI thêm job `deploy-config`: `docker compose config` + `deploy/nginx/test-nginx.sh` (nginx thật + API giả).
+
+**Quyết định**: Portal giữ `/api` riêng thay vì gọi `agvs-api` (khỏi cookie cross-site, CORS có credentials). Không mở 443 / chứng chỉ trên VPS. Gói > 100 MB tải lên qua SSH tunnel; chia nhỏ file khi tải lên để sau nếu cần.
+**Kiểm tra**: máy dev không có Docker → chạy bằng CI (`test-nginx.sh`): cú pháp; PROXY_ONLY=on gọi thẳng → cắt (kể cả giả `CF-Connecting-IP`); qua proxy tin cậy → API nhận IP thật + proto https, `/openapi` 404, Portal + `/api`, 2 tên miền chuyển sang Portal, tên lạ bị cắt, header bảo mật (cả `/assets`), không lộ phiên bản; 101 MB qua tên miền 413, qua cửa quản trị 200; PROXY_ONLY=off IP giả bị bỏ. Chưa chạy trên VPS thật.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §2; 03.
+**Gợi ý cho người làm tiếp**: lần đầu lên VPS xem `docker compose logs nginx`: IP sau chữ `via` phải thuộc dải tin cậy; nếu Hisoft có proxy riêng thì `./nginx/update-trusted-proxies.sh <dải>`.
 
 ### 2026-11-19 · BE-11 · Triển khai VPS, sửa log lỗi, IP thật sau proxy, BR-05 chặn ở server
 

@@ -1,54 +1,104 @@
 # Triển khai AGVS lên VPS
 
-Hướng dẫn đưa Backend + CSDL + Web Portal lên VPS Hisoft (Ubuntu 24.04, 6 vCPU, 8 GB RAM, 70 GB). Sau khi xong, cả nhóm
-dùng chung một CSDL qua một địa chỉ `https://<tên miền>`: Web Portal mở thẳng bằng trình duyệt, Launcher và Unity trỏ
-API về `https://<tên miền>/api/v1`.
+Hướng dẫn đưa Backend + CSDL + Web Portal lên VPS Hisoft (Ubuntu 24.04, 6 vCPU, 8 GB RAM, 70 GB).
+
+Hisoft giữ tên miền và HTTPS: request tới 4 tên miền đi qua proxy của Hisoft rồi được chuyển về **cổng 80 của VPS (HTTP
+thường)**. Trên VPS không cần chứng chỉ; nginx nghe cổng 80 và tách theo tên miền.
 
 ```
-Internet ──443──▶ nginx ──┬── /        → Web Portal (file tĩnh trong deploy/web)
-                          └── /api/... → api (ASP.NET, cổng 8080 trong mạng docker) ──▶ postgres
-                                                                                   └──▶ seq (log, chỉ 127.0.0.1:8081)
+Người dùng ─https─▶ proxy Hisoft ─http:80─▶ nginx ─┬─ agvs-api.hisoft.vn      → api (Launcher, Unity)
+                    (giữ chứng chỉ)                ├─ agvs-portal.hisoft.vn   → Web Portal + /api → api
+                                                   ├─ agvs.hisoft.vn          → chuyển sang Portal
+                                                   └─ agvs-launcher.hisoft.vn → chuyển sang Portal
+                    SSH tunnel ─▶ 127.0.0.1:8088 ─▶ nginx (cửa quản trị: tải gói > 100 MB, /openapi)
+api ──▶ postgres (không mở cổng)      api ──▶ seq (log, chỉ 127.0.0.1:8081)
 ```
 
-Chỉ nginx mở cổng ra Internet. Postgres không mở cổng nào, Seq chỉ nghe ở `127.0.0.1` (xem qua SSH tunnel).
+| Client | Dùng địa chỉ |
+| --- | --- |
+| Web Portal | `https://agvs-portal.hisoft.vn` |
+| Launcher | `VITE_API_URL=https://agvs-api.hisoft.vn/api/v1` |
+| Unity (Editor) | AGVS ▸ Mạng ▸ Chọn máy chủ Backend… ▸ VPS ▸ `https://agvs-api.hisoft.vn/api/v1` |
+
+Portal gọi API qua `/api` của chính nó vì cookie đăng nhập `agvs_rt` là `SameSite=Strict`.
+
+## Bảo mật đã có sẵn
+
+- Chỉ cổng 80 của nginx mở ra Internet. Postgres không mở cổng; API chỉ trong mạng docker; cửa quản trị 8088 và Seq 8081
+  chỉ nghe ở `127.0.0.1` của VPS.
+- `PROXY_ONLY=on`: request gọi thẳng IP VPS (không qua proxy Hisoft) bị cắt kết nối. Danh sách proxy tin cậy ở
+  `nginx/agvs/trusted-proxies.*` (dải IP Cloudflare — Hisoft dùng phía trước tên miền).
+- IP người dùng thật lấy từ header `CF-Connecting-IP` **chỉ khi** request đến từ proxy tin cậy, nên không ai giả IP để lách
+  giới hạn đăng nhập 10 lần / phút.
+- Tên miền lạ hoặc gọi bằng IP: cắt kết nối. `/openapi` chỉ có ở cửa quản trị. Ẩn phiên bản nginx.
+- Header bảo mật (HSTS, nosniff, chặn nhúng iframe, Referrer-Policy, Permissions-Policy). Giới hạn 50 request / giây / IP cho
+  `/api` (dồn được 200).
+- Bản sao lưu CSDL chỉ chủ sở hữu đọc được (`umask 077`). `.env` để `chmod 600`.
+
+**Lưu ý:** cổng docker mở không đi qua `ufw`, nên `ufw` không chặn được cổng 80. Việc giới hạn ai gọi được cổng 80 do nginx
+làm (`PROXY_ONLY`).
 
 ## Các file
 
 | File | Vai trò |
 | --- | --- |
-| `../Dockerfile` | build image API (.NET 10), không chứa bí mật |
+| `../Dockerfile` | build image API (.NET 10), chạy bằng user không phải root, không chứa bí mật |
 | `docker-compose.prod.yml` | postgres, api, nginx, seq |
-| `nginx/agvs.conf.template` | HTTPS, chuyển `/api` vào API, Web là file tĩnh; không giới hạn kích thước tải lên (gói Simulator ~2 GB) |
+| `nginx/agvs.conf.template` | 4 tên miền ở cổng 80, cửa quản trị 8088 |
+| `nginx/agvs/` | header bảo mật, cấu hình chuyển `/api`, danh sách proxy tin cậy |
+| `nginx/update-trusted-proxies.sh` | cập nhật danh sách proxy tin cậy rồi nạp lại nginx |
 | `.env.example` | mẫu biến môi trường → chép thành `.env` |
 | `backup.sh` | sao lưu CSDL hằng ngày, giữ 14 bản |
 
-Không commit: `deploy/.env`, `deploy/certs/`, `deploy/web/`, `deploy/backups/` (đã có trong `.gitignore`).
+Không commit: `deploy/.env`, `deploy/web/`, `deploy/backups/` (đã có trong `.gitignore`).
 
-## 1. Chuẩn bị VPS (một lần)
+## 1. Chuẩn bị và siết bảo mật VPS (một lần)
 
-SSH vào VPS bằng tài khoản Hisoft cấp:
+SSH vào VPS bằng tài khoản Hisoft cấp. Nếu Hisoft cấp `root`, tạo tài khoản riêng trước:
 
 ```bash
-# Docker + compose plugin
-sudo apt-get update && sudo apt-get install -y ca-certificates curl git
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER      # đăng xuất rồi SSH lại để có quyền docker
-
-# Tường lửa: chỉ SSH, HTTP, HTTPS
-sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
+adduser agvs && usermod -aG sudo agvs       # rồi SSH lại bằng agvs
 ```
 
-Ở trang quản lý tên miền của Hisoft: tạo bản ghi **A** cho tên miền (hoặc subdomain) trỏ về IPv4 của VPS. Kiểm tra từ máy
-mình: `nslookup <tên miền>` ra đúng IP VPS.
+Đăng nhập SSH bằng khoá thay mật khẩu. Trên **máy mình** (Windows PowerShell hoặc Git Bash):
+
+```bash
+ssh-keygen -t ed25519                         # Enter cho mặc định, nên đặt passphrase
+ssh-copy-id agvs@<IP VPS>                     # Windows không có ssh-copy-id: chép nội dung ~/.ssh/id_ed25519.pub
+                                              # vào ~/.ssh/authorized_keys trên VPS
+```
+
+Thử `ssh agvs@<IP VPS>` vào được **không hỏi mật khẩu** rồi mới tắt đăng nhập mật khẩu (tắt trước là tự khoá mình ngoài):
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/10-agvs.conf >/dev/null <<'EOF'
+PasswordAuthentication no
+PermitRootLogin no
+KbdInteractiveAuthentication no
+EOF
+sudo systemctl restart ssh
+```
+
+Cài Docker, tường lửa, tự cập nhật bản vá bảo mật, chặn dò mật khẩu SSH:
+
+```bash
+sudo apt-get update && sudo apt-get install -y ca-certificates curl git unattended-upgrades fail2ban
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER                 # thoát SSH rồi vào lại để có quyền docker
+sudo dpkg-reconfigure -plow unattended-upgrades   # chọn Yes
+sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw enable
+```
+
+Không mở cổng 443, 5432, 8080, 8081, 8088.
 
 ## 2. Lấy code
 
-Repo private nên cần quyền đọc từ VPS. Cách gọn nhất: **deploy key** chỉ đọc.
+Repo private nên dùng **deploy key** chỉ đọc:
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/agvs_deploy -N ""
 cat ~/.ssh/agvs_deploy.pub
-# GitHub ▸ AGVS-Backend ▸ Settings ▸ Deploy keys ▸ Add (không tick "Allow write access")
+# GitHub ▸ AGVS-Backend ▸ Settings ▸ Deploy keys ▸ Add (KHÔNG tick "Allow write access")
 
 cat >> ~/.ssh/config <<'EOF'
 Host github-agvs
@@ -57,56 +107,37 @@ Host github-agvs
 EOF
 
 sudo mkdir -p /opt/agvs && sudo chown $USER /opt/agvs && cd /opt/agvs
-git clone -b main git@github-agvs:Cao-Thanh-Duy/AGVS-Backend.git
-cd AGVS-Backend/deploy
+git clone -b develop git@github-agvs:Cao-Thanh-Duy/AGVS-Backend.git
+cd AGVS-Backend/deploy && mkdir -p web
 ```
 
-Triển khai từ nhánh `main` (bản demo). Muốn thử bản tích hợp thì `-b develop`.
+Tạm triển khai từ `develop`; khi `main` đã nhận bản phát hành thì đổi sang `main`. Thư mục `web` để trống cũng được (Portal
+trống cho tới bước 4).
 
-## 3. Chứng chỉ HTTPS (Hisoft cấp)
-
-Đặt 2 file vào `deploy/certs/`:
+## 3. Cấu hình `.env`
 
 ```bash
-mkdir -p certs
-# fullchain.pem = chứng chỉ tên miền + chứng chỉ trung gian (nối nhau trong một file)
-# privkey.pem   = khoá riêng
-chmod 600 certs/privkey.pem
+cp .env.example .env && chmod 600 .env && nano .env
 ```
 
-Nếu Hisoft gửi `.crt` + `.ca-bundle`: `cat ten_mien.crt ten_mien.ca-bundle > certs/fullchain.pem`.
+- 4 tên miền đã điền sẵn theo Hisoft; `PROXY_ONLY=on`.
+- `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEQ_ADMIN_PASSWORD`: **mỗi biến một chuỗi riêng**, sinh bằng
+  `openssl rand -base64 48`.
+- Administrator đầu tiên: đặt `BOOTSTRAP_ADMIN_PASSWORD` (≥ 8 ký tự, có chữ và số). Đăng nhập lần đầu phải đổi mật khẩu.
+- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` mạnh nếu muốn cả nhóm có sẵn `admin`, `manager`, `instructor`, `trainee` để thử
+  (khi đó **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
 
-## 4. Cấu hình `.env`
-
-```bash
-cp .env.example .env
-nano .env
-```
-
-- `AGVS_DOMAIN`: tên miền, không có `https://`.
-- `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEQ_ADMIN_PASSWORD`: sinh bằng `openssl rand -base64 48`.
-- `BOOTSTRAP_ADMIN_PASSWORD`: mật khẩu tạm của Administrator đầu tiên, ít nhất 8 ký tự, có chữ và số. Đăng nhập lần đầu
-  phải đổi mật khẩu (trước khi đổi, mọi API khác trả 403 `PASSWORD_CHANGE_REQUIRED`). Sau khi có admin, biến này để lại
-  cũng không tạo thêm ai.
-- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` nếu muốn cả nhóm có sẵn 4 tài khoản `admin`, `manager`, `instructor`,
-  `trainee` để thử. Chỉ chạy khi CSDL chưa có tài khoản nào: bật seed demo thì **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`
-  (seed demo đã tạo `admin`). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này trên W-03.
-
-```bash
-chmod 600 .env
-```
-
-## 5. Bản build Web Portal
+## 4. Bản build Web Portal (có thể làm sau)
 
 Build trên máy mình (cần Node), rồi chép lên VPS:
 
 ```bash
-# máy mình, trong AGVS_Web (VITE_API_URL mặc định /api/v1 — đúng vì Web và API cùng tên miền)
+# máy mình, trong AGVS_Web (VITE_API_URL mặc định /api/v1 — đúng, Portal gọi API qua /api của chính nó)
 npm ci && npm run build
-scp -r dist/* <user>@<ip-vps>:/opt/agvs/AGVS-Backend/deploy/web/
+scp -r dist/* agvs@<IP VPS>:/opt/agvs/AGVS-Backend/deploy/web/
 ```
 
-## 6. Chạy
+## 5. Chạy
 
 ```bash
 cd /opt/agvs/AGVS-Backend/deploy
@@ -114,58 +145,81 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 docker compose -f docker-compose.prod.yml logs -f api      # Ctrl+C để thoát xem log
 ```
 
-Lần đầu API tự chạy migration (10 migration, 28 bảng theo ERD v7.0), tạo Administrator đầu tiên và 29 bài
-LEARN / PRACTICE định sẵn. Log phải có:
+Lần đầu API tự chạy migration, tạo Administrator đầu tiên và 29 bài LEARN / PRACTICE định sẵn. Log phải có:
 
 ```
-Applying migration '20261116152533_SyncScenarioStepsFromUnity'.
-Bootstrap: đã tạo Administrator admin, phải đổi mật khẩu ở lần đăng nhập đầu
 Seed nội dung: đã tạo 29 bài định sẵn (LEARN + PRACTICE)
 Now listening on: http://[::]:8080
 ```
 
-Kiểm tra:
+## 6. Kiểm tra
+
+Trên VPS (qua cửa quản trị):
 
 ```bash
-curl https://<tên miền>/api/v1/health          # {"status":"ok",...}
-curl -I http://<tên miền>/                     # 301 sang https
+curl http://127.0.0.1:8088/api/v1/health                  # {"status":"ok",...}
 ```
 
-Mở `https://<tên miền>` → đăng nhập `admin` bằng mật khẩu tạm → đổi mật khẩu → W-03 tạo tài khoản cho nhóm
-(hoặc import Excel).
+Trên máy mình:
+
+```bash
+curl https://agvs-api.hisoft.vn/api/v1/health             # {"status":"ok",...}
+curl -I https://agvs.hisoft.vn/                           # 302 → https://agvs-portal.hisoft.vn/
+curl -m 5 http://<IP VPS>/api/v1/health                   # phải KHÔNG trả lời (bị cắt) — gọi thẳng IP bị chặn
+curl -m 5 -H "Host: agvs-api.hisoft.vn" http://<IP VPS>/api/v1/health   # giả tên miền khi gọi thẳng IP: cũng bị cắt
+```
+
+Mở `https://agvs-portal.hisoft.vn` → đăng nhập `admin` bằng mật khẩu tạm → đổi mật khẩu → W-03 tạo tài khoản cho nhóm.
+
+Nếu tên miền hiện trang "Hệ thống đang bảo trì" của Hisoft dù container đang chạy: xem §11.
 
 ## 7. Cho cả nhóm dùng
 
 | Client | Đặt gì |
 | --- | --- |
-| Web Portal | mở `https://<tên miền>` |
-| Launcher | `AGVS_Laucher/.env.production`: `VITE_API_URL=https://<tên miền>/api/v1`, rồi build lại bộ cài |
-| Unity (Editor) | đăng nhập Launcher bản dev trỏ VPS rồi Play, hoặc AGVS ▸ Mạng ▸ Chạy thử bằng tài khoản với địa chỉ API của VPS |
-| Bản build Simulator / Launcher | Admin tải lên ở Web W-15; Launcher tự tải về từ `/api/v1/downloads/...` |
+| Web Portal | mở `https://agvs-portal.hisoft.vn` |
+| Launcher | `AGVS_Laucher/.env.production`: `VITE_API_URL=https://agvs-api.hisoft.vn/api/v1`, rồi build lại bộ cài |
+| Unity (Editor) | AGVS ▸ Mạng ▸ Chọn máy chủ Backend… ▸ VPS; Launcher bản dev phải trỏ cùng máy chủ |
+| Bản build Simulator / Launcher | Admin tải lên ở W-15 (gói > 100 MB: §8); Launcher tự tải về từ `/api/v1/downloads/...` |
 
 Thành viên nào làm task **đổi schema** (thêm migration) vẫn chạy Postgres local (`docker compose up -d postgres` ở gốc
-repo). CSDL trên VPS chỉ nhận migration khi code đã merge và Duy triển khai lại, để không ai làm lệch CSDL chung.
+repo). CSDL trên VPS chỉ nhận migration khi code đã merge và Duy triển khai lại.
 
-## 8. Cập nhật bản mới
+## 8. Tải gói Simulator lớn hơn 100 MB (W-15)
+
+Proxy Hisoft chặn mọi request tải lên lớn hơn 100 MB (trả 413), nên gói Simulator (~2 GB) không tải lên qua
+`agvs-portal.hisoft.vn` được. **Tải về** qua Launcher không bị giới hạn này. Admin tải lên qua cửa quản trị:
+
+```bash
+# máy Admin — giữ cửa sổ này mở trong lúc tải lên
+ssh -N -L 8080:127.0.0.1:8088 agvs@<IP VPS>
+```
+
+Mở trình duyệt `http://localhost:8080` (vẫn là Portal, đăng nhập như thường) → W-15 → tải gói lên. Xong thì Ctrl+C đóng
+đường hầm. Cách này cần tài khoản SSH của VPS.
+
+## 9. Cập nhật bản mới
 
 ```bash
 cd /opt/agvs/AGVS-Backend && git pull
 cd deploy && ./backup.sh                                          # sao lưu trước khi migrate
-docker compose -f docker-compose.prod.yml --env-file .env up -d --build api
+docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
 
 Web: build lại rồi `scp` đè `deploy/web/` (không cần khởi động lại nginx).
 
-## 9. Sao lưu và khôi phục
+## 10. Sao lưu và khôi phục
 
 ```bash
-chmod +x backup.sh
+chmod +x backup.sh nginx/update-trusted-proxies.sh
 crontab -e
-# thêm dòng (2 giờ 30 sáng mỗi ngày):
+# thêm các dòng:
 30 2 * * * cd /opt/agvs/AGVS-Backend/deploy && ./backup.sh >> backups/backup.log 2>&1
+0 4 * * 1  cd /opt/agvs/AGVS-Backend/deploy && ./nginx/update-trusted-proxies.sh >> backups/proxies.log 2>&1
 ```
 
-Nên chép thư mục `backups/` về máy khác định kỳ (VPS hỏng là mất cả bản sao lưu).
+Dòng thứ hai cập nhật danh sách proxy tin cậy mỗi thứ Hai. Nên chép thư mục `backups/` về máy khác định kỳ (VPS hỏng là
+mất cả bản sao lưu): `scp -r agvs@<IP VPS>:/opt/agvs/AGVS-Backend/deploy/backups ./`.
 
 Khôi phục một bản:
 
@@ -178,21 +232,21 @@ docker compose -f docker-compose.prod.yml start api
 
 Gói phát hành (W-15) nằm ở volume `agvs-prod_releases-data`, không có trong bản sao lưu CSDL; tải lại được từ bản build gốc.
 
-## 10. Xem log (Seq)
-
-Từ máy mình mở tunnel rồi vào trình duyệt:
-
-```bash
-ssh -L 8081:127.0.0.1:8081 <user>@<ip-vps>
-# mở http://localhost:8081, đăng nhập admin / SEQ_ADMIN_PASSWORD
-```
-
 ## 11. Gặp lỗi
 
 | Hiện tượng | Xem |
 | --- | --- |
+| Tên miền hiện trang bảo trì của Hisoft, container vẫn chạy | `docker compose -f docker-compose.prod.yml logs nginx`. Không có dòng nào khi mở tên miền → Hisoft chưa chuyển request về cổng 80 (hỏi Hisoft). Có dòng `... via <IP> ...` nhưng request bị cắt → `<IP>` không nằm trong danh sách proxy tin cậy: chạy `./nginx/update-trusted-proxies.sh <IP>/32` (hoặc dải IP Hisoft cung cấp) |
+| Mọi người dùng cùng bị "Thử quá nhiều lần" | IP người dùng chưa đọc được: trong log nginx, IP đầu dòng phải là IP người dùng, không phải IP proxy. Kiểm tra như dòng trên |
 | `api` khởi động lại liên tục | `docker compose -f docker-compose.prod.yml logs api` — thường là sai `POSTGRES_PASSWORD` hoặc `JWT_SIGNING_KEY` ngắn hơn 32 ký tự |
-| nginx không lên | thiếu `certs/fullchain.pem` / `privkey.pem`, hoặc cổng 80/443 đang bị chương trình khác dùng |
-| Portal đăng nhập xong vẫn bị đăng xuất | phải mở bằng `https://` đúng tên miền trong `AGVS_DOMAIN` (cookie `agvs_rt` có Secure) |
-| Launcher báo lỗi mạng | `VITE_API_URL` của Launcher và CORS: Launcher gửi Origin `http://tauri.localhost` / `tauri://localhost` (đã cho phép sẵn) |
-| Đăng nhập báo "Thử quá nhiều lần" | giới hạn 10 lần / phút theo IP người dùng; chờ 1 phút |
+| nginx không lên | `docker compose -f docker-compose.prod.yml logs nginx` — thiếu biến tên miền trong `.env`, hoặc cổng 80 bị chương trình khác dùng |
+| Portal đăng nhập xong vẫn bị đăng xuất | phải mở bằng `https://agvs-portal.hisoft.vn` (hoặc `http://localhost:8080` qua SSH tunnel) |
+| Launcher báo lỗi mạng | `VITE_API_URL` của Launcher phải là `https://agvs-api.hisoft.vn/api/v1` |
+| Tải gói lên báo 413 | gói > 100 MB: dùng §8 |
+
+## 12. Xem log (Seq)
+
+```bash
+ssh -N -L 8081:127.0.0.1:8081 agvs@<IP VPS>
+# mở http://localhost:8081, đăng nhập admin / SEQ_ADMIN_PASSWORD
+```

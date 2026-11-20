@@ -22,3 +22,15 @@ jobs:
         with:
           name: test-results
           path: tests/**/TestResults/**
+
+  deploy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose config
+        working-directory: deploy
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.prod.yml --env-file .env config -q
+      - name: nginx (4 tên miền, chặn gọi thẳng IP, IP thật, cửa quản trị)
+        run: bash deploy/nginx/test-nginx.sh
