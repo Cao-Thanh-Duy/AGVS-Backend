@@ -51,6 +51,7 @@ làm (`PROXY_ONLY`).
 | `nginx/update-trusted-proxies.sh` | cập nhật danh sách proxy tin cậy rồi nạp lại nginx |
 | `.env.example` | mẫu biến môi trường → chép thành `.env` |
 | `backup.sh` | sao lưu CSDL hằng ngày, giữ 14 bản |
+| `build-web.sh` | lấy code AGVS-Web, build trong container node:22, thay `deploy/web` (§4) |
 
 Không commit: `deploy/.env`, `deploy/web/`, `deploy/backups/` (đã có trong `.gitignore`).
 
@@ -132,21 +133,34 @@ cp .env.example .env && chmod 600 .env && nano .env
   nhập 4–32 ký tự, chỉ chữ, số, dấu chấm, gạch dưới — **không có `@`**; đăng nhập bằng tên đăng nhập, không bằng email. Chỉ
   có tác dụng ở lần chạy đầu (CSDL chưa có tài khoản nào). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
 
-## 4. Bản build Web (landing + Portal, có thể làm sau)
+## 4. Bản Web (landing + Portal)
 
-Build trên máy mình (cần Node ≥ 22), chép lên VPS rồi thay thư mục `web`:
+VPS tự lấy code repo **AGVS-Web** và build — không cần cài Node (build chạy trong container `node:22` tạm), không chép từ máy
+ai. Làm một lần:
 
 ```bash
-# máy mình, trong AGVS_Web (VITE_API_URL mặc định /api/v1 — đúng, Web gọi API qua /api của chính nó)
-npm ci && npm run build
-scp -r dist <tài khoản>@<IP VPS>:/tmp/agvs-web          # bật VPN trước
+# 1. Deploy key chỉ đọc cho repo Web (GitHub không cho dùng chung deploy key giữa 2 repo)
+ssh-keygen -t ed25519 -f ~/.ssh/agvs_web_deploy -N "" -C "vps-hisoft-agvs-web"
+cat ~/.ssh/agvs_web_deploy.pub
+# GitHub ▸ AGVS-Web ▸ Settings ▸ Deploy keys ▸ Add (KHÔNG tick "Allow write access")
 
-# trên VPS
-cd /opt/agvs/AGVS-Backend/deploy
-rm -rf web/* && cp -r /tmp/agvs-web/. web/ && rm -rf /tmp/agvs-web
+printf 'Host github-agvs-web\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/agvs_web_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+ssh -T github-agvs-web            # "Hi Cao-Thanh-Duy/AGVS-Web! You've successfully authenticated…"
+
+# 2. Clone cạnh repo Backend
+cd /opt/agvs && git clone -b develop github-agvs-web:Cao-Thanh-Duy/AGVS-Web.git
 ```
 
-nginx đọc thẳng thư mục `web`, không cần khởi động lại.
+Build và đưa lên (lần đầu và mỗi lần Web có bản mới):
+
+```bash
+cd /opt/agvs/AGVS-Backend/deploy
+./build-web.sh            # nhánh develop; ./build-web.sh main khi phát hành
+```
+
+Script đưa `/opt/agvs/AGVS-Web` về đúng bản trên GitHub (bản trên VPS không ai sửa tay), `npm ci && npm run build` trong
+container, build hỏng thì giữ nguyên bản đang chạy, xong thì thay nội dung `deploy/web`. nginx đọc thẳng thư mục này, không cần
+khởi động lại. Lần đầu tải gói npm mất vài phút, các lần sau dùng cache `~/.cache/agvs-web-npm`.
 
 ## 5. Chạy
 
@@ -218,7 +232,7 @@ cd deploy && ./backup.sh                                          # sao lưu tr�
 docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
 
-Web: build lại rồi chép lên như §4 (không cần khởi động lại nginx).
+Web: `./build-web.sh` (§4).
 
 ## 10. Sao lưu và khôi phục
 

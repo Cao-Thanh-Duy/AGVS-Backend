@@ -34,3 +34,5 @@ jobs:
           docker compose -f docker-compose.prod.yml --env-file .env config -q
       - name: nginx (4 tên miền, chặn gọi thẳng IP, IP thật, cửa quản trị)
         run: bash deploy/nginx/test-nginx.sh
+      - name: build-web.sh (repo Web giả, build trong container node:22)
+        run: bash deploy/test-build-web.sh
