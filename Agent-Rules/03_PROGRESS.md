@@ -79,6 +79,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · BE-11 (sửa 2) · Đặt tên đăng nhập + email tài khoản demo qua cấu hình
+
+**Đã làm** (nhánh `fix/BE-11-tai-khoan-demo`; Duy: tài khoản demo trên VPS là admin_01, manager_01, instructor_01, trainee_01 kèm email)
+- `SeedOptions` thêm `Admin`, `Manager`, `Instructor`, `Trainee` (`DemoAccountOptions`: `Username`, `Email`); mặc định giữ `admin`, `manager`, `instructor`, `trainee` không email (máy dev, test không đổi). Tên + email lưu chữ thường; bản Launcher mẫu gắn người đăng theo tên admin mới.
+- Kiểm tra lúc khởi động: tên sai BR-04 (có `@`, ngắn, dấu cách), email sai dạng hoặc 2 tài khoản trùng tên → dừng khởi động kèm lỗi rõ, không tạo tài khoản nào.
+- `docker-compose.prod.yml`, `.env.example`: biến `SEED_ADMIN_USERNAME`, `SEED_ADMIN_EMAIL`… (8 biến); README §3.
+
+**Quyết định**: tên đăng nhập không có `@` (BR-04, SRS) — dùng phần trước `@` làm tên, địa chỉ đầy đủ làm email. Đăng nhập vẫn bằng tên đăng nhập (không mở đăng nhập bằng email: đổi hợp đồng, ngoài phạm vi).
+**Kiểm tra**: build 0 warning; test 274/274 (7 mới: mặc định, đặt tên + email + chữ thường + mật khẩu + người đăng bản Launcher, 3 tên sai luật, email sai / trùng tên, đã có người dùng thì không tạo); format sạch. Chưa gọi thử API thật (máy không có Docker / Postgres).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-20 · BE-11 (sửa) · nginx theo cách Hisoft: cổng 80, 4 tên miền, chặn gọi thẳng IP
 
 **Đã làm** (nhánh `fix/BE-11-nginx-4-ten-mien`; Hisoft: 4 tên miền deploy ở cổng 80 của VPS, Hisoft tự map lên tên miền)
