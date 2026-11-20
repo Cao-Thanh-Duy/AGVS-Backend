@@ -79,6 +79,22 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · EX (#48, #51) · Trang bài luyện tập EX02-F4D-DollyULD, EX05-F4D-CaDemULD
+
+**Đã làm**: điền 2 trang trong `docs/exercises/AGVS_Exercises_10.drawio`. Mỗi trang có mục tiêu học tập, quy trình tham chiếu, trạng thái vào bài, đạt khi ≥ 80/100 và không lỗi
+Nghiêm trọng, thời gian (EX02 28 / 40 phút, EX05 28 / 45 phút, khớp seed BE-02), mỗi stage có trạng thái stage trước, thời tiết, thời gian tối đa, bước khác kịch bản gốc,
+điều kiện hoàn thành, sự cố và bảng lỗi kèm `rule_key`.
+- EX02: S09 (chỉ NỐI) → S10 ĐI → S05 TIẾN (thêm bước chờ xe nâng lấy ULD) → S10 VỀ (thêm bước rời khu phục vụ, đích trước ô 90°) → S08 ô 90°. OBSTACLE ở stage 5: người đi bộ cắt
+  ngang sau dolly khi đuôi dolly còn khoảng 4 m tới ô, phản ứng tối đa 5 giây, 5 bước xử lý, 4 lỗi mới.
+- EX05 (đêm): S01 (chỉ gài hư hỏng khắc phục được, luật L6) → S02 (thêm bước bật đèn cốt, đèn xoay) → S09 NỐI → S10 ĐI → S05 LÙI. WARNING_LIGHT (đèn áp suất dầu) ở stage 4, khoảng
+  40 m sau X1, phản ứng tối đa 15 giây: dừng sát mép phải, khẩn nguy, N, phanh tay, tắt máy, báo cáo; 7 lỗi mới. Lỗi đèn đêm nâng lên Nặng 10; đổi số sang R khi chưa dừng hẳn ở S05
+  nâng lên Nghiêm trọng vì là điều kiện hoàn thành chính của SRS.
+**Quyết định**: Nghiêm trọng 20 như các trang F4D đã chốt (trang S05, S08, S09, S10 còn ghi 25); trigger theo vị trí thay cho mặc định TIME 60 giây của seed để sự cố rơi đúng lúc;
+EX05 sau báo cáo client cho kỹ thuật xác nhận tiếp tục sau 20 giây (giả định để bài còn stage 5, ch.7 thực tế không cho vận hành tiếp — chờ GVHD chọn).
+**Kiểm tra**: chỉ tài liệu; so từng trang: chỉ 2 trang EX02-F4D, EX05-F4D đổi, 10 trang giữ thứ tự và tên, phần ngoài các trang không đổi; XML đọc được; đo chữ từng ô trong
+trình duyệt (387 + 378 ô): không ô nào tràn.
+**Thay đổi hợp đồng API**: không.
+
 ### 2026-11-20 · BE-11 (sửa 5) · VPS tự build bản Web
 
 **Đã làm** (nhánh `feature/BE-11-build-web-tren-vps`; Duy: không chép `dist` từ máy mà để VPS pull về): `deploy/build-web.sh` — đưa clone `/opt/agvs/AGVS-Web` về đúng `origin/<nhánh>` (mặc định develop), `npm ci && npm run build` trong container `node:22-alpine` chạy bằng user hiện tại (dist / node_modules không thành của root, cache npm `~/.cache/agvs-web-npm`), build hỏng (không có `dist/index.html`) thì giữ bản đang chạy, xong thì thay **nội dung** `deploy/web` (không đổi tên thư mục vì nginx bind mount). README §4 viết lại: deploy key thứ hai cho repo Web (`github-agvs-web`), clone, chạy script. `deploy/test-build-web.sh` (CI): repo Web giả, chạy 2 lần → bản mới, file cũ bị xoá, dist đúng chủ, thiếu repo thì báo lỗi không đụng `web/`.
