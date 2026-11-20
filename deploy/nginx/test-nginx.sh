@@ -18,6 +18,11 @@ trap cleanup EXIT
 cleanup
 tmp=$(mktemp -d)
 
+# Docker Desktop trên Windows (Git Bash) cần đường dẫn dạng C:/…; Linux giữ nguyên
+hp() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+# chỉ lệnh docker bỏ đổi đường dẫn của Git Bash (curl vẫn cần /dev/null được đổi)
+docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
+
 ok()   { echo "OK   $1"; }
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
 expect() { # mô tả, giá trị thật, giá trị mong đợi
@@ -52,7 +57,7 @@ for c in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do echo "$c 1;"; done > "$tmp/
 
 docker network create "$net" >/dev/null
 docker run -d --name agvs-test-api --network "$net" --network-alias api \
-  -v "$tmp/api.conf:/etc/nginx/conf.d/default.conf:ro" "$img" >/dev/null
+  -v "$(hp "$tmp/api.conf"):/etc/nginx/conf.d/default.conf:ro" "$img" >/dev/null
 
 start_nginx() { # PROXY_ONLY, thư mục agvs/
   docker rm -f agvs-test-nginx >/dev/null 2>&1 || true
@@ -60,8 +65,8 @@ start_nginx() { # PROXY_ONLY, thư mục agvs/
     -p 127.0.0.1:18080:80 -p 127.0.0.1:18088:8088 \
     -e API_DOMAIN=agvs-api.hisoft.vn -e PORTAL_DOMAIN=agvs-portal.hisoft.vn \
     -e SITE_DOMAIN=agvs.hisoft.vn -e LAUNCHER_DOMAIN=agvs-launcher.hisoft.vn -e PROXY_ONLY="$1" \
-    -v "$here/agvs.conf.template:/etc/nginx/templates/default.conf.template:ro" \
-    -v "$2:/etc/nginx/agvs:ro" -v "$tmp/web:/srv/web:ro" "$img" >/dev/null
+    -v "$(hp "$here/agvs.conf.template"):/etc/nginx/templates/default.conf.template:ro" \
+    -v "$(hp "$2"):/etc/nginx/agvs:ro" -v "$(hp "$tmp/web"):/srv/web:ro" "$img" >/dev/null
   for _ in $(seq 1 30); do
     curl -s -o /dev/null http://127.0.0.1:18088/ && return 0
     sleep 1
@@ -81,7 +86,7 @@ body() {
 
 echo "== cú pháp"
 docker run --rm --network "$net" -e API_DOMAIN=a -e PORTAL_DOMAIN=b -e SITE_DOMAIN=c -e LAUNCHER_DOMAIN=d -e PROXY_ONLY=on \
-  -v "$here/agvs.conf.template:/etc/nginx/templates/default.conf.template:ro" -v "$here/agvs:/etc/nginx/agvs:ro" \
+  -v "$(hp "$here/agvs.conf.template"):/etc/nginx/templates/default.conf.template:ro" -v "$(hp "$here/agvs"):/etc/nginx/agvs:ro" \
   "$img" nginx -t >/dev/null 2>&1 && ok "nginx -t" || fail "nginx -t"
 
 echo "== PROXY_ONLY=on, request gọi thẳng VPS (không qua proxy)"
