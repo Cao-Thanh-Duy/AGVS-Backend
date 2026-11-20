@@ -79,6 +79,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · BE-11 (sửa 3) · Thêm proxy nội bộ Hisoft vào danh sách tin cậy
+
+**Đã làm** (nhánh `fix/BE-11-proxy-hisoft`): lên VPS lần đầu, tên miền trả 502 — log nginx: request từ tên miền đến VPS qua `192.168.50.1` (proxy nội bộ Hisoft, không phải IP Cloudflare) nên `PROXY_ONLY` cắt (444). Thêm `nginx/agvs/trusted-proxies.extra` (`192.168.50.1/32`); `update-trusted-proxies.sh` luôn giữ các dải trong file này (trước đây cron hằng tuần chạy không tham số sẽ xoá dải Hisoft → tên miền lại 502), bỏ dòng trùng; 2 file danh sách sinh lại có `192.168.50.1`. README §10, §11.
+**Kiểm tra**: trên VPS chạy script với `192.168.50.1/32` → `https://agvs-api.hisoft.vn/api/v1/health` 200 `{"status":"ok"}`. Máy dev: script sinh 23 dải (22 Cloudflare + Hisoft), `bash -n` sạch; CI `test-nginx.sh`.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-20 · BE-11 (sửa 2) · Đặt tên đăng nhập + email tài khoản demo qua cấu hình
 
 **Đã làm** (nhánh `fix/BE-11-tai-khoan-demo`; Duy: tài khoản demo trên VPS là admin_01, manager_01, instructor_01, trainee_01 kèm email)
