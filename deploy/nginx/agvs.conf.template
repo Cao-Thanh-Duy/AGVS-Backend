@@ -1,54 +1,134 @@
-# Reverse proxy AGVS: Web Portal (file tĩnh) + /api → Backend, cùng một tên miền (cookie agvs_rt của Portal cần cùng tên miền).
-# nginx tự thay ${AGVS_DOMAIN} khi khởi động (thư mục templates).
+# Reverse proxy AGVS trên VPS Hisoft. Hisoft giữ tên miền + HTTPS và chuyển request về cổng 80 của VPS (HTTP thường);
+# nginx tách theo tên miền (Host). nginx tự thay ${API_DOMAIN}, ${PORTAL_DOMAIN}, ${SITE_DOMAIN}, ${LAUNCHER_DOMAIN},
+# ${PROXY_ONLY} khi khởi động (thư mục templates). File phụ trong deploy/nginx/agvs/.
+#
+#   agvs-api      → Backend (Launcher, Unity)
+#   agvs-portal   → Web Portal + /api → Backend (cookie agvs_rt SameSite=Strict cần Portal và API cùng tên miền)
+#   agvs, agvs-launcher → chuyển sang Portal
+#   cổng 8088     → chỉ 127.0.0.1 của VPS (SSH tunnel): Portal không giới hạn kích thước tải lên (proxy Hisoft chặn > 100 MB)
 
+server_tokens off;
+
+# log ghi cả IP người dùng và IP đã kết nối tới VPS (proxy) — dùng khi kiểm tra danh sách proxy tin cậy
+log_format agvs '$remote_addr via $realip_remote_addr [$time_local] "$host" "$request" $status $body_bytes_sent $request_time';
+# access_log đặt trong từng server (cấp http của nginx gốc đã có một dòng — đặt thêm ở đây là ghi đôi)
+
+# IP người dùng thật lấy từ header của proxy Hisoft, CHỈ khi request đến từ dải proxy tin cậy —
+# ai gọi thẳng IP VPS kèm header giả thì vẫn là IP của họ (không lách được giới hạn đăng nhập theo IP)
+include /etc/nginx/agvs/trusted-proxies.conf;
+real_ip_header CF-Connecting-IP;
+
+# PROXY_ONLY=on: request không đi qua proxy Hisoft (gọi thẳng IP VPS) bị cắt kết nối
+geo $realip_remote_addr $from_proxy {
+    default 0;
+    include /etc/nginx/agvs/trusted-proxies.geo;
+}
+map "${PROXY_ONLY}:$from_proxy" $reject_direct {
+    default 0;
+    "on:0"  1;
+}
+
+# chống dội request theo IP người dùng (lớp học chung một IP vẫn dư: 50 request/giây, dồn được 200)
+limit_req_zone $binary_remote_addr zone=agvs_api:10m rate=50r/s;
+limit_req_status 429;
+
+upstream agvs_api {
+    server api:8080;
+    keepalive 16;
+}
+
+# tên miền lạ / gọi bằng IP: cắt kết nối, không lộ trang nào
 server {
-    listen 80;
-    server_name ${AGVS_DOMAIN};
-    return 301 https://$host$request_uri;
+    listen 80 default_server;
+    access_log /var/log/nginx/access.log agvs;
+    server_name _;
+    return 444;
 }
 
 server {
-    listen 443 ssl;
-    http2 on;
-    server_name ${AGVS_DOMAIN};
-
-    ssl_certificate     /etc/nginx/certs/fullchain.pem;
-    ssl_certificate_key /etc/nginx/certs/privkey.pem;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-
-    add_header Strict-Transport-Security "max-age=31536000" always;
-    add_header X-Content-Type-Options nosniff always;
-
-    # Bản build Simulator ~2 GB (W-15 tải lên) — không giới hạn ở nginx, Backend tự giới hạn theo Releases:MaxPackageBytes
-    client_max_body_size 0;
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${API_DOMAIN};
+    if ($reject_direct) { return 444; }
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 100m;
 
     location /api/ {
-        proxy_pass http://api:8080;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        limit_req zone=agvs_api burst=200 nodelay;
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-Host $host;
-        # tải lên / tải xuống gói lớn: không đệm, chờ lâu
-        proxy_request_buffering off;
-        proxy_buffering off;
-        proxy_read_timeout 3600s;
-        proxy_send_timeout 3600s;
     }
 
-    location = /openapi/v1.json {
-        proxy_pass http://api:8080;
-        proxy_set_header Host $host;
-    }
+    # không lộ /openapi và mọi đường khác ra Internet
+    location / { return 404; }
+}
 
-    location / {
-        root /srv/web;
-        try_files $uri $uri/ /index.html;
+server {
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${PORTAL_DOMAIN};
+    if ($reject_direct) { return 444; }
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 100m;
+    root /srv/web;
+
+    location /api/ {
+        limit_req zone=agvs_api burst=200 nodelay;
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host $host;
     }
 
     location /assets/ {
-        root /srv/web;
-        expires 30d;
-        add_header Cache-Control "public, immutable";
+        include /etc/nginx/agvs/security-headers.conf;
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+server {
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${SITE_DOMAIN} ${LAUNCHER_DOMAIN};
+    if ($reject_direct) { return 444; }
+    # tạm thời; sau này agvs-launcher là trang tải bộ cài Launcher
+    return 302 https://${PORTAL_DOMAIN}/;
+}
+
+# Cửa quản trị: docker chỉ mở 127.0.0.1:8088 của VPS → vào bằng SSH tunnel (README §8). Dùng để tải gói Simulator
+# > 100 MB ở W-15 và xem /openapi. Không có ở Internet.
+server {
+    listen 8088;
+    access_log /var/log/nginx/access.log agvs;
+    server_name _;
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 0;
+    root /srv/web;
+
+    location /api/ {
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto http;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
+
+    location = /openapi/v1.json {
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto http;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
+
+    location /assets/ {
+        include /etc/nginx/agvs/security-headers.conf;
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
     }
 }

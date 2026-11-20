@@ -48,7 +48,7 @@ Bản sao trong repo: `docs/reports/` (PDF + text) và `docs/diagrams/`; bản g
 | Log           | Serilog → Console + Seq (`http://localhost:8081`)                |                                                           |
 | Test          | xUnit (BLL dùng kho giả trong bộ nhớ)                            | test tích hợp (Testcontainers) thêm ở task sau            |
 | Hạ tầng dev   | `docker-compose.yml`: postgres (cổng **5433**), minio, seq        |                                                           |
-| Triển khai    | `Dockerfile` + `deploy/docker-compose.prod.yml` (postgres, api, nginx, seq) | VPS Hisoft; hướng dẫn `deploy/README.md` |
+| Triển khai    | `Dockerfile` + `deploy/docker-compose.prod.yml` (postgres, api, nginx, seq) | VPS Hisoft: Hisoft giữ tên miền + HTTPS, chuyển về cổng 80; nginx tách 4 tên miền (`agvs-api`, `agvs-portal`, `agvs`, `agvs-launcher`.hisoft.vn), chặn gọi thẳng IP (`PROXY_ONLY`), cửa quản trị 127.0.0.1:8088 cho gói > 100 MB; test `deploy/nginx/test-nginx.sh` chạy trong CI; hướng dẫn `deploy/README.md` |
 
 Thêm thư viện: phải có lý do, ghi vào bảng trên + nhật ký PROGRESS. Ưu tiên thư viện giấy phép MIT/Apache. **Không
 dùng MediatR/AutoMapper bản thương mại** — handler là service thường, ánh xạ DTO viết tay.

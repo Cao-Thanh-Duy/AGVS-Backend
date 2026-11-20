@@ -1,5 +1,7 @@
 # AGVS trên VPS — chạy từ thư mục deploy/:  docker compose -f docker-compose.prod.yml --env-file .env up -d --build
-# Chỉ nginx mở cổng ra Internet (80, 443). Postgres và API chỉ nằm trong mạng docker; Seq chỉ mở ở 127.0.0.1 (xem qua SSH tunnel).
+# Hisoft giữ tên miền + HTTPS, chuyển request về cổng 80 của VPS. Chỉ nginx mở cổng 80 ra Internet; cửa quản trị 8088 và Seq
+# chỉ mở ở 127.0.0.1 (vào bằng SSH tunnel). Postgres và API chỉ nằm trong mạng docker.
+# Lưu ý: cổng docker mở KHÔNG đi qua ufw — giới hạn ai gọi được cổng 80 nằm ở nginx (PROXY_ONLY).
 name: agvs-prod
 
 services:
@@ -25,7 +27,7 @@ services:
     environment:
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=agvs;Username=agvs;Password=${POSTGRES_PASSWORD}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Đặt JWT_SIGNING_KEY trong .env}
-      Cors__Origins__0: https://${AGVS_DOMAIN}
+      Cors__Origins__0: https://${PORTAL_DOMAIN:?Đặt PORTAL_DOMAIN trong .env}
       # Launcher (Tauri) gọi API từ các origin này
       Cors__Origins__1: http://tauri.localhost
       Cors__Origins__2: tauri://localhost
@@ -34,7 +36,7 @@ services:
       Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
       Bootstrap__AdminUsername: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
       Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
-      Releases__PublicBaseUrl: https://${AGVS_DOMAIN}
+      Releases__PublicBaseUrl: https://${API_DOMAIN:?Đặt API_DOMAIN trong .env}
       # Tin X-Forwarded-For từ nginx trong mạng docker (rate limit đăng nhập theo IP thật)
       ReverseProxy__KnownNetworks__0: 172.16.0.0/12
       ReverseProxy__KnownNetworks__1: 10.0.0.0/8
@@ -46,13 +48,17 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
     depends_on: [api]
-    ports: ['80:80', '443:443']
+    ports: ['80:80', '127.0.0.1:8088:8088']
     environment:
-      AGVS_DOMAIN: ${AGVS_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?Đặt API_DOMAIN trong .env}
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:?Đặt PORTAL_DOMAIN trong .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:?Đặt SITE_DOMAIN trong .env}
+      LAUNCHER_DOMAIN: ${LAUNCHER_DOMAIN:?Đặt LAUNCHER_DOMAIN trong .env}
+      # on: cắt mọi request không đi qua proxy Hisoft (gọi thẳng IP VPS)
+      PROXY_ONLY: ${PROXY_ONLY:-on}
     volumes:
       - ./nginx/agvs.conf.template:/etc/nginx/templates/default.conf.template:ro
-      # Chứng chỉ HTTPS do Hisoft cấp: đặt fullchain.pem + privkey.pem vào deploy/certs/
-      - ./certs:/etc/nginx/certs:ro
+      - ./nginx/agvs:/etc/nginx/agvs:ro
       # Bản build Web Portal (AGVS_Web: npm run build → chép dist/ vào deploy/web/)
       - ./web:/srv/web:ro
 
