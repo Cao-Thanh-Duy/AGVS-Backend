@@ -79,6 +79,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · BE-11 (sửa 4) · Landing page ở tên miền chính
+
+**Đã làm** (nhánh `fix/BE-11-landing-ten-mien-chinh`; Duy: làm landing page trước): `agvs.hisoft.vn` phục vụ bản Web (landing W-00 ở `/`) + `/api` thay vì chuyển sang Portal; `agvs-portal.hisoft.vn` cùng bản Web, `/` chuyển thẳng `/portal`; `agvs-launcher.hisoft.vn` → `https://agvs.hisoft.vn/#tai-launcher`. `absolute_redirect off` (nginx chỉ thấy HTTP sau proxy Hisoft, chuyển hướng tuyệt đối sẽ đẩy người dùng xuống `http://`). `index.html` không cache. README §4 (chép bản Web lên VPS), §6, bảng tên miền. `test-nginx.sh` thêm 9 kiểm tra.
+**Kiểm tra**: `test-nginx.sh` trên Docker Desktop máy dev 39/39; CI.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §2; 03.
+
 ### 2026-11-20 · BE-11 (sửa 3) · Thêm proxy nội bộ Hisoft vào danh sách tin cậy
 
 **Đã làm** (nhánh `fix/BE-11-proxy-hisoft`): lên VPS lần đầu, tên miền trả 502 — log nginx: request từ tên miền đến VPS qua `192.168.50.1` (proxy nội bộ Hisoft, không phải IP Cloudflare) nên `PROXY_ONLY` cắt (444). Thêm `nginx/agvs/trusted-proxies.extra` (`192.168.50.1/32`); `update-trusted-proxies.sh` luôn giữ các dải trong file này (trước đây cron hằng tuần chạy không tham số sẽ xoá dải Hisoft → tên miền lại 502), bỏ dòng trùng; 2 file danh sách sinh lại có `192.168.50.1`. README §10, §11.

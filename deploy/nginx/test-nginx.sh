@@ -107,10 +107,16 @@ expect "API không lộ /openapi" "$(get agvs-api.hisoft.vn /openapi/v1.json)" "
 expect "API không phục vụ đường lạ" "$(get agvs-api.hisoft.vn /)" "404"
 expect "Portal trả trang web" "$(body agvs-portal.hisoft.vn /dashboard)" "PORTAL"
 contains "Portal chuyển /api vào Backend" "$(body agvs-portal.hisoft.vn /api/v1/me)" "API /api/v1/me"
-loc=$(curl -s -o /dev/null -w '%{redirect_url}' -m 10 -H 'Host: agvs.hisoft.vn' http://127.0.0.1:18080/ || true)
-expect "agvs.hisoft.vn chuyển sang Portal" "$loc" "https://agvs-portal.hisoft.vn/"
-loc=$(curl -s -o /dev/null -w '%{redirect_url}' -m 10 -H 'Host: agvs-launcher.hisoft.vn' http://127.0.0.1:18080/ || true)
-expect "agvs-launcher chuyển sang Portal" "$loc" "https://agvs-portal.hisoft.vn/"
+location() { curl -s -D - -o /dev/null -m 10 -H "Host: $1" "http://127.0.0.1:18080$2" | tr -d '\r' | sed -n 's/^[Ll]ocation: //p'; }
+expect "agvs.hisoft.vn mở landing page" "$(body agvs.hisoft.vn /)" "PORTAL"
+contains "agvs.hisoft.vn chuyển /api vào Backend" "$(body agvs.hisoft.vn /api/v1/health)" "API /api/v1/health"
+expect "agvs-portal / vào thẳng /portal (đường dẫn tương đối, không xuống http)" "$(location agvs-portal.hisoft.vn /)" "/portal"
+expect "agvs-portal /portal trả Web" "$(body agvs-portal.hisoft.vn /portal)" "PORTAL"
+expect "agvs-launcher chuyển tới phần tải Launcher" "$(location agvs-launcher.hisoft.vn /)" "https://agvs.hisoft.vn/#tai-launcher"
+headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs.hisoft.vn' http://127.0.0.1:18080/index.html || true)
+contains "index.html không cache" "$headers" "Cache-Control: no-cache"
+contains "index.html vẫn có header bảo mật" "$headers" "X-Frame-Options: DENY"
+lacks "chuyển hướng thư mục không xuống http" "$(location agvs.hisoft.vn /assets)" "http://"
 expect "tên miền lạ vẫn bị cắt" "$(get evil.example.com /)" "000"
 headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs-portal.hisoft.vn' http://127.0.0.1:18080/ || true)
 contains "header chặn nhúng iframe" "$headers" "X-Frame-Options: DENY"
