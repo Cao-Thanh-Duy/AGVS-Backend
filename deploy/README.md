@@ -7,20 +7,22 @@ thường)**. Trên VPS không cần chứng chỉ; nginx nghe cổng 80 và tá
 
 ```
 Người dùng ─https─▶ proxy Hisoft ─http:80─▶ nginx ─┬─ agvs-api.hisoft.vn      → api (Launcher, Unity)
-                    (giữ chứng chỉ)                ├─ agvs-portal.hisoft.vn   → Web Portal + /api → api
-                                                   ├─ agvs.hisoft.vn          → chuyển sang Portal
-                                                   └─ agvs-launcher.hisoft.vn → chuyển sang Portal
+                    (giữ chứng chỉ)                ├─ agvs.hisoft.vn          → Landing page (Web) + /api → api
+                                                   ├─ agvs-portal.hisoft.vn   → cùng bản Web, "/" vào thẳng /portal
+                                                   └─ agvs-launcher.hisoft.vn → chuyển tới phần tải Launcher của landing
                     SSH tunnel ─▶ 127.0.0.1:8088 ─▶ nginx (cửa quản trị: tải gói > 100 MB, /openapi)
 api ──▶ postgres (không mở cổng)      api ──▶ seq (log, chỉ 127.0.0.1:8081)
 ```
 
 | Client | Dùng địa chỉ |
 | --- | --- |
-| Web Portal | `https://agvs-portal.hisoft.vn` |
+| Landing page | `https://agvs.hisoft.vn` |
+| Web Portal | `https://agvs-portal.hisoft.vn` (hoặc nút Portal trên landing) |
 | Launcher | `VITE_API_URL=https://agvs-api.hisoft.vn/api/v1` |
 | Unity (Editor) | AGVS ▸ Mạng ▸ Chọn máy chủ Backend… ▸ VPS ▸ `https://agvs-api.hisoft.vn/api/v1` |
 
-Portal gọi API qua `/api` của chính nó vì cookie đăng nhập `agvs_rt` là `SameSite=Strict`.
+Landing và Portal là cùng một bản build AGVS_Web; mỗi tên miền gọi API qua `/api` của chính nó vì cookie đăng nhập
+`agvs_rt` là `SameSite=Strict`. `index.html` không cache nên triển khai bản Web mới là người dùng thấy ngay.
 
 ## Bảo mật đã có sẵn
 
@@ -130,15 +132,21 @@ cp .env.example .env && chmod 600 .env && nano .env
   nhập 4–32 ký tự, chỉ chữ, số, dấu chấm, gạch dưới — **không có `@`**; đăng nhập bằng tên đăng nhập, không bằng email. Chỉ
   có tác dụng ở lần chạy đầu (CSDL chưa có tài khoản nào). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
 
-## 4. Bản build Web Portal (có thể làm sau)
+## 4. Bản build Web (landing + Portal, có thể làm sau)
 
-Build trên máy mình (cần Node), rồi chép lên VPS:
+Build trên máy mình (cần Node ≥ 22), chép lên VPS rồi thay thư mục `web`:
 
 ```bash
-# máy mình, trong AGVS_Web (VITE_API_URL mặc định /api/v1 — đúng, Portal gọi API qua /api của chính nó)
+# máy mình, trong AGVS_Web (VITE_API_URL mặc định /api/v1 — đúng, Web gọi API qua /api của chính nó)
 npm ci && npm run build
-scp -r dist/* agvs@<IP VPS>:/opt/agvs/AGVS-Backend/deploy/web/
+scp -r dist <tài khoản>@<IP VPS>:/tmp/agvs-web          # bật VPN trước
+
+# trên VPS
+cd /opt/agvs/AGVS-Backend/deploy
+rm -rf web/* && cp -r /tmp/agvs-web/. web/ && rm -rf /tmp/agvs-web
 ```
+
+nginx đọc thẳng thư mục `web`, không cần khởi động lại.
 
 ## 5. Chạy
 
@@ -167,12 +175,13 @@ Trên máy mình:
 
 ```bash
 curl https://agvs-api.hisoft.vn/api/v1/health             # {"status":"ok",...}
-curl -I https://agvs.hisoft.vn/                           # 302 → https://agvs-portal.hisoft.vn/
+curl -I https://agvs-portal.hisoft.vn/                    # 302 → /portal
 curl -m 5 http://<IP VPS>/api/v1/health                   # phải KHÔNG trả lời (bị cắt) — gọi thẳng IP bị chặn
 curl -m 5 -H "Host: agvs-api.hisoft.vn" http://<IP VPS>/api/v1/health   # giả tên miền khi gọi thẳng IP: cũng bị cắt
 ```
 
-Mở `https://agvs-portal.hisoft.vn` → đăng nhập `admin` bằng mật khẩu tạm → đổi mật khẩu → W-03 tạo tài khoản cho nhóm.
+Mở `https://agvs.hisoft.vn` (landing) hoặc `https://agvs-portal.hisoft.vn` (Portal) → đăng nhập Administrator → W-03 tạo
+tài khoản cho nhóm.
 
 Nếu tên miền hiện trang "Hệ thống đang bảo trì" của Hisoft dù container đang chạy: xem §11.
 
@@ -209,7 +218,7 @@ cd deploy && ./backup.sh                                          # sao lưu tr�
 docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
 
-Web: build lại rồi `scp` đè `deploy/web/` (không cần khởi động lại nginx).
+Web: build lại rồi chép lên như §4 (không cần khởi động lại nginx).
 
 ## 10. Sao lưu và khôi phục
 
