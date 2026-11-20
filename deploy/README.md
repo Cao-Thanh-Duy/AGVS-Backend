@@ -124,8 +124,11 @@ cp .env.example .env && chmod 600 .env && nano .env
 - `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEQ_ADMIN_PASSWORD`: **mỗi biến một chuỗi riêng**, sinh bằng
   `openssl rand -base64 48`.
 - Administrator đầu tiên: đặt `BOOTSTRAP_ADMIN_PASSWORD` (≥ 8 ký tự, có chữ và số). Đăng nhập lần đầu phải đổi mật khẩu.
-- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` mạnh nếu muốn cả nhóm có sẵn `admin`, `manager`, `instructor`, `trainee` để thử
-  (khi đó **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
+- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` mạnh nếu muốn cả nhóm có sẵn 4 tài khoản (Admin, Training Manager, Instructor,
+  Trainee) để thử (khi đó **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`). Tên đăng nhập và email từng tài khoản đặt ở
+  `SEED_ADMIN_USERNAME` / `SEED_ADMIN_EMAIL`… (mặc định `admin`, `manager`, `instructor`, `trainee`, không email). Tên đăng
+  nhập 4–32 ký tự, chỉ chữ, số, dấu chấm, gạch dưới — **không có `@`**; đăng nhập bằng tên đăng nhập, không bằng email. Chỉ
+  có tác dụng ở lần chạy đầu (CSDL chưa có tài khoản nào). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
 
 ## 4. Bản build Web Portal (có thể làm sau)
 

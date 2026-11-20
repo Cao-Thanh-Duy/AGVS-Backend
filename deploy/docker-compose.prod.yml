@@ -34,6 +34,15 @@ services:
       Database__MigrateOnStartup: 'true'
       Seed__Enabled: ${SEED_DEMO:-false}
       Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
+      # tên đăng nhập (không có @) + email 4 tài khoản demo
+      Seed__Admin__Username: ${SEED_ADMIN_USERNAME:-admin}
+      Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-}
+      Seed__Manager__Username: ${SEED_MANAGER_USERNAME:-manager}
+      Seed__Manager__Email: ${SEED_MANAGER_EMAIL:-}
+      Seed__Instructor__Username: ${SEED_INSTRUCTOR_USERNAME:-instructor}
+      Seed__Instructor__Email: ${SEED_INSTRUCTOR_EMAIL:-}
+      Seed__Trainee__Username: ${SEED_TRAINEE_USERNAME:-trainee}
+      Seed__Trainee__Email: ${SEED_TRAINEE_EMAIL:-}
       Bootstrap__AdminUsername: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
       Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       Releases__PublicBaseUrl: https://${API_DOMAIN:?Đặt API_DOMAIN trong .env}
