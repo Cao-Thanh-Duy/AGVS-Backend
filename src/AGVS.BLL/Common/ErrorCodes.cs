@@ -19,6 +19,8 @@ public static class ErrorCodes
     public const string AuthAccountLocked = "AUTH_ACCOUNT_LOCKED";
     public const string AuthTicketInvalid = "AUTH_TICKET_INVALID";
     public const string AuthSessionReplaced = "AUTH_SESSION_REPLACED";
+    /// <summary>Tài khoản đang dùng mật khẩu tạm: chỉ được đổi mật khẩu, xem /me, đăng xuất (BR-05).</summary>
+    public const string PasswordChangeRequired = "PASSWORD_CHANGE_REQUIRED";
     public const string Forbidden = "FORBIDDEN";
     public const string Duplicate = "DUPLICATE";
     public const string ConcurrentEdit = "CONCURRENT_EDIT";

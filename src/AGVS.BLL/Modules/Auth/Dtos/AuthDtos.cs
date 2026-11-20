@@ -48,6 +48,12 @@ public sealed record LaunchTicketResponse(string Ticket, DateTimeOffset ExpiresA
 
 public sealed record ExchangeTicketRequest(string Ticket);
 
+/// <summary>Kết quả kiểm tra access token ở mỗi request: RejectCode = null là hợp lệ.</summary>
+public sealed record AccessCheck(string? RejectCode, bool MustChangePassword)
+{
+    public static AccessCheck Reject(string code) => new(code, false);
+}
+
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 /// <summary>Danh tính lấy từ claim của access token đang gọi.</summary>

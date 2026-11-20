@@ -1,0 +1,71 @@
+# AGVS trên VPS — chạy từ thư mục deploy/:  docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+# Chỉ nginx mở cổng ra Internet (80, 443). Postgres và API chỉ nằm trong mạng docker; Seq chỉ mở ở 127.0.0.1 (xem qua SSH tunnel).
+name: agvs-prod
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agvs
+      POSTGRES_USER: agvs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agvs -d agvs']
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: .., dockerfile: Dockerfile }
+    image: agvs-api:latest
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=agvs;Username=agvs;Password=${POSTGRES_PASSWORD}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Đặt JWT_SIGNING_KEY trong .env}
+      Cors__Origins__0: https://${AGVS_DOMAIN}
+      # Launcher (Tauri) gọi API từ các origin này
+      Cors__Origins__1: http://tauri.localhost
+      Cors__Origins__2: tauri://localhost
+      Database__MigrateOnStartup: 'true'
+      Seed__Enabled: ${SEED_DEMO:-false}
+      Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
+      Bootstrap__AdminUsername: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      Releases__PublicBaseUrl: https://${AGVS_DOMAIN}
+      # Tin X-Forwarded-For từ nginx trong mạng docker (rate limit đăng nhập theo IP thật)
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+      ReverseProxy__KnownNetworks__1: 10.0.0.0/8
+      Serilog__WriteTo__1__Name: Seq
+      Serilog__WriteTo__1__Args__serverUrl: http://seq:5341
+    volumes: [releases-data:/data/releases]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ['80:80', '443:443']
+    environment:
+      AGVS_DOMAIN: ${AGVS_DOMAIN}
+    volumes:
+      - ./nginx/agvs.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # Chứng chỉ HTTPS do Hisoft cấp: đặt fullchain.pem + privkey.pem vào deploy/certs/
+      - ./certs:/etc/nginx/certs:ro
+      # Bản build Web Portal (AGVS_Web: npm run build → chép dist/ vào deploy/web/)
+      - ./web:/srv/web:ro
+
+  seq:
+    image: datalust/seq:2025.2
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: 'Y'
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD:?Đặt SEQ_ADMIN_PASSWORD trong .env}
+    ports: ['127.0.0.1:8081:80']
+    volumes: [seq-data:/data]
+
+volumes:
+  postgres-data:
+  releases-data:
+  seq-data:

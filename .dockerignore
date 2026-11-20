@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/TestResults/
+src/AGVS.API/storage/
+src/AGVS.API/appsettings.Development.json
+.git/
+.github/
+.vs/
+.vscode/
+docs/
+tests/
+deploy/
+*.md

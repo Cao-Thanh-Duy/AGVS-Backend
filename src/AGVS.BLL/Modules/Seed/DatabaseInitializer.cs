@@ -8,13 +8,14 @@ public static class DatabaseInitializer
 {
     /// <summary>
     /// Áp migration Postgres rồi seed dữ liệu demo (nếu Seed:Enabled).
-    /// API gọi hàm này lúc khởi động khi Database:MigrateOnStartup = true — chỉ bật ở Development.
+    /// API gọi hàm này lúc khởi động khi Database:MigrateOnStartup = true (Development, và VPS qua biến môi trường).
     /// </summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
     {
         await services.MigrateDatabasesAsync(ct);
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DevSeedService>().SeedAsync(ct);
+        await scope.ServiceProvider.GetRequiredService<BootstrapAdminService>().SeedAsync(ct);
         // sau seed demo: tài khoản hệ thống của bài định sẵn không được làm "đã có người dùng" trước khi tạo tài khoản demo
         await scope.ServiceProvider.GetRequiredService<ContentSeedService>().SeedAsync(ct);
     }

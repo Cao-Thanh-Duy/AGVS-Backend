@@ -24,11 +24,14 @@
 | BE-04  | Audit log: ghi mọi hành động, API xem và xuất CSV (3.5.5) | ✅ Xong    | 10/11 · `/audit-logs`            |
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
+| BE-11  | Triển khai VPS (Docker, nginx, sao lưu), log đúng mã lỗi, IP thật sau proxy, BR-05 chặn ở server, Administrator đầu tiên | 🔄 Review | 19/11 · `deploy/` |
 | BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
+
+- [ ] **contract.16 — BE-11:** mã 403 `PASSWORD_CHANGE_REQUIRED`: tài khoản `mustChangePassword` chỉ gọi được `GET /me`, `PUT /me/password`, refresh, logout (kể cả xin vé mở Unity cũng bị chặn); mật khẩu tạm quá 72 giờ → 401 `AUTH_INVALID`. Web và Launcher vốn đã mở form đổi mật khẩu khi `mustChangePassword`; gặp mã này thì mở lại form.
 
 - [ ] **contract.15 — BE-07:** `ClientRelease` thêm `app`, `fileName`, `signed`; trạng thái thêm `SUPERSEDED` (bản bị bản mới thay); `GET /downloads/{app}/{version}/{fileName}` công khai, có Range (Launcher tải tiếp). Web W-15 và Launcher LCH-02 dùng được.
 
@@ -75,6 +78,35 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-19 · BE-11 · Triển khai VPS, sửa log lỗi, IP thật sau proxy, BR-05 chặn ở server
+
+**Đã làm**
+- Log: `UseSerilogRequestLogging` đứng trước `ExceptionMiddleware`. Trước đó mọi lỗi nghiệp vụ (400 / 401 / 404…) bị ghi `ERR … responded 500` kèm stack trace dù client nhận đúng mã.
+- `ForwardedHeaders` (X-Forwarded-For / Proto / Host, `ForwardLimit` 1) chỉ tin proxy trong `ReverseProxy:KnownNetworks`; không đặt thì tắt như cũ. Sau nginx, rate limit đăng nhập tính theo IP người dùng, không gộp cả nhóm vào IP của proxy.
+- BR-05 (SR-16, SR-30 còn treo từ BE-03): đăng nhập bằng mật khẩu tạm quá `TempPasswordExpiresAt` → 401 `AUTH_INVALID` (chỉ báo khi mật khẩu đúng). `ValidateAccessAsync` trả `AccessCheck(RejectCode, MustChangePassword)`; middleware `PasswordChangeGate` chặn mọi API ngoài `GET /me`, `PUT /me/password`, refresh, logout bằng 403 `PASSWORD_CHANGE_REQUIRED`.
+- `BootstrapAdminService`: CSDL chưa có Administrator ACTIVE và có `Bootstrap:AdminPassword` → tạo Administrator, phải đổi mật khẩu lần đầu. Chạy trong `InitializeDatabaseAsync` sau seed demo.
+- Triển khai: `Dockerfile` (sdk → aspnet 10, user `app`, gói phát hành ở `/data/releases`), `.dockerignore`, `deploy/docker-compose.prod.yml` (postgres không mở cổng, api, nginx 80/443 với chứng chỉ Hisoft, seq chỉ 127.0.0.1), `deploy/nginx/agvs.conf.template` (Web tĩnh + `/api`, không giới hạn body, không đệm, chờ 1 giờ), `deploy/.env.example`, `deploy/backup.sh`, `deploy/README.md`.
+
+**Quyết định**: Backend + CSDL + Web cùng một tên miền sau nginx (cookie `agvs_rt`); không mở Postgres ra Internet, thành viên dùng chung CSDL qua API. Task đổi schema vẫn dùng Postgres local; CSDL trên VPS chỉ nhận migration khi đã merge. Chưa làm BR-20 (chụp lại kịch bản lúc duyệt): cần cột ngoài ERD v7.0 và Unity phải đọc bước theo phiên bản bài — chờ Duy quyết.
+**Kiểm tra**
+- Build 0 warning; test 267/267 (7 mới: mật khẩu tạm hết hạn / còn hạn, hết cờ sau khi đổi, 4 test Administrator đầu tiên); format sạch.
+- Hợp đồng: có code cho 91/92 thao tác của `openapi.yaml` (`/health` có chạy nhưng không có trong `/openapi/v1.json`).
+- CSDL: DB dev đủ 10 migration, `has-pending-model-changes` sạch. DB trống: 28 bảng trùng tên 28 bảng Physical ERD v7.0; cột khớp, trừ lệch có chủ ý (`row_version` = `xmin`, `current_stage`, `created_at` / `updated_at` kỹ thuật).
+- Chạy cả bộ production trên Docker máy dev (chứng chỉ tự ký, `localhost`):
+  - Migrate + Administrator đầu tiên + 29 bài định sẵn.
+  - HTTP 301 → HTTPS; Web tĩnh; cookie `agvs_rt` Secure + HttpOnly.
+  - Admin dùng mật khẩu tạm: `/users` 403 `PASSWORD_CHANGE_REQUIRED`, `/me` 200; đổi mật khẩu xong `/users` 200.
+  - Học viên dùng mật khẩu tạm: xin vé / `/client/exercises` 403.
+  - Log 400 / 401 / 403 là INF, đúng mã.
+  - Rate limit theo IP thật: IP máy dev bị 429 thì máy khác vẫn 401; `X-Forwarded-For` giả bị nginx ghi đè.
+  - Gói 50 MB: tải lên 201, tải về SHA-256 khớp, Range 206.
+  - Seq chỉ nghe ở 127.0.0.1:8081.
+- Trước đó, API develop trên CSDL trống qua 31/31 bước: đăng nhập 4 vai trò, vé Launcher → Unity, nội dung, phiên tập trọn vẹn, telemetry không nhân đôi, nộp lại không tạo phiên mới.
+
+**Thay đổi hợp đồng API**: có — contract.16 (mục "Thay đổi hợp đồng API", README).
+**Ảnh hưởng Agent-Rules**: 01 §2, §3, §6, §7; 03.
+**Gợi ý cho người làm tiếp**: Duy làm theo `deploy/README.md`; Launcher đổi `VITE_API_URL` sang tên miền thật rồi build lại.
 
 ### 2026-11-16 · BE-07 (#92) · Bản phát hành: tải lên, danh sách, rollback, tải gói (W-15, UC-04, UC-05)
 

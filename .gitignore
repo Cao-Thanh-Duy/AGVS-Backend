@@ -487,3 +487,8 @@ $RECYCLE.BIN/
 # gói cài của bản phát hành (Releases:Root) — không đưa vào git
 storage/
 src/AGVS.API/storage/
+
+# Triển khai VPS: chứng chỉ, bản build Web, sao lưu — không commit
+deploy/certs/
+deploy/web/
+deploy/backups/

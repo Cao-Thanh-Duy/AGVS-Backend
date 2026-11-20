@@ -29,8 +29,9 @@ public interface IAuthService
     /// <summary>
     /// Kiểm tra access token còn dùng được ở mỗi request (sau khi chữ ký + hạn đã hợp lệ). Trả mã lỗi, null = hợp lệ:
     /// tài khoản bị vô hiệu / token phát hành trước TokenValidAfter → AUTH_REQUIRED; phiên Launcher đã bị thay → AUTH_SESSION_REPLACED.
+    /// Kèm cờ mustChangePassword để API chặn các request khác cho tới khi đổi mật khẩu (BR-05).
     /// </summary>
-    Task<string?> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default);
+    Task<AccessCheck> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default);
 }
 
 public sealed class AuthService(
@@ -76,6 +77,14 @@ public sealed class AuthService(
 
         if (!user.IsActive)
             throw new AppException(ErrorCodes.AuthAccountDisabled, "Tài khoản đã bị khoá", AppErrorKind.Forbidden);
+
+        // Mật khẩu tạm (Admin cấp / import) chỉ dùng được tới TempPasswordExpiresAt (72 giờ) — hết hạn thì xin cấp lại.
+        // Chỉ báo sau khi mật khẩu đúng nên không lộ tài khoản nào tồn tại.
+        if (user.MustChangePassword && user.TempPasswordExpiresAt is { } expires && expires <= now)
+        {
+            throw new AppException(
+                ErrorCodes.AuthInvalid, "Mật khẩu tạm đã hết hạn, hãy nhờ quản trị viên cấp lại", AppErrorKind.Unauthorized);
+        }
 
         // Launcher: CLIENT_ACCESS (mọi vai trò trừ Admin); Portal: PORTAL_ACCESS (mọi vai trò trừ Trainee) — SRS Table 7
         var allowed = request.Client == AuthClients.Launcher
@@ -248,13 +257,14 @@ public sealed class AuthService(
         return result;
     }
 
-    public async Task<string?> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default)
+    public async Task<AccessCheck> ValidateAccessAsync(CallerIdentity caller, DateTimeOffset issuedAt, CancellationToken ct = default)
     {
         var user = await users.GetByIdAsync(caller.UserId, ct);
-        if (user is null || !user.IsActive) return ErrorCodes.AuthRequired;
-        if (user.TokenValidAfter > issuedAt) return ErrorCodes.AuthRequired;
-        if (IsLauncherSession(caller.Client) && user.LauncherSessionId != caller.SessionId) return ErrorCodes.AuthSessionReplaced;
-        return null;
+        if (user is null || !user.IsActive) return AccessCheck.Reject(ErrorCodes.AuthRequired);
+        if (user.TokenValidAfter > issuedAt) return AccessCheck.Reject(ErrorCodes.AuthRequired);
+        if (IsLauncherSession(caller.Client) && user.LauncherSessionId != caller.SessionId)
+            return AccessCheck.Reject(ErrorCodes.AuthSessionReplaced);
+        return new AccessCheck(null, user.MustChangePassword);
     }
 
     private async Task RegisterFailedLoginAsync(User user, DateTimeOffset now, CancellationToken ct)
