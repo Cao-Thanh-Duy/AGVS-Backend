@@ -79,6 +79,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-20 · BE-11 (sửa 5) · VPS tự build bản Web
+
+**Đã làm** (nhánh `feature/BE-11-build-web-tren-vps`; Duy: không chép `dist` từ máy mà để VPS pull về): `deploy/build-web.sh` — đưa clone `/opt/agvs/AGVS-Web` về đúng `origin/<nhánh>` (mặc định develop), `npm ci && npm run build` trong container `node:22-alpine` chạy bằng user hiện tại (dist / node_modules không thành của root, cache npm `~/.cache/agvs-web-npm`), build hỏng (không có `dist/index.html`) thì giữ bản đang chạy, xong thì thay **nội dung** `deploy/web` (không đổi tên thư mục vì nginx bind mount). README §4 viết lại: deploy key thứ hai cho repo Web (`github-agvs-web`), clone, chạy script. `deploy/test-build-web.sh` (CI): repo Web giả, chạy 2 lần → bản mới, file cũ bị xoá, dist đúng chủ, thiếu repo thì báo lỗi không đụng `web/`.
+**Kiểm tra**: `bash -n`; CI `deploy-config`.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-20 · BE-11 (sửa 4) · Landing page ở tên miền chính
 
 **Đã làm** (nhánh `fix/BE-11-landing-ten-mien-chinh`; Duy: làm landing page trước): `agvs.hisoft.vn` phục vụ bản Web (landing W-00 ở `/`) + `/api` thay vì chuyển sang Portal; `agvs-portal.hisoft.vn` cùng bản Web, `/` chuyển thẳng `/portal`; `agvs-launcher.hisoft.vn` → `https://agvs.hisoft.vn/#tai-launcher`. `absolute_redirect off` (nginx chỉ thấy HTTP sau proxy Hisoft, chuyển hướng tuyệt đối sẽ đẩy người dùng xuống `http://`). `index.html` không cache. README §4 (chép bản Web lên VPS), §6, bảng tên miền. `test-nginx.sh` thêm 9 kiểm tra.
