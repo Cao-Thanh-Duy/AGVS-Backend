@@ -221,7 +221,7 @@ crontab -e
 0 4 * * 1  cd /opt/agvs/AGVS-Backend/deploy && ./nginx/update-trusted-proxies.sh >> backups/proxies.log 2>&1
 ```
 
-Dòng thứ hai cập nhật danh sách proxy tin cậy mỗi thứ Hai. Nên chép thư mục `backups/` về máy khác định kỳ (VPS hỏng là
+Dòng thứ hai cập nhật danh sách proxy tin cậy mỗi thứ Hai (dải Cloudflare mới + các dải trong `nginx/agvs/trusted-proxies.extra`). Nên chép thư mục `backups/` về máy khác định kỳ (VPS hỏng là
 mất cả bản sao lưu): `scp -r agvs@<IP VPS>:/opt/agvs/AGVS-Backend/deploy/backups ./`.
 
 Khôi phục một bản:
@@ -239,7 +239,7 @@ Gói phát hành (W-15) nằm ở volume `agvs-prod_releases-data`, không có t
 
 | Hiện tượng | Xem |
 | --- | --- |
-| Tên miền hiện trang bảo trì của Hisoft, container vẫn chạy | `docker compose -f docker-compose.prod.yml logs nginx`. Không có dòng nào khi mở tên miền → Hisoft chưa chuyển request về cổng 80 (hỏi Hisoft). Có dòng `... via <IP> ...` nhưng request bị cắt → `<IP>` không nằm trong danh sách proxy tin cậy: chạy `./nginx/update-trusted-proxies.sh <IP>/32` (hoặc dải IP Hisoft cung cấp) |
+| Tên miền hiện trang bảo trì của Hisoft, container vẫn chạy | `docker compose -f docker-compose.prod.yml logs nginx`. Không có dòng nào khi mở tên miền → Hisoft chưa chuyển request về cổng 80 (hỏi Hisoft). Có dòng `... via <IP> ...` nhưng request bị cắt → `<IP>` không nằm trong danh sách proxy tin cậy: thêm `<IP>/32` (hoặc dải IP Hisoft cung cấp) vào `nginx/agvs/trusted-proxies.extra` rồi chạy `./nginx/update-trusted-proxies.sh`. Proxy nội bộ Hisoft `192.168.50.1` đã có sẵn |
 | Mọi người dùng cùng bị "Thử quá nhiều lần" | IP người dùng chưa đọc được: trong log nginx, IP đầu dòng phải là IP người dùng, không phải IP proxy. Kiểm tra như dòng trên |
 | `api` khởi động lại liên tục | `docker compose -f docker-compose.prod.yml logs api` — thường là sai `POSTGRES_PASSWORD` hoặc `JWT_SIGNING_KEY` ngắn hơn 32 ký tự |
 | nginx không lên | `docker compose -f docker-compose.prod.yml logs nginx` — thiếu biến tên miền trong `.env`, hoặc cổng 80 bị chương trình khác dùng |

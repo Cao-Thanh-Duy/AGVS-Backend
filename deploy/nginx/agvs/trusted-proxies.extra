@@ -1,0 +1,3 @@
+# Dải proxy tin cậy thêm ngoài Cloudflare — update-trusted-proxies.sh luôn giữ các dòng này (một CIDR mỗi dòng, # là ghi chú).
+# Proxy nội bộ Hisoft chuyển request từ tên miền về cổng 80 của VPS (log nginx 20/11/2026: "via 192.168.50.1").
+192.168.50.1/32
