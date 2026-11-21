@@ -79,6 +79,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-21 · BE-U15 · Điểm xuất phát theo cảnh Unity: stand 20 / stand 30 thay stand 12
+
+**Đã làm** (nhánh `feature/BE-U15-diem-xuat-phat-stand-20`; Duy 21/11: bài tập chạy trên cảnh bài học Unity, dữ liệu ghi stand 12 trong khi cảnh đặt A320 ở stand 20): bản đồ TSN-APRON `stands` = STAND-20, STAND-30; điểm xuất phát `STAND-20-NOSE`, `STAND-30-NOSE` (kéo tiến) thay `STAND-12-NOSE`; mục tiêu S06 / S07 / S09-F16D → `STAND-20-NOSE`, S08-F16D → `STAND-30-NOSE`. Migration `StandCodesFromUnityScenes`: dữ liệu tham chiếu + SQL sửa các bài đã tạo (`exercise_stages.start_point_code`, `end_point_code`, `completion_conditions`).
+**Quyết định**: Unity không đọc `startPointCode` (cảnh bài học tự đặt xe), sửa để Web / bài soạn mới ghi đúng chỗ A320 trong mô phỏng.
+**Kiểm tra**: build 0 warning; test 274/274; format sạch; `dotnet ef migrations script` xem SQL đúng. Chưa chạy migration trên Postgres thật (Docker máy dev không chạy). Nộp thử phiên PRACTICE "Làm quen xe F4D" (4 stage, có bước, 1 lỗi STEP_ORDER) lên VPS bằng trainee_01 → 99 PASSED, stage 2 95 (khớp điểm tạm Unity).
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-20 · BE-11 (sửa 5) · VPS tự build bản Web
 
 **Đã làm** (nhánh `feature/BE-11-build-web-tren-vps`; Duy: không chép `dist` từ máy mà để VPS pull về): `deploy/build-web.sh` — đưa clone `/opt/agvs/AGVS-Web` về đúng `origin/<nhánh>` (mặc định develop), `npm ci && npm run build` trong container `node:22-alpine` chạy bằng user hiện tại (dist / node_modules không thành của root, cache npm `~/.cache/agvs-web-npm`), build hỏng (không có `dist/index.html`) thì giữ bản đang chạy, xong thì thay **nội dung** `deploy/web` (không đổi tên thư mục vì nginx bind mount). README §4 viết lại: deploy key thứ hai cho repo Web (`github-agvs-web`), clone, chạy script. `deploy/test-build-web.sh` (CI): repo Web giả, chạy 2 lần → bản mới, file cũ bị xoá, dist đúng chủ, thiếu repo thì báo lỗi không đụng `web/`.

@@ -55,10 +55,10 @@ public class ExerciseServiceTests
             "Va chạm tàu bay", "M-096 8.4");
 
     private static ExerciseStageDto Stage(Scenario scenario, int number = 1, string? faultCode = null) =>
-        new(number, scenario.Id, "STAND-12-NOSE", true, AttachedAtStart.TowbarAndAircraft, "PB-01", "STAND-12", [1, 2],
+        new(number, scenario.Id, "STAND-20-NOSE", true, AttachedAtStart.TowbarAndAircraft, "PB-01", "STAND-20", [1, 2],
             faultCode is null ? null : new StageFaultDto(faultCode, new TriggerDto(TriggerKind.StepReached, StepOrder: 2)),
             ReferenceData.ClearPresetId, null, [Rule(), CriticalCollision()],
-            [new CompletionConditionDto(CompletionType.FinalPosition, "STAND-12", 0.5m, null, "Dừng sai vị trí")]);
+            [new CompletionConditionDto(CompletionType.FinalPosition, "STAND-20", 0.5m, null, "Dừng sai vị trí")]);
 
     private ExerciseVersionInput Input(string name = "Đẩy lùi A320 ban đêm", params ExerciseStageDto[] stages) =>
         new(name, "Đẩy lùi A320 an toàn theo tuyến PB-01", "VJC-VJAA-M-096 mục 8.4", TimeOfDay.Night, 15, 5, 80,
