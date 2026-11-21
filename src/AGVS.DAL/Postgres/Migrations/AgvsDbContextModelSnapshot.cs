@@ -78,8 +78,8 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Sân đỗ Tân Sơn Nhất (khu vực tập)",
                             Routes = "[{\"code\":\"SVC-T1\",\"name\":\"Đường công vụ bãi xe – vị trí đỗ\"},\n {\"code\":\"SVC-T1-RETURN\",\"name\":\"Đường công vụ chiều về\"},\n {\"code\":\"ULD-LOADER-A320\",\"name\":\"Tiếp cận xe nâng ULD\"},\n {\"code\":\"BELT-LOADER-A320\",\"name\":\"Tiếp cận băng chuyền\"},\n {\"code\":\"GPU-A320\",\"name\":\"Đưa GPU vào ô cạnh mũi tàu bay\"},\n {\"code\":\"DOLLY-BAY\",\"name\":\"Lùi dolly vào ô thẳng / 90°\"},\n {\"code\":\"CHECK-COURSE\",\"name\":\"Bãi tập tiến, lùi, vào cua\"},\n {\"code\":\"TOWBAR-APPROACH\",\"name\":\"Tiếp cận càng mũi A320\"},\n {\"code\":\"PB-01\",\"name\":\"Tuyến đẩy lùi PB-01\"},\n {\"code\":\"TOW-FWD-01\",\"name\":\"Kéo tiến đến vị trí mới\"}]",
                             SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.1 b)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §2.5.4\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.4\"}]",
-                            Stands = "[{\"code\":\"STAND-12\",\"aircraft\":\"A320\"}]",
-                            StartPoints = "[{\"code\":\"PARKING-AREA\",\"name\":\"Bãi đỗ xe mặt đất\"},\n {\"code\":\"RED-LINE\",\"name\":\"Ngoài vạch đỏ khu phục vụ\"},\n {\"code\":\"WAITING-POINT\",\"name\":\"Điểm chờ cách tàu bay 7,5 m\"},\n {\"code\":\"STAND-12-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 12\"}]"
+                            Stands = "[{\"code\":\"STAND-20\",\"aircraft\":\"A320\"},{\"code\":\"STAND-30\",\"aircraft\":\"A320\"}]",
+                            StartPoints = "[{\"code\":\"PARKING-AREA\",\"name\":\"Bãi đỗ xe mặt đất\"},\n {\"code\":\"RED-LINE\",\"name\":\"Ngoài vạch đỏ khu phục vụ\"},\n {\"code\":\"WAITING-POINT\",\"name\":\"Điểm chờ cách tàu bay 7,5 m\"},\n {\"code\":\"STAND-20-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 20\"},\n {\"code\":\"STAND-30-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 30 (kéo tiến)\"}]"
                         });
                 });
 
@@ -1489,7 +1489,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8006-000000000161"),
                             ObjectiveOrder = (short)1,
                             ObjectiveType = "HITCH_TOWBAR",
-                            Parameters = "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\",\"targetCode\":\"STAND-12-NOSE\",\"maxSpeedKmh\":5}",
+                            Parameters = "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\",\"targetCode\":\"STAND-20-NOSE\",\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000016")
                         },
                         new
@@ -1497,7 +1497,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8006-000000000171"),
                             ObjectiveOrder = (short)1,
                             ObjectiveType = "FOLLOW_PATH",
-                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"PB-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
+                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\",\"targetCode\":\"PB-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000017")
                         },
                         new
@@ -1505,7 +1505,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8006-000000000181"),
                             ObjectiveOrder = (short)1,
                             ObjectiveType = "FOLLOW_PATH",
-                            Parameters = "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
+                            Parameters = "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-30-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000018")
                         },
                         new
@@ -1513,7 +1513,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8006-000000000191"),
                             ObjectiveOrder = (short)1,
                             ObjectiveType = "HITCH_TOWBAR",
-                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\"}",
+                            Parameters = "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\"}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000019")
                         });
                 });

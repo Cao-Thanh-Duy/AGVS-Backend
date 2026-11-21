@@ -89,12 +89,13 @@ public static partial class ReferenceData
                  {"code":"PB-01","name":"Tuyến đẩy lùi PB-01"},
                  {"code":"TOW-FWD-01","name":"Kéo tiến đến vị trí mới"}]
                 """,
-            Stands = """[{"code":"STAND-12","aircraft":"A320"}]""",
+            Stands = """[{"code":"STAND-20","aircraft":"A320"},{"code":"STAND-30","aircraft":"A320"}]""",
             StartPoints = """
                 [{"code":"PARKING-AREA","name":"Bãi đỗ xe mặt đất"},
                  {"code":"RED-LINE","name":"Ngoài vạch đỏ khu phục vụ"},
                  {"code":"WAITING-POINT","name":"Điểm chờ cách tàu bay 7,5 m"},
-                 {"code":"STAND-12-NOSE","name":"Trước càng mũi A320 vị trí 12"}]
+                 {"code":"STAND-20-NOSE","name":"Trước càng mũi A320 vị trí 20"},
+                 {"code":"STAND-30-NOSE","name":"Trước càng mũi A320 vị trí 30 (kéo tiến)"}]
                 """,
             SpeedZones = """
                 [{"vehicle":"F4D","zone":"SERVICE_ROAD","limitKmh":20,"source":"M-095 §5.1 b)"},
