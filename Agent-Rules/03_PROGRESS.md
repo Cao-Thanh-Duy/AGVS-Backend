@@ -79,6 +79,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-21 · BE-U15 · Điểm xuất phát theo cảnh Unity: stand 20 / stand 30 thay stand 12
+
+**Đã làm** (nhánh `feature/BE-U15-diem-xuat-phat-stand-20`; Duy 21/11: bài tập chạy trên cảnh bài học Unity, dữ liệu ghi stand 12 trong khi cảnh đặt A320 ở stand 20): bản đồ TSN-APRON `stands` = STAND-20, STAND-30; điểm xuất phát `STAND-20-NOSE`, `STAND-30-NOSE` (kéo tiến) thay `STAND-12-NOSE`; mục tiêu S06 / S07 / S09-F16D → `STAND-20-NOSE`, S08-F16D → `STAND-30-NOSE`. Migration `StandCodesFromUnityScenes`: dữ liệu tham chiếu + SQL sửa các bài đã tạo (`exercise_stages.start_point_code`, `end_point_code`, `completion_conditions`).
+**Quyết định**: Unity không đọc `startPointCode` (cảnh bài học tự đặt xe), sửa để Web / bài soạn mới ghi đúng chỗ A320 trong mô phỏng.
+**Kiểm tra**: build 0 warning; test 274/274; format sạch; `dotnet ef migrations script` xem SQL đúng. Chưa chạy migration trên Postgres thật (Docker máy dev không chạy). Nộp thử phiên PRACTICE "Làm quen xe F4D" (4 stage, có bước, 1 lỗi STEP_ORDER) lên VPS bằng trainee_01 → 99 PASSED, stage 2 95 (khớp điểm tạm Unity).
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-20 · EX (#48, #51) · Trang bài luyện tập EX02-F4D-DollyULD, EX05-F4D-CaDemULD
 
 **Đã làm**: điền 2 trang trong `docs/exercises/AGVS_Exercises_10.drawio`. Mỗi trang có mục tiêu học tập, quy trình tham chiếu, trạng thái vào bài, đạt khi ≥ 80/100 và không lỗi

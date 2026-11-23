@@ -320,7 +320,7 @@ public class CatalogServiceTests
         var map = Assert.Single(await _sut.ListMapsAsync());
         Assert.Contains(map.SpeedZones, z => z.VehicleCode == "F4D" && z.ZoneCode == "SERVICE_ROAD" && z.LimitKmh == 20);
         Assert.Contains(map.Routes, r => r.Code == "PB-01");
-        Assert.Contains("STAND-12", map.Stands);
+        Assert.Contains("STAND-20", map.Stands);
         Assert.Equal(2, (await _sut.ListSyllabiAsync()).Count);
     }
 }

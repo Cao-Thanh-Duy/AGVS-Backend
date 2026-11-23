@@ -25,10 +25,10 @@ public static partial class ReferenceData
         Obj(13, 1, "FOLLOW_PATH", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"maxSpeedKmh\":25}"), // S03-F16D-TienLuiCheDoLai
         Obj(14, 1, "PARK_IN_BOX", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":0.5}"), // S04-F16D-DungDoTatMay
         Obj(15, 1, "REACH_ZONE", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"WAITING-POINT\",\"toleranceM\":1,\"maxSpeedKmh\":25}"), // S05-F16D-ChayKemCan
-        Obj(16, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\",\"targetCode\":\"STAND-12-NOSE\",\"maxSpeedKmh\":5}"), // S06-F16D-TiepCanNoiCan
-        Obj(17, 1, "FOLLOW_PATH", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"PB-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}"), // S07-F16D-PushbackA320
-        Obj(18, 1, "FOLLOW_PATH", "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-12-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}"), // S08-F16D-KeoTienA320
-        Obj(19, 1, "HITCH_TOWBAR", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-12-NOSE\"}"), // S09-F16D-LapThaoCan
+        Obj(16, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\",\"targetCode\":\"STAND-20-NOSE\",\"maxSpeedKmh\":5}"), // S06-F16D-TiepCanNoiCan
+        Obj(17, 1, "FOLLOW_PATH", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\",\"targetCode\":\"PB-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}"), // S07-F16D-PushbackA320
+        Obj(18, 1, "FOLLOW_PATH", "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-30-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}"), // S08-F16D-KeoTienA320
+        Obj(19, 1, "HITCH_TOWBAR", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\"}"), // S09-F16D-LapThaoCan
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
