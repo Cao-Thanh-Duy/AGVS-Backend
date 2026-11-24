@@ -81,6 +81,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · BE-REF · Sửa tham chiếu giáo trình theo bản PDF M-095 02/01, M-096 03/00
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng: lấy PDF làm chuẩn, sửa các reference tương ứng): đối chiếu mọi mục giáo trình trong dữ liệu tham chiếu (giáo trình, mục của 19 kịch bản, 168 bước, nguồn vùng tốc độ) với mục lục và tiêu đề trong 2 PDF. Sửa: M-095 Ban hành 02 / Sửa đổi **01**, 20/05/2025 (trước ghi 02/00, 30/10/2023); S07-F16D mục **8.5** (M-096 03/00: 8.4 là ngắt kết nối, đẩy lùi là 8.5); bước "Nhả phanh tay" S08-F4D → M-095 §3.3 (thân giáo trình không có §3.6); 2 bước nối / tháo dolly S09-F4D bỏ "§3.5" (chỉ có ở Phụ lục 3); nguồn vùng tốc độ trỏ đúng mục có con số: F4D đường công vụ 20 km/h → §5.2.2 b) tr. 5-10, gần tàu bay 5 km/h → §5.2.2 b) tr. 5-8, F16D không tải 25 km/h → M-096 §8.1.2 b), tiếp cận nối cần 5 km/h → §8.3.2, đẩy lùi 5 km/h → §8.2.2 tr. 8-8. Migration `FixManualReferencesFromPdf` (dữ liệu tham chiếu + SQL: bài đã tạo có stage S07-F16D đổi "mục 8.4" → "mục 8.5" trong quy trình tham chiếu và nguồn quy tắc; vùng tốc độ chỉ đổi nguồn khi còn giữ nguồn cũ, giữ chỉnh sửa của Training Manager).
+**Quyết định**: chỉ sửa chỗ sai mục / không tồn tại; số "bước", "gạch", "mục" bên trong một mục chưa đối chiếu từng dòng. Bước kịch bản sinh từ code Unity: sửa ở đây thì phải sửa cả lớp bài học Unity, nếu không lần xuất lại sẽ đưa chữ cũ về.
+**Kiểm tra**: build Release 0 warning; test 278/278; format sạch; `has-pending-model-changes` sạch. Postgres 16 (máy dựng): CSDL trống migrate + seed 29 bài → Down về `AddVehicleComponentStatus` (giá trị cũ, 12 quy tắc "mục 8.4") → Up (giá trị mới, "8.4.1" của S09-F16D giữ nguyên); `GET /syllabi` trả 02/01 2025-05-20, `/speed-limits` nguồn mới, không token 401.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
+**Gợi ý cho người làm tiếp**: sửa tương ứng trong lớp bài học Unity (S08-F4D bước nhả phanh tay, S09-F4D nối / tháo) và trang drawio S07-F16D nếu còn ghi 8.4.
+
 ### 2026-11-24 · BE-U16 · Bộ phận xe lấy từ danh mục Unity
 
 **Đã làm** (nhánh `feature/BE-U16-bo-phan-xe-tu-unity`; Duy: W-04 tab Bộ phận đang trống, lấy thông tin từ Unity): `tools/vehicle-components/parse.cjs` đọc `F16DExploreCatalog.cs`, `TowbarExploreCatalog.cs`, `F4DExploreCatalog.cs`, `DollyExploreCatalog.cs`; `gen.cjs` sinh `ReferenceData.VehicleComponents.cs` (94 bộ phận: mã, tên, vùng EXTERIOR / CABIN / EXTERNAL_EQUIPMENT, vị trí, chức năng = Summary, thao tác = Usage, kiểm tra, an toàn; `highlight_key` = Id bộ phận Unity, thiết bị đi kèm có tiền tố `towbar/`, `dolly/`; bỏ mục `tong_quan`). `VehicleComponentSeedService` chạy sau `ContentSeedService` trong `DatabaseInitializer`, chỉ thêm vào xe chưa có bộ phận.

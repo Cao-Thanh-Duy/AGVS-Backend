@@ -48,11 +48,11 @@ public class ExerciseServiceTests
 
     private static EvaluationRuleDto Rule(string mistakeType = "OVERSPEED", int penalty = 10, Severity severity = Severity.Major) =>
         new(RuleKind.Mistake, mistakeType, "SPEED_ABOVE_LIMIT", DetectionMethod.Threshold, 5, 2, null, null, severity, penalty,
-            "Vượt quá 5 km/h khi đẩy tàu bay", "M-096 8.4");
+            "Vượt quá 5 km/h khi đẩy tàu bay", "M-096 8.5");
 
     private static EvaluationRuleDto CriticalCollision() =>
         new(RuleKind.Mistake, "COLLISION_CRITICAL", "CONTACT_AIRCRAFT", DetectionMethod.Contact, null, null, null, null, Severity.Critical, 100,
-            "Va chạm tàu bay", "M-096 8.4");
+            "Va chạm tàu bay", "M-096 8.5");
 
     private static ExerciseStageDto Stage(Scenario scenario, int number = 1, string? faultCode = null) =>
         new(number, scenario.Id, "STAND-20-NOSE", true, AttachedAtStart.TowbarAndAircraft, "PB-01", "STAND-20", [1, 2],
@@ -61,7 +61,7 @@ public class ExerciseServiceTests
             [new CompletionConditionDto(CompletionType.FinalPosition, "STAND-20", 0.5m, null, "Dừng sai vị trí")]);
 
     private ExerciseVersionInput Input(string name = "Đẩy lùi A320 ban đêm", params ExerciseStageDto[] stages) =>
-        new(name, "Đẩy lùi A320 an toàn theo tuyến PB-01", "VJC-VJAA-M-096 mục 8.4", TimeOfDay.Night, 15, 5, 80,
+        new(name, "Đẩy lùi A320 an toàn theo tuyến PB-01", "VJC-VJAA-M-096 mục 8.5", TimeOfDay.Night, 15, 5, 80,
             stages.Length == 0 ? [Stage(_pushback)] : stages, null);
 
     private async Task<ExerciseDetailDto> Draft(User author, ExerciseVersionInput? input = null) =>

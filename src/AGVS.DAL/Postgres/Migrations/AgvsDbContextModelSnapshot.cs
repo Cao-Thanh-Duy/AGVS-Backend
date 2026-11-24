@@ -77,7 +77,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Code = "TSN-APRON",
                             Name = "Sân đỗ Tân Sơn Nhất (khu vực tập)",
                             Routes = "[{\"code\":\"SVC-T1\",\"name\":\"Đường công vụ bãi xe – vị trí đỗ\"},\n {\"code\":\"SVC-T1-RETURN\",\"name\":\"Đường công vụ chiều về\"},\n {\"code\":\"ULD-LOADER-A320\",\"name\":\"Tiếp cận xe nâng ULD\"},\n {\"code\":\"BELT-LOADER-A320\",\"name\":\"Tiếp cận băng chuyền\"},\n {\"code\":\"GPU-A320\",\"name\":\"Đưa GPU vào ô cạnh mũi tàu bay\"},\n {\"code\":\"DOLLY-BAY\",\"name\":\"Lùi dolly vào ô thẳng / 90°\"},\n {\"code\":\"CHECK-COURSE\",\"name\":\"Bãi tập tiến, lùi, vào cua\"},\n {\"code\":\"TOWBAR-APPROACH\",\"name\":\"Tiếp cận càng mũi A320\"},\n {\"code\":\"PB-01\",\"name\":\"Tuyến đẩy lùi PB-01\"},\n {\"code\":\"TOW-FWD-01\",\"name\":\"Kéo tiến đến vị trí mới\"}]",
-                            SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.1 b)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §2.5.4\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.4\"}]",
+                            SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.2.2 b) (tr. 5-10)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2 b) (tr. 5-8)\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §8.1.2 b)\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.3.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2 (tr. 8-8)\"}]",
                             Stands = "[{\"code\":\"STAND-20\",\"aircraft\":\"A320\"},{\"code\":\"STAND-30\",\"aircraft\":\"A320\"}]",
                             StartPoints = "[{\"code\":\"PARKING-AREA\",\"name\":\"Bãi đỗ xe mặt đất\"},\n {\"code\":\"RED-LINE\",\"name\":\"Ngoài vạch đỏ khu phục vụ\"},\n {\"code\":\"WAITING-POINT\",\"name\":\"Điểm chờ cách tàu bay 7,5 m\"},\n {\"code\":\"STAND-20-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 20\"},\n {\"code\":\"STAND-30-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 30 (kéo tiến)\"}]"
                         });
@@ -1275,7 +1275,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Chờ \"brakes released, OK for pushback\", đẩy không quá 5 km/h theo tuyến PB-01 trong giới hạn góc càng mũi theo tín hiệu, dừng và cài phanh tay.",
                             ExerciseGroup = "Pushback",
                             FaultOptions = "[{\"code\":\"SHEAR_PIN_SHEARED\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"HEADSET_LOST\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
-                            ManualSection = "8.4",
+                            ManualSection = "8.5",
                             MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
                             Name = "Đẩy lùi tàu bay A320 theo tuyến",
                             RowVersion = 0u,
@@ -2148,7 +2148,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "release",
                             Instruction = "Nhả phanh tay",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.6",
+                            ManualReference = "M-095 §3.3",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
                             StepOrder = (short)3
                         },
@@ -2228,7 +2228,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "hitch",
                             Instruction = "Rút chốt, đặt vòng càng vào móc, cắm chốt",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ManualReference = "M-095 Phụ lục 3 §3.5",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
                             StepOrder = (short)4
                         },
@@ -2288,7 +2288,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "unhitch",
                             Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ManualReference = "M-095 Phụ lục 3 §3.5",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
                             StepOrder = (short)10
                         },
@@ -3663,8 +3663,8 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             Code = "VJC-VJAA-M-095",
                             Issue = "02",
-                            IssueDate = new DateOnly(2023, 10, 30),
-                            Revision = "00",
+                            IssueDate = new DateOnly(2025, 5, 20),
+                            Revision = "01",
                             Title = "Huấn luyện ban đầu: Điều khiển xe đầu kéo"
                         },
                         new
