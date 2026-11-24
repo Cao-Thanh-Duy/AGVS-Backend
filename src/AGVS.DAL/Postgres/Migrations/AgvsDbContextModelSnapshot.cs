@@ -672,6 +672,226 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("launch_tickets", (string)null);
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Issue")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("issue");
+
+                    b.Property<DateOnly?>("IssueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("issue_date");
+
+                    b.Property<short>("PageCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("page_count");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_sha256");
+
+                    b.Property<Guid>("SyllabusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("syllabus_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_editions");
+
+                    b.HasIndex("UploadedById")
+                        .HasDatabaseName("ix_manual_editions_uploaded_by_id");
+
+                    b.HasIndex("SyllabusId", "Issue", "Revision")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_editions_syllabus_id_issue_revision");
+
+                    b.ToTable("manual_editions", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualPage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<short>("Height")
+                        .HasColumnType("smallint")
+                        .HasColumnName("height");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("image_path");
+
+                    b.Property<string>("LabelBox")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("label_box");
+
+                    b.Property<short>("PageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("page_index");
+
+                    b.Property<string>("PageLabel")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("page_label");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<short>("Width")
+                        .HasColumnType("smallint")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_pages");
+
+                    b.HasIndex("EditionId", "PageIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_pages_edition_id_page_index");
+
+                    b.ToTable("manual_pages", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualQuote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("quote_id");
+
+                    b.Property<string>("Boxes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("boxes")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<string>("Quote")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("quote");
+
+                    b.Property<string>("RefKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ref_key");
+
+                    b.Property<string>("SectionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("section_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_quotes");
+
+                    b.HasIndex("EditionId", "RefKey")
+                        .HasDatabaseName("ix_manual_quotes_edition_id_ref_key");
+
+                    b.ToTable("manual_quotes", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<short>("EndPageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("end_page_index");
+
+                    b.Property<short>("Level")
+                        .HasColumnType("smallint")
+                        .HasColumnName("level");
+
+                    b.Property<string>("ParentCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("parent_code");
+
+                    b.Property<short>("StartPageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("start_page_index");
+
+                    b.Property<string>("StartPageLabel")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("start_page_label");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("TitleBox")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("title_box");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_sections");
+
+                    b.HasIndex("EditionId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_sections_edition_id_code");
+
+                    b.ToTable("manual_sections", (string)null);
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4498,6 +4718,63 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.Syllabus", "Syllabus")
+                        .WithMany()
+                        .HasForeignKey("SyllabusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_editions_syllabi_syllabus_id");
+
+                    b.HasOne("AGVS.DAL.Entities.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_editions_users_uploaded_by_id");
+
+                    b.Navigation("Syllabus");
+
+                    b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualPage", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Pages")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_pages_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualQuote", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Quotes")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_quotes_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualSection", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Sections")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_sections_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>
                 {
                     b.HasOne("AGVS.DAL.Entities.User", "User")
@@ -4729,6 +5006,15 @@ namespace AGVS.DAL.Postgres.Migrations
             modelBuilder.Entity("AGVS.DAL.Entities.ExerciseVersion", b =>
                 {
                     b.Navigation("Stages");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.Navigation("Pages");
+
+                    b.Navigation("Quotes");
+
+                    b.Navigation("Sections");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Scenario", b =>

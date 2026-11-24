@@ -249,6 +249,30 @@ public interface IReleaseRepository
     Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default);
 }
 
+/// <summary>Ảnh trang + mục lục giáo trình (tab Tham chiếu giáo trình). "Hiện hành" = lần ban hành nạp gần nhất của giáo trình.</summary>
+public interface IManualRepository
+{
+    Task<Syllabus?> GetSyllabusAsync(Guid syllabusId, CancellationToken ct = default);
+    Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default);
+    /// <summary>Lần ban hành hiện hành (chỉ đọc); <paramref name="withDetails"/> kèm trang, mục lục, câu trích.</summary>
+    Task<ManualEdition?> GetCurrentAsync(Guid syllabusId, bool withDetails, CancellationToken ct = default);
+    /// <summary>Lần ban hành hiện hành của mọi giáo trình, kèm trang, mục lục, câu trích (chỉ đọc).</summary>
+    Task<List<ManualEdition>> ListCurrentAsync(CancellationToken ct = default);
+    /// <summary>Lần ban hành đã nạp (đang theo dõi, kèm trang) — nạp lại cùng lần thì xoá bản này.</summary>
+    Task<ManualEdition?> FindAsync(Guid syllabusId, string issue, string revision, CancellationToken ct = default);
+    /// <summary>Trang có ảnh của lần ban hành hiện hành.</summary>
+    Task<ManualPage?> GetPageAsync(Guid syllabusId, short pageIndex, CancellationToken ct = default);
+    void Add(ManualEdition edition);
+    void Remove(ManualEdition edition);
+    /// <summary>Mọi chuỗi tham chiếu giáo trình đang có: kịch bản, bước, bài tập, quy tắc chấm, vùng tốc độ.</summary>
+    Task<List<ReferenceText>> ListReferenceTextsAsync(CancellationToken ct = default);
+    /// <summary>Kịch bản kèm giáo trình, mục tiêu, bước (chỉ đọc).</summary>
+    Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default);
+}
+
+/// <summary>Chuỗi tham chiếu + mã giáo trình mặc định khi chuỗi không ghi (giáo trình của kịch bản).</summary>
+public sealed record ReferenceText(string Text, string? DefaultSyllabusCode);
+
 /// <summary>Lưu mọi thay đổi Postgres trong một giao dịch — BLL gọi một lần ở cuối mỗi nghiệp vụ.</summary>
 public interface IUnitOfWork
 {

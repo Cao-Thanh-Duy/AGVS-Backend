@@ -484,7 +484,9 @@ $RECYCLE.BIN/
 # Module nghiệp vụ "Releases" (bản phát hành) — không phải thư mục build, phải commit
 !src/**/Modules/Releases/
 
-# gói cài của bản phát hành (Releases:Root) — không đưa vào git
+# gói cài của bản phát hành (Releases:Root), ảnh trang giáo trình (Manuals:Root) — không đưa vào git
+# gói zip / ảnh xuất từ PDF giáo trình (tài liệu nội bộ VJC / VJAA)
+tools/manuals/out/
 storage/
 src/AGVS.API/storage/
 

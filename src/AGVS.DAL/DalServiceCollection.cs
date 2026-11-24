@@ -30,6 +30,7 @@ public static class DalServiceCollection
         services.AddScoped<ILaunchTicketRepository, LaunchTicketRepository>();
         services.AddScoped<IReleaseRepository, ReleaseRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IManualRepository, ManualRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }

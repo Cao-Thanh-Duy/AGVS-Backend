@@ -25,11 +25,14 @@
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-11  | Triển khai VPS (Docker, nginx, sao lưu), log đúng mã lỗi, IP thật sau proxy, BR-05 chặn ở server, Administrator đầu tiên | ✅ Merge | 19/11 · `deploy/`; 20/11 nginx 4 tên miền Hisoft (PR fix/BE-11-nginx-4-ten-mien) |
+| BE-REF | Tham chiếu giáo trình: sửa theo PDF, ảnh trang + mục lục, API tham chiếu của bài | 🔄 PR #149 | 24/11 · `FixManualReferencesFromPdf`, `AddManualPages`, `tools/manuals` |
 | BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
+
+- [ ] **contract.18 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
 
 - [ ] **contract.17 — BE-U16:** `VehicleComponent.status` (ACTIVE / RETIRED); `PUT /vehicles/{id}/components/{componentId}/status` ngừng dùng / dùng lại bộ phận; bộ phận RETIRED không có trong `/client/content`. Web W-04 bỏ nút thêm / xoá bộ phận, thay bằng Ngừng dùng / Dùng lại.
 
@@ -80,6 +83,20 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-24 · BE-REF (phần 2) · Ảnh trang giáo trình + API tham chiếu của bài tập
+
+**Đã làm** (cùng nhánh `claude/project-thread-jvrr83`; Hoàng chọn lưu ảnh trang trên VPS, chỉ trang được dùng):
+- `tools/manuals/build_manuals.py`: đọc PDF (mục lục từ bookmark + dò mục sâu trong thân trang, số trang in "Trang: X-Y", lần ban hành mới nhất ghi ở đầu trang), lấy mục đang được trích từ `GET /manuals/usage`, xuất WebP 1600 px các trang của mục (± 1 trang; mục > 12 trang không ghi trang cụ thể thì chỉ 3 trang đầu) + khung tiêu đề + câu trích theo cột "Từ khóa tìm nhanh" của file Excel kịch bản. Kết quả hiện tại: M-095 58 / 104 trang (9 MB), M-096 84 / 239 trang (13 MB), 92 + 313 mục, 108 câu trích (4 câu không có trong PDF: §3.5, §3.6 thân giáo trình M-095 không có, 2 ô bảng §5.2.2).
+- DAL: 4 bảng `manual_editions`, `manual_pages`, `manual_sections`, `manual_quotes` (migration `AddManualPages`), `IManualRepository`.
+- BLL `Modules/Manuals`: `ManualReferenceParser` (tách chuỗi tham chiếu tự do), `LocalManualStorage` (`Manuals:Root`), `ManualService` (nạp zip: kiểm manifest, mã giáo trình, tên file, ảnh WebP thật, cùng lần ban hành thì thay và xoá thư mục ảnh cũ sau khi lưu CSDL; audit `MANUAL_UPLOADED`; tham chiếu của phiên bản bài: quy trình tham chiếu, mục của kịch bản từng giai đoạn, bước bắt buộc, nguồn quy tắc; mục không có trong mục lục → mục cha).
+- API `ManualEndpoints` (contract.18). Docker: volume `manuals-data` → `/data/manuals`.
+
+**Quyết định**: không chuẩn hoá chuỗi tham chiếu thành bảng — tách lúc đọc để Training Manager vẫn sửa chữ như cũ; mục lục lưu cả cuốn (vài trăm dòng) để tìm mục cha, ảnh chỉ trang được dùng. Ảnh cần đăng nhập Portal (giáo trình nội bộ), cache `private` theo SHA. PDF không lên VPS, không commit.
+**Kiểm tra**: build 0 warning; test parser 12 mới (mọi chuỗi seed ra mục đúng dạng); Postgres 16: migrate, nạp 2 gói 200 (nạp lại thay thư mục cũ), sai gói / sai giáo trình 400, ảnh trang 200 `image/webp` + ETag, If-None-Match 304, trang chưa có ảnh 404, không token 401, Admin xem tham chiếu 403, giảng viên nạp gói 403; tham chiếu bài S07-F16D: §2.5.2, §8.5, §8.5.2, §8.5.3, §8.6 đủ trang + khung tiêu đề, 7 chỗ dùng ở §8.5.3, 5 nguồn SRS.
+**Thay đổi hợp đồng API**: có — contract.18.
+**Ảnh hưởng Agent-Rules**: 01 §2, §8; 03.
+**Gợi ý cho người làm tiếp**: lên VPS: chạy migration, `curl /manuals/usage`, chạy script trên máy có PDF, nạp 2 zip (README `tools/manuals`). Đổi tham chiếu sang mục mới thì xuất lại.
 
 ### 2026-11-24 · BE-REF · Sửa tham chiếu giáo trình theo bản PDF M-095 02/01, M-096 03/00
 
