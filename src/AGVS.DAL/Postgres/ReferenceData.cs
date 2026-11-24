@@ -223,6 +223,7 @@ public static partial class ReferenceData
             Description = description,
             ManualSection = section,
             FaultOptions = Faults(faults),
+            RuleOptions = RuleOptions(code, faults.Length > 0),
             UpdatedAt = Seeded,
         };
 }

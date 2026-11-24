@@ -4,9 +4,11 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Dtos;
 using AGVS.BLL.Modules.Exercises.Dtos;
 using AGVS.DAL.Entities;
+using AGVS.DAL.Postgres;
 using AGVS.DAL.Repositories;
 
 using FluentValidation;
@@ -412,6 +414,12 @@ public sealed class ExerciseService(
             if (s.Rules.Count == 0) problems.Add(new($"stages[{i}].rules", "Cần ít nhất một quy tắc chấm"));
             else if (!s.Rules.Any(r => r.ScoreRule?.RuleKey == CriticalCollisionKey))
                 problems.Add(new($"stages[{i}].rules", "Thiếu quy tắc va chạm tàu bay / người (BR-16)"));
+            // BE-RULES: đủ quy tắc bắt buộc của kịch bản
+            var present = s.Rules.Select(r => r.ScoreRule?.RuleKey).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            foreach (var key in CatalogService.ReadRuleOptions(s.Scenario?.RuleOptions)
+                         .Where(o => o.Requirement == RuleRequirement.Required && o.RuleKey != CriticalCollisionKey && !present.Contains(o.RuleKey))
+                         .Select(o => o.RuleKey))
+                problems.Add(new($"stages[{i}].rules", $"Thiếu quy tắc bắt buộc {key} của kịch bản {s.Scenario!.Code}"));
             if (s.CompletionConditions is "[]" or "" or null) problems.Add(new($"stages[{i}].completionConditions", "Cần ít nhất một điều kiện hoàn thành"));
         }
         return problems;
@@ -451,11 +459,19 @@ public sealed class ExerciseService(
             var steps = scenario.Objectives.SelectMany(o => o.Steps).Select(x => (int)x.StepOrder).ToHashSet();
             foreach (var order in s.RequiredStepOrders.Where(o => !steps.Contains(o)))
                 errors.Add(new($"stages[{i}].requiredStepOrders", $"Kịch bản {scenario.Code} không có bước {order}"));
-            await CheckPreset(s.StartWeatherPresetId, $"stages[{i}].startWeatherPresetId", errors, ct);
-            if (s.WeatherChange is not null) await CheckPreset(s.WeatherChange.PresetId, $"stages[{i}].weatherChange.presetId", errors, ct);
+            var start = await CheckPreset(s.StartWeatherPresetId, $"stages[{i}].startWeatherPresetId", errors, ct);
+            var change = s.WeatherChange is null ? null : await CheckPreset(s.WeatherChange.PresetId, $"stages[{i}].weatherChange.presetId", errors, ct);
+            // BE-RULES: chỉ gắn loại lỗi mà bài học Unity của kịch bản thật sự ghi (rule_options); quy tắc theo điều kiện cần stage có điều kiện đó
+            var dark = input.TimeOfDay == TimeOfDay.Night || start?.Weather is Weather.Rain or Weather.Fog || change?.Weather is Weather.Rain or Weather.Fog;
+            var allowed = AllowedRuleKeys(scenario, dark, s.Fault is not null);
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)))
-                if (r.Kind == RuleKind.Mistake && (r.MistakeType is null || SettingKeys.Contains(r.MistakeType) || !scoreRules.ContainsKey(r.MistakeType)))
+            {
+                if (r.Kind != RuleKind.Mistake) continue;
+                if (r.MistakeType is null || SettingKeys.Contains(r.MistakeType) || !scoreRules.ContainsKey(r.MistakeType))
                     errors.Add(new($"stages[{i}].rules[{j}].mistakeType", $"Không có loại lỗi {r.MistakeType}"));
+                else if (!allowed.Contains(r.MistakeType))
+                    errors.Add(new($"stages[{i}].rules[{j}].mistakeType", RuleNotAllowed(scenario, r.MistakeType)));
+            }
         }
         if (errors.Count > 0) throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
 
@@ -541,11 +557,35 @@ public sealed class ExerciseService(
         }
     }
 
-    private async Task CheckPreset(Guid presetId, string field, List<ErrorDetail> errors, CancellationToken ct)
+    private async Task<WeatherPreset?> CheckPreset(Guid presetId, string field, List<ErrorDetail> errors, CancellationToken ct)
     {
         var preset = await settings.GetPresetAsync(presetId, ct);
         if (preset is null) errors.Add(new(field, "Không tìm thấy preset thời tiết"));
         else if (preset.Status != CatalogStatus.Active) errors.Add(new(field, $"Preset {preset.Name} đã ngừng dùng"));
+        return preset;
+    }
+
+    /// <summary>Loại lỗi gắn được vào stage của kịch bản: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó; TIME_LIMIT của cả bài luôn được.</summary>
+    public static HashSet<string> AllowedRuleKeys(Scenario scenario, bool darkOrWeather, bool hasFault)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal) { ReferenceData.TimeLimitRule };
+        foreach (var o in CatalogService.ReadRuleOptions(scenario.RuleOptions))
+            if (o.Requirement != RuleRequirement.Conditional
+                || (o.Condition == RuleCondition.NightOrWeather && darkOrWeather)
+                || (o.Condition == RuleCondition.Fault && hasFault))
+                keys.Add(o.RuleKey);
+        return keys;
+    }
+
+    private static string RuleNotAllowed(Scenario scenario, string key)
+    {
+        var option = CatalogService.ReadRuleOptions(scenario.RuleOptions).FirstOrDefault(o => o.RuleKey == key);
+        return option?.Condition switch
+        {
+            RuleCondition.NightOrWeather => $"Quy tắc {key} chỉ dùng khi stage ban đêm, mưa hoặc sương mù",
+            RuleCondition.Fault => $"Quy tắc {key} chỉ dùng khi stage có sự cố",
+            _ => $"Kịch bản {scenario.Code} không chấm lỗi {key} (bài học trong mô phỏng không phát hiện lỗi này)",
+        };
     }
 
     /// <summary>Giới hạn cao nhất của kịch bản: vùng tốc độ hệ thống của xe, hạ theo vùng riêng của kịch bản (SRS 3.4.3, 3.5.4).</summary>
