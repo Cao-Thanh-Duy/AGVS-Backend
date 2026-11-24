@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.19
+  version: 1.0.0-contract.20
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -792,6 +792,32 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/BusinessRule' }
+  /scenarios/{scenarioId}/rule-penalties:
+    parameters: [{ $ref: '#/components/parameters/ScenarioId' }]
+    put:
+      tags: [Scenarios]
+      operationId: updateScenarioRulePenalties
+      summary: Điểm trừ riêng theo loại lỗi của kịch bản (contract.20)
+      description: |
+        Danh sách đầy đủ: loại lỗi không có trong danh sách (hoặc `penalty` null, hoặc bằng mặc định score_rules) về điểm trừ mặc định
+        của hệ thống. Chỉ loại lỗi trong `ruleOptions` của kịch bản (400 `penalties[i].ruleKey`), trong khoảng tối thiểu – tối đa của
+        score_rules (400 `penalties[i].penalty`, MSG-54). Bài soạn mới dùng điểm trừ này làm mặc định; bài định sẵn dùng kịch bản lên
+        phiên bản mới ngay (BR-20: phiên bản cũ giữ nguyên).
+      x-permission: SCENARIO_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateRulePenaltiesRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Scenario' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /scenarios/{scenarioId}/status:
     parameters: [{ $ref: '#/components/parameters/ScenarioId' }]
     put:
@@ -2345,7 +2371,8 @@ components:
         Loại lỗi chấm được trong kịch bản (contract.19) — theo lỗi mà bài học trong mô phỏng thật sự ghi. REQUIRED luôn có trong stage
         (chỉ chỉnh điểm trừ), OPTIONAL thêm / bỏ được, CONDITIONAL chỉ dùng khi stage có điều kiện. Loại lỗi ngoài danh sách bị từ chối
         khi lưu bài (400, field `stages[i].rules[j].mistakeType`); thiếu REQUIRED thì nộp bị EXERCISE_INCOMPLETE. TIME_LIMIT là quy tắc
-        của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định lấy từ score_rules.
+        của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định = `penalty` của kịch bản (contract.20),
+        null thì lấy từ score_rules.
       required: [ruleKey, requirement, triggerEvent, detectionMethod, severity, feedbackMessage]
       properties:
         ruleKey: { $ref: '#/components/schemas/MistakeType' }
@@ -2359,6 +2386,7 @@ components:
         detectionMethod: { type: string, enum: [THRESHOLD, DURATION, ZONE, STEP, CONTACT, REACTION_TIME, POSITION] }
         severity: { $ref: '#/components/schemas/Severity' }
         feedbackMessage: { type: string }
+        penalty: { type: integer, nullable: true, description: Điểm trừ riêng của kịch bản (contract.20); null = mặc định score_rules }
     Scenario:
       allOf:
         - $ref: '#/components/schemas/ScenarioSummary'
@@ -2394,6 +2422,19 @@ components:
             faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
             ruleOptions: { type: array, readOnly: true, items: { $ref: '#/components/schemas/ScenarioRuleOption' } }
             rowVersion: { type: string }
+    UpdateRulePenaltiesRequest:
+      type: object
+      required: [penalties, rowVersion]
+      properties:
+        penalties:
+          type: array
+          items:
+            type: object
+            required: [ruleKey]
+            properties:
+              ruleKey: { $ref: '#/components/schemas/MistakeType' }
+              penalty: { type: integer, nullable: true, minimum: 0, maximum: 100, description: null = điểm trừ mặc định score_rules }
+        rowVersion: { type: string }
     UpdateScenarioRequest:
       type: object
       required: [description, steps, speedZones, faultOptions, rowVersion]

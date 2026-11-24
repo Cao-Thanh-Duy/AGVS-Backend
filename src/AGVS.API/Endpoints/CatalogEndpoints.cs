@@ -2,6 +2,7 @@ using AGVS.API.Auth;
 using AGVS.API.Middleware;
 using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Dtos;
+using AGVS.BLL.Modules.Seed;
 using AGVS.DAL.Entities;
 
 using Microsoft.AspNetCore.Mvc;
@@ -128,6 +129,15 @@ public static class CatalogEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status409Conflict)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        scenarios.MapPut("/{scenarioId:guid}/rule-penalties", (Guid scenarioId, UpdateRulePenaltiesRequest body, HttpContext http, IScenarioPenaltyService service, CancellationToken ct) =>
+                service.UpdateAsync(http.User.GetUserId(), scenarioId, body, ct))
+            .RequireAuthorization(Policies.Manager)
+            .WithSummary("Điểm trừ riêng theo loại lỗi của kịch bản (BE-PENALTY) — trong khoảng score_rules (MSG-54); bài định sẵn dùng kịch bản lên phiên bản mới")
+            .Produces<ScenarioDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
 
         scenarios.MapPut("/{scenarioId:guid}/status", (Guid scenarioId, SetActiveStatusRequest body, HttpContext http, ICatalogService service, CancellationToken ct) =>
                 service.SetScenarioStatusAsync(http.User.GetUserId(), scenarioId, body, ct))

@@ -31,6 +31,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.20 — BE-PENALTY:** `Scenario.ruleOptions[].penalty` (điểm trừ riêng của kịch bản, null = mặc định score_rules); `PUT /scenarios/{id}/rule-penalties` `{ penalties: [{ ruleKey, penalty }], rowVersion }` (Training Manager; danh sách đầy đủ, loại lỗi ngoài kịch bản → 400 `penalties[i].ruleKey`, ngoài khoảng score_rules → 400 `penalties[i].penalty`, rowVersion cũ → 409). Web W-06 sửa được, W-08 lấy làm điểm trừ mặc định.
+
 - [ ] **contract.19 — BE-RULES:** `Scenario.ruleOptions` (chỉ đọc): loại lỗi kịch bản cho phép kèm `requirement` (REQUIRED / OPTIONAL / CONDITIONAL), `condition` (NIGHT_OR_WEATHER / FAULT) và mẫu quy tắc (trigger, cách phát hiện, mức, lời nhắc). Lưu bài có quy tắc ngoài danh sách → 400; thiếu quy tắc bắt buộc → `EXERCISE_INCOMPLETE`. Web W-08 chỉ cho chọn loại lỗi trong danh sách.
 
 - [ ] **contract.18 — BE-FIX:** `GET /exercises` thêm tham số `purpose` (LEARN / PRACTICE / CUSTOM). Web W-07 lọc theo loại bài.
@@ -84,6 +86,14 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-24 · BE-PENALTY · Điểm trừ riêng theo kịch bản
+
+**Đã làm** (nhánh `feature/BE-PENALTY-diem-tru-theo-kich-ban`; Duy: trang riêng chỉnh điểm trừ theo từng kịch bản): mỗi mục `scenarios.rule_options` có thêm `penalty` (không cần migration, cột jsonb); `ScenarioRuleOptionDto.Penalty`; `CatalogService.UpdateRulePenaltiesAsync` (chỉ loại lỗi của kịch bản, trong khoảng score_rules, không lặp, rowVersion, audit SCENARIO_SAVED kèm loại lỗi đổi); `Seed/ScenarioPenaltyService` + `PUT /scenarios/{id}/rule-penalties` (Training Manager) lưu xong chạy lại seed nội dung để bài định sẵn dùng kịch bản lên phiên bản mới; `ContentSeedService.Rules` lấy điểm trừ của kịch bản, `SyncRulesAsync` so cả điểm trừ.
+**Quyết định**: danh sách gửi lên là đầy đủ (loại lỗi không có / null / bằng mặc định → theo mặc định score_rules), nên đổi mặc định ở W-06 thì kịch bản chưa chỉnh riêng vẫn theo. Endpoint riêng thay vì thêm vào `PUT /scenarios/{id}` vì lưu xong phải đồng bộ bài định sẵn. Bài định sẵn đổi phiên bản thì kết quả tốt nhất của phiên bản cũ không hiện ở phiên bản mới (như BE-RULES).
+**Kiểm tra**: build 0 warning; test 284/284 (2 mới: lưu + bằng mặc định không lưu + bài định sẵn dùng điểm trừ + danh sách rỗng về mặc định; ngoài khoảng / ngoài kịch bản / va chạm tàu bay khác 100 → 400, rowVersion cũ 409). Postgres dev: instructor 403; OVERSPEED 99 → 400 "Điểm trừ phải từ 5 đến 30"; OVERSPEED 15 → 200 (2,7 giây), log "3 bài định sẵn có phiên bản mới" (bài học S07-F16D, EX03-F16D, EX04-F16D), bài học S07 v3 có OVERSPEED 15; gửi lại rowVersion cũ → 409.
+**Thay đổi hợp đồng API**: có — contract.20.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-11-24 · BE-RULES (sửa) · Lỗi Nghiêm trọng Unity báo không bị hạ mức trên máy chủ
 
