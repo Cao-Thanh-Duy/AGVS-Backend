@@ -73,6 +73,14 @@ public static class CatalogEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
 
+        vehicles.MapPut("/{vehicleId:guid}/components/{componentId:guid}/status", (Guid vehicleId, Guid componentId, SetActiveStatusRequest body, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.SetComponentStatusAsync(http.User.GetUserId(), vehicleId, componentId, body, ct))
+            .RequireAuthorization(Policies.Manager)
+            .WithSummary("Ngừng dùng / dùng lại bộ phận — bộ phận ngừng dùng không gửi cho client")
+            .Produces<VehicleComponentDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+
         vehicles.MapDelete("/{vehicleId:guid}/components/{componentId:guid}", async (Guid vehicleId, Guid componentId, HttpContext http, ICatalogService service, CancellationToken ct) =>
             {
                 await service.DeleteComponentAsync(http.User.GetUserId(), vehicleId, componentId, ct);

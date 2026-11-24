@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.16
+  version: 1.0.0-contract.17
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -687,6 +687,28 @@ paths:
       x-permission: VEHICLE_MANAGE
       responses:
         '204': { description: Đã xoá }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /vehicles/{vehicleId}/components/{componentId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: componentId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Vehicles]
+      operationId: setVehicleComponentStatus
+      summary: Ngừng dùng / dùng lại bộ phận
+      description: Bộ phận RETIRED vẫn hiện trên Portal (W-04) nhưng không có trong `/client/content` (contract.17).
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetActiveStatusRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleComponent' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ===================================================================== Scenarios
@@ -2183,9 +2205,12 @@ components:
       allOf:
         - $ref: '#/components/schemas/VehicleComponentInput'
         - type: object
-          required: [id]
+          required: [id, status]
           properties:
             id: { type: string, format: uuid }
+            status:
+              allOf: [{ $ref: '#/components/schemas/ActiveStatus' }]
+              description: RETIRED = ngừng dùng, không có trong gói nội dung client (contract.17)
     VehicleComponentInput:
       type: object
       required: [name, location, function, highlightKey, zone, displayOrder]

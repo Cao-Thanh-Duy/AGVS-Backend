@@ -40,4 +40,6 @@ public class VehicleComponent : Entity
     /// <summary>Tên mesh trong model; duy nhất trong một xe.</summary>
     public required string HighlightKey { get; set; }
     public short DisplayOrder { get; set; }
+    /// <summary>Ngừng dùng thì ẩn khỏi gói nội dung client, vẫn giữ để dùng lại (lệch ERD v7.0 có chủ ý).</summary>
+    public CatalogStatus Status { get; set; } = CatalogStatus.Active;
 }

@@ -62,7 +62,11 @@ public sealed class ClientContentService(
         // Học viên chỉ thấy xe ACTIVE và kịch bản ACTIVE của xe ACTIVE (SRS 3.4.1, 3.4.3)
         var vehicles = new List<VehicleDetailDto>();
         foreach (var v in (await catalog.ListVehiclesAsync(CatalogStatus.Active, ct)).OrderBy(v => v.Code, StringComparer.Ordinal))
-            vehicles.Add(await catalog.GetVehicleAsync(v.Id, ct));
+        {
+            // Bộ phận ngừng dùng chỉ còn trên Portal, client không nhận
+            var detail = await catalog.GetVehicleAsync(v.Id, ct);
+            vehicles.Add(detail with { Components = [.. detail.Components.Where(c => c.Status == CatalogStatus.Active)] });
+        }
         var vehicleIds = vehicles.Select(v => v.Id).ToHashSet();
 
         var scenarios = new List<ScenarioDto>();
