@@ -400,6 +400,11 @@ public class ExerciseServiceTests
         Assert.Equal(3, all.Total);
         var ready = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Status: VersionStatus.Ready));
         Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(ready.Items).Name);
+
+        _store.Exercises.Single(e => e.Name == "Đẩy lùi A320 ban đêm").Purpose = ExercisePurpose.Learn;
+        var learn = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Learn));
+        Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(learn.Items).Name);
+        Assert.Equal(2, (await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Custom))).Total);
     }
 
     [Fact]

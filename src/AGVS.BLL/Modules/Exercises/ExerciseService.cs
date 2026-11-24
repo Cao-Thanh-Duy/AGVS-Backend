@@ -82,6 +82,7 @@ public sealed class ExerciseService(
         if (request.Status is { } status) q = q.Where(e => e.Status == status);
         if (request.Mine == true) q = q.Where(e => e.OwnerUsername == actor.Username);
         if (request.Predefined is { } predefined) q = q.Where(e => e.IsPredefined == predefined);
+        if (request.Purpose is { } purpose) q = q.Where(e => e.Purpose == purpose);
 
         var desc = request.Sort?.StartsWith('-') ?? true;
         Func<ExerciseSummaryDto, object> key = (request.Sort ?? "-updatedAt").TrimStart('-').ToLowerInvariant() switch

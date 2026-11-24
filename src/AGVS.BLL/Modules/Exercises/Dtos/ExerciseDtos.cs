@@ -81,7 +81,7 @@ public sealed record ExerciseVersionPageDto(IReadOnlyList<ExerciseVersionSummary
 
 public sealed record ListExercisesRequest(
     int Page = 1, int PageSize = 20, string? Sort = null, string? Q = null, Guid? VehicleId = null, VersionStatus? Status = null,
-    bool? Mine = null, bool? Predefined = null);
+    bool? Mine = null, bool? Predefined = null, ExercisePurpose? Purpose = null);
 
 public sealed record ExerciseValidationResultDto(bool Valid, IReadOnlyList<ErrorDetail> Problems);
 
