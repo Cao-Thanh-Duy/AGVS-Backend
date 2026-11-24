@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.17
+  version: 1.0.0-contract.18
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -959,6 +959,7 @@ paths:
         - { name: status, in: query, schema: { $ref: '#/components/schemas/ExerciseVersionStatus' } }
         - { name: mine, in: query, description: Chỉ bài do tôi tạo, schema: { type: boolean } }
         - { name: predefined, in: query, schema: { type: boolean } }
+        - { name: purpose, in: query, description: "LEARN = bài học, PRACTICE = luyện tập định sẵn, CUSTOM = bài tự soạn (contract.18)", schema: { $ref: '#/components/schemas/ExercisePurpose' } }
       responses:
         '200':
           description: OK

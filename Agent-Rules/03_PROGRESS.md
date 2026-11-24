@@ -31,6 +31,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.18 — BE-FIX:** `GET /exercises` thêm tham số `purpose` (LEARN / PRACTICE / CUSTOM). Web W-07 lọc theo loại bài.
+
 - [ ] **contract.17 — BE-U16:** `VehicleComponent.status` (ACTIVE / RETIRED); `PUT /vehicles/{id}/components/{componentId}/status` ngừng dùng / dùng lại bộ phận; bộ phận RETIRED không có trong `/client/content`. Web W-04 bỏ nút thêm / xoá bộ phận, thay bằng Ngừng dùng / Dùng lại.
 
 - [ ] **contract.16 — BE-11:** mã 403 `PASSWORD_CHANGE_REQUIRED`: tài khoản `mustChangePassword` chỉ gọi được `GET /me`, `PUT /me/password`, refresh, logout (kể cả xin vé mở Unity cũng bị chặn); mật khẩu tạm quá 72 giờ → 401 `AUTH_INVALID`. Web và Launcher vốn đã mở form đổi mật khẩu khi `mustChangePassword`; gặp mã này thì mở lại form.
@@ -80,6 +82,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-24 · BE-FIX · Lọc danh sách bài tập theo loại
+
+**Đã làm** (nhánh `feature/BE-FIX-loc-bai-tap-theo-loai`; Duy rà Web: W-07 trộn 19 bài học với bài luyện tập): `ListExercisesRequest.Purpose`, `GET /exercises?purpose=` (đọc bằng `QueryEnum.Parse`).
+**Kiểm tra**: build Release 0 warning; test 278/278 (thêm kiểm lọc LEARN / CUSTOM vào test danh sách); format sạch. Postgres dev qua Web: `purpose=PRACTICE` → 10 bài, `LEARN` → 19 bài.
+**Thay đổi hợp đồng API**: có — contract.18.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-11-24 · BE-U16 · Bộ phận xe lấy từ danh mục Unity
 
