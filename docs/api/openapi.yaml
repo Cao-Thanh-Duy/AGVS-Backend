@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.18
+  version: 1.0.0-contract.19
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2339,11 +2339,31 @@ components:
         faultCode: { $ref: '#/components/schemas/FaultCode' }
         defaultTrigger: { $ref: '#/components/schemas/Trigger' }
         maxReactionSec: { type: integer, nullable: true, minimum: 1, maximum: 120, description: Thời gian phản ứng tối đa (giây); bỏ trống khi lưu = 5, example: 5 }
+    ScenarioRuleOption:
+      type: object
+      description: |
+        Loại lỗi chấm được trong kịch bản (contract.19) — theo lỗi mà bài học trong mô phỏng thật sự ghi. REQUIRED luôn có trong stage
+        (chỉ chỉnh điểm trừ), OPTIONAL thêm / bỏ được, CONDITIONAL chỉ dùng khi stage có điều kiện. Loại lỗi ngoài danh sách bị từ chối
+        khi lưu bài (400, field `stages[i].rules[j].mistakeType`); thiếu REQUIRED thì nộp bị EXERCISE_INCOMPLETE. TIME_LIMIT là quy tắc
+        của cả bài, luôn được gắn. Kèm mẫu quy tắc để dựng quy tắc mặc định; điểm trừ mặc định lấy từ score_rules.
+      required: [ruleKey, requirement, triggerEvent, detectionMethod, severity, feedbackMessage]
+      properties:
+        ruleKey: { $ref: '#/components/schemas/MistakeType' }
+        requirement: { type: string, enum: [REQUIRED, OPTIONAL, CONDITIONAL] }
+        condition:
+          type: string
+          nullable: true
+          enum: [NIGHT_OR_WEATHER, FAULT]
+          description: NIGHT_OR_WEATHER = bài ban đêm hoặc stage có mưa / sương (phải bật đèn pha); FAULT = stage có sự cố
+        triggerEvent: { type: string, example: SPEED_ABOVE_LIMIT }
+        detectionMethod: { type: string, enum: [THRESHOLD, DURATION, ZONE, STEP, CONTACT, REACTION_TIME, POSITION] }
+        severity: { $ref: '#/components/schemas/Severity' }
+        feedbackMessage: { type: string }
     Scenario:
       allOf:
         - $ref: '#/components/schemas/ScenarioSummary'
         - type: object
-          required: [description, syllabusCode, objectives, steps, apronTraffic, faultOptions, rowVersion]
+          required: [description, syllabusCode, objectives, steps, apronTraffic, faultOptions, ruleOptions, rowVersion]
           properties:
             description: { type: string }
             syllabusCode: { type: string, example: VJC-VJAA-M-096 }
@@ -2372,6 +2392,7 @@ components:
               readOnly: true
               description: Thực thể tham gia (tàu bay ở stand, xe khác, nhân viên và tín hiệu) do đội phát triển đặt sẵn trong kịch bản; chỉ đọc, không có API sửa (BR-35)
             faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
+            ruleOptions: { type: array, readOnly: true, items: { $ref: '#/components/schemas/ScenarioRuleOption' } }
             rowVersion: { type: string }
     UpdateScenarioRequest:
       type: object

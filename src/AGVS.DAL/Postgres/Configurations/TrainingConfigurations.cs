@@ -88,6 +88,7 @@ internal sealed class ScenarioConfiguration : IEntityTypeConfiguration<Scenario>
         b.Property(x => x.ManualPages).HasMaxLength(32);
         b.Property(x => x.ApronTraffic).HasColumnType("jsonb");
         b.Property(x => x.FaultOptions).HasColumnType("jsonb");
+        b.Property(x => x.RuleOptions).HasColumnType("jsonb");
         b.Property(x => x.CompletionTolerances).HasColumnType("jsonb");
         b.Property(x => x.Status).HasMaxLength(16);
         b.HasOne(x => x.Vehicle).WithMany(v => v.Scenarios).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);

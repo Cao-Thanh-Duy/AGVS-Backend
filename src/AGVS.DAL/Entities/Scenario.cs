@@ -45,6 +45,8 @@ public class Scenario : Entity
     public string ApronTraffic { get; set; } = "[]";
     /// <summary>jsonb: sự cố trong danh mục được phép chèn + trigger mặc định (BR-10).</summary>
     public string FaultOptions { get; set; } = "[]";
+    /// <summary>jsonb: loại lỗi chấm được trong kịch bản — bắt buộc / tuỳ chọn / theo điều kiện (BE-RULES, lệch ERD có chủ ý).</summary>
+    public string RuleOptions { get; set; } = "[]";
     public string? CompletionTolerances { get; set; }
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;

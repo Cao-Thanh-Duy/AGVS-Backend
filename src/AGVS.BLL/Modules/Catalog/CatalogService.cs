@@ -287,6 +287,24 @@ public sealed class CatalogService(
         return new ApronMapDto(m.Id, m.Code, m.Name, routes, Codes(m.Stands), Codes(m.StartPoints), zones);
     }
 
+    /// <summary>jsonb rule_options → DTO; chuỗi UPPER_SNAKE như JSON của API.</summary>
+    public static IReadOnlyList<ScenarioRuleOptionDto> ReadRuleOptions(string? json) =>
+        [.. Parse(json).Select(x =>
+        {
+            var key = Str(x, "ruleKey") ?? "";
+            var t = AGVS.BLL.Modules.Exercises.RuleTemplates.For(key);
+            return new ScenarioRuleOptionDto(key,
+                Str(x, "requirement") switch { "REQUIRED" => RuleRequirement.Required, "CONDITIONAL" => RuleRequirement.Conditional, _ => RuleRequirement.Optional },
+                Str(x, "condition") switch { "NIGHT_OR_WEATHER" => RuleCondition.NightOrWeather, "FAULT" => RuleCondition.Fault, _ => null },
+                t.TriggerEvent, t.Detection, t.Severity, t.Feedback);
+        })];
+
+    /// <summary>Lựa chọn quy tắc áp được cho một stage: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó.</summary>
+    public static IEnumerable<ScenarioRuleOptionDto> Applicable(IEnumerable<ScenarioRuleOptionDto> options, bool darkOrWeather, bool hasFault) =>
+        options.Where(o => o.Requirement != RuleRequirement.Conditional
+            || (o.Condition == RuleCondition.NightOrWeather && darkOrWeather)
+            || (o.Condition == RuleCondition.Fault && hasFault));
+
     private static ScenarioSummaryDto ToSummary(Scenario s) =>
         new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt);
 
@@ -317,6 +335,7 @@ public sealed class CatalogService(
             new CompletionTolerancesDto(Dec(tolerances, "positionM"), Dec(tolerances, "headingDeg")),
             apron.ValueKind is JsonValueKind.Object ? apron.Clone() : null,
             ReadFaults(s.FaultOptions),
+            ReadRuleOptions(s.RuleOptions),
             RowVersionOf(s.RowVersion));
     }
 
