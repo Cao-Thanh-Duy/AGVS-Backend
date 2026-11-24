@@ -119,7 +119,8 @@ public sealed class ContentSeedService(
         var exercise = (await exercises.ListWithVersionsAsync(ct)).FirstOrDefault(e => e.Code == code && e.IsPredefined && e.OwnerId == owner.Id);
         if (exercise is null) return false;
         var latest = (await exerciseService.GetAsync(owner.Id, exercise.Id, ct)).LatestVersion;
-        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => r.MistakeType).Order(StringComparer.Ordinal));
+        // so cả loại lỗi lẫn điểm trừ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) cũng lên phiên bản mới
+        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}").Order(StringComparer.Ordinal));
         if (latest.Stages.Count == expected.Stages.Count
             && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
             return false;
@@ -197,13 +198,14 @@ public sealed class ContentSeedService(
 
     /// <summary>
     /// Quy tắc của bài định sẵn theo bảng của kịch bản (BE-RULES): bắt buộc + tuỳ chọn, đèn khi đêm / mưa / sương, xử lý sự cố khi stage
-    /// có sự cố — đúng các lỗi bài học Unity ghi; điểm trừ = mặc định score_rules (BR-24), va chạm tàu bay / người CRITICAL (BR-16).
+    /// có sự cố — đúng các lỗi bài học Unity ghi; điểm trừ = điểm trừ riêng của kịch bản (BE-PENALTY), không có thì mặc định score_rules (BR-24);
+    /// va chạm tàu bay / người CRITICAL (BR-16).
     /// </summary>
     public static List<EvaluationRuleDto> Rules(ScenarioDto sc, decimal speed, bool darkOrWeather, bool hasFault)
     {
         var source = Procedure(sc);
         return [.. CatalogService.Applicable(sc.RuleOptions, darkOrWeather, hasFault)
-            .Select(o => RuleTemplates.Build(o.RuleKey, DefaultPenalty(o.RuleKey), source, speed))];
+            .Select(o => RuleTemplates.Build(o.RuleKey, o.Penalty ?? DefaultPenalty(o.RuleKey), source, speed))];
     }
 
     private static int DefaultPenalty(string key) => ReferenceData.ScoreRules.FirstOrDefault(r => r.RuleKey == key)?.DefaultValue ?? 10;
