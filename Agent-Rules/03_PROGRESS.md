@@ -79,6 +79,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · BE-U16 · Bộ phận xe lấy từ danh mục Unity
+
+**Đã làm** (nhánh `feature/BE-U16-bo-phan-xe-tu-unity`; Duy: W-04 tab Bộ phận đang trống, lấy thông tin từ Unity): `tools/vehicle-components/parse.cjs` đọc `F16DExploreCatalog.cs`, `TowbarExploreCatalog.cs`, `F4DExploreCatalog.cs`, `DollyExploreCatalog.cs`; `gen.cjs` sinh `ReferenceData.VehicleComponents.cs` (94 bộ phận: mã, tên, vùng EXTERIOR / CABIN / EXTERNAL_EQUIPMENT, vị trí, chức năng = Summary, thao tác = Usage, kiểm tra, an toàn; `highlight_key` = Id bộ phận Unity, thiết bị đi kèm có tiền tố `towbar/`, `dolly/`; bỏ mục `tong_quan`). `VehicleComponentSeedService` chạy sau `ContentSeedService` trong `DatabaseInitializer`, chỉ thêm vào xe chưa có bộ phận.
+**Quyết định**: seed lúc khởi tạo thay vì migration HasData để Training Manager sửa / xoá bộ phận trên W-04 mà khởi động lại không bị ghi đè hay thêm lại.
+**Kiểm tra**: build Release 0 warning; test 276/276 (2 mới: thêm 47 + 47, key duy nhất, vùng đúng; xe đã có bộ phận thì giữ nguyên, chạy 2 lần không nhân đôi); format sạch. API với Postgres dev: log "Đã thêm 94 bộ phận"; `GET /vehicles/{F16D}` 47 bộ phận (19 ngoài, 16 cabin, 12 towbar), F4D 47; không token 401.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: đổi danh mục ở Unity thì chạy lại 2 script (cách dùng ở đầu `parse.cjs`); CSDL đã có bộ phận thì phải xoá bộ phận của xe trước để seed lại.
+
 ### 2026-11-21 · BE-U15 · Điểm xuất phát theo cảnh Unity: stand 20 / stand 30 thay stand 12
 
 **Đã làm** (nhánh `feature/BE-U15-diem-xuat-phat-stand-20`; Duy 21/11: bài tập chạy trên cảnh bài học Unity, dữ liệu ghi stand 12 trong khi cảnh đặt A320 ở stand 20): bản đồ TSN-APRON `stands` = STAND-20, STAND-30; điểm xuất phát `STAND-20-NOSE`, `STAND-30-NOSE` (kéo tiến) thay `STAND-12-NOSE`; mục tiêu S06 / S07 / S09-F16D → `STAND-20-NOSE`, S08-F16D → `STAND-30-NOSE`. Migration `StandCodesFromUnityScenes`: dữ liệu tham chiếu + SQL sửa các bài đã tạo (`exercise_stages.start_point_code`, `end_point_code`, `completion_conditions`).

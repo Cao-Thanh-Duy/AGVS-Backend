@@ -18,5 +18,6 @@ public static class DatabaseInitializer
         await scope.ServiceProvider.GetRequiredService<BootstrapAdminService>().SeedAsync(ct);
         // sau seed demo: tài khoản hệ thống của bài định sẵn không được làm "đã có người dùng" trước khi tạo tài khoản demo
         await scope.ServiceProvider.GetRequiredService<ContentSeedService>().SeedAsync(ct);
+        await scope.ServiceProvider.GetRequiredService<VehicleComponentSeedService>().SeedAsync(ct);
     }
 }
