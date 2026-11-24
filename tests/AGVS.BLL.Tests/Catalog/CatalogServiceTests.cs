@@ -168,6 +168,25 @@ public class CatalogServiceTests
     }
 
     [Fact]
+    public async Task Ngung_dung_va_dung_lai_bo_phan_ghi_audit()
+    {
+        var created = await _sut.CreateComponentAsync(_manager.Id, ReferenceData.F16dId, Component());
+
+        var retired = await _sut.SetComponentStatusAsync(_manager.Id, ReferenceData.F16dId, created.Id, new SetActiveStatusRequest(CatalogStatus.Retired));
+        Assert.Equal(CatalogStatus.Retired, retired.Status);
+        Assert.Equal(CatalogStatus.Retired, Assert.Single((await _sut.GetVehicleAsync(ReferenceData.F16dId)).Components).Status);
+
+        // đặt lại đúng trạng thái đang có thì không ghi audit thêm
+        await _sut.SetComponentStatusAsync(_manager.Id, ReferenceData.F16dId, created.Id, new SetActiveStatusRequest(CatalogStatus.Retired));
+        var active = await _sut.SetComponentStatusAsync(_manager.Id, ReferenceData.F16dId, created.Id, new SetActiveStatusRequest(CatalogStatus.Active));
+        Assert.Equal(CatalogStatus.Active, active.Status);
+        Assert.Equal(3, _store.Audit.Count(a => a.Action == AuditActions.VehicleSaved));
+
+        var missing = await Fails(() => _sut.SetComponentStatusAsync(_manager.Id, ReferenceData.F4dId, created.Id, new SetActiveStatusRequest(CatalogStatus.Retired)));
+        Assert.Equal(ErrorCodes.NotFound, missing.Code);
+    }
+
+    [Fact]
     public async Task VS04_Highlight_key_trung_trong_xe_409_khac_xe_thi_duoc()
     {
         var first = await _sut.CreateComponentAsync(_manager.Id, ReferenceData.F16dId, Component());

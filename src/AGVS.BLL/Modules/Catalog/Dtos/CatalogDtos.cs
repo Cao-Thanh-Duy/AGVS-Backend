@@ -13,7 +13,7 @@ public sealed record SpecificationItemDto(string Label, string Value, string? Ma
 
 public sealed record VehicleComponentDto(
     Guid Id, string? Code, string Name, string Location, string Zone, string Function, string? Operation, string? Inspection,
-    string? SafetyNote, string HighlightKey, int DisplayOrder);
+    string? SafetyNote, string HighlightKey, int DisplayOrder, CatalogStatus Status);
 
 public sealed record VehicleDetailDto(
     Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, CatalogStatus Status,

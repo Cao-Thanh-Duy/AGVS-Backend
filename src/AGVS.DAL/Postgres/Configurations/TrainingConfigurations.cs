@@ -68,6 +68,7 @@ internal sealed class VehicleComponentConfiguration : IEntityTypeConfiguration<V
         b.Property(x => x.Zone).HasMaxLength(24);
         b.Property(x => x.Location).HasMaxLength(200);
         b.Property(x => x.HighlightKey).HasMaxLength(100);
+        b.Property(x => x.Status).HasMaxLength(16);
         b.HasIndex(x => new { x.VehicleId, x.HighlightKey }).IsUnique();
         b.HasOne(x => x.Vehicle).WithMany(v => v.Components).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);
     }

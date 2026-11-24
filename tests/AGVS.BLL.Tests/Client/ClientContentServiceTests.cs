@@ -141,6 +141,18 @@ public class ClientContentServiceTests
     }
 
     [Fact]
+    public async Task Bo_phan_ngung_dung_khong_co_trong_goi()
+    {
+        _store.Components.AddRange(
+            new VehicleComponent { VehicleId = ReferenceData.F16dId, Name = "Còi", Zone = "CABIN", Location = "Vô-lăng", Function = "Báo", HighlightKey = "coi" },
+            new VehicleComponent { VehicleId = ReferenceData.F16dId, Name = "Đèn", Zone = "EXTERIOR", Location = "Nóc", Function = "Chiếu sáng", HighlightKey = "den", Status = CatalogStatus.Retired });
+
+        var f16d = (await _sut.GetContentAsync(null)).Package!.Vehicles.Single(v => v.Code == "F16D");
+
+        Assert.Equal("coi", Assert.Single(f16d.Components).HighlightKey);
+    }
+
+    [Fact]
     public async Task Ma_phien_ban_on_dinh_khi_noi_dung_khong_doi_va_doi_khi_noi_dung_doi()
     {
         var first = (await _sut.GetContentAsync(null)).ContentVersion;

@@ -25,6 +25,7 @@ public interface ICatalogService
     Task<VehicleComponentDto> CreateComponentAsync(Guid actorId, Guid vehicleId, VehicleComponentInput input, CancellationToken ct = default);
     Task<VehicleComponentDto> UpdateComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, VehicleComponentInput input, CancellationToken ct = default);
     Task DeleteComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, CancellationToken ct = default);
+    Task<VehicleComponentDto> SetComponentStatusAsync(Guid actorId, Guid vehicleId, Guid componentId, SetActiveStatusRequest request, CancellationToken ct = default);
 
     Task<IReadOnlyList<SyllabusDto>> ListSyllabiAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ApronMapDto>> ListMapsAsync(CancellationToken ct = default);
@@ -139,6 +140,18 @@ public sealed class CatalogService(
         catalog.Remove(component);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentDeleted = component.Name, component.HighlightKey });
         await Save("Bộ phận", ct);
+    }
+
+    public async Task<VehicleComponentDto> SetComponentStatusAsync(Guid actorId, Guid vehicleId, Guid componentId, SetActiveStatusRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var component = await LoadComponent(vehicleId, componentId, ct);
+        if (component.Status == request.Status) return ToDto(component);
+        component.Status = request.Status;
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(),
+            new { ComponentStatus = component.Name, component.HighlightKey, Status = request.Status.ToString() });
+        await Save("Bộ phận", ct);
+        return ToDto(component);
     }
 
     // ───────────────────────────── giáo trình, bản đồ (chỉ đọc)
@@ -262,7 +275,7 @@ public sealed class CatalogService(
     }
 
     private static VehicleComponentDto ToDto(VehicleComponent c) =>
-        new(c.Id, c.Code, c.Name, c.Location, c.Zone, c.Function, c.Operation, c.Inspection, c.SafetyNote, c.HighlightKey, c.DisplayOrder);
+        new(c.Id, c.Code, c.Name, c.Location, c.Zone, c.Function, c.Operation, c.Inspection, c.SafetyNote, c.HighlightKey, c.DisplayOrder, c.Status);
 
     private static ApronMapDto ToDto(ApronMap m)
     {

@@ -31,6 +31,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.17 — BE-U16:** `VehicleComponent.status` (ACTIVE / RETIRED); `PUT /vehicles/{id}/components/{componentId}/status` ngừng dùng / dùng lại bộ phận; bộ phận RETIRED không có trong `/client/content`. Web W-04 bỏ nút thêm / xoá bộ phận, thay bằng Ngừng dùng / Dùng lại.
+
 - [ ] **contract.16 — BE-11:** mã 403 `PASSWORD_CHANGE_REQUIRED`: tài khoản `mustChangePassword` chỉ gọi được `GET /me`, `PUT /me/password`, refresh, logout (kể cả xin vé mở Unity cũng bị chặn); mật khẩu tạm quá 72 giờ → 401 `AUTH_INVALID`. Web và Launcher vốn đã mở form đổi mật khẩu khi `mustChangePassword`; gặp mã này thì mở lại form.
 
 - [ ] **contract.15 — BE-07:** `ClientRelease` thêm `app`, `fileName`, `signed`; trạng thái thêm `SUPERSEDED` (bản bị bản mới thay); `GET /downloads/{app}/{version}/{fileName}` công khai, có Range (Launcher tải tiếp). Web W-15 và Launcher LCH-02 dùng được.
@@ -84,7 +86,8 @@
 **Đã làm** (nhánh `feature/BE-U16-bo-phan-xe-tu-unity`; Duy: W-04 tab Bộ phận đang trống, lấy thông tin từ Unity): `tools/vehicle-components/parse.cjs` đọc `F16DExploreCatalog.cs`, `TowbarExploreCatalog.cs`, `F4DExploreCatalog.cs`, `DollyExploreCatalog.cs`; `gen.cjs` sinh `ReferenceData.VehicleComponents.cs` (94 bộ phận: mã, tên, vùng EXTERIOR / CABIN / EXTERNAL_EQUIPMENT, vị trí, chức năng = Summary, thao tác = Usage, kiểm tra, an toàn; `highlight_key` = Id bộ phận Unity, thiết bị đi kèm có tiền tố `towbar/`, `dolly/`; bỏ mục `tong_quan`). `VehicleComponentSeedService` chạy sau `ContentSeedService` trong `DatabaseInitializer`, chỉ thêm vào xe chưa có bộ phận.
 **Quyết định**: seed lúc khởi tạo thay vì migration HasData để Training Manager sửa / xoá bộ phận trên W-04 mà khởi động lại không bị ghi đè hay thêm lại.
 **Kiểm tra**: build Release 0 warning; test 276/276 (2 mới: thêm 47 + 47, key duy nhất, vùng đúng; xe đã có bộ phận thì giữ nguyên, chạy 2 lần không nhân đôi); format sạch. API với Postgres dev: log "Đã thêm 94 bộ phận"; `GET /vehicles/{F16D}` 47 bộ phận (19 ngoài, 16 cabin, 12 towbar), F4D 47; không token 401.
-**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Thêm (cùng ngày, Duy: bỏ nút thêm bộ phận, đổi xoá thành ngừng dùng)**: cột `vehicle_components.status` (migration `AddVehicleComponentStatus`, mặc định Active; lệch ERD v7.0 có chủ ý), `SetComponentStatusAsync` + `PUT /vehicles/{id}/components/{componentId}/status` (audit VEHICLE_SAVED, đặt lại cùng trạng thái thì không ghi), `/client/content` bỏ bộ phận RETIRED. API thêm / xoá bộ phận vẫn giữ (Web không dùng nữa). Test 278/278 (2 mới); gọi thử qua Web proxy: ngừng dùng `banh_xe` → gói client F16D còn 46, dùng lại → ACTIVE, không token 401.
+**Thay đổi hợp đồng API**: có — contract.17.
 **Ảnh hưởng Agent-Rules**: 01 §8; 03.
 **Gợi ý cho người làm tiếp**: đổi danh mục ở Unity thì chạy lại 2 script (cách dùng ở đầu `parse.cjs`); CSDL đã có bộ phận thì phải xoá bộ phận của xe trước để seed lại.
 

@@ -4094,6 +4094,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("text")
                         .HasColumnName("safety_note");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
                     b.Property<Guid>("VehicleId")
                         .HasColumnType("uuid")
                         .HasColumnName("vehicle_id");
