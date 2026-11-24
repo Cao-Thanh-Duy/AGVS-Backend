@@ -85,12 +85,20 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-24 · BE-RULES (sửa) · Lỗi Nghiêm trọng Unity báo không bị hạ mức trên máy chủ
+
+**Đã làm** (nhánh `fix/BE-RULES-muc-do-nghiem-trong`): `SessionScorer` lấy mức độ = mức cao hơn giữa quy tắc của stage và mức client gửi. Trước đây luôn lấy mức của quy tắc, nên lỗi bài học Unity đánh giá Nghiêm trọng (đỗ sai không chỉnh, rời ghế khi máy nổ, đi dưới cánh tàu bay…) mà quy tắc cùng loại chỉ mức Nặng thì Unity báo không đạt còn máy chủ chấm đạt.
+**Quyết định**: chỉ nâng, không hạ — client không tự làm nhẹ lỗi được (BR-17); báo nặng hơn chỉ làm chính lượt đó không đạt. Điểm trừ vẫn theo quy tắc.
+**Kiểm tra**: test 282/282 (1 mới, hỏng khi bỏ phần sửa); format sạch.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-24 · BE-RULES · Quy tắc chấm điểm theo kịch bản
 
 **Đã làm** (nhánh `feature/BE-RULES-quy-tac-theo-kich-ban`; Duy: quy tắc chấm đi theo kịch bản, có bắt buộc / tuỳ chọn, không thêm được quy tắc của xe khác vào): bảng quy tắc 19 kịch bản (`ReferenceData.ScenarioRules.cs`, rà từ Unity bằng `tools/scenario-rules/scan.cjs`, gộp cả "bản 2" của bài học); cột `scenarios.rule_options` (migration `AddScenarioRuleOptions`); `ScenarioDto.ruleOptions`; `ExerciseService` từ chối loại lỗi ngoài bảng (thông báo theo điều kiện: đèn chỉ khi đêm / mưa / sương, xử lý sự cố chỉ khi có sự cố), báo thiếu quy tắc bắt buộc khi nộp; `RuleTemplates`; 29 bài định sẵn dùng quy tắc theo bảng (trước 5 quy tắc chung) và tự lên phiên bản mới khi lệch (`SyncRulesAsync`).
 **Quyết định**: COLLISION_CRITICAL bắt buộc mọi kịch bản (BR-16); TIME_LIMIT là quy tắc Critical luôn cho thêm (Unity nay ghi lỗi TIME_LIMIT khi hết giờ, FIX-RULES). Trước đây F4D không ghi LIGHTS — Unity đã thêm cho S03 – S10 F4D (S01 / S02 không lái nên không có).
 **Kiểm tra**: build 0 warning; test 281/281 (3 mới: loại lỗi ngoài bảng bị từ chối, đèn / xử lý sự cố theo điều kiện, thiếu bắt buộc); Postgres dev: khởi động lần đầu "29 bài định sẵn có phiên bản mới", khởi động lại không tạo thêm; S01-F16D v2 không còn OVERSPEED; EX04-F4D (đêm, sự cố) có LIGHTS + EMERGENCY_TIMEOUT; POST bài S01 kèm OVERSPEED → 400.
-**Còn treo**: Backend dùng mức độ của quy tắc, không dùng mức Critical Unity gửi cho từng lần (vd. va chạm thường ghi Critical) — Unity FAILED có thể thành PASSED trên máy chủ; chưa sửa.
+**Còn treo**: (đã sửa cùng ngày — mức Nghiêm trọng Unity gửi không bị hạ).
 **Thay đổi hợp đồng API**: có — contract.19.
 **Ảnh hưởng Agent-Rules**: 01 §8; 03.
 **Gợi ý cho người làm tiếp**: VPS khởi động lại API sẽ tạo phiên bản mới cho 29 bài định sẵn (kết quả tốt nhất của phiên bản cũ không hiện ở phiên bản mới). Trang riêng chỉnh điểm trừ theo kịch bản chưa làm.

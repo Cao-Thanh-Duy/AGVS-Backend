@@ -264,6 +264,18 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Client_bao_loi_nghiem_trong_cho_quy_tac_muc_nang_thi_phien_khong_dat_BE_RULES()
+    {
+        var v = Version();
+        // Unity: đỗ sai vị trí không chỉnh = lỗi chí mạng của bài học, quy tắc STOP_POSITION của stage chỉ mức Nặng
+        var (result, _) = await _sut.SubmitAsync(_t1.Id, Rec(Guid.NewGuid(), EnrollmentType.Practice, v,
+            [Stage(1, violations: [V("STOP_POSITION", 1, Severity.Critical, 20)], provisional: 80)], provisional: 80));
+
+        Assert.Equal(80, result.Score); // điểm trừ vẫn theo quy tắc
+        Assert.Equal(SessionOutcome.Failed, result.Outcome);
+    }
+
+    [Fact]
     public async Task NFR26_Chi_so_quy_tac_sai_thi_dung_quy_tac_theo_loai_loi_loai_loi_la_bi_tu_choi_MSG47()
     {
         var v = Version();
