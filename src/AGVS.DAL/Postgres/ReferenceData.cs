@@ -52,8 +52,8 @@ public static partial class ReferenceData
             Code = "VJC-VJAA-M-095",
             Title = "Huấn luyện ban đầu: Điều khiển xe đầu kéo",
             Issue = "02",
-            Revision = "00",
-            IssueDate = new DateOnly(2023, 10, 30),
+            Revision = "01",
+            IssueDate = new DateOnly(2025, 5, 20),
         },
         new()
         {
@@ -98,11 +98,11 @@ public static partial class ReferenceData
                  {"code":"STAND-30-NOSE","name":"Trước càng mũi A320 vị trí 30 (kéo tiến)"}]
                 """,
             SpeedZones = """
-                [{"vehicle":"F4D","zone":"SERVICE_ROAD","limitKmh":20,"source":"M-095 §5.1 b)"},
-                 {"vehicle":"F4D","zone":"NEAR_AIRCRAFT","limitKmh":5,"source":"M-095 §5.2.2"},
-                 {"vehicle":"F16D","zone":"UNLADEN","limitKmh":25,"source":"M-096 §2.5.4"},
-                 {"vehicle":"F16D","zone":"TOWBAR_APPROACH","limitKmh":5,"source":"M-096 §8.2.2"},
-                 {"vehicle":"F16D","zone":"PUSHBACK","limitKmh":5,"source":"M-096 §8.4"}]
+                [{"vehicle":"F4D","zone":"SERVICE_ROAD","limitKmh":20,"source":"M-095 §5.2.2 b) (tr. 5-10)"},
+                 {"vehicle":"F4D","zone":"NEAR_AIRCRAFT","limitKmh":5,"source":"M-095 §5.2.2 b) (tr. 5-8)"},
+                 {"vehicle":"F16D","zone":"UNLADEN","limitKmh":25,"source":"M-096 §8.1.2 b)"},
+                 {"vehicle":"F16D","zone":"TOWBAR_APPROACH","limitKmh":5,"source":"M-096 §8.3.2"},
+                 {"vehicle":"F16D","zone":"PUSHBACK","limitKmh":5,"source":"M-096 §8.2.2 (tr. 8-8)"}]
                 """,
         },
     ];
@@ -202,7 +202,7 @@ public static partial class ReferenceData
             "Chạy xe có lắp towbar giữa bãi đỗ và điểm chờ cách tàu bay 7,5 m, thử phanh trước khu phục vụ.", [BrakeFailure, Obstacle]),
         Sc(16, "S06-F16D-TiepCanNoiCan", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Tiếp cận và nối cần với tàu bay", "8.2.2, 8.3",
             "Tiếp cận càng mũi (tiến hoặc lùi) dưới 5 km/h theo tín hiệu tai nghe, thẳng vòng kéo, nối khi đã cài phanh tay.", [TowbarDisconnected, Obstacle]),
-        Sc(17, "S07-F16D-PushbackA320", F16dId, M096Id, ExerciseGroup.Pushback, "Đẩy lùi tàu bay A320 theo tuyến", "8.4",
+        Sc(17, "S07-F16D-PushbackA320", F16dId, M096Id, ExerciseGroup.Pushback, "Đẩy lùi tàu bay A320 theo tuyến", "8.5",
             "Chờ \"brakes released, OK for pushback\", đẩy không quá 5 km/h theo tuyến PB-01 trong giới hạn góc càng mũi theo tín hiệu, dừng và cài phanh tay.", [ShearPinSheared, HeadsetLost, Obstacle]),
         Sc(18, "S08-F16D-KeoTienA320", F16dId, M096Id, ExerciseGroup.Pushback, "Kéo tiến tàu bay A320 đến vị trí mới", "8.6",
             "Kéo tàu bay tiến từ vị trí đỗ đến vị trí mới, lái hai bánh, tốc độ giới hạn, dừng đúng vạch, cài phanh tay.", [Obstacle, ShearPinSheared]),

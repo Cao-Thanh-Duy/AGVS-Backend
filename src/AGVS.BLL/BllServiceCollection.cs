@@ -5,6 +5,7 @@ using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Client;
 using AGVS.BLL.Modules.Exercises;
+using AGVS.BLL.Modules.Manuals;
 using AGVS.BLL.Modules.Releases;
 using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Seed;
@@ -35,6 +36,8 @@ public static class BllServiceCollection
         services.Configure<BootstrapOptions>(configuration.GetSection(BootstrapOptions.Section));
         services.Configure<ReleaseStorageOptions>(configuration.GetSection(ReleaseStorageOptions.Section));
         services.AddSingleton<IReleaseStorage, LocalReleaseStorage>();
+        services.Configure<ManualStorageOptions>(configuration.GetSection(ManualStorageOptions.Section));
+        services.AddSingleton<IManualStorage, LocalManualStorage>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddValidatorsFromAssembly(typeof(BllServiceCollection).Assembly, includeInternalTypes: true);
@@ -58,6 +61,7 @@ public static class BllServiceCollection
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IManualService, ManualService>();
         services.AddScoped<DevSeedService>();
         services.AddScoped<BootstrapAdminService>();
         services.AddScoped<ContentSeedService>();

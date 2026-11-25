@@ -77,7 +77,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Code = "TSN-APRON",
                             Name = "Sân đỗ Tân Sơn Nhất (khu vực tập)",
                             Routes = "[{\"code\":\"SVC-T1\",\"name\":\"Đường công vụ bãi xe – vị trí đỗ\"},\n {\"code\":\"SVC-T1-RETURN\",\"name\":\"Đường công vụ chiều về\"},\n {\"code\":\"ULD-LOADER-A320\",\"name\":\"Tiếp cận xe nâng ULD\"},\n {\"code\":\"BELT-LOADER-A320\",\"name\":\"Tiếp cận băng chuyền\"},\n {\"code\":\"GPU-A320\",\"name\":\"Đưa GPU vào ô cạnh mũi tàu bay\"},\n {\"code\":\"DOLLY-BAY\",\"name\":\"Lùi dolly vào ô thẳng / 90°\"},\n {\"code\":\"CHECK-COURSE\",\"name\":\"Bãi tập tiến, lùi, vào cua\"},\n {\"code\":\"TOWBAR-APPROACH\",\"name\":\"Tiếp cận càng mũi A320\"},\n {\"code\":\"PB-01\",\"name\":\"Tuyến đẩy lùi PB-01\"},\n {\"code\":\"TOW-FWD-01\",\"name\":\"Kéo tiến đến vị trí mới\"}]",
-                            SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.1 b)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §2.5.4\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.4\"}]",
+                            SpeedZones = "[{\"vehicle\":\"F4D\",\"zone\":\"SERVICE_ROAD\",\"limitKmh\":20,\"source\":\"M-095 §5.2.2 b) (tr. 5-10)\"},\n {\"vehicle\":\"F4D\",\"zone\":\"NEAR_AIRCRAFT\",\"limitKmh\":5,\"source\":\"M-095 §5.2.2 b) (tr. 5-8)\"},\n {\"vehicle\":\"F16D\",\"zone\":\"UNLADEN\",\"limitKmh\":25,\"source\":\"M-096 §8.1.2 b)\"},\n {\"vehicle\":\"F16D\",\"zone\":\"TOWBAR_APPROACH\",\"limitKmh\":5,\"source\":\"M-096 §8.3.2\"},\n {\"vehicle\":\"F16D\",\"zone\":\"PUSHBACK\",\"limitKmh\":5,\"source\":\"M-096 §8.2.2 (tr. 8-8)\"}]",
                             Stands = "[{\"code\":\"STAND-20\",\"aircraft\":\"A320\"},{\"code\":\"STAND-30\",\"aircraft\":\"A320\"}]",
                             StartPoints = "[{\"code\":\"PARKING-AREA\",\"name\":\"Bãi đỗ xe mặt đất\"},\n {\"code\":\"RED-LINE\",\"name\":\"Ngoài vạch đỏ khu phục vụ\"},\n {\"code\":\"WAITING-POINT\",\"name\":\"Điểm chờ cách tàu bay 7,5 m\"},\n {\"code\":\"STAND-20-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 20\"},\n {\"code\":\"STAND-30-NOSE\",\"name\":\"Trước càng mũi A320 vị trí 30 (kéo tiến)\"}]"
                         });
@@ -670,6 +670,226 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_launch_tickets_user_id");
 
                     b.ToTable("launch_tickets", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Issue")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("issue");
+
+                    b.Property<DateOnly?>("IssueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("issue_date");
+
+                    b.Property<short>("PageCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("page_count");
+
+                    b.Property<string>("Revision")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_sha256");
+
+                    b.Property<Guid>("SyllabusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("syllabus_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_editions");
+
+                    b.HasIndex("UploadedById")
+                        .HasDatabaseName("ix_manual_editions_uploaded_by_id");
+
+                    b.HasIndex("SyllabusId", "Issue", "Revision")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_editions_syllabus_id_issue_revision");
+
+                    b.ToTable("manual_editions", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualPage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<short>("Height")
+                        .HasColumnType("smallint")
+                        .HasColumnName("height");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("image_path");
+
+                    b.Property<string>("LabelBox")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("label_box");
+
+                    b.Property<short>("PageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("page_index");
+
+                    b.Property<string>("PageLabel")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("page_label");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<short>("Width")
+                        .HasColumnType("smallint")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_pages");
+
+                    b.HasIndex("EditionId", "PageIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_pages_edition_id_page_index");
+
+                    b.ToTable("manual_pages", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualQuote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("quote_id");
+
+                    b.Property<string>("Boxes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("boxes")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<string>("Quote")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("quote");
+
+                    b.Property<string>("RefKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ref_key");
+
+                    b.Property<string>("SectionCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("section_code");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_quotes");
+
+                    b.HasIndex("EditionId", "RefKey")
+                        .HasDatabaseName("ix_manual_quotes_edition_id_ref_key");
+
+                    b.ToTable("manual_quotes", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("edition_id");
+
+                    b.Property<short>("EndPageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("end_page_index");
+
+                    b.Property<short>("Level")
+                        .HasColumnType("smallint")
+                        .HasColumnName("level");
+
+                    b.Property<string>("ParentCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("parent_code");
+
+                    b.Property<short>("StartPageIndex")
+                        .HasColumnType("smallint")
+                        .HasColumnName("start_page_index");
+
+                    b.Property<string>("StartPageLabel")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("start_page_label");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("TitleBox")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("title_box");
+
+                    b.HasKey("Id")
+                        .HasName("pk_manual_sections");
+
+                    b.HasIndex("EditionId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_manual_sections_edition_id_code");
+
+                    b.ToTable("manual_sections", (string)null);
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>
@@ -1296,7 +1516,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Description = "Chờ \"brakes released, OK for pushback\", đẩy không quá 5 km/h theo tuyến PB-01 trong giới hạn góc càng mũi theo tín hiệu, dừng và cài phanh tay.",
                             ExerciseGroup = "Pushback",
                             FaultOptions = "[{\"code\":\"SHEAR_PIN_SHEARED\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"HEADSET_LOST\",\"trigger\":{\"type\":\"STEP\",\"value\":2},\"maxReactionSec\":5},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
-                            ManualSection = "8.4",
+                            ManualSection = "8.5",
                             MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
                             Name = "Đẩy lùi tàu bay A320 theo tuyến",
                             RowVersion = 0u,
@@ -2172,7 +2392,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "release",
                             Instruction = "Nhả phanh tay",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.6",
+                            ManualReference = "M-095 §3.3",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000081"),
                             StepOrder = (short)3
                         },
@@ -2252,7 +2472,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "hitch",
                             Instruction = "Rút chốt, đặt vòng càng vào móc, cắm chốt",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ManualReference = "M-095 Phụ lục 3 §3.5",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
                             StepOrder = (short)4
                         },
@@ -2312,7 +2532,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             CheckKey = "unhitch",
                             Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ManualReference = "M-095 Phụ lục 3 §3.5",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000091"),
                             StepOrder = (short)10
                         },
@@ -3687,8 +3907,8 @@ namespace AGVS.DAL.Postgres.Migrations
                             Id = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             Code = "VJC-VJAA-M-095",
                             Issue = "02",
-                            IssueDate = new DateOnly(2023, 10, 30),
-                            Revision = "00",
+                            IssueDate = new DateOnly(2025, 5, 20),
+                            Revision = "01",
                             Title = "Huấn luyện ban đầu: Điều khiển xe đầu kéo"
                         },
                         new
@@ -4522,6 +4742,63 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.Syllabus", "Syllabus")
+                        .WithMany()
+                        .HasForeignKey("SyllabusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_editions_syllabi_syllabus_id");
+
+                    b.HasOne("AGVS.DAL.Entities.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_editions_users_uploaded_by_id");
+
+                    b.Navigation("Syllabus");
+
+                    b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualPage", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Pages")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_pages_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualQuote", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Quotes")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_quotes_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualSection", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ManualEdition", "Edition")
+                        .WithMany("Sections")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_manual_sections_manual_editions_edition_id");
+
+                    b.Navigation("Edition");
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.RefreshToken", b =>
                 {
                     b.HasOne("AGVS.DAL.Entities.User", "User")
@@ -4753,6 +5030,15 @@ namespace AGVS.DAL.Postgres.Migrations
             modelBuilder.Entity("AGVS.DAL.Entities.ExerciseVersion", b =>
                 {
                     b.Navigation("Stages");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ManualEdition", b =>
+                {
+                    b.Navigation("Pages");
+
+                    b.Navigation("Quotes");
+
+                    b.Navigation("Sections");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Scenario", b =>

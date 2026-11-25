@@ -82,7 +82,7 @@ public class CatalogServiceTests
 
     private UpdateScenarioRequest Edit(
         IReadOnlyList<SpeedZoneDto>? zones = null, IReadOnlyList<ScenarioFaultOptionDto>? faults = null, string? rowVersion = null) =>
-        new("Đẩy lùi A320 theo PB-01", [new ScenarioStepEdit(2, "Chờ \"brakes released, OK for pushback\"", "M-096 8.4")],
+        new("Đẩy lùi A320 theo PB-01", [new ScenarioStepEdit(2, "Chờ \"brakes released, OK for pushback\"", "M-096 8.5")],
             zones ?? [new SpeedZoneDto("PUSHBACK", 4)], new CompletionTolerancesDto(0.5m, 10m),
             faults ?? [new ScenarioFaultOptionDto("SHEAR_PIN_SHEARED", new TriggerDto(TriggerKind.StepReached, StepOrder: 2), 5)],
             rowVersion ?? "0");

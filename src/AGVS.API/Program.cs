@@ -104,6 +104,7 @@ api.MapClassEndpoints();
 api.MapSessionEndpoints();
 api.MapClientContentEndpoints();
 api.MapResultEndpoints();
+api.MapManualEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 

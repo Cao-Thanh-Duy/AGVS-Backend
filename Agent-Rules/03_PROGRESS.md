@@ -25,11 +25,14 @@
 | BE-06  | API cấu hình mô phỏng: thời tiết, chấm điểm, tốc độ (3.5.2 – 3.5.4) | ✅ Xong | 09/11 · `/weather-presets`, `/score-rules`, `/speed-limits`, `/faults` |
 | BE-01  | CSDL đủ 28 bảng theo Physical ERD v7.0 (G-01)             | ✅ Xong    | 09/11 · `AlignPhysicalErdV7`     |
 | BE-11  | Triển khai VPS (Docker, nginx, sao lưu), log đúng mã lỗi, IP thật sau proxy, BR-05 chặn ở server, Administrator đầu tiên | ✅ Merge | 19/11 · `deploy/`; 20/11 nginx 4 tên miền Hisoft (PR fix/BE-11-nginx-4-ten-mien) |
+| BE-REF | Tham chiếu giáo trình: sửa theo PDF, ảnh trang + mục lục, API tham chiếu của bài | 🔄 PR #149 | 24/11 · `FixManualReferencesFromPdf`, `AddManualPages`, `tools/manuals` |
 | BE-02  | Seed tham chiếu: danh mục, 19 kịch bản, mục tiêu + bước (theo Unity), 19 bài LEARN + 10 bài PRACTICE | ✅ Xong | 09/11 `SeedReferenceCatalog`; 16/11 `SeedScenarioSteps`, `SyncScenarioStepsFromUnity`, `ContentSeedService` |
 
 ## Đang mở
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
+
+- [ ] **contract.22 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
 
 - [ ] **contract.21 — BE-SEVERITY:** `Severity` thêm `SEVERE` (Rất nặng 11–30) và `SERIOUS` (Nghiêm trọng ≥ 31, không đánh rớt); `CRITICAL` = Nguy hiểm (đánh rớt) chỉ cho loại lỗi critical của score_rules. Mức độ của quy tắc do máy chủ suy từ điểm trừ khi lưu bài (bỏ lỗi `stages[i].rules[j].severity`). Web hiện nhãn 5 mức; Unity đang coi giá trị lạ là Nhẹ (chỉ ảnh hưởng chữ hiển thị).
 
@@ -130,6 +133,29 @@
 **Kiểm tra**: build Release 0 warning; test 278/278 (thêm kiểm lọc LEARN / CUSTOM vào test danh sách); format sạch. Postgres dev qua Web: `purpose=PRACTICE` → 10 bài, `LEARN` → 19 bài.
 **Thay đổi hợp đồng API**: có — contract.18.
 **Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-11-24 · BE-REF (phần 2) · Ảnh trang giáo trình + API tham chiếu của bài tập
+
+**Đã làm** (cùng nhánh `claude/project-thread-jvrr83`; Hoàng chọn lưu ảnh trang trên VPS, chỉ trang được dùng):
+- `tools/manuals/build_manuals.py`: đọc PDF (mục lục từ bookmark + dò mục sâu trong thân trang, số trang in "Trang: X-Y", lần ban hành mới nhất ghi ở đầu trang), lấy mục đang được trích từ `GET /manuals/usage`, xuất WebP 1600 px các trang của mục (± 1 trang; mục > 12 trang không ghi trang cụ thể thì chỉ 3 trang đầu) + khung tiêu đề + câu trích theo cột "Từ khóa tìm nhanh" của file Excel kịch bản. Kết quả hiện tại: M-095 58 / 104 trang (9 MB), M-096 84 / 239 trang (13 MB), 92 + 313 mục, 108 câu trích (4 câu không có trong PDF: §3.5, §3.6 thân giáo trình M-095 không có, 2 ô bảng §5.2.2).
+- DAL: 4 bảng `manual_editions`, `manual_pages`, `manual_sections`, `manual_quotes` (migration `AddManualPages`), `IManualRepository`.
+- BLL `Modules/Manuals`: `ManualReferenceParser` (tách chuỗi tham chiếu tự do), `LocalManualStorage` (`Manuals:Root`), `ManualService` (nạp zip: kiểm manifest, mã giáo trình, tên file, ảnh WebP thật, cùng lần ban hành thì thay và xoá thư mục ảnh cũ sau khi lưu CSDL; audit `MANUAL_UPLOADED`; tham chiếu của phiên bản bài: quy trình tham chiếu, mục của kịch bản từng giai đoạn, bước bắt buộc, nguồn quy tắc; mục không có trong mục lục → mục cha).
+- API `ManualEndpoints` (contract.22). Docker: volume `manuals-data` → `/data/manuals`.
+
+**Quyết định**: không chuẩn hoá chuỗi tham chiếu thành bảng — tách lúc đọc để Training Manager vẫn sửa chữ như cũ; mục lục lưu cả cuốn (vài trăm dòng) để tìm mục cha, ảnh chỉ trang được dùng. Ảnh cần đăng nhập Portal (giáo trình nội bộ), cache `private` theo SHA. PDF không lên VPS, không commit.
+**Kiểm tra**: build 0 warning; test parser 12 mới (mọi chuỗi seed ra mục đúng dạng); Postgres 16: migrate, nạp 2 gói 200 (nạp lại thay thư mục cũ), sai gói / sai giáo trình 400, ảnh trang 200 `image/webp` + ETag, If-None-Match 304, trang chưa có ảnh 404, không token 401, Admin xem tham chiếu 403, giảng viên nạp gói 403; tham chiếu bài S07-F16D: §2.5.2, §8.5, §8.5.2, §8.5.3, §8.6 đủ trang + khung tiêu đề, 7 chỗ dùng ở §8.5.3, 5 nguồn SRS.
+**Thay đổi hợp đồng API**: có — contract.22.
+**Ảnh hưởng Agent-Rules**: 01 §2, §8; 03.
+**Gợi ý cho người làm tiếp**: lên VPS: chạy migration, `curl /manuals/usage`, chạy script trên máy có PDF, nạp 2 zip (README `tools/manuals`). Đổi tham chiếu sang mục mới thì xuất lại.
+
+### 2026-11-24 · BE-REF · Sửa tham chiếu giáo trình theo bản PDF M-095 02/01, M-096 03/00
+
+**Đã làm** (nhánh `claude/project-thread-jvrr83`; Hoàng: lấy PDF làm chuẩn, sửa các reference tương ứng): đối chiếu mọi mục giáo trình trong dữ liệu tham chiếu (giáo trình, mục của 19 kịch bản, 168 bước, nguồn vùng tốc độ) với mục lục và tiêu đề trong 2 PDF. Sửa: M-095 Ban hành 02 / Sửa đổi **01**, 20/05/2025 (trước ghi 02/00, 30/10/2023); S07-F16D mục **8.5** (M-096 03/00: 8.4 là ngắt kết nối, đẩy lùi là 8.5); bước "Nhả phanh tay" S08-F4D → M-095 §3.3 (thân giáo trình không có §3.6); 2 bước nối / tháo dolly S09-F4D bỏ "§3.5" (chỉ có ở Phụ lục 3); nguồn vùng tốc độ trỏ đúng mục có con số: F4D đường công vụ 20 km/h → §5.2.2 b) tr. 5-10, gần tàu bay 5 km/h → §5.2.2 b) tr. 5-8, F16D không tải 25 km/h → M-096 §8.1.2 b), tiếp cận nối cần 5 km/h → §8.3.2, đẩy lùi 5 km/h → §8.2.2 tr. 8-8. Migration `FixManualReferencesFromPdf` (dữ liệu tham chiếu + SQL: bài đã tạo có stage S07-F16D đổi "mục 8.4" → "mục 8.5" trong quy trình tham chiếu và nguồn quy tắc; vùng tốc độ chỉ đổi nguồn khi còn giữ nguồn cũ, giữ chỉnh sửa của Training Manager).
+**Quyết định**: chỉ sửa chỗ sai mục / không tồn tại; số "bước", "gạch", "mục" bên trong một mục chưa đối chiếu từng dòng. Bước kịch bản sinh từ code Unity: sửa ở đây thì phải sửa cả lớp bài học Unity, nếu không lần xuất lại sẽ đưa chữ cũ về.
+**Kiểm tra**: build Release 0 warning; test 278/278; format sạch; `has-pending-model-changes` sạch. Postgres 16 (máy dựng): CSDL trống migrate + seed 29 bài → Down về `AddVehicleComponentStatus` (giá trị cũ, 12 quy tắc "mục 8.4") → Up (giá trị mới, "8.4.1" của S09-F16D giữ nguyên); `GET /syllabi` trả 02/01 2025-05-20, `/speed-limits` nguồn mới, không token 401.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu).
+**Ảnh hưởng Agent-Rules**: 03.
+**Gợi ý cho người làm tiếp**: sửa tương ứng trong lớp bài học Unity (S08-F4D bước nhả phanh tay, S09-F4D nối / tháo) và trang drawio S07-F16D nếu còn ghi 8.4.
 
 ### 2026-11-24 · BE-U16 · Bộ phận xe lấy từ danh mục Unity
 

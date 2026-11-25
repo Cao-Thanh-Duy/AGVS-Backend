@@ -13,11 +13,12 @@ RUN dotnet publish src/AGVS.API/AGVS.API.csproj -c Release -o /app --no-restore 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app .
-# Gói phát hành (BE-07) lưu ở volume riêng, không nằm trong image
-RUN mkdir -p /data/releases && chown -R app:app /data
+# Gói phát hành (BE-07) và ảnh trang giáo trình lưu ở volume riêng, không nằm trong image
+RUN mkdir -p /data/releases /data/manuals && chown -R app:app /data
 USER app
 ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
-    Releases__Root=/data/releases
+    Releases__Root=/data/releases \
+    Manuals__Root=/data/manuals
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "AGVS.API.dll"]
