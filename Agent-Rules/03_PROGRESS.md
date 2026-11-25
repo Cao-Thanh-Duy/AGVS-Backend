@@ -31,6 +31,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.21 — BE-SEVERITY:** `Severity` thêm `SEVERE` (Rất nặng 11–30) và `SERIOUS` (Nghiêm trọng ≥ 31, không đánh rớt); `CRITICAL` = Nguy hiểm (đánh rớt) chỉ cho loại lỗi critical của score_rules. Mức độ của quy tắc do máy chủ suy từ điểm trừ khi lưu bài (bỏ lỗi `stages[i].rules[j].severity`). Web hiện nhãn 5 mức; Unity đang coi giá trị lạ là Nhẹ (chỉ ảnh hưởng chữ hiển thị).
+
 - [ ] **contract.20 — BE-PENALTY:** `Scenario.ruleOptions[].penalty` (điểm trừ riêng của kịch bản, null = mặc định score_rules); `PUT /scenarios/{id}/rule-penalties` `{ penalties: [{ ruleKey, penalty }], rowVersion }` (Training Manager; danh sách đầy đủ, loại lỗi ngoài kịch bản → 400 `penalties[i].ruleKey`, ngoài khoảng score_rules → 400 `penalties[i].penalty`, rowVersion cũ → 409). Web W-06 sửa được, W-08 lấy làm điểm trừ mặc định.
 
 - [ ] **contract.19 — BE-RULES:** `Scenario.ruleOptions` (chỉ đọc): loại lỗi kịch bản cho phép kèm `requirement` (REQUIRED / OPTIONAL / CONDITIONAL), `condition` (NIGHT_OR_WEATHER / FAULT) và mẫu quy tắc (trigger, cách phát hiện, mức, lời nhắc). Lưu bài có quy tắc ngoài danh sách → 400; thiếu quy tắc bắt buộc → `EXERCISE_INCOMPLETE`. Web W-08 chỉ cho chọn loại lỗi trong danh sách.
@@ -86,6 +88,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-25 · BE-SEVERITY · Mức độ lỗi 5 mức, suy từ điểm trừ
+
+**Đã làm** (nhánh `feature/BE-SEVERITY-thang-5-muc`; Duy: mức Nhẹ / Nặng / Nghiêm trọng không cho chỉnh, tự theo điểm — 1–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, > 31 Nghiêm trọng vẫn làm tiếp, Nguy hiểm 100 đánh rớt): enum `Severity` thêm `Severe`, `Serious` (giữa `Major` và `Critical`, tên ≤ 8 ký tự nên không cần migration); `Exercises/SeverityScale.Of(penalty, critical)`; `ExerciseService` lưu mức theo thang (bỏ lỗi "va chạm tàu bay luôn CRITICAL" vì giờ tự đặt); `RuleTemplates.Build`, `ruleOptions[].severity`, mức mặc định của `SessionScorer` khi stage không có quy tắc cùng loại đều theo thang; `SyncRulesAsync` so cả mức độ.
+**Quyết định**: chỉ `Critical` (Nguy hiểm) đánh rớt như cũ; Nghiêm trọng là mức trừ nhiều. Nguy hiểm theo cờ `critical` của score_rules (W-06), không theo điểm 100 — Duy: Nghiêm trọng chỉnh lên 100 vẫn làm tiếp. Unity vẫn gửi vi phạm MINOR / MAJOR / CRITICAL, máy chủ chỉ nâng mức như trước.
+**Kiểm tra**: build 0 warning; test 290/290 (EM05 đổi: gửi Nặng cho va chạm tàu bay → lưu Nguy hiểm; 5 ca thang 5 / 6 / 10 / 11 / 30; 31 và 100 không critical → Nghiêm trọng, 100 critical → Nguy hiểm). Postgres dev: khởi động "29 bài định sẵn có phiên bản mới"; bài học S07 v5: va chạm tàu bay 100 Nguy hiểm, bước 10 Nặng, quá tốc 15 Rất nặng; EX03-F16D phanh tay 5 Nhẹ.
+**Thay đổi hợp đồng API**: có — contract.21.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: VPS khởi động bản này thì 29 bài định sẵn lên phiên bản mới. Unity: `ExercisePlan.Severity` nên hiểu `SEVERE` / `SERIOUS` (hiện rơi về Nhẹ, chỉ sai chữ trên HUD).
 
 ### 2026-11-24 · BE-PENALTY · Điểm trừ riêng theo kịch bản
 

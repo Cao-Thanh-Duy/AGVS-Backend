@@ -179,13 +179,35 @@ public class ExerciseServiceTests
     [Fact]
     public async Task EM05_Va_cham_tau_bay_khong_ha_muc_duoc_BR16()
     {
+        // client gửi Nặng cho va chạm tàu bay: máy chủ bỏ qua, lưu Nguy hiểm (mức độ suy từ điểm trừ + cờ critical, Duy 25/11)
         var stage = Stage(_pushback) with
         {
             Rules = [Rule(), CriticalCollision() with { Severity = Severity.Major }],
         };
-        var ex = await Fails(() => Draft(_instructor, Input("Hạ mức va chạm", stage)));
-        Assert.Equal("OUT_OF_RANGE", ex.Code);
-        Assert.Contains(ex.Details, d => d.Field == "stages[0].rules[1].severity");
+        var saved = await Draft(_instructor, Input("Hạ mức va chạm", stage));
+        Assert.Equal(Severity.Critical, saved.LatestVersion.Stages[0].Rules[1].Severity);
+    }
+
+    [Theory]
+    [InlineData(5, Severity.Minor)]
+    [InlineData(6, Severity.Major)]
+    [InlineData(10, Severity.Major)]
+    [InlineData(11, Severity.Severe)]
+    [InlineData(30, Severity.Severe)]
+    public async Task Muc_do_suy_tu_diem_tru_khong_theo_client_BE_SEVERITY(int penalty, Severity expected)
+    {
+        var stage = Stage(_pushback) with { Rules = [Rule(penalty: penalty, severity: Severity.Critical), CriticalCollision()] };
+        var saved = await Draft(_instructor, Input($"Thang mức độ {penalty}", stage));
+        Assert.Equal(expected, saved.LatestVersion.Stages[0].Rules[0].Severity);
+    }
+
+    [Fact]
+    public void Thang_muc_do_nghiem_trong_tu_31_nguy_hiem_theo_co_critical()
+    {
+        Assert.Equal(Severity.Minor, SeverityScale.Of(0, false));
+        Assert.Equal(Severity.Serious, SeverityScale.Of(31, false));
+        Assert.Equal(Severity.Serious, SeverityScale.Of(100, false)); // Nghiêm trọng 100 điểm vẫn không đánh rớt
+        Assert.Equal(Severity.Critical, SeverityScale.Of(100, true));
     }
 
     [Fact]

@@ -60,7 +60,7 @@ public static class SessionScorer
     private static ScoredViolation ScoreLearn(ViolationRecord v, IReadOnlyDictionary<string, ScoreRule> scoreRules)
     {
         var rule = FindScoreRule(v, scoreRules);
-        return new ScoredViolation(v, null, rule.DefaultValue, rule.Critical ? Severity.Critical : v.Severity);
+        return new ScoredViolation(v, null, rule.DefaultValue, Max(AGVS.BLL.Modules.Exercises.SeverityScale.Of(rule.DefaultValue, rule.Critical), v.Severity));
     }
 
     private static ScoredViolation ScoreExercise(ExerciseStage stage, ViolationRecord v, IReadOnlyDictionary<string, ScoreRule> scoreRules)
@@ -76,7 +76,7 @@ public static class SessionScorer
 
         // Loại lỗi không có quy tắc trong stage: dùng mặc định của score_rules
         var fallback = FindScoreRule(v, scoreRules);
-        return new ScoredViolation(v, null, fallback.DefaultValue, fallback.Critical ? Severity.Critical : v.Severity);
+        return new ScoredViolation(v, null, fallback.DefaultValue, Max(AGVS.BLL.Modules.Exercises.SeverityScale.Of(fallback.DefaultValue, fallback.Critical), v.Severity));
     }
 
     private static Severity Max(Severity a, Severity b) => a >= b ? a : b;

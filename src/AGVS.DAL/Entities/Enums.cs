@@ -116,10 +116,20 @@ public enum RuleKind
     Reaction,
 }
 
+/// <summary>
+/// Mức độ lỗi (Duy 25/11) — suy từ điểm trừ, không chọn tay: Nhẹ 0–5, Nặng 6–10, Rất nặng 11–30, Nghiêm trọng ≥ 31 (vẫn làm tiếp);
+/// Nguy hiểm = loại lỗi đánh dấu critical ở score_rules (va chạm tàu bay / người, 100 điểm) → đánh rớt bài. Thứ tự tăng dần (so sánh được);
+/// tên lưu CSDL tối đa 8 ký tự (cột varchar(8)).
+/// </summary>
 public enum Severity
 {
     Minor,
     Major,
+    /// <summary>Rất nặng.</summary>
+    Severe,
+    /// <summary>Nghiêm trọng — trừ nhiều nhưng không đánh rớt.</summary>
+    Serious,
+    /// <summary>Nguy hiểm — đánh rớt bài (BR-16, BR-17).</summary>
     Critical,
 }
 

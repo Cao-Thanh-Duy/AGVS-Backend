@@ -119,8 +119,8 @@ public sealed class ContentSeedService(
         var exercise = (await exercises.ListWithVersionsAsync(ct)).FirstOrDefault(e => e.Code == code && e.IsPredefined && e.OwnerId == owner.Id);
         if (exercise is null) return false;
         var latest = (await exerciseService.GetAsync(owner.Id, exercise.Id, ct)).LatestVersion;
-        // so cả loại lỗi lẫn điểm trừ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) cũng lên phiên bản mới
-        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}").Order(StringComparer.Ordinal));
+        // so loại lỗi, điểm trừ và mức độ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) hay thang mức độ (BE-SEVERITY) cũng lên phiên bản mới
+        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
         if (latest.Stages.Count == expected.Stages.Count
             && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
             return false;
