@@ -40,7 +40,7 @@ public static class RuleTemplates
         var overspeed = ruleKey == "OVERSPEED";
         var feedback = overspeed && speedKmh is { } s ? $"Vượt quá giới hạn {s:0.#} km/h." : t.Feedback;
         return new EvaluationRuleDto(RuleKind.Mistake, ruleKey, t.TriggerEvent, t.Detection,
-            overspeed ? speedKmh : null, overspeed ? 2 : null, null, null, t.Severity, penalty, feedback,
+            overspeed ? speedKmh : null, overspeed ? 2 : null, null, null, SeverityScale.Of(penalty, ruleKey == "COLLISION_CRITICAL"), penalty, feedback,
             ruleKey == "COLLISION_CRITICAL" ? "SRS BR-16" : source);
     }
 }

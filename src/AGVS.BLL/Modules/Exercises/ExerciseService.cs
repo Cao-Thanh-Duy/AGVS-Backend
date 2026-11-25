@@ -498,8 +498,6 @@ public sealed class ExerciseService(
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)).Where(x => x.r.Kind == RuleKind.Mistake))
             {
                 InRange(r.MistakeType!, r.Penalty, $"stages[{i}].rules[{j}].penalty");
-                if (r.MistakeType == CriticalCollisionKey && r.Severity != Severity.Critical)
-                    range.Add(new($"stages[{i}].rules[{j}].severity", "Va chạm tàu bay hoặc người luôn CRITICAL (BR-16)"));
             }
         if (range.Count > 0)
             throw new AppException(ErrorCodes.OutOfRange, "Giá trị ngoài khoảng cho phép", AppErrorKind.BusinessRule) { Details = range };
@@ -547,7 +545,8 @@ public sealed class ExerciseService(
                     TriggerEvent = r.TriggerEvent.Trim(),
                     DetectionMethod = JsonNamingPolicy.SnakeCaseUpper.ConvertName(r.DetectionMethod.ToString()),
                     Parameters = JsonSerializer.Serialize(new { r.ThresholdValue, r.DurationSec, r.ZoneCode, r.StepOrder }, Json),
-                    Severity = r.Severity,
+                    // mức độ suy từ điểm trừ, không lấy mức client gửi (Duy 25/11); va chạm tàu bay / người luôn Nguy hiểm (BR-16)
+                    Severity = scoreRule is null ? r.Severity : SeverityScale.Of(r.Penalty, scoreRule.Critical),
                     Penalty = (short)r.Penalty,
                     FeedbackMessage = r.FeedbackMessage.Trim(),
                     Source = r.Source.Trim(),

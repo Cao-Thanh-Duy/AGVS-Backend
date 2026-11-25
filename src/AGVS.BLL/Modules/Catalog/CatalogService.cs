@@ -355,8 +355,15 @@ public sealed class CatalogService(
             return new ScenarioRuleOptionDto(key,
                 Str(x, "requirement") switch { "REQUIRED" => RuleRequirement.Required, "CONDITIONAL" => RuleRequirement.Conditional, _ => RuleRequirement.Optional },
                 Str(x, "condition") switch { "NIGHT_OR_WEATHER" => RuleCondition.NightOrWeather, "FAULT" => RuleCondition.Fault, _ => null },
-                t.TriggerEvent, t.Detection, t.Severity, t.Feedback, (int?)Dec(x, "penalty"));
+                t.TriggerEvent, t.Detection, DefaultSeverity(key, (int?)Dec(x, "penalty")), t.Feedback, (int?)Dec(x, "penalty"));
         })];
+
+    /// <summary>Mức độ theo điểm trừ của kịch bản (hoặc mặc định score_rules seed) — Web tự suy lại theo điểm đang nhập.</summary>
+    private static AGVS.DAL.Entities.Severity DefaultSeverity(string key, int? penalty)
+    {
+        var rule = ReferenceData.ScoreRules.FirstOrDefault(r => r.RuleKey == key);
+        return AGVS.BLL.Modules.Exercises.SeverityScale.Of(penalty ?? rule?.DefaultValue ?? 10, rule?.Critical ?? false);
+    }
 
     /// <summary>Lựa chọn quy tắc áp được cho một stage: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó.</summary>
     public static IEnumerable<ScenarioRuleOptionDto> Applicable(IEnumerable<ScenarioRuleOptionDto> options, bool darkOrWeather, bool hasFault) =>
