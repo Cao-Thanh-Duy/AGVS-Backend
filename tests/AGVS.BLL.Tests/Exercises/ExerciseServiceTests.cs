@@ -1,4 +1,5 @@
 using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Dtos;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Exercises.Dtos;
@@ -57,8 +58,20 @@ public class ExerciseServiceTests
     private static ExerciseStageDto Stage(Scenario scenario, int number = 1, string? faultCode = null) =>
         new(number, scenario.Id, "STAND-20-NOSE", true, AttachedAtStart.TowbarAndAircraft, "PB-01", "STAND-20", [1, 2],
             faultCode is null ? null : new StageFaultDto(faultCode, new TriggerDto(TriggerKind.StepReached, StepOrder: 2)),
-            ReferenceData.ClearPresetId, null, [Rule(), CriticalCollision()],
+            ReferenceData.ClearPresetId, null, RulesFor(scenario),
             [new CompletionConditionDto(CompletionType.FinalPosition, "STAND-20", 0.5m, null, "Dừng sai vị trí")]);
+
+    /// <summary>Quy tắc hợp lệ của kịch bản (BE-RULES): OVERSPEED nếu kịch bản chấm quá tốc, va chạm tàu bay, rồi các quy tắc bắt buộc còn lại.</summary>
+    private static List<EvaluationRuleDto> RulesFor(Scenario scenario)
+    {
+        var options = CatalogService.ReadRuleOptions(scenario.RuleOptions);
+        var rules = new List<EvaluationRuleDto>();
+        if (options.Any(o => o.RuleKey == "OVERSPEED")) rules.Add(Rule());
+        rules.Add(CriticalCollision());
+        rules.AddRange(options.Where(o => o.Requirement == RuleRequirement.Required && o.RuleKey != "COLLISION_CRITICAL")
+            .Select(o => RuleTemplates.Build(o.RuleKey, 10, "M-096")));
+        return rules;
+    }
 
     private ExerciseVersionInput Input(string name = "Đẩy lùi A320 ban đêm", params ExerciseStageDto[] stages) =>
         new(name, "Đẩy lùi A320 an toàn theo tuyến PB-01", "VJC-VJAA-M-096 mục 8.5", TimeOfDay.Night, 15, 5, 80,
@@ -114,6 +127,46 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Loai_loi_ngoai_bang_cua_kich_ban_bi_tu_choi_BE_RULES()
+    {
+        // S01-F16D (kiểm tra xe, không chạy xe): bài học Unity không ghi quá tốc → không gắn OVERSPEED được
+        var stage = Stage(_towbar) with { Rules = [.. RulesFor(_towbar), Rule("OVERSPEED")] };
+        var ex = await Fails(() => Draft(_instructor, Input("Kiểm tra xe có quá tốc", stage)));
+        Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
+        Assert.Contains(ex.Details, d => d.Field.EndsWith(".mistakeType", StringComparison.Ordinal) && d.Message.Contains("OVERSPEED"));
+    }
+
+    [Fact]
+    public async Task Quy_tac_den_chi_khi_dem_mua_suong_va_xu_ly_su_co_chi_khi_co_su_co_BE_RULES()
+    {
+        var lights = Rule("LIGHTS", 5);
+        // ban ngày, trời quang: chưa cần đèn pha
+        var dayInput = Input("Ban ngày có đèn", Stage(_pushback) with { Rules = [.. RulesFor(_pushback), lights] }) with { TimeOfDay = TimeOfDay.Day };
+        var ex = await Fails(() => Draft(_instructor, dayInput));
+        Assert.Contains(ex.Details, d => d.Message.Contains("ban đêm, mưa hoặc sương mù"));
+        // ban đêm: được
+        var night = await Draft(_instructor, Input("Ban đêm có đèn", Stage(_pushback) with { Rules = [.. RulesFor(_pushback), lights] }));
+        Assert.Contains(night.LatestVersion.Stages[0].Rules, r => r.MistakeType == "LIGHTS");
+
+        var timeout = Rule("EMERGENCY_TIMEOUT", 20);
+        ex = await Fails(() => Draft(_instructor, Input("Xử lý sự cố khi không có sự cố", Stage(_pushback) with { Rules = [.. RulesFor(_pushback), timeout] })));
+        Assert.Contains(ex.Details, d => d.Message.Contains("có sự cố"));
+        var withFault = Stage(_pushback, faultCode: "SHEAR_PIN_SHEARED") with { Rules = [.. RulesFor(_pushback), timeout] };
+        Assert.Contains((await Draft(_instructor, Input("Có sự cố", withFault))).LatestVersion.Stages[0].Rules, r => r.MistakeType == "EMERGENCY_TIMEOUT");
+    }
+
+    [Fact]
+    public async Task Thieu_quy_tac_bat_buoc_cua_kich_ban_la_thieu_noi_dung_BE_RULES()
+    {
+        // S07 bắt buộc TOW_ANGLE: bỏ đi thì lưu nháp được nhưng nộp bị từ chối, nêu đúng quy tắc thiếu
+        var stage = Stage(_pushback) with { Rules = [.. RulesFor(_pushback).Where(r => r.MistakeType != "TOW_ANGLE")] };
+        var d = await Draft(_instructor, Input("Thiếu góc kéo", stage));
+        var ex = await Fails(() => _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null)));
+        Assert.Equal(ErrorCodes.ExerciseIncomplete, ex.Code);
+        Assert.Contains(ex.Details, x => x.Message.Contains("TOW_ANGLE"));
+    }
+
+    [Fact]
     public async Task EM04_Diem_tru_ngoai_khoang_score_rules_MSG64()
     {
         // OVERSPEED: 5 – 30
@@ -126,13 +179,35 @@ public class ExerciseServiceTests
     [Fact]
     public async Task EM05_Va_cham_tau_bay_khong_ha_muc_duoc_BR16()
     {
+        // client gửi Nặng cho va chạm tàu bay: máy chủ bỏ qua, lưu Nguy hiểm (mức độ suy từ điểm trừ + cờ critical, Duy 25/11)
         var stage = Stage(_pushback) with
         {
             Rules = [Rule(), CriticalCollision() with { Severity = Severity.Major }],
         };
-        var ex = await Fails(() => Draft(_instructor, Input("Hạ mức va chạm", stage)));
-        Assert.Equal("OUT_OF_RANGE", ex.Code);
-        Assert.Contains(ex.Details, d => d.Field == "stages[0].rules[1].severity");
+        var saved = await Draft(_instructor, Input("Hạ mức va chạm", stage));
+        Assert.Equal(Severity.Critical, saved.LatestVersion.Stages[0].Rules[1].Severity);
+    }
+
+    [Theory]
+    [InlineData(5, Severity.Minor)]
+    [InlineData(6, Severity.Major)]
+    [InlineData(10, Severity.Major)]
+    [InlineData(11, Severity.Severe)]
+    [InlineData(30, Severity.Severe)]
+    public async Task Muc_do_suy_tu_diem_tru_khong_theo_client_BE_SEVERITY(int penalty, Severity expected)
+    {
+        var stage = Stage(_pushback) with { Rules = [Rule(penalty: penalty, severity: Severity.Critical), CriticalCollision()] };
+        var saved = await Draft(_instructor, Input($"Thang mức độ {penalty}", stage));
+        Assert.Equal(expected, saved.LatestVersion.Stages[0].Rules[0].Severity);
+    }
+
+    [Fact]
+    public void Thang_muc_do_nghiem_trong_tu_31_nguy_hiem_theo_co_critical()
+    {
+        Assert.Equal(Severity.Minor, SeverityScale.Of(0, false));
+        Assert.Equal(Severity.Serious, SeverityScale.Of(31, false));
+        Assert.Equal(Severity.Serious, SeverityScale.Of(100, false)); // Nghiêm trọng 100 điểm vẫn không đánh rớt
+        Assert.Equal(Severity.Critical, SeverityScale.Of(100, true));
     }
 
     [Fact]
@@ -400,6 +475,11 @@ public class ExerciseServiceTests
         Assert.Equal(3, all.Total);
         var ready = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Status: VersionStatus.Ready));
         Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(ready.Items).Name);
+
+        _store.Exercises.Single(e => e.Name == "Đẩy lùi A320 ban đêm").Purpose = ExercisePurpose.Learn;
+        var learn = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Learn));
+        Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(learn.Items).Name);
+        Assert.Equal(2, (await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Custom))).Total);
     }
 
     [Fact]

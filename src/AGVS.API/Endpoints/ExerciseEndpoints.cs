@@ -20,9 +20,11 @@ public static class ExerciseEndpoints
 
         ex.MapGet("/", ([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? sort, [FromQuery] string? q,
                 [FromQuery] Guid? vehicleId, [FromQuery] string? status, [FromQuery] bool? mine, [FromQuery] bool? predefined,
+                [FromQuery] string? purpose,
                 HttpContext http, IExerciseService service, CancellationToken ct) =>
                 service.ListAsync(http.User.GetUserId(), new ListExercisesRequest(page ?? 1, pageSize ?? 20, sort, q, vehicleId,
-                    QueryEnum.Parse<VersionStatus>(status, "status"), mine, predefined), ct))
+                    QueryEnum.Parse<VersionStatus>(status, "status"), mine, predefined,
+                    QueryEnum.Parse<ExercisePurpose>(purpose, "purpose")), ct))
             .WithSummary("Danh sách bài tập (W-07): Instructor thấy bài của mình và bài READY/PUBLISHED; Training Manager thấy tất cả")
             .Produces<ExercisePageDto>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest);

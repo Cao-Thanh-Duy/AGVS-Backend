@@ -67,6 +67,31 @@ public enum TriggerKind
 public sealed record TriggerDto(TriggerKind Kind, decimal? Seconds = null, string? RoutePositionCode = null, int? StepOrder = null);
 
 /// <summary>Sự cố được phép chèn trong kịch bản + trigger mặc định (BR-10). maxReactionSec: thời gian phản ứng tối đa (giây).</summary>
+/// <summary>Mức bắt buộc của một loại lỗi trong kịch bản (BE-RULES).</summary>
+public enum RuleRequirement
+{
+    Required,
+    Optional,
+    Conditional,
+}
+
+/// <summary>Điều kiện để dùng quy tắc CONDITIONAL: đêm / mưa / sương (phải bật đèn pha) hoặc stage có sự cố.</summary>
+public enum RuleCondition
+{
+    NightOrWeather,
+    Fault,
+}
+
+/// <summary>Loại lỗi chấm được trong kịch bản, lấy theo lỗi bài học Unity thật sự ghi.</summary>
+/// <summary>
+/// Kèm mẫu quy tắc (sự kiện, cách phát hiện, mức độ, lời nhắc) để client dựng quy tắc mặc định. <c>Penalty</c> = điểm trừ riêng của
+/// kịch bản (BE-PENALTY); null thì theo điểm trừ mặc định của score_rules.
+/// </summary>
+public sealed record ScenarioRuleOptionDto(
+    string RuleKey, RuleRequirement Requirement, RuleCondition? Condition,
+    string TriggerEvent, AGVS.BLL.Modules.Exercises.Dtos.DetectionMethod DetectionMethod, Severity Severity, string FeedbackMessage,
+    int? Penalty = null);
+
 public sealed record ScenarioFaultOptionDto(string FaultCode, TriggerDto DefaultTrigger, int? MaxReactionSec = null);
 
 public sealed record ScenarioDto(
@@ -76,7 +101,14 @@ public sealed record ScenarioDto(
     IReadOnlyList<string> RouteCodes, IReadOnlyList<string> StartPointCodes,
     IReadOnlyList<ScenarioObjectiveDto> Objectives, IReadOnlyList<ScenarioStepDto> Steps,
     IReadOnlyList<SpeedZoneDto> SpeedZones, CompletionTolerancesDto CompletionTolerances,
-    JsonElement? ApronTraffic, IReadOnlyList<ScenarioFaultOptionDto> FaultOptions, string RowVersion);
+    JsonElement? ApronTraffic, IReadOnlyList<ScenarioFaultOptionDto> FaultOptions, IReadOnlyList<ScenarioRuleOptionDto> RuleOptions,
+    string RowVersion);
+
+/// <summary>Điểm trừ riêng của một loại lỗi trong kịch bản; null = về điểm trừ mặc định của score_rules.</summary>
+public sealed record RulePenaltyEdit(string RuleKey, int? Penalty);
+
+/// <summary>Danh sách đầy đủ điểm trừ riêng của kịch bản (BE-PENALTY): loại lỗi không có trong danh sách về điểm trừ mặc định.</summary>
+public sealed record UpdateRulePenaltiesRequest(IReadOnlyList<RulePenaltyEdit> Penalties, string RowVersion);
 
 public sealed record ScenarioStepEdit(int Order, string Instruction, string? ManualReference);
 

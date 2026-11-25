@@ -33,12 +33,14 @@ public interface ICatalogService
     Task<IReadOnlyList<ScenarioSummaryDto>> ListScenariosAsync(ListScenariosRequest request, CancellationToken ct = default);
     Task<ScenarioDto> GetScenarioAsync(Guid scenarioId, CancellationToken ct = default);
     Task<ScenarioDto> UpdateScenarioAsync(Guid actorId, Guid scenarioId, UpdateScenarioRequest request, CancellationToken ct = default);
+    Task<ScenarioDto> UpdateRulePenaltiesAsync(Guid actorId, Guid scenarioId, UpdateRulePenaltiesRequest request, CancellationToken ct = default);
     Task<ScenarioSummaryDto> SetScenarioStatusAsync(Guid actorId, Guid scenarioId, SetActiveStatusRequest request, CancellationToken ct = default);
 }
 
 public sealed class CatalogService(
     ICatalogRepository catalog,
     IUserRepository users,
+    ISettingsRepository settings,
     IUnitOfWork uow,
     IAuditTrail audit,
     IValidator<UpdateVehicleRequest> vehicleValidator,
@@ -237,6 +239,63 @@ public sealed class CatalogService(
         return ToDto(scenario);
     }
 
+    /// <summary>
+    /// Điểm trừ riêng của kịch bản (BE-PENALTY): chỉ loại lỗi có trong bảng quy tắc của kịch bản, trong khoảng tối thiểu – tối đa của
+    /// score_rules (BR-24). Bài soạn mới và bài định sẵn lấy điểm trừ này làm mặc định; phiên bản bài đã duyệt giữ nguyên (BR-20).
+    /// </summary>
+    public async Task<ScenarioDto> UpdateRulePenaltiesAsync(Guid actorId, Guid scenarioId, UpdateRulePenaltiesRequest request, CancellationToken ct = default)
+    {
+        if (request.Penalties is null || string.IsNullOrWhiteSpace(request.RowVersion))
+            throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ")
+            {
+                Details = [new ErrorDetail(request.Penalties is null ? "penalties" : "rowVersion", "Không được để trống")],
+            };
+        var actor = await LoadActor(actorId, ct);
+        var scenario = await LoadScenario(scenarioId, ct);
+        EnsureRowVersion(scenario.RowVersion, request.RowVersion, "Kịch bản");
+
+        var options = Parse(scenario.RuleOptions).OfType<JsonObject>()
+            .Select(o => (JsonObject)o.DeepClone()).ToDictionary(o => Str(o, "ruleKey") ?? "", StringComparer.Ordinal);
+        var ranges = (await settings.ListScoreRulesAsync(ct)).ToDictionary(r => r.RuleKey, StringComparer.Ordinal);
+        var errors = new List<ErrorDetail>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (edit, i) in request.Penalties.Select((e, i) => (e, i)))
+        {
+            var key = edit.RuleKey ?? "";
+            if (!options.ContainsKey(key))
+                errors.Add(new ErrorDetail($"penalties[{i}].ruleKey", $"Kịch bản {scenario.Code} không chấm loại lỗi {key}"));
+            else if (!seen.Add(key))
+                errors.Add(new ErrorDetail($"penalties[{i}].ruleKey", $"Loại lỗi {key} bị lặp"));
+            else if (edit.Penalty is { } p && ranges.TryGetValue(key, out var range) && (p < range.MinValue || p > range.MaxValue))
+                errors.Add(new ErrorDetail($"penalties[{i}].penalty", $"Điểm trừ phải từ {range.MinValue} đến {range.MaxValue}")); // MSG-54
+        }
+        if (errors.Count > 0)
+            throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
+
+        // Bằng mặc định hệ thống thì không lưu riêng: sau này đổi mặc định ở W-06 thì kịch bản vẫn theo
+        var wanted = request.Penalties
+            .Where(e => e.Penalty is { } p && (!ranges.TryGetValue(e.RuleKey, out var r) || p != r.DefaultValue))
+            .ToDictionary(e => e.RuleKey, e => e.Penalty!.Value, StringComparer.Ordinal);
+        var changed = new List<string>();
+        foreach (var (key, option) in options)
+        {
+            var before = (int?)Dec(option, "penalty");
+            int? after = wanted.TryGetValue(key, out var p) ? p : null;
+            if (before == after) continue;
+            if (after is null) option.Remove("penalty");
+            else option["penalty"] = after;
+            changed.Add(key);
+        }
+        if (changed.Count > 0)
+        {
+            scenario.RuleOptions = new JsonArray([.. options.Values]).ToJsonString();
+            scenario.UpdatedAt = clock.GetUtcNow();
+            audit.Record(actor, AuditActions.ScenarioSaved, "SCENARIO", scenario.Id.ToString(), new { scenario.Code, RulePenalties = changed });
+            await Save("Kịch bản", ct);
+        }
+        return ToDto(scenario);
+    }
+
     public async Task<ScenarioSummaryDto> SetScenarioStatusAsync(Guid actorId, Guid scenarioId, SetActiveStatusRequest request, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
@@ -287,6 +346,31 @@ public sealed class CatalogService(
         return new ApronMapDto(m.Id, m.Code, m.Name, routes, Codes(m.Stands), Codes(m.StartPoints), zones);
     }
 
+    /// <summary>jsonb rule_options → DTO; chuỗi UPPER_SNAKE như JSON của API.</summary>
+    public static IReadOnlyList<ScenarioRuleOptionDto> ReadRuleOptions(string? json) =>
+        [.. Parse(json).Select(x =>
+        {
+            var key = Str(x, "ruleKey") ?? "";
+            var t = AGVS.BLL.Modules.Exercises.RuleTemplates.For(key);
+            return new ScenarioRuleOptionDto(key,
+                Str(x, "requirement") switch { "REQUIRED" => RuleRequirement.Required, "CONDITIONAL" => RuleRequirement.Conditional, _ => RuleRequirement.Optional },
+                Str(x, "condition") switch { "NIGHT_OR_WEATHER" => RuleCondition.NightOrWeather, "FAULT" => RuleCondition.Fault, _ => null },
+                t.TriggerEvent, t.Detection, DefaultSeverity(key, (int?)Dec(x, "penalty")), t.Feedback, (int?)Dec(x, "penalty"));
+        })];
+
+    /// <summary>Mức độ theo điểm trừ của kịch bản (hoặc mặc định score_rules seed) — Web tự suy lại theo điểm đang nhập.</summary>
+    private static AGVS.DAL.Entities.Severity DefaultSeverity(string key, int? penalty)
+    {
+        var rule = ReferenceData.ScoreRules.FirstOrDefault(r => r.RuleKey == key);
+        return AGVS.BLL.Modules.Exercises.SeverityScale.Of(penalty ?? rule?.DefaultValue ?? 10, rule?.Critical ?? false);
+    }
+
+    /// <summary>Lựa chọn quy tắc áp được cho một stage: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó.</summary>
+    public static IEnumerable<ScenarioRuleOptionDto> Applicable(IEnumerable<ScenarioRuleOptionDto> options, bool darkOrWeather, bool hasFault) =>
+        options.Where(o => o.Requirement != RuleRequirement.Conditional
+            || (o.Condition == RuleCondition.NightOrWeather && darkOrWeather)
+            || (o.Condition == RuleCondition.Fault && hasFault));
+
     private static ScenarioSummaryDto ToSummary(Scenario s) =>
         new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt);
 
@@ -317,6 +401,7 @@ public sealed class CatalogService(
             new CompletionTolerancesDto(Dec(tolerances, "positionM"), Dec(tolerances, "headingDeg")),
             apron.ValueKind is JsonValueKind.Object ? apron.Clone() : null,
             ReadFaults(s.FaultOptions),
+            ReadRuleOptions(s.RuleOptions),
             RowVersionOf(s.RowVersion));
     }
 

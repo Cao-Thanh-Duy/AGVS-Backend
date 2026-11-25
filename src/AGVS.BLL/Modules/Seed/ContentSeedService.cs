@@ -86,7 +86,7 @@ public sealed class ContentSeedService(
         {
             var input = new ExerciseVersionInput(
                 $"Học: {sc.Name} ({sc.VehicleCode})", sc.Description, Procedure(sc), TimeOfDay.Day, 120, MaxSpeed([sc]), 80,
-                [Stage(1, sc, Clear, null, 60, null)], null);
+                [Stage(1, sc, TimeOfDay.Day, Clear, null, 60, null)], null);
             if (await CreateAsync(owner, sc.Code, ExercisePurpose.Learn, input, ct)) created++;
         }
         foreach (var p in Practices)
@@ -98,18 +98,63 @@ public sealed class ContentSeedService(
                 continue;
             }
             var resolved = stageScenarios.Select(s => s!).ToList();
-            var stages = p.Stages.Select((s, i) => Stage(i + 1, resolved[i], s.Weather ?? Clear, s.ChangeTo, s.ChangeAtSec, s.Fault)).ToList();
+            var stages = p.Stages.Select((s, i) => Stage(i + 1, resolved[i], p.Time, s.Weather ?? Clear, s.ChangeTo, s.ChangeAtSec, s.Fault)).ToList();
             var input = new ExerciseVersionInput(p.Name, p.Objective, string.Join("; ", resolved.Select(Procedure).Distinct()), p.Time,
                 p.TimeLimitMin, MaxSpeed(resolved), 80, stages, null);
             if (await CreateAsync(owner, p.Code, ExercisePurpose.Practice, input, ct)) created++;
         }
         if (created > 0) logger.LogInformation("Seed nội dung: đã tạo {Count} bài định sẵn (LEARN + PRACTICE)", created);
+        if (_updated > 0) logger.LogInformation("Seed nội dung: {Count} bài định sẵn có phiên bản mới theo quy tắc của kịch bản", _updated);
+    }
+
+    private int _updated;
+
+    /// <summary>
+    /// BE-RULES: bài định sẵn đã có (CSDL tạo trước khi có bảng quy tắc theo kịch bản) mà loại lỗi của stage khác bảng → tạo phiên bản
+    /// mới theo bảng rồi đăng (BR-20: phiên bản cũ giữ nguyên cho lượt đã làm, bài giao cũ). Tạm bỏ cờ định sẵn để đi đúng vòng đời
+    /// của ExerciseService (BR-39 chặn sửa bài định sẵn), xong gắn lại. Bài khớp bảng thì không làm gì.
+    /// </summary>
+    private async Task<bool> SyncRulesAsync(User owner, string code, ExerciseVersionInput expected, CancellationToken ct)
+    {
+        var exercise = (await exercises.ListWithVersionsAsync(ct)).FirstOrDefault(e => e.Code == code && e.IsPredefined && e.OwnerId == owner.Id);
+        if (exercise is null) return false;
+        var latest = (await exerciseService.GetAsync(owner.Id, exercise.Id, ct)).LatestVersion;
+        // so loại lỗi, điểm trừ và mức độ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) hay thang mức độ (BE-SEVERITY) cũng lên phiên bản mới
+        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
+        if (latest.Stages.Count == expected.Stages.Count
+            && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
+            return false;
+
+        var tracked = await exercises.GetAsync(exercise.Id, ct) ?? throw new InvalidOperationException("Không đọc lại được bài định sẵn");
+        tracked.IsPredefined = false;
+        try
+        {
+            var version = await exerciseService.SaveDraftAsync(owner.Id, tracked.Id, expected with { RowVersion = latest.RowVersion }, ct);
+            await exerciseService.SubmitAsync(owner.Id, version.Id, new SubmitRequest("Quy tắc chấm theo kịch bản (seed)"), ct);
+            await exerciseService.PublishAsync(owner.Id, version.Id, ct);
+            return true;
+        }
+        catch (AppException e)
+        {
+            logger.LogWarning("Seed nội dung: không cập nhật được quy tắc {Code}: {Error} {Details}", code, e.Message,
+                string.Join("; ", e.Details.Select(d => $"{d.Field}: {d.Message}")));
+            return false;
+        }
+        finally
+        {
+            tracked.IsPredefined = true;
+            await uow.SaveChangesAsync(ct);
+        }
     }
 
     /// <summary>Tạo → nộp (Training Manager: READY ngay) → đăng, rồi gắn mã, mục đích, cờ định sẵn. false khi mã đã có.</summary>
     private async Task<bool> CreateAsync(User owner, string code, ExercisePurpose purpose, ExerciseVersionInput input, CancellationToken ct)
     {
-        if ((await exercises.CodesWithPrefixAsync(code, ct)).Contains(code, StringComparer.Ordinal)) return false;
+        if ((await exercises.CodesWithPrefixAsync(code, ct)).Contains(code, StringComparer.Ordinal))
+        {
+            if (await SyncRulesAsync(owner, code, input, ct)) _updated++;
+            return false;
+        }
         try
         {
             var detail = await exerciseService.CreateAsync(owner.Id, input, ct);
@@ -132,10 +177,11 @@ public sealed class ContentSeedService(
         }
     }
 
-    private static ExerciseStageDto Stage(int number, ScenarioDto sc, Guid weather, Guid? changeTo, int changeAtSec, string? fault)
+    private static ExerciseStageDto Stage(int number, ScenarioDto sc, TimeOfDay time, Guid weather, Guid? changeTo, int changeAtSec, string? fault)
     {
         var option = fault is null ? null : sc.FaultOptions.FirstOrDefault(o => o.FaultCode == fault);
         var speed = StageSpeed(sc);
+        var dark = time == TimeOfDay.Night || IsWet(weather) || (changeTo is { } c && IsWet(c));
         return new ExerciseStageDto(
             number, sc.Id, sc.StartPointCodes.FirstOrDefault(), null, null,
             sc.RouteCodes.FirstOrDefault() ?? "CHECK-COURSE", null,
@@ -143,31 +189,28 @@ public sealed class ContentSeedService(
             option is null ? null : new StageFaultDto(option.FaultCode, option.DefaultTrigger),
             weather,
             changeTo is { } preset ? new WeatherChangeDto(preset, new TriggerDto(TriggerKind.TimeSinceStageStart, changeAtSec)) : null,
-            Rules(sc, speed),
+            Rules(sc, speed, dark, option is not null),
             [
                 new CompletionConditionDto(CompletionType.StepSequence, null, null, null, "Chưa làm đủ các bước theo đúng thứ tự."),
                 new CompletionConditionDto(CompletionType.SafetyCondition, null, null, "PARKING_BRAKE_ON", "Chưa dừng hẳn và gài phanh tay khi kết thúc."),
             ]);
     }
 
-    /// <summary>Quy tắc chấm chung của bài định sẵn — mức trừ trong khoảng score_rules (BR-24); va chạm tàu bay / người luôn CRITICAL (BR-16).</summary>
-    private static List<EvaluationRuleDto> Rules(ScenarioDto sc, decimal speed)
+    /// <summary>
+    /// Quy tắc của bài định sẵn theo bảng của kịch bản (BE-RULES): bắt buộc + tuỳ chọn, đèn khi đêm / mưa / sương, xử lý sự cố khi stage
+    /// có sự cố — đúng các lỗi bài học Unity ghi; điểm trừ = điểm trừ riêng của kịch bản (BE-PENALTY), không có thì mặc định score_rules (BR-24);
+    /// va chạm tàu bay / người CRITICAL (BR-16).
+    /// </summary>
+    public static List<EvaluationRuleDto> Rules(ScenarioDto sc, decimal speed, bool darkOrWeather, bool hasFault)
     {
         var source = Procedure(sc);
-        return
-        [
-            new(RuleKind.Mistake, "COLLISION_CRITICAL", "AIRCRAFT_OR_PERSON_COLLISION", DetectionMethod.Contact, null, null, null, null,
-                Severity.Critical, 100, "Va chạm với tàu bay hoặc người — bài kết thúc.", "SRS BR-16"),
-            new(RuleKind.Mistake, "COLLISION", "OBSTACLE_COLLISION", DetectionMethod.Contact, null, null, null, null,
-                Severity.Major, 20, "Va chạm với vật cản hoặc thiết bị.", source),
-            new(RuleKind.Mistake, "OVERSPEED", "SPEED_ABOVE_LIMIT", DetectionMethod.Threshold, speed, 2, null, null,
-                Severity.Major, 10, $"Vượt quá giới hạn {speed:0.#} km/h.", source),
-            new(RuleKind.Mistake, "STEP_MISSING", "STEP_SKIPPED", DetectionMethod.Step, null, null, null, null,
-                Severity.Major, 10, "Bỏ sót bước bắt buộc.", source),
-            new(RuleKind.Mistake, "STEP_ORDER", "STEP_OUT_OF_ORDER", DetectionMethod.Step, null, null, null, null,
-                Severity.Minor, 5, "Làm sai thứ tự các bước.", source),
-        ];
+        return [.. CatalogService.Applicable(sc.RuleOptions, darkOrWeather, hasFault)
+            .Select(o => RuleTemplates.Build(o.RuleKey, o.Penalty ?? DefaultPenalty(o.RuleKey), source, speed))];
     }
+
+    private static int DefaultPenalty(string key) => ReferenceData.ScoreRules.FirstOrDefault(r => r.RuleKey == key)?.DefaultValue ?? 10;
+
+    private static bool IsWet(Guid preset) => ReferenceData.WeatherPresets.FirstOrDefault(p => p.Id == preset)?.Weather is Weather.Rain or Weather.Fog;
 
     private static string Procedure(ScenarioDto sc) =>
         $"{sc.SyllabusCode} mục {sc.ManualSection ?? "—"}".Length > 64 ? sc.SyllabusCode : $"{sc.SyllabusCode} mục {sc.ManualSection ?? "—"}";

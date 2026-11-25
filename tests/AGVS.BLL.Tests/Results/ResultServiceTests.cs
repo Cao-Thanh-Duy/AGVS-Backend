@@ -51,7 +51,7 @@ public class ResultServiceTests
         _pushback.Objectives.Add(objective);
 
         var audit = new AuditTrail(_store, new FixedClock(Now));
-        var catalog = new CatalogService(_store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
+        var catalog = new CatalogService(_store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
             new UpdateScenarioRequestValidator(), new FixedClock(Now));
         var settings = new SettingsService(_store, _store, _store, _store, audit, new WeatherPresetInputValidator(), new ScoringSettingsValidator(),
             new SpeedLimitSettingsValidator(), new FixedClock(Now));

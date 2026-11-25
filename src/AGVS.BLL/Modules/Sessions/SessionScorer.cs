@@ -6,7 +6,7 @@ using AGVS.DAL.Entities;
 
 namespace AGVS.BLL.Modules.Sessions;
 
-/// <summary>Một vi phạm sau khi Backend chấm: điểm trừ và mức độ lấy từ quy tắc, không lấy từ client.</summary>
+/// <summary>Một vi phạm sau khi Backend chấm: điểm trừ lấy từ quy tắc; mức độ theo quy tắc, client chỉ nâng được lên (không hạ).</summary>
 public sealed record ScoredViolation(ViolationRecord Source, EvaluationRule? Rule, short Penalty, Severity Severity);
 
 public sealed record ScoredStage(SessionStageRecord Source, short Score, StageOutcome Outcome, IReadOnlyList<ScoredViolation> Violations);
@@ -14,7 +14,7 @@ public sealed record ScoredStage(SessionStageRecord Source, short Score, StageOu
 public sealed record SessionScore(SessionOutcome Outcome, short Score, IReadOnlyList<ScoredStage> Stages);
 
 /// <summary>
-/// Chấm điểm phiên trên server (BR-17, BR-29, NFR-26). Hàm thuần: không đọc CSDL, không tin điểm hay mức độ client gửi.
+/// Chấm điểm phiên trên server (BR-17, BR-29, NFR-26). Hàm thuần: không đọc CSDL, không tin điểm client gửi; mức độ client chỉ được nâng, không hạ.
 /// <list type="bullet">
 /// <item>Bài (luyện tập, giao, demo, test run): điểm stage = 100 − tổng điểm trừ theo quy tắc của stage, tối thiểu 0; điểm bài = trung bình các stage (làm tròn).
 /// PASSED khi mọi điều kiện hoàn thành của mọi stage đạt, điểm ≥ ngưỡng và không có lỗi CRITICAL; ngược lại FAILED.</item>
@@ -60,7 +60,7 @@ public static class SessionScorer
     private static ScoredViolation ScoreLearn(ViolationRecord v, IReadOnlyDictionary<string, ScoreRule> scoreRules)
     {
         var rule = FindScoreRule(v, scoreRules);
-        return new ScoredViolation(v, null, rule.DefaultValue, rule.Critical ? Severity.Critical : v.Severity);
+        return new ScoredViolation(v, null, rule.DefaultValue, Max(AGVS.BLL.Modules.Exercises.SeverityScale.Of(rule.DefaultValue, rule.Critical), v.Severity));
     }
 
     private static ScoredViolation ScoreExercise(ExerciseStage stage, ViolationRecord v, IReadOnlyDictionary<string, ScoreRule> scoreRules)
@@ -70,12 +70,16 @@ public static class SessionScorer
         // Tin chỉ số quy tắc của client chỉ khi nó đúng loại lỗi; lệch thì tìm quy tắc cùng loại trong stage
         EvaluationRule? rule = v.RuleIndex >= 0 && v.RuleIndex < rules.Count && Matches(rules[v.RuleIndex], type) ? rules[v.RuleIndex] : null;
         rule ??= rules.FirstOrDefault(r => Matches(r, type));
-        if (rule is not null) return new ScoredViolation(v, rule, rule.Penalty, rule.Severity);
+        // Mức độ: theo quy tắc, nhưng client báo nặng hơn (bài học tự đánh giá lỗi chí mạng từng lần, vd. đỗ sai không chỉnh) thì giữ mức của client.
+        // Chỉ nâng, không hạ: client không tự làm nhẹ lỗi được (BR-17), báo nặng hơn chỉ làm chính lượt đó không đạt.
+        if (rule is not null) return new ScoredViolation(v, rule, rule.Penalty, Max(rule.Severity, v.Severity));
 
         // Loại lỗi không có quy tắc trong stage: dùng mặc định của score_rules
         var fallback = FindScoreRule(v, scoreRules);
-        return new ScoredViolation(v, null, fallback.DefaultValue, fallback.Critical ? Severity.Critical : v.Severity);
+        return new ScoredViolation(v, null, fallback.DefaultValue, Max(AGVS.BLL.Modules.Exercises.SeverityScale.Of(fallback.DefaultValue, fallback.Critical), v.Severity));
     }
+
+    private static Severity Max(Severity a, Severity b) => a >= b ? a : b;
 
     private static bool Matches(EvaluationRule rule, string type) =>
         string.Equals(rule.ScoreRule?.RuleKey, type, StringComparison.OrdinalIgnoreCase)

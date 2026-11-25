@@ -71,7 +71,7 @@ public class CatalogServiceTests
         objective.Steps.Add(new ScenarioStep { Id = Guid.CreateVersion7(), StepOrder = 2, Instruction = "Chờ lệnh đẩy", CheckKey = "WAIT_CLEARANCE" });
         _pushback.Objectives.Add(objective);
 
-        _sut = new CatalogService(_store, _store, _store, new AuditTrail(_store, TimeProvider.System),
+        _sut = new CatalogService(_store, _store, _store, _store, new AuditTrail(_store, TimeProvider.System),
             new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(), new UpdateScenarioRequestValidator(), TimeProvider.System);
     }
 
@@ -341,5 +341,57 @@ public class CatalogServiceTests
         Assert.Contains(map.Routes, r => r.Code == "PB-01");
         Assert.Contains("STAND-20", map.Stands);
         Assert.Equal(2, (await _sut.ListSyllabiAsync()).Count);
+    }
+
+    // BE-PENALTY: điểm trừ riêng theo kịch bản
+    private void WithRuleOptions()
+    {
+        _pushback.RuleOptions = ReferenceData.Scenarios.Single(s => s.Code == _pushback.Code).RuleOptions;
+        _store.ScoreRules.AddRange(ReferenceData.ScoreRules.Select(r => new ScoreRule
+        {
+            Id = r.Id,
+            RuleKey = r.RuleKey,
+            DefaultValue = r.DefaultValue,
+            MinValue = r.MinValue,
+            MaxValue = r.MaxValue,
+            Critical = r.Critical,
+        }));
+    }
+
+    [Fact]
+    public async Task Diem_tru_rieng_cua_kich_ban_luu_duoc_va_bai_dinh_san_dung_diem_do_BE_PENALTY()
+    {
+        WithRuleOptions();
+        var saved = await _sut.UpdateRulePenaltiesAsync(_manager.Id, _pushback.Id, new UpdateRulePenaltiesRequest(
+            [new("OVERSPEED", 20), new("TOW_ANGLE", 10), new("OFF_ROUTE", null)], "0"));
+
+        Assert.Equal(20, saved.RuleOptions.Single(o => o.RuleKey == "OVERSPEED").Penalty);
+        // bằng mặc định hệ thống (TOW_ANGLE 10) thì không lưu riêng
+        Assert.Null(saved.RuleOptions.Single(o => o.RuleKey == "TOW_ANGLE").Penalty);
+        Assert.Contains(_store.Audit, a => a.Action == AuditActions.ScenarioSaved && a.Detail!.Contains("OVERSPEED"));
+
+        var rules = AGVS.BLL.Modules.Seed.ContentSeedService.Rules(saved, 5, false, false);
+        Assert.Equal(20, rules.Single(r => r.MistakeType == "OVERSPEED").Penalty);
+        Assert.Equal(10, rules.Single(r => r.MistakeType == "STOP_POSITION").Penalty);
+
+        // danh sách rỗng: mọi loại lỗi về mặc định
+        var reset = await _sut.UpdateRulePenaltiesAsync(_manager.Id, _pushback.Id, new UpdateRulePenaltiesRequest([], "0"));
+        Assert.All(reset.RuleOptions, o => Assert.Null(o.Penalty));
+    }
+
+    [Fact]
+    public async Task Diem_tru_ngoai_khoang_hoac_loai_loi_ngoai_kich_ban_400_rowVersion_cu_409()
+    {
+        WithRuleOptions();
+        var e = await Fails(() => _sut.UpdateRulePenaltiesAsync(_manager.Id, _pushback.Id, new UpdateRulePenaltiesRequest(
+            [new("OVERSPEED", 31), new("DEFECT_NOT_REPORTED", 20), new("COLLISION_CRITICAL", 50)], "0")));
+        Assert.Equal(ErrorCodes.ValidationFailed, e.Code);
+        Assert.Contains(e.Details, d => d.Field == "penalties[0].penalty");
+        Assert.Contains(e.Details, d => d.Field == "penalties[1].ruleKey");
+        Assert.Contains(e.Details, d => d.Field == "penalties[2].penalty");
+        Assert.DoesNotContain("penalty", _pushback.RuleOptions);
+
+        var stale = await Fails(() => _sut.UpdateRulePenaltiesAsync(_manager.Id, _pushback.Id, new UpdateRulePenaltiesRequest([], "99")));
+        Assert.Equal(ErrorCodes.ConcurrentEdit, stale.Code);
     }
 }

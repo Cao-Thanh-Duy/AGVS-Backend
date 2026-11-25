@@ -32,7 +32,15 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
-- [ ] **contract.18 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
+- [ ] **contract.22 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
+
+- [ ] **contract.21 — BE-SEVERITY:** `Severity` thêm `SEVERE` (Rất nặng 11–30) và `SERIOUS` (Nghiêm trọng ≥ 31, không đánh rớt); `CRITICAL` = Nguy hiểm (đánh rớt) chỉ cho loại lỗi critical của score_rules. Mức độ của quy tắc do máy chủ suy từ điểm trừ khi lưu bài (bỏ lỗi `stages[i].rules[j].severity`). Web hiện nhãn 5 mức; Unity đang coi giá trị lạ là Nhẹ (chỉ ảnh hưởng chữ hiển thị).
+
+- [ ] **contract.20 — BE-PENALTY:** `Scenario.ruleOptions[].penalty` (điểm trừ riêng của kịch bản, null = mặc định score_rules); `PUT /scenarios/{id}/rule-penalties` `{ penalties: [{ ruleKey, penalty }], rowVersion }` (Training Manager; danh sách đầy đủ, loại lỗi ngoài kịch bản → 400 `penalties[i].ruleKey`, ngoài khoảng score_rules → 400 `penalties[i].penalty`, rowVersion cũ → 409). Web W-06 sửa được, W-08 lấy làm điểm trừ mặc định.
+
+- [ ] **contract.19 — BE-RULES:** `Scenario.ruleOptions` (chỉ đọc): loại lỗi kịch bản cho phép kèm `requirement` (REQUIRED / OPTIONAL / CONDITIONAL), `condition` (NIGHT_OR_WEATHER / FAULT) và mẫu quy tắc (trigger, cách phát hiện, mức, lời nhắc). Lưu bài có quy tắc ngoài danh sách → 400; thiếu quy tắc bắt buộc → `EXERCISE_INCOMPLETE`. Web W-08 chỉ cho chọn loại lỗi trong danh sách.
+
+- [ ] **contract.18 — BE-FIX:** `GET /exercises` thêm tham số `purpose` (LEARN / PRACTICE / CUSTOM). Web W-07 lọc theo loại bài.
 
 - [ ] **contract.17 — BE-U16:** `VehicleComponent.status` (ACTIVE / RETIRED); `PUT /vehicles/{id}/components/{componentId}/status` ngừng dùng / dùng lại bộ phận; bộ phận RETIRED không có trong `/client/content`. Web W-04 bỏ nút thêm / xoá bộ phận, thay bằng Ngừng dùng / Dùng lại.
 
@@ -84,17 +92,59 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-25 · BE-SEVERITY · Mức độ lỗi 5 mức, suy từ điểm trừ
+
+**Đã làm** (nhánh `feature/BE-SEVERITY-thang-5-muc`; Duy: mức Nhẹ / Nặng / Nghiêm trọng không cho chỉnh, tự theo điểm — 1–5 Nhẹ, 6–10 Nặng, 11–30 Rất nặng, > 31 Nghiêm trọng vẫn làm tiếp, Nguy hiểm 100 đánh rớt): enum `Severity` thêm `Severe`, `Serious` (giữa `Major` và `Critical`, tên ≤ 8 ký tự nên không cần migration); `Exercises/SeverityScale.Of(penalty, critical)`; `ExerciseService` lưu mức theo thang (bỏ lỗi "va chạm tàu bay luôn CRITICAL" vì giờ tự đặt); `RuleTemplates.Build`, `ruleOptions[].severity`, mức mặc định của `SessionScorer` khi stage không có quy tắc cùng loại đều theo thang; `SyncRulesAsync` so cả mức độ.
+**Quyết định**: chỉ `Critical` (Nguy hiểm) đánh rớt như cũ; Nghiêm trọng là mức trừ nhiều. Nguy hiểm theo cờ `critical` của score_rules (W-06), không theo điểm 100 — Duy: Nghiêm trọng chỉnh lên 100 vẫn làm tiếp. Unity vẫn gửi vi phạm MINOR / MAJOR / CRITICAL, máy chủ chỉ nâng mức như trước.
+**Kiểm tra**: build 0 warning; test 290/290 (EM05 đổi: gửi Nặng cho va chạm tàu bay → lưu Nguy hiểm; 5 ca thang 5 / 6 / 10 / 11 / 30; 31 và 100 không critical → Nghiêm trọng, 100 critical → Nguy hiểm). Postgres dev: khởi động "29 bài định sẵn có phiên bản mới"; bài học S07 v5: va chạm tàu bay 100 Nguy hiểm, bước 10 Nặng, quá tốc 15 Rất nặng; EX03-F16D phanh tay 5 Nhẹ.
+**Thay đổi hợp đồng API**: có — contract.21.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: VPS khởi động bản này thì 29 bài định sẵn lên phiên bản mới. Unity: `ExercisePlan.Severity` nên hiểu `SEVERE` / `SERIOUS` (hiện rơi về Nhẹ, chỉ sai chữ trên HUD).
+
+### 2026-11-24 · BE-PENALTY · Điểm trừ riêng theo kịch bản
+
+**Đã làm** (nhánh `feature/BE-PENALTY-diem-tru-theo-kich-ban`; Duy: trang riêng chỉnh điểm trừ theo từng kịch bản): mỗi mục `scenarios.rule_options` có thêm `penalty` (không cần migration, cột jsonb); `ScenarioRuleOptionDto.Penalty`; `CatalogService.UpdateRulePenaltiesAsync` (chỉ loại lỗi của kịch bản, trong khoảng score_rules, không lặp, rowVersion, audit SCENARIO_SAVED kèm loại lỗi đổi); `Seed/ScenarioPenaltyService` + `PUT /scenarios/{id}/rule-penalties` (Training Manager) lưu xong chạy lại seed nội dung để bài định sẵn dùng kịch bản lên phiên bản mới; `ContentSeedService.Rules` lấy điểm trừ của kịch bản, `SyncRulesAsync` so cả điểm trừ.
+**Quyết định**: danh sách gửi lên là đầy đủ (loại lỗi không có / null / bằng mặc định → theo mặc định score_rules), nên đổi mặc định ở W-06 thì kịch bản chưa chỉnh riêng vẫn theo. Endpoint riêng thay vì thêm vào `PUT /scenarios/{id}` vì lưu xong phải đồng bộ bài định sẵn. Bài định sẵn đổi phiên bản thì kết quả tốt nhất của phiên bản cũ không hiện ở phiên bản mới (như BE-RULES).
+**Kiểm tra**: build 0 warning; test 284/284 (2 mới: lưu + bằng mặc định không lưu + bài định sẵn dùng điểm trừ + danh sách rỗng về mặc định; ngoài khoảng / ngoài kịch bản / va chạm tàu bay khác 100 → 400, rowVersion cũ 409). Postgres dev: instructor 403; OVERSPEED 99 → 400 "Điểm trừ phải từ 5 đến 30"; OVERSPEED 15 → 200 (2,7 giây), log "3 bài định sẵn có phiên bản mới" (bài học S07-F16D, EX03-F16D, EX04-F16D), bài học S07 v3 có OVERSPEED 15; gửi lại rowVersion cũ → 409.
+**Thay đổi hợp đồng API**: có — contract.20.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-24 · BE-RULES (sửa) · Lỗi Nghiêm trọng Unity báo không bị hạ mức trên máy chủ
+
+**Đã làm** (nhánh `fix/BE-RULES-muc-do-nghiem-trong`): `SessionScorer` lấy mức độ = mức cao hơn giữa quy tắc của stage và mức client gửi. Trước đây luôn lấy mức của quy tắc, nên lỗi bài học Unity đánh giá Nghiêm trọng (đỗ sai không chỉnh, rời ghế khi máy nổ, đi dưới cánh tàu bay…) mà quy tắc cùng loại chỉ mức Nặng thì Unity báo không đạt còn máy chủ chấm đạt.
+**Quyết định**: chỉ nâng, không hạ — client không tự làm nhẹ lỗi được (BR-17); báo nặng hơn chỉ làm chính lượt đó không đạt. Điểm trừ vẫn theo quy tắc.
+**Kiểm tra**: test 282/282 (1 mới, hỏng khi bỏ phần sửa); format sạch.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-24 · BE-RULES · Quy tắc chấm điểm theo kịch bản
+
+**Đã làm** (nhánh `feature/BE-RULES-quy-tac-theo-kich-ban`; Duy: quy tắc chấm đi theo kịch bản, có bắt buộc / tuỳ chọn, không thêm được quy tắc của xe khác vào): bảng quy tắc 19 kịch bản (`ReferenceData.ScenarioRules.cs`, rà từ Unity bằng `tools/scenario-rules/scan.cjs`, gộp cả "bản 2" của bài học); cột `scenarios.rule_options` (migration `AddScenarioRuleOptions`); `ScenarioDto.ruleOptions`; `ExerciseService` từ chối loại lỗi ngoài bảng (thông báo theo điều kiện: đèn chỉ khi đêm / mưa / sương, xử lý sự cố chỉ khi có sự cố), báo thiếu quy tắc bắt buộc khi nộp; `RuleTemplates`; 29 bài định sẵn dùng quy tắc theo bảng (trước 5 quy tắc chung) và tự lên phiên bản mới khi lệch (`SyncRulesAsync`).
+**Quyết định**: COLLISION_CRITICAL bắt buộc mọi kịch bản (BR-16); TIME_LIMIT là quy tắc Critical luôn cho thêm (Unity nay ghi lỗi TIME_LIMIT khi hết giờ, FIX-RULES). Trước đây F4D không ghi LIGHTS — Unity đã thêm cho S03 – S10 F4D (S01 / S02 không lái nên không có).
+**Kiểm tra**: build 0 warning; test 281/281 (3 mới: loại lỗi ngoài bảng bị từ chối, đèn / xử lý sự cố theo điều kiện, thiếu bắt buộc); Postgres dev: khởi động lần đầu "29 bài định sẵn có phiên bản mới", khởi động lại không tạo thêm; S01-F16D v2 không còn OVERSPEED; EX04-F4D (đêm, sự cố) có LIGHTS + EMERGENCY_TIMEOUT; POST bài S01 kèm OVERSPEED → 400.
+**Còn treo**: (đã sửa cùng ngày — mức Nghiêm trọng Unity gửi không bị hạ).
+**Thay đổi hợp đồng API**: có — contract.19.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+**Gợi ý cho người làm tiếp**: VPS khởi động lại API sẽ tạo phiên bản mới cho 29 bài định sẵn (kết quả tốt nhất của phiên bản cũ không hiện ở phiên bản mới). Trang riêng chỉnh điểm trừ theo kịch bản chưa làm.
+
+### 2026-11-24 · BE-FIX · Lọc danh sách bài tập theo loại
+
+**Đã làm** (nhánh `feature/BE-FIX-loc-bai-tap-theo-loai`; Duy rà Web: W-07 trộn 19 bài học với bài luyện tập): `ListExercisesRequest.Purpose`, `GET /exercises?purpose=` (đọc bằng `QueryEnum.Parse`).
+**Kiểm tra**: build Release 0 warning; test 278/278 (thêm kiểm lọc LEARN / CUSTOM vào test danh sách); format sạch. Postgres dev qua Web: `purpose=PRACTICE` → 10 bài, `LEARN` → 19 bài.
+**Thay đổi hợp đồng API**: có — contract.18.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-24 · BE-REF (phần 2) · Ảnh trang giáo trình + API tham chiếu của bài tập
 
 **Đã làm** (cùng nhánh `claude/project-thread-jvrr83`; Hoàng chọn lưu ảnh trang trên VPS, chỉ trang được dùng):
 - `tools/manuals/build_manuals.py`: đọc PDF (mục lục từ bookmark + dò mục sâu trong thân trang, số trang in "Trang: X-Y", lần ban hành mới nhất ghi ở đầu trang), lấy mục đang được trích từ `GET /manuals/usage`, xuất WebP 1600 px các trang của mục (± 1 trang; mục > 12 trang không ghi trang cụ thể thì chỉ 3 trang đầu) + khung tiêu đề + câu trích theo cột "Từ khóa tìm nhanh" của file Excel kịch bản. Kết quả hiện tại: M-095 58 / 104 trang (9 MB), M-096 84 / 239 trang (13 MB), 92 + 313 mục, 108 câu trích (4 câu không có trong PDF: §3.5, §3.6 thân giáo trình M-095 không có, 2 ô bảng §5.2.2).
 - DAL: 4 bảng `manual_editions`, `manual_pages`, `manual_sections`, `manual_quotes` (migration `AddManualPages`), `IManualRepository`.
 - BLL `Modules/Manuals`: `ManualReferenceParser` (tách chuỗi tham chiếu tự do), `LocalManualStorage` (`Manuals:Root`), `ManualService` (nạp zip: kiểm manifest, mã giáo trình, tên file, ảnh WebP thật, cùng lần ban hành thì thay và xoá thư mục ảnh cũ sau khi lưu CSDL; audit `MANUAL_UPLOADED`; tham chiếu của phiên bản bài: quy trình tham chiếu, mục của kịch bản từng giai đoạn, bước bắt buộc, nguồn quy tắc; mục không có trong mục lục → mục cha).
-- API `ManualEndpoints` (contract.18). Docker: volume `manuals-data` → `/data/manuals`.
+- API `ManualEndpoints` (contract.22). Docker: volume `manuals-data` → `/data/manuals`.
 
 **Quyết định**: không chuẩn hoá chuỗi tham chiếu thành bảng — tách lúc đọc để Training Manager vẫn sửa chữ như cũ; mục lục lưu cả cuốn (vài trăm dòng) để tìm mục cha, ảnh chỉ trang được dùng. Ảnh cần đăng nhập Portal (giáo trình nội bộ), cache `private` theo SHA. PDF không lên VPS, không commit.
 **Kiểm tra**: build 0 warning; test parser 12 mới (mọi chuỗi seed ra mục đúng dạng); Postgres 16: migrate, nạp 2 gói 200 (nạp lại thay thư mục cũ), sai gói / sai giáo trình 400, ảnh trang 200 `image/webp` + ETag, If-None-Match 304, trang chưa có ảnh 404, không token 401, Admin xem tham chiếu 403, giảng viên nạp gói 403; tham chiếu bài S07-F16D: §2.5.2, §8.5, §8.5.2, §8.5.3, §8.6 đủ trang + khung tiêu đề, 7 chỗ dùng ở §8.5.3, 5 nguồn SRS.
-**Thay đổi hợp đồng API**: có — contract.18.
+**Thay đổi hợp đồng API**: có — contract.22.
 **Ảnh hưởng Agent-Rules**: 01 §2, §8; 03.
 **Gợi ý cho người làm tiếp**: lên VPS: chạy migration, `curl /manuals/usage`, chạy script trên máy có PDF, nạp 2 zip (README `tools/manuals`). Đổi tham chiếu sang mục mới thì xuất lại.
 

@@ -48,6 +48,7 @@ public static class ReferenceSeed
             Description = s.Description,
             ManualSection = s.ManualSection,
             FaultOptions = s.FaultOptions,
+            RuleOptions = s.RuleOptions,
             UpdatedAt = s.UpdatedAt,
         }));
         store.Presets.AddRange(ReferenceData.WeatherPresets.Select(p => new WeatherPreset

@@ -65,6 +65,7 @@ public static class BllServiceCollection
         services.AddScoped<DevSeedService>();
         services.AddScoped<BootstrapAdminService>();
         services.AddScoped<ContentSeedService>();
+        services.AddScoped<IScenarioPenaltyService, ScenarioPenaltyService>();
         services.AddScoped<VehicleComponentSeedService>();
         return services;
     }
