@@ -1825,10 +1825,12 @@ paths:
     get:
       tags: [Results]
       operationId: listTraineeResults
-      summary: Kết quả học viên theo bài giao (W-12)
+      summary: Kết quả học viên (W-12) — bài giao qua lớp + tự luyện ngoài lớp
       description: >-
-        Chỉ tính enrollment ASSIGNED; phiên học, luyện tập, chạy thử, trình diễn không tính (BR-30, BR-39). Mỗi dòng = một học viên × một bài giao
-        (bài giao đã huỷ bị bỏ). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ).
+        Hai loại dòng (`kind`): ASSIGNED = một học viên × một bài giao của lớp (enrollment ASSIGNED, bài giao đã huỷ bị bỏ); LEARN / PRACTICE =
+        một học viên × một bài tự luyện ngoài lớp đã làm ít nhất một lần (`className`, `assignmentId` null). Chạy thử, trình diễn không tính.
+        Mặc định trả cả hai; `source` = CLASS chỉ bài giao, SELF chỉ tự luyện; lọc `classId` thì chỉ còn bài giao của lớp đó. Tự luyện: giảng viên
+        thấy học viên các lớp mình, Training Manager thấy mọi học viên. `lastSessionId` = phiên đã kết thúc gần nhất (mở W-13). Giảng viên chỉ thấy lớp mình, lọc lớp của người khác → 403. `from`/`to` lọc theo lần làm gần nhất (học viên chưa làm bị bỏ).
         `sort` nhận className, traineeName, traineeUsername, exerciseName, status, attemptCount, bestScore, late, lastAttemptAt (`-` = giảm dần, nhiều trường cách bằng dấu phẩy).
       x-permission: RESULT_VIEW_OWN
       parameters:
@@ -1839,6 +1841,7 @@ paths:
         - { name: traineeId, in: query, schema: { type: string, format: uuid } }
         - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
         - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
+        - { name: source, in: query, description: 'CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai', schema: { type: string, enum: [CLASS, SELF] } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -1860,6 +1863,7 @@ paths:
         - { name: traineeId, in: query, schema: { type: string, format: uuid } }
         - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
         - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
+        - { name: source, in: query, description: 'CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai', schema: { type: string, enum: [CLASS, SELF] } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -1880,6 +1884,7 @@ paths:
         - { name: traineeId, in: query, schema: { type: string, format: uuid } }
         - { name: exerciseId, in: query, schema: { type: string, format: uuid } }
         - { name: outcome, in: query, schema: { $ref: '#/components/schemas/EnrollmentStatus' } }
+        - { name: source, in: query, description: 'CLASS = chỉ bài giao qua lớp, SELF = chỉ tự luyện ngoài lớp; bỏ trống = cả hai', schema: { type: string, enum: [CLASS, SELF] } }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
       responses:
@@ -3301,15 +3306,17 @@ components:
         sessions: { type: array, items: { $ref: '#/components/schemas/SessionSummary' } }
     TraineeResult:
       type: object
-      required: [traineeId, traineeUsername, traineeName, className, exerciseId, exerciseName, assignmentId, status, attemptCount, late]
+      required: [traineeId, traineeUsername, traineeName, className, exerciseId, exerciseName, assignmentId, status, attemptCount, late, kind]
       properties:
         traineeId: { type: string, format: uuid }
         traineeUsername: { type: string }
         traineeName: { type: string }
-        className: { type: string }
+        className: { type: string, nullable: true, description: null = tự luyện ngoài lớp }
         exerciseId: { type: string, format: uuid }
         exerciseName: { type: string }
-        assignmentId: { type: string, format: uuid }
+        assignmentId: { type: string, format: uuid, nullable: true, description: null = tự luyện ngoài lớp }
+        kind: { $ref: '#/components/schemas/EnrollmentType', description: 'ASSIGNED = bài giao qua lớp, LEARN = Học quy trình, PRACTICE = Luyện tập' }
+        lastSessionId: { type: string, format: uuid, nullable: true, description: Phiên đã kết thúc gần nhất — mở W-13; null khi chưa làm }
         status: { $ref: '#/components/schemas/EnrollmentStatus' }
         attemptCount: { type: integer }
         bestScore: { type: integer, nullable: true }

@@ -206,6 +206,78 @@ public class ResultServiceTests
         return (s1, s3);
     }
 
+    // ───────────────────────────── tự luyện ngoài lớp (Duy 26/11: W-12 hiện mọi kết quả, lọc lớp mới thu hẹp)
+
+    [Fact]
+    public async Task Mac_dinh_hien_ca_bai_giao_va_tu_luyen_ngoai_lop()
+    {
+        Seed();
+
+        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter()));
+
+        Assert.Equal(6, page.Total); // 5 dòng bài giao + lượt luyện tập của t1
+        var self = Assert.Single(page.Items, r => r.Kind == EnrollmentType.Practice);
+        Assert.Null(self.ClassName);
+        Assert.Null(self.AssignmentId);
+        Assert.Equal(_t1.Id, self.TraineeId);
+        Assert.Equal(3, self.AttemptCount);
+        Assert.Equal(100, self.BestScore);
+        Assert.Equal(["COLLISION"], self.FrequentMistakes);
+    }
+
+    [Fact]
+    public async Task Loc_tu_luyen_chi_con_dong_ngoai_lop_loc_lop_thi_khong_co_tu_luyen()
+    {
+        Seed();
+
+        var self = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Self)));
+        var byClass = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(ClassId: _classA.Id)));
+
+        Assert.All(self.Items, r => Assert.Null(r.ClassName));
+        Assert.Equal(1, self.Total);
+        Assert.All(byClass.Items, r => Assert.Equal("Lớp A", r.ClassName));
+    }
+
+    [Fact]
+    public async Task Giang_vien_chi_thay_tu_luyen_cua_hoc_vien_lop_minh()
+    {
+        Seed();
+        var e = Enrollment(_t3, _otherVersion, EnrollmentType.Learn, EnrollmentStatus.Passed, 1, 80, Now.AddDays(-1));
+        Session(e, Now.AddDays(-1), 80, SessionOutcome.Passed);
+
+        var ins = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Self)));
+        var mgr = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Self)));
+
+        Assert.Equal([_t1.Id], ins.Items.Select(r => r.TraineeId)); // t3 thuộc lớp B của giảng viên khác
+        Assert.Equal(2, mgr.Total);
+        Assert.Contains(mgr.Items, r => r.TraineeId == _t3.Id && r.Kind == EnrollmentType.Learn);
+    }
+
+    [Fact]
+    public async Task Moi_dong_kem_phien_gan_nhat_de_mo_chi_tiet()
+    {
+        var (s1, _) = Seed();
+
+        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(TraineeId: _t1.Id)));
+
+        var assigned = page.Items.Single(r => r.Kind == EnrollmentType.Assigned && r.ExerciseName == "Đẩy lùi A320");
+        var latest = _store.Sessions.Where(s => s.EnrollmentId == s1.EnrollmentId).MaxBy(s => s.StartedAt)!;
+        Assert.Equal(latest.Id, assigned.LastSessionId);
+        Assert.NotNull(page.Items.Single(r => r.Kind == EnrollmentType.Practice).LastSessionId);
+        Assert.Null(page.Items.Single(r => r.ExerciseName == "Kéo tiến A320").LastSessionId); // chưa làm
+    }
+
+    [Fact]
+    public async Task Xuat_CSV_ghi_Tu_luyen_o_cot_lop()
+    {
+        Seed();
+
+        var file = await _sut.ExportAsync(_mgr.Id, ResultExportFormat.Csv, new ResultFilter(Source: ResultSource.Self));
+
+        var text = System.Text.Encoding.UTF8.GetString(file.Content);
+        Assert.Contains("Tự luyện,trainee01", text);
+    }
+
     // ───────────────────────────── RE-03, RE-04: phạm vi kết quả (BR-11, BR-30, BR-39)
 
     [Fact]
@@ -213,7 +285,7 @@ public class ResultServiceTests
     {
         Seed();
 
-        var page = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter()));
+        var page = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class)));
 
         // Lớp A: 2 học viên × 2 bài giao; không có t3 của lớp B
         Assert.Equal(4, page.Total);
@@ -236,10 +308,10 @@ public class ResultServiceTests
     {
         Seed();
 
-        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter()));
+        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class)));
 
         Assert.Equal(5, page.Total);
-        Assert.Equal(["Lớp A", "Lớp B"], page.Items.Select(r => r.ClassName).Distinct().Order().ToArray());
+        Assert.Equal(["Lớp A", "Lớp B"], page.Items.Select(r => r.ClassName ?? "").Distinct().Order().ToArray());
     }
 
     [Fact]
@@ -247,7 +319,7 @@ public class ResultServiceTests
     {
         Seed();
 
-        var ex = await Fails(() => _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(ClassId: _classB.Id))));
+        var ex = await Fails(() => _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(ClassId: _classB.Id, Source: ResultSource.Class))));
 
         Assert.Equal(ErrorCodes.Forbidden, ex.Code);
         Assert.Equal(AppErrorKind.Forbidden, ex.Kind);
@@ -259,7 +331,7 @@ public class ResultServiceTests
         Seed();
         _store.ClassExercises.Single(a => a.ClassId == _classA.Id && a.VersionId == _otherVersion.Id).Status = ClassExerciseStatus.Cancelled;
 
-        var page = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter()));
+        var page = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class)));
 
         Assert.Equal(2, page.Total);
         Assert.All(page.Items, r => Assert.Equal("Đẩy lùi A320", r.ExerciseName));
@@ -270,11 +342,11 @@ public class ResultServiceTests
     {
         Seed();
 
-        var notPassed = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Outcome: EnrollmentStatus.NotPassed)));
-        var byTrainee = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(TraineeId: _t1.Id)));
-        var byExercise = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(ExerciseId: _pushVersion.ExerciseId)));
+        var notPassed = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Outcome: EnrollmentStatus.NotPassed, Source: ResultSource.Class)));
+        var byTrainee = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(TraineeId: _t1.Id, Source: ResultSource.Class)));
+        var byExercise = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(ExerciseId: _pushVersion.ExerciseId, Source: ResultSource.Class)));
         // Khoảng thời gian lọc theo lần làm gần nhất: chỉ t1 (2 ngày trước) và t2 (1 ngày trước), học viên chưa làm bị bỏ
-        var recent = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(From: Now.AddDays(-3), To: Now)));
+        var recent = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(From: Now.AddDays(-3), To: Now, Source: ResultSource.Class)));
 
         Assert.Equal([_t2.Id], notPassed.Items.Select(r => r.TraineeId));
         Assert.Equal(2, byTrainee.Total);
@@ -287,8 +359,8 @@ public class ResultServiceTests
     {
         Seed();
 
-        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(), Page: 1, PageSize: 2, Sort: "-bestScore,traineeName"));
-        var second = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(), Page: 2, PageSize: 2, Sort: "-bestScore,traineeName"));
+        var page = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class), Page: 1, PageSize: 2, Sort: "-bestScore,traineeName"));
+        var second = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class), Page: 2, PageSize: 2, Sort: "-bestScore,traineeName"));
 
         Assert.Equal(5, page.Total);
         Assert.Equal(2, page.PageSize);
@@ -299,7 +371,7 @@ public class ResultServiceTests
     [Fact]
     public async Task Truong_sap_xep_la_tra_400()
     {
-        var ex = await Fails(() => _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(), Sort: "password")));
+        var ex = await Fails(() => _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Class), Sort: "password")));
 
         Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
         Assert.Contains(ex.Details, d => d.Field == "sort");
@@ -308,7 +380,7 @@ public class ResultServiceTests
     [Fact]
     public async Task Ket_thuc_truoc_bat_dau_tra_400_MSG31()
     {
-        var ex = await Fails(() => _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(From: Now, To: Now.AddDays(-1)))));
+        var ex = await Fails(() => _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(From: Now, To: Now.AddDays(-1), Source: ResultSource.Class))));
 
         Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
         Assert.Contains(ex.Details, d => d.Field == "to");
@@ -321,7 +393,7 @@ public class ResultServiceTests
     {
         Seed();
 
-        var summary = await _sut.GetSummaryAsync(_ins.Id, new ResultFilter());
+        var summary = await _sut.GetSummaryAsync(_ins.Id, new ResultFilter(Source: ResultSource.Class));
 
         Assert.Equal(2, summary.TraineeCount);
         // Điểm cao nhất của các dòng đã làm: 90 và 60
@@ -338,7 +410,7 @@ public class ResultServiceTests
     [Fact]
     public async Task Tom_tat_khong_co_ket_qua_tra_so_0_va_diem_null()
     {
-        var summary = await _sut.GetSummaryAsync(_ins.Id, new ResultFilter(ExerciseId: Guid.NewGuid()));
+        var summary = await _sut.GetSummaryAsync(_ins.Id, new ResultFilter(ExerciseId: Guid.NewGuid(), Source: ResultSource.Class));
 
         Assert.Equal(0, summary.TraineeCount);
         Assert.Null(summary.AverageScore);
@@ -353,7 +425,7 @@ public class ResultServiceTests
     {
         Seed();
 
-        var file = await _sut.ExportAsync(_ins.Id, ResultExportFormat.Csv, new ResultFilter(ExerciseId: _pushVersion.ExerciseId));
+        var file = await _sut.ExportAsync(_ins.Id, ResultExportFormat.Csv, new ResultFilter(ExerciseId: _pushVersion.ExerciseId, Source: ResultSource.Class));
 
         Assert.Equal("text/csv", file.ContentType);
         Assert.EndsWith(".csv", file.FileName);
@@ -376,7 +448,7 @@ public class ResultServiceTests
     {
         Seed();
 
-        var file = await _sut.ExportAsync(_mgr.Id, ResultExportFormat.Pdf, new ResultFilter());
+        var file = await _sut.ExportAsync(_mgr.Id, ResultExportFormat.Pdf, new ResultFilter(Source: ResultSource.Class));
 
         Assert.Equal("application/pdf", file.ContentType);
         Assert.EndsWith(".pdf", file.FileName);
@@ -393,7 +465,7 @@ public class ResultServiceTests
         var classC = Class("K18C01", "Lớp C", _mgr, many);
         Assign(classC, _pushVersion);
 
-        var ex = await Fails(() => _sut.ExportAsync(_mgr.Id, ResultExportFormat.Csv, new ResultFilter(ClassId: classC.Id)));
+        var ex = await Fails(() => _sut.ExportAsync(_mgr.Id, ResultExportFormat.Csv, new ResultFilter(ClassId: classC.Id, Source: ResultSource.Class)));
 
         Assert.Equal(ErrorCodes.ExportTooLarge, ex.Code);
         Assert.Equal(AppErrorKind.BusinessRule, ex.Kind);

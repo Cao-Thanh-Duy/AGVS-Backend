@@ -43,18 +43,18 @@ public static class ResultEndpoints
 
         staff.MapGet("/results", ([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? sort, [FromQuery] Guid? classId,
                 [FromQuery] Guid? traineeId, [FromQuery] Guid? exerciseId, [FromQuery] string? outcome, [FromQuery] DateTimeOffset? from,
-                [FromQuery] DateTimeOffset? to, HttpContext http, IResultService service, CancellationToken ct) =>
+                [FromQuery] DateTimeOffset? to, [FromQuery] string? source, HttpContext http, IResultService service, CancellationToken ct) =>
                 service.ListResultsAsync(http.User.GetUserId(),
-                    new ListResultsRequest(Filter(classId, traineeId, exerciseId, outcome, from, to), page ?? 1, pageSize ?? 20, sort), ct))
-            .WithSummary("Kết quả học viên theo bài giao (W-12): mỗi dòng một học viên × một bài giao; chỉ tính enrollment ASSIGNED")
+                    new ListResultsRequest(Filter(classId, traineeId, exerciseId, outcome, from, to, source), page ?? 1, pageSize ?? 20, sort), ct))
+            .WithSummary("Kết quả học viên (W-12): học viên × bài giao qua lớp và học viên × bài tự luyện ngoài lớp (LEARN, PRACTICE); source = CLASS | SELF lọc nguồn")
             .Produces<TraineeResultPageDto>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
         staff.MapGet("/results/summary", ([FromQuery] Guid? classId, [FromQuery] Guid? traineeId, [FromQuery] Guid? exerciseId, [FromQuery] string? outcome,
-                [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, HttpContext http, IResultService service, CancellationToken ct) =>
-                service.GetSummaryAsync(http.User.GetUserId(), Filter(classId, traineeId, exerciseId, outcome, from, to), ct))
+                [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? source, HttpContext http, IResultService service, CancellationToken ct) =>
+                service.GetSummaryAsync(http.User.GetUserId(), Filter(classId, traineeId, exerciseId, outcome, from, to, source), ct))
             .WithSummary("Ô tóm tắt W-12 trên cùng bộ lọc: số học viên, điểm trung bình, tỉ lệ đạt theo bài, lỗi hay gặp")
             .Produces<ResultSummaryDto>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
@@ -62,11 +62,11 @@ public static class ResultEndpoints
 
         staff.MapGet("/results/export", async ([FromQuery] string? format, [FromQuery] Guid? classId, [FromQuery] Guid? traineeId,
                 [FromQuery] Guid? exerciseId, [FromQuery] string? outcome, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to,
-                HttpContext http, IResultService service, CancellationToken ct) =>
+                [FromQuery] string? source, HttpContext http, IResultService service, CancellationToken ct) =>
             {
                 var kind = QueryEnum.Parse<ResultExportFormat>(format, "format")
                     ?? throw new AppException(ErrorCodes.ValidationFailed, "Thiếu định dạng") { Details = [new ErrorDetail("format", "Chọn PDF hoặc CSV")] };
-                var file = await service.ExportAsync(http.User.GetUserId(), kind, Filter(classId, traineeId, exerciseId, outcome, from, to), ct);
+                var file = await service.ExportAsync(http.User.GetUserId(), kind, Filter(classId, traineeId, exerciseId, outcome, from, to, source), ct);
                 var contentType = kind == ResultExportFormat.Csv ? "text/csv; charset=utf-8" : file.ContentType;
                 return Results.File(file.Content, contentType, file.FileName);
             })
@@ -103,6 +103,8 @@ public static class ResultEndpoints
         return api;
     }
 
-    private static ResultFilter Filter(Guid? classId, Guid? traineeId, Guid? exerciseId, string? outcome, DateTimeOffset? from, DateTimeOffset? to) =>
-        new(classId, traineeId, exerciseId, QueryEnum.Parse<EnrollmentStatus>(outcome, "outcome"), from, to);
+    private static ResultFilter Filter(Guid? classId, Guid? traineeId, Guid? exerciseId, string? outcome, DateTimeOffset? from, DateTimeOffset? to,
+        string? source) =>
+        new(classId, traineeId, exerciseId, QueryEnum.Parse<EnrollmentStatus>(outcome, "outcome"), from, to,
+            QueryEnum.Parse<ResultSource>(source, "source") ?? ResultSource.All);
 }

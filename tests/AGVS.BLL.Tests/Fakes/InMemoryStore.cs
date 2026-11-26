@@ -453,6 +453,23 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         return Task.FromResult(rows);
     }
 
+    public Task<List<ExerciseEnrollment>> ListSelfEnrollmentsAsync(
+        IReadOnlyCollection<Guid>? userIds, Guid? exerciseId, CancellationToken ct = default) =>
+        Task.FromResult(Enrollments.Where(e => e.EnrollmentType is EnrollmentType.Learn or EnrollmentType.Practice && e.AttemptCount > 0)
+            .Select(e =>
+            {
+                // như Include của EF: gắn người dùng, phiên bản (kèm bài) theo khoá
+                e.User ??= Users.Single(u => u.Id == e.UserId);
+                e.Version ??= Versions.Single(v => v.Id == e.VersionId);
+                return e;
+            })
+            .Where(e => e.User.Role == UserRole.Trainee
+                && (userIds is null || userIds.Contains(e.UserId)) && (exerciseId is null || e.Version.ExerciseId == exerciseId)).ToList());
+
+    public Task<Dictionary<Guid, Guid>> LatestSessionIdsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
+            .GroupBy(s => s.EnrollmentId).ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.StartedAt).First().Id));
+
     public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
         IReadOnlyCollection<Guid> versionIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
     {

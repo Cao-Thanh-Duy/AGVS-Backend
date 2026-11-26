@@ -487,6 +487,27 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
             .Where(e => e.EnrollmentType == EnrollmentType.Assigned && versionIds.Contains(e.VersionId) && userIds.Contains(e.UserId))
             .ToListAsync(ct);
 
+    public Task<List<ExerciseEnrollment>> ListSelfEnrollmentsAsync(
+        IReadOnlyCollection<Guid>? userIds, Guid? exerciseId, CancellationToken ct = default) =>
+        db.ExerciseEnrollments.AsNoTracking()
+            .Include(e => e.User).Include(e => e.Version).ThenInclude(v => v.Exercise)
+            .Where(e => (e.EnrollmentType == EnrollmentType.Learn || e.EnrollmentType == EnrollmentType.Practice)
+                && e.AttemptCount > 0 && e.User.Role == UserRole.Trainee
+                && (userIds == null || userIds.Contains(e.UserId))
+                && (exerciseId == null || e.Version.ExerciseId == exerciseId))
+            .ToListAsync(ct);
+
+    public async Task<Dictionary<Guid, Guid>> LatestSessionIdsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default)
+    {
+        if (enrollmentIds.Count == 0) return [];
+        var rows = await db.TrainingSessions.AsNoTracking()
+            .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
+            .GroupBy(s => s.EnrollmentId)
+            .Select(g => g.OrderByDescending(s => s.StartedAt).Select(s => new { s.EnrollmentId, s.Id }).First())
+            .ToListAsync(ct);
+        return rows.ToDictionary(r => r.EnrollmentId, r => r.Id);
+    }
+
     public async Task<List<MistakeCount>> CountMistakesAsync(
         IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
     {
