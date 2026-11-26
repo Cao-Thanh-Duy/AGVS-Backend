@@ -64,20 +64,20 @@ ${specs.join('\n')}
         string? operation,
         string? inspection,
         string? safetyNote) => new()
-    {
-        Id = Guid.CreateVersion7(),
-        VehicleId = vehicleId,
-        Code = code,
-        Name = name,
-        Zone = zone,
-        Location = location,
-        Function = function,
-        Operation = operation,
-        Inspection = inspection,
-        SafetyNote = safetyNote,
-        HighlightKey = highlightKey,
-        DisplayOrder = (short)order,
-    };
+        {
+            Id = Guid.CreateVersion7(),
+            VehicleId = vehicleId,
+            Code = code,
+            Name = name,
+            Zone = zone,
+            Location = location,
+            Function = function,
+            Operation = operation,
+            Inspection = inspection,
+            SafetyNote = safetyNote,
+            HighlightKey = highlightKey,
+            DisplayOrder = (short)order,
+        };
 }
 `;
 fs.writeFileSync(process.argv[3], out);
