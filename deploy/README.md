@@ -31,7 +31,7 @@ Landing và Portal là cùng một bản build AGVS_Web; mỗi tên miền gọi
 - `PROXY_ONLY=on`: request gọi thẳng IP VPS (không qua proxy Hisoft) bị cắt kết nối. Danh sách proxy tin cậy ở
   `nginx/agvs/trusted-proxies.*` (dải IP Cloudflare — Hisoft dùng phía trước tên miền).
 - IP người dùng thật lấy từ header `CF-Connecting-IP` **chỉ khi** request đến từ proxy tin cậy, nên không ai giả IP để lách
-  giới hạn đăng nhập 10 lần / phút.
+  giới hạn đăng nhập theo IP (`RateLimit__LoginPerMinute`, mặc định 60 lần / phút; đổi vé Unity `RateLimit__TicketPerMinute`, mặc định 120).
 - Tên miền lạ hoặc gọi bằng IP: cắt kết nối. `/openapi` chỉ có ở cửa quản trị. Ẩn phiên bản nginx.
 - Header bảo mật (HSTS, nosniff, chặn nhúng iframe, Referrer-Policy, Permissions-Policy). Giới hạn 50 request / giây / IP cho
   `/api` (dồn được 200).

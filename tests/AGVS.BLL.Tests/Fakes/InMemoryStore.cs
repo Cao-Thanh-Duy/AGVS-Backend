@@ -31,6 +31,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public int SaveCount { get; private set; }
     /// <summary>Đặt true để lần lưu kế tiếp giả lập sửa đồng thời.</summary>
     public bool FailNextSaveWithConflict { get; set; }
+    /// <summary>Số lần lưu kế tiếp giả lập vi phạm khoá duy nhất (yêu cầu khác cùng lúc đã ghi trước).</summary>
+    public int FailSavesWithUniqueViolation { get; set; }
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         Task.FromResult(Users.FirstOrDefault(u => u.Id == id));
@@ -553,6 +555,11 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         {
             FailNextSaveWithConflict = false;
             throw new ConcurrencyConflictException(new InvalidOperationException("giả lập"));
+        }
+        if (FailSavesWithUniqueViolation > 0)
+        {
+            FailSavesWithUniqueViolation--;
+            throw new UniqueViolationException(new InvalidOperationException("giả lập"));
         }
         SaveCount++;
         return Task.FromResult(0);

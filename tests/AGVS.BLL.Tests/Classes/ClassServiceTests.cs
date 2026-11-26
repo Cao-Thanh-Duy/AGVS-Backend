@@ -311,6 +311,31 @@ public class ClassServiceTests
     // ───────────────────────────── vào lớp bằng mã (CLS-03, TC-F09-01, BR-40)
 
     [Fact]
+    public async Task QA_Vao_lop_cung_luc_ban_sau_vap_khoa_thi_ALREADY_MEMBER_khong_500()
+    {
+        var cls = await ClassWith(_instructor);
+        _store.FailSavesWithUniqueViolation = 1; // yêu cầu vào lớp khác của cùng học viên vừa ghi trước
+
+        var ex = await Fails(() => _classes.JoinAsync(_t1.Id, new ClassCodeRequest(cls.ClassCode)));
+
+        Assert.Equal("ALREADY_MEMBER", ex.Code);
+        Assert.Equal(AppErrorKind.BusinessRule, ex.Kind);
+    }
+
+    [Fact]
+    public async Task QA_Giao_bai_cung_luc_ban_sau_vap_khoa_thi_409_DUPLICATE_khong_500()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (exercise, _) = Exercise("Bài A");
+        _store.FailSavesWithUniqueViolation = 1;
+
+        var ex = await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(exercise.Id, null)));
+
+        Assert.Equal("DUPLICATE", ex.Code);
+        Assert.Equal(AppErrorKind.Conflict, ex.Kind);
+    }
+
+    [Fact]
     public async Task CLS03_Vao_lop_bang_ma_khong_phan_biet_hoa_thuong_tao_thanh_vien_ghi_audit()
     {
         var cls = await ClassWith(_instructor);
@@ -566,6 +591,24 @@ public class ClassServiceTests
 
         await _assign.CancelAsync(_instructor.Id, a.Id);
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _assign.UpdateAsync(_instructor.Id, a.Id, new UpdateAssignmentRequest(Now.AddDays(9))))).Code);
+    }
+
+    [Fact]
+    public async Task QA_M4_Hoc_vien_o_hai_lop_cung_duoc_giao_mot_bai_thay_mot_dong()
+    {
+        var a = await NewClass(_instructor, "Lớp A");
+        var b = await NewClass(_instructor, "Lớp B");
+        foreach (var c in new[] { a, b })
+            await _classes.AddMembersAsync(_instructor.Id, c.Id, new AddMembersRequest([_t1.Username]));
+        var (exercise, _) = Exercise("Bài chung");
+        await _assign.AssignAsync(_instructor.Id, a.Id, new AssignExerciseRequest(exercise.Id, Now.AddDays(7)));
+        var sooner = await _assign.AssignAsync(_instructor.Id, b.Id, new AssignExerciseRequest(exercise.Id, Now.AddDays(2)));
+
+        var row = Assert.Single(await _assign.ListForTraineeAsync(_t1.Id));
+
+        Assert.Equal(sooner.Id, row.AssignmentId);           // hạn sớm nhất làm đại diện
+        Assert.Equal(Now.AddDays(2), row.DueAt);
+        Assert.Equal("Lớp A, Lớp B", row.ClassName);
     }
 
     [Fact]

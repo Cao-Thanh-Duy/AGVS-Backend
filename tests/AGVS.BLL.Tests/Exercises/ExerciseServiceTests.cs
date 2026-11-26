@@ -94,6 +94,28 @@ public class ExerciseServiceTests
     // ───────────────────────────── soạn bài (3.6.1, 3.6.2)
 
     [Fact]
+    public async Task QA_Tao_bai_cung_luc_trung_ma_thi_lay_ma_moi_roi_luu_lai()
+    {
+        _store.FailSavesWithUniqueViolation = 1; // yêu cầu khác vừa ghi trước cùng mã EX-0001
+
+        var d = await Draft(_instructor);
+
+        Assert.Equal("EX-0002", d.Code);
+        Assert.Equal(1, _store.SaveCount);
+    }
+
+    [Fact]
+    public async Task QA_Trung_ma_mai_khong_het_thi_409_DUPLICATE_khong_500()
+    {
+        _store.FailSavesWithUniqueViolation = 99;
+
+        var ex = await Fails(() => Draft(_instructor));
+
+        Assert.Equal("DUPLICATE", ex.Code);
+        Assert.Equal(AppErrorKind.Conflict, ex.Kind);
+    }
+
+    [Fact]
     public async Task EM01_Tao_bai_nhieu_stage_luu_DRAFT_dung_thu_tu_va_ghi_audit()
     {
         var d = await Draft(_instructor, Input("Bài hai stage", Stage(_towbar, 1), Stage(_pushback, 2, "SHEAR_PIN_SHEARED")));
@@ -164,6 +186,40 @@ public class ExerciseServiceTests
         var ex = await Fails(() => _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null)));
         Assert.Equal(ErrorCodes.ExerciseIncomplete, ex.Code);
         Assert.Contains(ex.Details, x => x.Message.Contains("TOW_ANGLE"));
+    }
+
+    [Fact]
+    public async Task QA_M1_Gioi_han_toc_do_khong_vuot_muc_tieu_kich_ban()
+    {
+        // mục tiêu đẩy lùi của kịch bản 3 km/h (vùng của xe cho tới 25): bài 5 km/h phải bị chặn
+        _pushback.Objectives.First().Parameters = """{"maxSpeedKmh":3}""";
+
+        var ex = await Fails(() => Draft(_instructor, Input("Nhanh hơn mục tiêu", Stage(_pushback))));
+
+        Assert.Equal("OUT_OF_RANGE", ex.Code);
+        Assert.Contains(ex.Details, d => d.Field == "speedLimitKmh" && d.Message.Contains("3 km/h"));
+    }
+
+    [Fact]
+    public async Task QA_M2_Tuyen_va_diem_xuat_phat_phai_cua_kich_ban()
+    {
+        _pushback.Objectives.First().Parameters = """{"routeCode":"PB-02","startPointCode":"STAND-21-NOSE"}""";
+
+        var ex = await Fails(() => Draft(_instructor, Input("Tuyến lạ", Stage(_pushback))));
+
+        Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
+        Assert.Contains(ex.Details, d => d.Field == "stages[0].routeCode" && d.Message.Contains("PB-02"));
+        Assert.Contains(ex.Details, d => d.Field == "stages[0].startPointCode");
+    }
+
+    [Fact]
+    public async Task QA_M2_Tuyen_dung_cua_kich_ban_thi_luu_duoc()
+    {
+        _pushback.Objectives.First().Parameters = """{"routeCode":"PB-01","startPointCode":"STAND-20-NOSE","maxSpeedKmh":5}""";
+
+        var d = await Draft(_instructor, Input("Tuyến đúng", Stage(_pushback)));
+
+        Assert.Equal("PB-01", d.LatestVersion.Stages[0].RouteCode);
     }
 
     [Fact]
@@ -415,6 +471,26 @@ public class ExerciseServiceTests
     {
         var d = await Draft(_instructor);
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.RetireAsync(_manager.Id, d.LatestVersion.Id, new RetireRequest(null)))).Code);
+    }
+
+    [Fact]
+    public async Task QA_M3_Publish_ban_moi_rut_ban_cu_chi_publish_ban_hien_hanh_khong_lui_ve_ban_cu()
+    {
+        var v1 = await Ready(_manager);
+        await _sut.PublishAsync(_manager.Id, v1);
+        var exerciseId = Version(v1).ExerciseId;
+        var v2 = (await _sut.SaveDraftAsync(_manager.Id, exerciseId, Input() with { TimeLimitMin = 20 })).Id;
+        await _sut.SubmitAsync(_manager.Id, v2, new SubmitRequest(null)); // Training Manager → READY ngay, thành bản hiện hành
+
+        await _sut.PublishAsync(_manager.Id, v2);
+
+        Assert.Equal(VersionStatus.Published, Version(v2).Status);
+        Assert.Equal(VersionStatus.Ready, Version(v1).Status);              // chỉ một bản cho luyện tập
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.PublishAsync(_manager.Id, v1))).Code);
+
+        await _sut.RetireAsync(_manager.Id, v2, new RetireRequest(null));
+
+        Assert.Null(ExerciseService.CurrentApproved(_store.Exercises.Single(e => e.Id == exerciseId))); // không sống lại v1
     }
 
     [Fact]

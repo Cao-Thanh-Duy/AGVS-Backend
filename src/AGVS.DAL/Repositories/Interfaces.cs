@@ -280,8 +280,8 @@ public interface IUnitOfWork
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
 
-/// <summary>Sửa đồng thời: BLL đổi thành CONCURRENT_EDIT (409) mà không phải biết EF Core.</summary>
 /// <summary>Vi phạm khoá duy nhất (hai yêu cầu cùng ghi một khoá, ví dụ gửi lại cùng sessionId đồng thời).</summary>
 public sealed class UniqueViolationException(Exception inner) : Exception("Khoá duy nhất đã tồn tại", inner);
 
+/// <summary>Sửa đồng thời: BLL đổi thành CONCURRENT_EDIT (409) mà không phải biết EF Core.</summary>
 public sealed class ConcurrencyConflictException(Exception inner) : Exception("Dữ liệu đã bị người khác sửa", inner);

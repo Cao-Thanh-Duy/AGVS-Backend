@@ -52,6 +52,7 @@ public sealed class ExerciseService(
     /// <summary>Va chạm tàu bay / người: luôn CRITICAL và không tắt được (BR-16).</summary>
     public const string CriticalCollisionKey = "COLLISION_CRITICAL";
     private const string CustomCodePrefix = "EX-";
+    private const int CodeAttempts = 5;
     private static readonly string[] SettingKeys = ["PASS_THRESHOLD", "TIME_LIMIT_MIN", "OVERSPEED_TOLERANCE_SEC"];
 
     // jsonb của stage (trigger, điều kiện hoàn thành) lưu cùng dạng hợp đồng để Unity đọc thẳng
@@ -159,7 +160,7 @@ public sealed class ExerciseService(
         exercise.Versions.Add(version);
         exercises.Add(exercise);
         audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name, version.VersionNumber });
-        await Save(ct);
+        await SaveNew(exercise, ct);
         return ToDetail(actor, exercise);
     }
 
@@ -278,7 +279,7 @@ public sealed class ExerciseService(
         copy.Versions.Add(version);
         exercises.Add(copy);
         audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", copy.Id.ToString(), new { copy.Code, copy.Name, DuplicatedFrom = source.Code });
-        await Save(ct);
+        await SaveNew(copy, ct);
         return ToDetail(actor, copy);
     }
 
@@ -381,9 +382,22 @@ public sealed class ExerciseService(
     {
         var (actor, version) = await LoadForReview(actorId, versionId, ct);
         if (version.Status != from) throw InvalidState(message);
+        var exercise = version.Exercise;
+        var withdrawn = new List<short>();
+        if (to == VersionStatus.Published)
+        {
+            // QA-M3: chỉ publish bản hiện hành (bản duyệt sau cùng); bản cũ còn READY chỉ để chạy tiếp bài giao cũ
+            if (exercise.CurrentVersionId != version.Id) throw InvalidState("Chỉ publish được phiên bản hiện hành của bài");
+            // mỗi bài chỉ một bản cho luyện tập: bản PUBLISHED cũ rút về READY (bài giao cũ vẫn giữ phiên bản của nó)
+            foreach (var old in exercise.Versions.Where(v => v.Id != version.Id && v.Status == VersionStatus.Published))
+            {
+                old.Status = VersionStatus.Ready;
+                withdrawn.Add(old.VersionNumber);
+            }
+        }
         version.Status = to;
-        version.Exercise.UpdatedAt = clock.GetUtcNow();
-        audit.Record(actor, action, "EXERCISE_VERSION", version.Id.ToString(), new { version.Exercise.Code, version.VersionNumber });
+        exercise.UpdatedAt = clock.GetUtcNow();
+        audit.Record(actor, action, "EXERCISE_VERSION", version.Id.ToString(), new { exercise.Code, version.VersionNumber, WithdrawnVersions = withdrawn });
         await Save(ct);
         return ToSummary(version.Exercise, version);
     }
@@ -456,6 +470,14 @@ public sealed class ExerciseService(
             // BR-10: tối đa một sự cố, chọn trong fault_options của kịch bản stage
             if (s.Fault is not null && !scenario.FaultOptions.Contains($"\"{s.Fault.FaultCode}\"", StringComparison.Ordinal))
                 errors.Add(new($"stages[{i}].fault.faultCode", $"Kịch bản {scenario.Code} không cho chèn sự cố {s.Fault.FaultCode}"));
+            // Tuyến và điểm xuất phát phải là của kịch bản (lấy từ mục tiêu, như W-06 hiện); kịch bản chưa khai báo thì không kiểm
+            var objectiveParams = ObjectiveParams(scenario);
+            var routes = Codes(objectiveParams, "routeCode");
+            if (routes.Count > 0 && !routes.Contains(s.RouteCode.Trim()))
+                errors.Add(new($"stages[{i}].routeCode", $"Kịch bản {scenario.Code} không có tuyến {s.RouteCode} (có: {string.Join(", ", routes)})"));
+            var starts = Codes(objectiveParams, "startPointCode");
+            if (starts.Count > 0 && Blank(s.StartPointCode) is { } startPoint && !starts.Contains(startPoint))
+                errors.Add(new($"stages[{i}].startPointCode", $"Kịch bản {scenario.Code} không có điểm xuất phát {startPoint} (có: {string.Join(", ", starts)})"));
             var steps = scenario.Objectives.SelectMany(o => o.Steps).Select(x => (int)x.StepOrder).ToHashSet();
             foreach (var order in s.RequiredStepOrders.Where(o => !steps.Contains(o)))
                 errors.Add(new($"stages[{i}].requiredStepOrders", $"Kịch bản {scenario.Code} không có bước {order}"));
@@ -491,8 +513,7 @@ public sealed class ExerciseService(
         }
         InRange("TIME_LIMIT_MIN", input.TimeLimitMin, "timeLimitMin");
         InRange("PASS_THRESHOLD", input.PassThreshold, "passThreshold");
-        var maxSpeed = scenarios.Min(s => MaxZoneLimit(s!));
-        if (maxSpeed is { } limit && input.SpeedLimitKmh > limit)
+        if (SpeedCap(scenarios!) is { } limit && input.SpeedLimitKmh > limit)
             range.Add(new("speedLimitKmh", $"Không vượt giới hạn của kịch bản ({limit.ToString("0.#", CultureInfo.InvariantCulture)} km/h)"));
         foreach (var (s, i) in stages.Select((s, i) => (s, i)))
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)).Where(x => x.r.Kind == RuleKind.Mistake))
@@ -587,6 +608,33 @@ public sealed class ExerciseService(
         };
     }
 
+    /// <summary>
+    /// Giới hạn tốc độ tối đa của bài (QA-M1): mỗi stage không nhanh hơn mục tiêu của kịch bản (vd. đẩy lùi 5 km/h) và vùng
+    /// nhanh nhất của xe; bài = stage nhanh nhất nhưng không vượt vùng nhanh nhất nhỏ nhất qua các stage. Cùng công thức
+    /// với bài định sẵn (ContentSeedService.MaxSpeed) để đồng bộ bài định sẵn không bị từ chối.
+    /// </summary>
+    private static decimal? SpeedCap(IReadOnlyCollection<Scenario> scenarios)
+    {
+        var zones = scenarios.Select(MaxZoneLimit).OfType<decimal>().ToList();
+        if (zones.Count == 0) return null;
+        var zoneCap = zones.Min();
+        var stageCaps = scenarios.Select(s =>
+        {
+            var zone = MaxZoneLimit(s) ?? zoneCap;
+            var objective = ObjectiveParams(s).Select(p => Dec(p, "maxSpeedKmh")).OfType<decimal>().DefaultIfEmpty(zone).Min();
+            return Math.Min(objective, zone);
+        });
+        return Math.Min(stageCaps.Max(), zoneCap);
+    }
+
+    private static List<JsonObject> ObjectiveParams(Scenario s) =>
+        [.. s.Objectives.OrderBy(o => o.ObjectiveOrder)
+            .Select(o => string.IsNullOrWhiteSpace(o.Parameters) ? null : JsonNode.Parse(o.Parameters) as JsonObject).OfType<JsonObject>()];
+
+    private static List<string> Codes(IEnumerable<JsonObject> objectiveParams, string name) =>
+        [.. objectiveParams.Select(p => p[name] is JsonValue v && v.TryGetValue<string>(out var c) ? c : null)
+            .Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!).Distinct(StringComparer.Ordinal)];
+
     /// <summary>Giới hạn cao nhất của kịch bản: vùng tốc độ hệ thống của xe, hạ theo vùng riêng của kịch bản (SRS 3.4.3, 3.5.4).</summary>
     private static decimal? MaxZoneLimit(Scenario s)
     {
@@ -627,10 +675,12 @@ public sealed class ExerciseService(
 
     private static ExerciseVersion Latest(Exercise e) => e.Versions.OrderByDescending(v => v.VersionNumber).First();
 
-    /// <summary>Phiên bản READY/PUBLISHED hiện hành cho giao bài mới (BR-20, BR-26).</summary>
+    /// <summary>
+    /// Phiên bản READY/PUBLISHED hiện hành cho giao bài mới (BR-20, BR-26) = bản duyệt sau cùng. Không lùi về bản duyệt cũ
+    /// hơn (QA-M3): ngừng dùng bản hiện hành thì bài không còn bản để giao cho tới khi bản mới được duyệt.
+    /// </summary>
     public static ExerciseVersion? CurrentApproved(Exercise e) =>
-        e.Versions.FirstOrDefault(v => v.Id == e.CurrentVersionId && IsApproved(v.Status))
-        ?? e.Versions.Where(v => IsApproved(v.Status)).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
+        e.Versions.FirstOrDefault(v => v.Id == e.CurrentVersionId && IsApproved(v.Status));
 
     /// <summary>Người không sửa được bài chỉ thấy phiên bản đã duyệt, không thấy bản nháp mới hơn.</summary>
     private static ExerciseVersion? VisibleLatest(User actor, Exercise e) =>
@@ -730,6 +780,29 @@ public sealed class ExerciseService(
     private async Task<ExerciseVersion> LoadVersion(Guid id, CancellationToken ct) =>
         await exercises.GetVersionAsync(id, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy phiên bản", AppErrorKind.NotFound);
 
+    /// <summary>
+    /// Lưu bài mới. Mã EX-xxxx = lớn nhất + 1 nên hai người tạo cùng lúc có thể ra cùng mã; khoá duy nhất
+    /// <c>exercises.code</c> chặn bản sau → lấy mã mới rồi lưu lại (giao dịch trước đã huỷ, thực thể vẫn ở trạng thái thêm mới).
+    /// </summary>
+    private async Task SaveNew(Exercise exercise, CancellationToken ct)
+    {
+        for (var attempt = 1; attempt < CodeAttempts; attempt++)
+        {
+            try
+            {
+                await uow.SaveChangesAsync(ct);
+                return;
+            }
+            catch (UniqueViolationException)
+            {
+                // chờ lệch nhau một chút để các yêu cầu cùng lúc không lại cùng lấy một mã
+                await Task.Delay(Random.Shared.Next(5, 40) * attempt, ct);
+                exercise.Code = await NextCode(ct);
+            }
+        }
+        await Save(ct);
+    }
+
     private async Task Save(CancellationToken ct)
     {
         try
@@ -739,6 +812,10 @@ public sealed class ExerciseService(
         catch (ConcurrencyConflictException)
         {
             throw Concurrent();
+        }
+        catch (UniqueViolationException)
+        {
+            throw new AppException(ErrorCodes.Duplicate, "Dữ liệu vừa được người khác ghi trước, tải lại rồi thử lại", AppErrorKind.Conflict);
         }
     }
 
