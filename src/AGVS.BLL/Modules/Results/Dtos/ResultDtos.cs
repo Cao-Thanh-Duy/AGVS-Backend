@@ -44,9 +44,15 @@ public sealed record InProgressSessionDto(
     Guid SessionId, string TraineeUsername, string TraineeName, EnrollmentType Mode, string? ExerciseName, string? ScenarioCode,
     int CurrentStage, DateTimeOffset StartedAt, DateTimeOffset LastHeartbeatAt);
 
+/// <summary>
+/// Một dòng W-12: học viên × bài giao của lớp (<see cref="Kind"/> = ASSIGNED, có lớp + bài giao) hoặc học viên × bài tự luyện
+/// không qua lớp (LEARN = Học quy trình, PRACTICE = Luyện tập; <see cref="ClassName"/>, <see cref="AssignmentId"/> null).
+/// <see cref="LastSessionId"/> = phiên đã kết thúc gần nhất (mở W-13), null khi chưa làm.
+/// </summary>
 public sealed record TraineeResultDto(
-    Guid TraineeId, string TraineeUsername, string TraineeName, string ClassName, Guid ExerciseId, string ExerciseName, Guid AssignmentId,
-    EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes);
+    Guid TraineeId, string TraineeUsername, string TraineeName, string? ClassName, Guid ExerciseId, string ExerciseName, Guid? AssignmentId,
+    EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes,
+    EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null);
 
 public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
 
@@ -60,7 +66,15 @@ public sealed record ResultSummaryDto(
 /// <summary>Bộ lọc của W-12; <see cref="From"/>, <see cref="To"/> lọc theo lần làm gần nhất của học viên.</summary>
 public sealed record ResultFilter(
     Guid? ClassId = null, Guid? TraineeId = null, Guid? ExerciseId = null, EnrollmentStatus? Outcome = null,
-    DateTimeOffset? From = null, DateTimeOffset? To = null);
+    DateTimeOffset? From = null, DateTimeOffset? To = null, ResultSource Source = ResultSource.All);
+
+/// <summary>Nguồn kết quả W-12: mọi kết quả, chỉ bài giao qua lớp, hoặc chỉ tự luyện ngoài lớp (Học quy trình, Luyện tập).</summary>
+public enum ResultSource
+{
+    All,
+    Class,
+    Self,
+}
 
 public sealed record ListResultsRequest(ResultFilter Filter, int Page = 1, int PageSize = 20, string? Sort = null);
 

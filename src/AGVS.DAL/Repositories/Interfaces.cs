@@ -144,6 +144,14 @@ public interface IResultRepository
     Task<List<ClassMember>> ListMembersAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
     Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
         IReadOnlyCollection<Guid> versionIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+    /// <summary>
+    /// Enrollment tự luyện (LEARN, PRACTICE — không qua lớp) đã làm ít nhất một lần của học viên (vai trò TRAINEE), kèm người dùng,
+    /// phiên bản, bài. <paramref name="userIds"/> null = mọi học viên; <paramref name="exerciseId"/> lọc theo bài.
+    /// </summary>
+    Task<List<ExerciseEnrollment>> ListSelfEnrollmentsAsync(
+        IReadOnlyCollection<Guid>? userIds, Guid? exerciseId, CancellationToken ct = default);
+    /// <summary>Phiên đã kết thúc mới nhất của mỗi enrollment (để mở W-13 từ một dòng W-12).</summary>
+    Task<Dictionary<Guid, Guid>> LatestSessionIdsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default);
     /// <summary>Đếm lỗi theo enrollment trong các phiên bắt đầu trong khoảng [from, to] (null = không giới hạn).</summary>
     Task<List<MistakeCount>> CountMistakesAsync(
         IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default);

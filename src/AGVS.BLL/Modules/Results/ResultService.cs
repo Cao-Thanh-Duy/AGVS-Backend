@@ -202,11 +202,26 @@ public sealed class ResultService(
 
     private sealed record ResultRow(TraineeResultDto Dto, Guid? EnrollmentId, IReadOnlyList<MistakeCount> Mistakes);
 
-    /// <summary>Mỗi dòng = một học viên của lớp × một bài giao của lớp đó; số liệu lấy từ enrollment ASSIGNED dùng chung (BR-27).</summary>
+    /// <summary>
+    /// Dòng W-12: bài giao qua lớp (<see cref="ClassRowsAsync"/>) và — khi không lọc theo lớp — bài tự luyện ngoài lớp
+    /// (<see cref="SelfRowsAsync"/>: Học quy trình, Luyện tập). Mỗi dòng kèm phiên gần nhất để mở W-13.
+    /// </summary>
     private async Task<List<ResultRow>> BuildRowsAsync(User actor, ResultFilter filter, CancellationToken ct)
     {
         ValidatePeriod(filter);
         var instructorId = await ScopeAsync(actor, filter.ClassId, ct);
+        var rows = new List<ResultRow>();
+        if (filter.Source != ResultSource.Self) rows.AddRange(await ClassRowsAsync(instructorId, filter, ct));
+        if (filter.Source != ResultSource.Class && filter.ClassId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
+
+        var latest = await results.LatestSessionIdsAsync([.. rows.Select(r => r.EnrollmentId).OfType<Guid>().Distinct()], ct);
+        return [.. rows.Select(r => r.EnrollmentId is { } id && latest.TryGetValue(id, out var session)
+            ? r with { Dto = r.Dto with { LastSessionId = session } } : r)];
+    }
+
+    /// <summary>Mỗi dòng = một học viên của lớp × một bài giao của lớp đó; số liệu lấy từ enrollment ASSIGNED dùng chung (BR-27).</summary>
+    private async Task<List<ResultRow>> ClassRowsAsync(Guid? instructorId, ResultFilter filter, CancellationToken ct)
+    {
         var assignments = await results.ListAssignmentsAsync(instructorId, filter.ClassId, filter.ExerciseId, ct);
         if (assignments.Count == 0) return [];
 
@@ -240,6 +255,32 @@ public sealed class ResultService(
         return rows;
     }
 
+    /// <summary>
+    /// Tự luyện ngoài lớp: enrollment LEARN / PRACTICE đã làm ít nhất một lần. Giảng viên chỉ thấy học viên các lớp của mình (BR-11),
+    /// Training Manager thấy mọi học viên. Một dòng = học viên × phiên bản bài (bài định sẵn lên phiên bản mới thì thành dòng mới).
+    /// </summary>
+    private async Task<List<ResultRow>> SelfRowsAsync(Guid? instructorId, ResultFilter filter, CancellationToken ct)
+    {
+        IReadOnlyCollection<Guid>? userIds = instructorId is null ? null : await results.ListTraineeIdsAsync(instructorId, null, ct);
+        if (filter.TraineeId is { } trainee) userIds = userIds is null || userIds.Contains(trainee) ? [trainee] : [];
+        if (userIds is { Count: 0 }) return [];
+
+        var enrollments = (await results.ListSelfEnrollmentsAsync(userIds, filter.ExerciseId, ct))
+            .Where(e => (filter.Outcome is null || e.Status == filter.Outcome)
+                && (filter.From is null || e.LastAttemptAt >= filter.From) && (filter.To is null || e.LastAttemptAt <= filter.To))
+            .ToList();
+        if (enrollments.Count == 0) return [];
+        var mistakes = (await results.CountMistakesAsync([.. enrollments.Select(e => e.Id)], filter.From, filter.To, ct)).ToLookup(m => m.EnrollmentId);
+        return [.. enrollments.Select(e =>
+        {
+            var own = mistakes[e.Id].ToList();
+            var frequent = own.OrderByDescending(x => x.Count).ThenBy(x => x.MistakeType, StringComparer.Ordinal)
+                .Take(RowMistakeCount).Select(x => x.MistakeType).ToList();
+            return new ResultRow(new TraineeResultDto(e.UserId, e.User.Username, e.User.FullName, null, e.Version.ExerciseId, e.Version.Exercise.Name,
+                null, e.Status, e.AttemptCount, e.BestScore, e.Late, e.LastAttemptAt, frequent, e.EnrollmentType), e.Id, own);
+        })];
+    }
+
     private static void ValidatePeriod(ResultFilter filter)
     {
         // MSG-31: kết thúc không trước ngày bắt đầu
@@ -271,7 +312,7 @@ public sealed class ResultService(
                 ? descending ? rows.OrderByDescending(key, SortComparer.Instance) : rows.OrderBy(key, SortComparer.Instance)
                 : descending ? ordered.ThenByDescending(key, SortComparer.Instance) : ordered.ThenBy(key, SortComparer.Instance);
         // Thứ tự ổn định giữa các trang
-        return ordered!.ThenBy(r => r.TraineeId).ThenBy(r => r.AssignmentId);
+        return ordered!.ThenBy(r => r.TraineeId).ThenBy(r => r.AssignmentId).ThenBy(r => r.ExerciseId).ThenBy(r => r.Kind);
     }
 
     /// <summary>Chuỗi so không phân biệt hoa thường; giá trị null đứng trước (nên đứng cuối khi sắp giảm dần).</summary>
@@ -293,6 +334,8 @@ public sealed class ResultService(
     {
         var parts = new List<string>();
         if (f.ClassId is not null) parts.Add("theo lớp");
+        if (f.ClassId is null && f.Source == ResultSource.Class) parts.Add("chỉ bài giao qua lớp");
+        if (f.Source == ResultSource.Self) parts.Add("chỉ tự luyện ngoài lớp");
         if (f.TraineeId is not null) parts.Add("theo học viên");
         if (f.ExerciseId is not null) parts.Add("theo bài");
         if (f.From is not null || f.To is not null) parts.Add($"lần làm gần nhất {f.From?.UtcDateTime:yyyy-MM-dd} – {f.To?.UtcDateTime:yyyy-MM-dd}");

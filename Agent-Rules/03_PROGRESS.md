@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.24 — BE-RESULTS:** `TraineeResult.className`, `assignmentId` thành nullable (null = tự luyện ngoài lớp); thêm `kind` (`EnrollmentType`: ASSIGNED | LEARN | PRACTICE) và `lastSessionId` (phiên gần nhất, mở W-13). `/results`, `/results/summary`, `/results/export` thêm query `source` = CLASS | SELF (bỏ trống = cả hai). Mặc định W-12 giờ có cả lượt tự luyện ngoài lớp. Web: ô Lớp thêm "Chỉ bài giao qua lớp" / "Tự luyện (ngoài lớp)", bấm dòng mở phiên.
+
 - [ ] **contract.23 — QA-1126:** không đổi field. Hành vi mới: `POST /exercises` và nhân bản bài tạo đồng thời không còn 500; `POST /me/classes/join` đồng thời → 422 `ALREADY_MEMBER`; `POST /classes/{id}/assignments` đồng thời → 409 `DUPLICATE`; `speedLimitKmh` > mục tiêu kịch bản → 422 `OUT_OF_RANGE`; `stages[i].routeCode` / `startPointCode` lạ → 400; publish bản không phải hiện hành → 422 `INVALID_STATE`, publish bản mới rút bản PUBLISHED cũ về READY; `currentApprovedVersionId` có thể null khi bài còn bản READY cũ; `/client/exercises` `assigned` một dòng / phiên bản (`className` có thể là "Lớp A, Lớp B"); 429 theo IP: đăng nhập 60/phút, đổi vé 120/phút riêng. Web: giới hạn tốc độ ở trình soạn bài lấy mục tiêu kịch bản.
 
 - [ ] **contract.22 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
@@ -93,6 +95,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-26 · BE-RESULTS · W-12 có cả lượt tự luyện ngoài lớp, mỗi dòng kèm phiên gần nhất
+
+**Đã làm** (nhánh `feature/BE-RESULTS-tu-luyen`; Duy 26/11: Kết quả học viên nên hiện hết, muốn lọc theo lớp thì mới lọc; thêm lựa chọn không lớp): `ResultService.BuildRowsAsync` gộp `ClassRowsAsync` (như cũ) và `SelfRowsAsync` (enrollment LEARN / PRACTICE đã làm ít nhất một lần, chỉ học viên; giảng viên chỉ thấy học viên các lớp mình — BR-11). `ResultFilter.Source` (All / Class / Self, query `source`); lọc `classId` thì chỉ bài giao. `TraineeResultDto`: `ClassName`, `AssignmentId` nullable, thêm `Kind`, `LastSessionId` (`IResultRepository.LatestSessionIdsAsync`, phiên đã kết thúc mới nhất). Tóm tắt và xuất file dùng cùng dòng; CSV / PDF ghi "Tự luyện" ở cột Lớp. Repository mới `ListSelfEnrollmentsAsync`.
+**Kiểm tra**: build 0 warning; test 316/316 — 7 test cũ của W-12 lọc `Source = Class` (giữ ý cũ), thêm 5: mặc định có dòng tự luyện, lọc SELF / lọc lớp, phạm vi giảng viên, `lastSessionId` (chưa làm = null), CSV ghi "Tự luyện".
+**Thay đổi hợp đồng API**: có — contract.24.
+**Ảnh hưởng Agent-Rules**: 01 §8 (Kết quả); 03.
 
 ### 2026-11-26 · BE-NGINX · Nén file tĩnh của Web
 

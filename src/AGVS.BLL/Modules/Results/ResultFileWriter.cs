@@ -19,13 +19,16 @@ internal static class ResultFileWriter
     private static readonly string[] Columns =
         ["className", "traineeUsername", "traineeName", "exerciseName", "status", "attemptCount", "bestScore", "late", "lastAttemptAt", "frequentMistakes"];
 
+    /// <summary>Cột Lớp của dòng tự luyện ngoài lớp (Học quy trình, Luyện tập).</summary>
+    private const string SelfPractice = "Tự luyện";
+
     public static byte[] Csv(IReadOnlyList<TraineeResultDto> rows)
     {
         var csv = new StringBuilder().AppendRow(Columns);
         foreach (var r in rows)
             csv.AppendRow(
             [
-                r.ClassName, r.TraineeUsername, r.TraineeName, r.ExerciseName, Code(r.Status), r.AttemptCount.ToString(CultureInfo.InvariantCulture),
+                r.ClassName ?? SelfPractice, r.TraineeUsername, r.TraineeName, r.ExerciseName, Code(r.Status), r.AttemptCount.ToString(CultureInfo.InvariantCulture),
                 r.BestScore?.ToString(CultureInfo.InvariantCulture) ?? "", r.Late ? "true" : "false",
                 r.LastAttemptAt?.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) ?? "", string.Join("; ", r.FrequentMistakes),
             ]);
@@ -99,7 +102,7 @@ internal static class ResultFileWriter
                 var r = rows[index];
                 string[] cells =
                 [
-                    r.ClassName, r.TraineeUsername, r.TraineeName, r.ExerciseName, Label(r.Status), r.AttemptCount.ToString(CultureInfo.InvariantCulture),
+                    r.ClassName ?? SelfPractice, r.TraineeUsername, r.TraineeName, r.ExerciseName, Label(r.Status), r.AttemptCount.ToString(CultureInfo.InvariantCulture),
                     r.BestScore?.ToString(CultureInfo.InvariantCulture) ?? "–", r.Late ? "Có" : "",
                     r.LastAttemptAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "–", string.Join(", ", r.FrequentMistakes),
                 ];
