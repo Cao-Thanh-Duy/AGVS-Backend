@@ -4284,6 +4284,44 @@ namespace AGVS.DAL.Postgres.Migrations
                             RowVersion = 0u,
                             Specifications = "[]",
                             Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8000-000000000101"),
+                            Category = "Towbar",
+                            Code = "TOWBAR_AERO",
+                            Guidelines = "Cần kéo đẩy tàu bay thân ống sơn vàng, vòng móc Ø trong 76 mm, bơm tay thuỷ lực nâng hạ. Dùng với xe F16D. Giáo trình M-096 trang 229, Phụ lục 3 §12.3 – 12.6.",
+                            Manufacturer = "AERO Specialties",
+                            ModelAssetKey = "Towbar_Aero2011067",
+                            Name = "AERO SPECIALTIES 2011067",
+                            RowVersion = 0u,
+                            Specifications = "[]",
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8000-000000000102"),
+                            Category = "Towbar",
+                            Code = "TOWBAR_HYDRO",
+                            Guidelines = "Cần kéo đẩy nối xe F16D với càng trước tàu bay họ A318 – A321. Giáo trình M-096 Phụ lục 3 §12.3, §12.6.",
+                            Manufacturer = "HYDRO",
+                            ModelAssetKey = "Towbar",
+                            Name = "HYDRO TOWA320S20RH1",
+                            RowVersion = 0u,
+                            Specifications = "[]",
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8000-000000000103"),
+                            Category = "Dolly",
+                            Code = "DOLLY_5FT",
+                            Guidelines = "Rơ-moóc chở container hành lý LD1 – LD3, sàn con lăn quay 360°, nối thành đoàn sau xe F4D. Giáo trình M-095 Phụ lục 2.",
+                            ModelAssetKey = "Dolly",
+                            Name = "DOLLY 5 FEET",
+                            RowVersion = 0u,
+                            Specifications = "[]",
+                            Status = "Active"
                         });
                 });
 

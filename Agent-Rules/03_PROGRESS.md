@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.25 — BE-EQUIP:** `VehicleCategory` thêm `TOWBAR`, `DOLLY` (thiết bị kéo đẩy). `GET /vehicles` trả thêm 3 thiết bị `TOWBAR_AERO`, `TOWBAR_HYDRO`, `DOLLY_5FT` có bộ phận + thông số; F16D / F4D bỏ 12 bộ phận `EXTERNAL_EQUIPMENT` (chuyển sang thiết bị). Thiết bị không tính vào `LAST_ACTIVE_VEHICLE`, không nhận giới hạn tốc độ, **không** vào `/client/content` (Unity / Launcher không đổi). Web: tab "Thiết bị kéo đẩy" ở W-04, lọc thiết bị khỏi chỗ chọn xe.
+
 - [ ] **contract.24 — BE-RESULTS:** `TraineeResult.className`, `assignmentId` thành nullable (null = tự luyện ngoài lớp); thêm `kind` (`EnrollmentType`: ASSIGNED | LEARN | PRACTICE) và `lastSessionId` (phiên gần nhất, mở W-13). `/results`, `/results/summary`, `/results/export` thêm query `source` = CLASS | SELF (bỏ trống = cả hai). Mặc định W-12 giờ có cả lượt tự luyện ngoài lớp. Web: ô Lớp thêm "Chỉ bài giao qua lớp" / "Tự luyện (ngoài lớp)", bấm dòng mở phiên.
 
 - [ ] **contract.23 — QA-1126:** không đổi field. Hành vi mới: `POST /exercises` và nhân bản bài tạo đồng thời không còn 500; `POST /me/classes/join` đồng thời → 422 `ALREADY_MEMBER`; `POST /classes/{id}/assignments` đồng thời → 409 `DUPLICATE`; `speedLimitKmh` > mục tiêu kịch bản → 422 `OUT_OF_RANGE`; `stages[i].routeCode` / `startPointCode` lạ → 400; publish bản không phải hiện hành → 422 `INVALID_STATE`, publish bản mới rút bản PUBLISHED cũ về READY; `currentApprovedVersionId` có thể null khi bài còn bản READY cũ; `/client/exercises` `assigned` một dòng / phiên bản (`className` có thể là "Lớp A, Lớp B"); 429 theo IP: đăng nhập 60/phút, đổi vé 120/phút riêng. Web: giới hạn tốc độ ở trình soạn bài lấy mục tiêu kịch bản.
@@ -95,6 +97,17 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-26 · BE-EQUIP · Thiết bị kéo đẩy (2 cần kéo, dolly) là mục riêng ở W-04, thông số xe lấy từ Unity
+
+**Đã làm** (nhánh `feature/BE-EQUIP-thiet-bi-keo-day`; Hoàng Nguyễn Thái An: Web chưa có thông tin cần kéo / dolly như Unity S-02 tab "Thiết bị kéo đẩy"):
+- `VehicleKind` thêm `Towbar`, `Dolly` (+ `VehicleKinds.IsDrivable`); seed 3 dòng `vehicles` mới (migration `AddTowingEquipment`): `TOWBAR_AERO` (AERO Specialties 2011067, model `Towbar_Aero2011067`), `TOWBAR_HYDRO` (HYDRO TOWA320S20RH1, `Towbar`), `DOLLY_5FT` (`Dolly`).
+- `tools/vehicle-components`: đọc thêm `TowbarAeroExploreCatalog.cs` và bảng `Specs` của mục tổng quan → `ReferenceData.VehicleComponents.cs` sinh lại: F16D / F4D 35 bộ phận, mỗi thiết bị 12 (khu vực EXTERIOR, highlight_key = Id Unity không tiền tố) + `UnityVehicleSpecifications` (nguồn rút gọn ≤ 32 ký tự cho `manualSection`).
+- `VehicleComponentSeedService`: CSDL cũ → chuyển các dòng `towbar/…` của F16D sang HYDRO, `dolly/…` của F4D sang Dolly (giữ nội dung đã sửa, bỏ tiền tố, đánh lại thứ tự); thêm bộ phận cho xe / thiết bị chưa có; điền thông số cho xe còn `[]` (trước đây cả F16D / F4D trống thông số).
+- Thiết bị: ngừng dùng không bị chặn, không tính vào MSG-27; không có trong mã xe giới hạn tốc độ và gói `/client/content`. Migration Down trả bộ phận về xe kéo.
+**Cách test**: xoá CSDL dev, chạy API → `GET /vehicles` có 5 mục; `/vehicles/{TOWBAR_AERO}` 12 bộ phận + 6 thông số; F16D 35 bộ phận + 6 thông số. CSDL cũ: chạy API → log "Đã chuyển 24 bộ phận…", HYDRO / Dolly mỗi cái 12, F16D / F4D 35. Ngừng dùng Dolly → được; ngừng dùng F4D rồi F16D → LAST_ACTIVE_VEHICLE. `dotnet test`.
+**Đã kiểm**: `dotnet test` 319/319 (thêm test chuyển bộ phận CSDL cũ, điền thông số, ngừng dùng thiết bị).
+**Ảnh hưởng Agent-Rules**: 01 (bộ phận xe W-04), 03.
 
 ### 2026-11-26 · BE-RESULTS · W-12 có cả lượt tự luyện ngoài lớp, mỗi dòng kèm phiên gần nhất
 

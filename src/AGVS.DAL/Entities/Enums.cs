@@ -12,11 +12,23 @@ public enum UserRole
     Trainee,
 }
 
-/// <summary>BLISS-FOX F16D = xe kéo đẩy tàu bay dùng towbar; F4D = xe đầu kéo dolly.</summary>
+/// <summary>
+/// BLISS-FOX F16D = xe kéo đẩy tàu bay dùng towbar; F4D = xe đầu kéo dolly. Towbar, Dolly = thiết bị kéo đẩy (không tự chạy):
+/// có bộ phận + thông số để tìm hiểu như xe (Unity S-02 tab "Thiết bị kéo đẩy") nhưng không có kịch bản, tốc độ, và không tính vào
+/// "còn ít nhất một xe đang dùng" (LAST_ACTIVE_VEHICLE).
+/// </summary>
 public enum VehicleKind
 {
     TowbarTug,
     BaggageTractor,
+    Towbar,
+    Dolly,
+}
+
+public static class VehicleKinds
+{
+    /// <summary>Xe lái được (có kịch bản, giới hạn tốc độ); Towbar / Dolly là thiết bị đi kèm.</summary>
+    public static bool IsDrivable(this VehicleKind kind) => kind is VehicleKind.TowbarTug or VehicleKind.BaggageTractor;
 }
 
 public enum TimeOfDay

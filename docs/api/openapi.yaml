@@ -627,7 +627,7 @@ paths:
       tags: [Vehicles]
       operationId: setVehicleStatus
       summary: Ngừng dùng / dùng lại xe
-      description: Phải còn ít nhất một xe ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27).
+      description: Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy không tính.
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -2305,7 +2305,13 @@ components:
             items: { type: array, items: { $ref: '#/components/schemas/AuditLogEntry' } }
 
     # ------------------------------------------------------------------ vehicles
-    VehicleCategory: { type: string, enum: [BAGGAGE_TRACTOR, TOWBAR_TUG] }
+    VehicleCategory:
+      type: string
+      enum: [BAGGAGE_TRACTOR, TOWBAR_TUG, TOWBAR, DOLLY]
+      description: >-
+        BAGGAGE_TRACTOR (F4D), TOWBAR_TUG (F16D) là xe lái được. TOWBAR (cần kéo đẩy AERO 2011067, HYDRO TOWA320S20RH1), DOLLY
+        (dolly 5 feet) là thiết bị kéo đẩy: có bộ phận + thông số như xe, không có kịch bản / giới hạn tốc độ, không tính vào
+        LAST_ACTIVE_VEHICLE và không có trong gói nội dung client.
     Vehicle:
       type: object
       required: [id, code, name, category, modelAssetKey, status]
