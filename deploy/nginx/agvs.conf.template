@@ -3,7 +3,7 @@
 # ${PROXY_ONLY} khi khởi động (thư mục templates). File phụ trong deploy/nginx/agvs/.
 #
 #   agvs-api      → Backend (Launcher, Unity)
-#   agvs          → Landing page (W-00) + cả Web, /api → Backend (tên miền chính)
+#   agvs          → Landing page (W-00), /api → Backend (tên miền chính); /portal, /login chuyển sang agvs-portal
 #   agvs-portal   → cùng bản Web, "/" vào thẳng /portal (cookie agvs_rt SameSite=Strict cần Web và API cùng tên miền)
 #   agvs-launcher → chuyển tới phần tải Launcher trên landing
 #   cổng 8088     → chỉ 127.0.0.1 của VPS (SSH tunnel): Portal không giới hạn kích thước tải lên (proxy Hisoft chặn > 100 MB)
@@ -39,6 +39,12 @@ limit_req_status 429;
 map $host $root_redirect {
     default "";
     ${PORTAL_DOMAIN} /portal;
+}
+
+# Portal tách khỏi landing page (Duy 26/11): nội bộ vào qua agvs-portal; tên miền chính mở /portal, /login thì chuyển sang đó
+map $host $site_only {
+    default 0;
+    ${SITE_DOMAIN} 1;
 }
 
 upstream agvs_api {
@@ -98,6 +104,12 @@ server {
     location = / {
         if ($root_redirect) { return 302 $root_redirect; }
         try_files /index.html =404;
+    }
+
+    # trang Portal chỉ ở agvs-portal: tên miền chính chuyển hẳn sang (giữ đường dẫn), agvs-portal trả Web như thường
+    location ~ ^/(portal|login)(/|$) {
+        if ($site_only) { return 301 https://${PORTAL_DOMAIN}$request_uri; }
+        try_files $uri /index.html;
     }
 
     # index.html không cache: triển khai bản Web mới là người dùng thấy ngay (file trong /assets có hash nên cache lâu)

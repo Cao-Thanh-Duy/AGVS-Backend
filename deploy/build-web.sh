@@ -22,10 +22,14 @@ git -C "$WEB_DIR" reset --quiet --hard "origin/$BRANCH"
 echo "Build Web: $BRANCH $(git -C "$WEB_DIR" log -1 --format='%h — %s')"
 
 mkdir -p "$NPM_CACHE"
+# Portal chạy ở tên miền riêng (agvs-portal): nút "Trang chủ" / tải Launcher trong Portal cần địa chỉ đầy đủ của landing page
+SITE_DOMAIN="$(sed -n 's/^SITE_DOMAIN=//p' .env 2>/dev/null | tr -d '\r' | tail -1)"
+SITE_URL="${SITE_DOMAIN:+https://$SITE_DOMAIN}"
+echo "Landing page: ${SITE_URL:-(cùng tên miền — chưa đặt SITE_DOMAIN trong .env)}"
 # chạy bằng user hiện tại để node_modules / dist không thành của root; HUSKY=0 bỏ cài git hook trong container
 docker run --rm \
   --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp -e HUSKY=0 -e npm_config_cache=/npm-cache \
+  -e HOME=/tmp -e HUSKY=0 -e npm_config_cache=/npm-cache -e VITE_SITE_URL="$SITE_URL" \
   -v "$WEB_DIR":/app -v "$NPM_CACHE":/npm-cache \
   -w /app "$NODE_IMAGE" \
   sh -c "npm ci --no-audit --no-fund && npm run build"
