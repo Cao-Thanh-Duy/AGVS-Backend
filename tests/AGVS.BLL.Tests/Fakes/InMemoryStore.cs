@@ -134,7 +134,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     }
 
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        Task.FromResult(Vehicles.Count(v => v.Status == CatalogStatus.Active));
+        Task.FromResult(Vehicles.Count(v => v.Status == CatalogStatus.Active && v.Category.IsDrivable()));
 
     public Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
         Task.FromResult(Scenarios.GroupBy(s => s.VehicleId).ToDictionary(g => g.Key, g => Syllabi.First(y => y.Id == g.First().SyllabusId).Code));
@@ -199,7 +199,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<List<Scenario>> ListActiveScenariosForUpdateAsync(CancellationToken ct = default) =>
         Task.FromResult(Scenarios.Where(s => s.Status == CatalogStatus.Active).Select(Link).ToList());
 
-    public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) => Task.FromResult(Vehicles.Select(v => v.Code).ToList());
+    public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) => Task.FromResult(Vehicles.Where(v => v.Category.IsDrivable()).Select(v => v.Code).ToList());
 
     // ───────────────────────────── IExerciseRepository
 

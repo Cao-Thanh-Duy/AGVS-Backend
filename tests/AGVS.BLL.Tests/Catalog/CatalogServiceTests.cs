@@ -146,8 +146,23 @@ public class CatalogServiceTests
     {
         await _sut.SetVehicleStatusAsync(_manager.Id, ReferenceData.F4dId, new SetActiveStatusRequest(CatalogStatus.Retired));
         var active = await _sut.ListVehiclesAsync(CatalogStatus.Active);
-        Assert.Equal("F16D", Assert.Single(active).Code);
-        Assert.Equal(2, (await _sut.ListVehiclesAsync(null)).Count);
+        Assert.Equal("F16D", Assert.Single(active, v => v.Category.IsDrivable()).Code);
+        Assert.DoesNotContain(active, v => v.Code == "F4D");
+        Assert.Equal(5, (await _sut.ListVehiclesAsync(null)).Count);
+    }
+
+    [Fact]
+    public async Task Thiet_bi_keo_day_ngung_dung_duoc_va_khong_tinh_la_xe_dang_dung_cuoi()
+    {
+        // Ngừng dùng cả 3 thiết bị: không bị chặn dù chỉ còn 2 xe lái được
+        foreach (var id in new[] { ReferenceData.TowbarAeroId, ReferenceData.TowbarHydroId, ReferenceData.DollyId })
+            Assert.Equal(CatalogStatus.Retired, (await _sut.SetVehicleStatusAsync(_manager.Id, id, new SetActiveStatusRequest(CatalogStatus.Retired))).Status);
+
+        // Thiết bị đang dùng không cứu xe lái được cuối cùng khỏi MSG-27
+        await _sut.SetVehicleStatusAsync(_manager.Id, ReferenceData.DollyId, new SetActiveStatusRequest(CatalogStatus.Active));
+        await _sut.SetVehicleStatusAsync(_manager.Id, ReferenceData.F4dId, new SetActiveStatusRequest(CatalogStatus.Retired));
+        var ex = await Fails(() => _sut.SetVehicleStatusAsync(_manager.Id, ReferenceData.F16dId, new SetActiveStatusRequest(CatalogStatus.Retired)));
+        Assert.Equal(ErrorCodes.LastActiveVehicle, ex.Code);
     }
 
     // ───────────────────────────── bộ phận (3.4.2)

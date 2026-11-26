@@ -12,6 +12,10 @@ public static partial class ReferenceData
 {
     public static readonly Guid F16dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000016");
     public static readonly Guid F4dId = Guid.Parse("0199e5a0-0000-7000-8000-000000000004");
+    /// <summary>Thiết bị kéo đẩy (Unity S-02 tab "Thiết bị kéo đẩy"): 2 cần kéo F16D dùng, dolly F4D kéo.</summary>
+    public static readonly Guid TowbarAeroId = Guid.Parse("0199e5a0-0000-7000-8000-000000000101");
+    public static readonly Guid TowbarHydroId = Guid.Parse("0199e5a0-0000-7000-8000-000000000102");
+    public static readonly Guid DollyId = Guid.Parse("0199e5a0-0000-7000-8000-000000000103");
 
     public static readonly Guid M095Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000095");
     public static readonly Guid M096Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000096");
@@ -41,6 +45,37 @@ public static partial class ReferenceData
             Manufacturer = "BLISS-FOX",
             Guidelines = "Xe đầu kéo dolly hành lý, hàng hoá, rơ-moóc GPU. Giáo trình M-095.",
             ModelAssetKey = "F4D",
+        },
+        // Thiết bị kéo đẩy — ModelAssetKey = tên prefab trong Unity (Prefabs/Equipment). Thông số điền lúc khởi tạo CSDL
+        // (VehicleComponentSeedService, lấy từ mục tổng quan của danh mục Unity) để không ghi đè bản Training Manager đã sửa.
+        new()
+        {
+            Id = TowbarAeroId,
+            Code = "TOWBAR_AERO",
+            Name = "AERO SPECIALTIES 2011067",
+            Category = VehicleKind.Towbar,
+            Manufacturer = "AERO Specialties",
+            Guidelines = "Cần kéo đẩy tàu bay thân ống sơn vàng, vòng móc Ø trong 76 mm, bơm tay thuỷ lực nâng hạ. Dùng với xe F16D. Giáo trình M-096 trang 229, Phụ lục 3 §12.3 – 12.6.",
+            ModelAssetKey = "Towbar_Aero2011067",
+        },
+        new()
+        {
+            Id = TowbarHydroId,
+            Code = "TOWBAR_HYDRO",
+            Name = "HYDRO TOWA320S20RH1",
+            Category = VehicleKind.Towbar,
+            Manufacturer = "HYDRO",
+            Guidelines = "Cần kéo đẩy nối xe F16D với càng trước tàu bay họ A318 – A321. Giáo trình M-096 Phụ lục 3 §12.3, §12.6.",
+            ModelAssetKey = "Towbar",
+        },
+        new()
+        {
+            Id = DollyId,
+            Code = "DOLLY_5FT",
+            Name = "DOLLY 5 FEET",
+            Category = VehicleKind.Dolly,
+            Guidelines = "Rơ-moóc chở container hành lý LD1 – LD3, sàn con lăn quay 360°, nối thành đoàn sau xe F4D. Giáo trình M-095 Phụ lục 2.",
+            ModelAssetKey = "Dolly",
         },
     ];
 

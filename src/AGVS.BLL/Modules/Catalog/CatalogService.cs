@@ -85,8 +85,8 @@ public sealed class CatalogService(
         var vehicle = await LoadVehicle(vehicleId, false, ct);
         if (vehicle.Status != request.Status)
         {
-            // MSG-27: phải còn ít nhất một xe ACTIVE
-            if (request.Status == CatalogStatus.Retired && await catalog.CountActiveVehiclesAsync(ct) <= 1)
+            // MSG-27: phải còn ít nhất một xe lái được ACTIVE; thiết bị kéo đẩy (Towbar, Dolly) ngừng dùng thoải mái
+            if (request.Status == CatalogStatus.Retired && vehicle.Category.IsDrivable() && await catalog.CountActiveVehiclesAsync(ct) <= 1)
                 throw new AppException(ErrorCodes.LastActiveVehicle, "Phải còn ít nhất một xe đang dùng", AppErrorKind.BusinessRule);
             vehicle.Status = request.Status;
             audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, Status = vehicle.Status.ToString() });

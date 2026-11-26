@@ -116,8 +116,10 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
         return q.FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
     }
 
+    /// <summary>Số xe lái được (F16D, F4D) đang dùng — không tính thiết bị kéo đẩy.</summary>
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        db.Vehicles.CountAsync(v => v.Status == CatalogStatus.Active, ct);
+        db.Vehicles.CountAsync(v => v.Status == CatalogStatus.Active
+            && (v.Category == VehicleKind.TowbarTug || v.Category == VehicleKind.BaggageTractor), ct);
 
     public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
         (await db.Scenarios.AsNoTracking().Select(s => new { s.VehicleId, s.Syllabus.Code }).Distinct().ToListAsync(ct))
@@ -186,8 +188,11 @@ internal sealed class SettingsRepository(AgvsDbContext db) : ISettingsRepository
     public Task<List<Scenario>> ListActiveScenariosForUpdateAsync(CancellationToken ct = default) =>
         db.Scenarios.Include(s => s.Vehicle).Where(s => s.Status == CatalogStatus.Active).ToListAsync(ct);
 
+    /// <summary>Mã xe lái được (giới hạn tốc độ theo xe) — thiết bị kéo đẩy không có tốc độ riêng.</summary>
     public Task<List<string>> VehicleCodesAsync(CancellationToken ct = default) =>
-        db.Vehicles.AsNoTracking().OrderBy(v => v.Code).Select(v => v.Code).ToListAsync(ct);
+        db.Vehicles.AsNoTracking()
+            .Where(v => v.Category == VehicleKind.TowbarTug || v.Category == VehicleKind.BaggageTractor)
+            .OrderBy(v => v.Code).Select(v => v.Code).ToListAsync(ct);
 }
 
 internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
