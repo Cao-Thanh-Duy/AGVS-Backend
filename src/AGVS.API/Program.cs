@@ -37,12 +37,19 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
-// Chống dò mật khẩu: tối đa 10 lần đăng nhập / phút / địa chỉ IP
+// Chống dò mật khẩu theo địa chỉ IP. Cả phòng học (20 – 40 máy) thường ra Internet chung một IP nên ngưỡng phải đủ
+// cho cả lớp đăng nhập đầu giờ; dò mật khẩu một tài khoản đã bị chặn riêng bằng khoá 5 lần sai / 15 phút (BR-01).
+// Đổi vé mở Unity có giới hạn riêng (vé ngẫu nhiên, dùng một lần, sống 60 giây) để không ăn chung lượt với đăng nhập.
+var loginPerMinute = builder.Configuration.GetValue("RateLimit:LoginPerMinute", 60);
+var ticketPerMinute = builder.Configuration.GetValue("RateLimit:TicketPerMinute", 120);
 builder.Services.AddRateLimiter(o =>
 {
     o.AddPolicy(AuthEndpoints.LoginRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPerMinute, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy(AuthEndpoints.TicketRateLimit, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = ticketPerMinute, Window = TimeSpan.FromMinutes(1) }));
     o.OnRejected = (ctx, _) => new ValueTask(ExceptionMiddleware.WriteAsync(
         ctx.HttpContext,
         StatusCodes.Status429TooManyRequests,

@@ -209,7 +209,8 @@ public sealed class ClassService(
         // BR-25: vào sau vẫn nhận các bài giao đang mở
         await ClassSupport.EnsureAssignedEnrollmentsAsync(classes, now, [user.Id], await classes.ListOpenAssignmentsAsync(cls.Id, ct), ct);
         audit.Record(user, AuditActions.ClassJoined, "CLASS", cls.Id.ToString(), new { cls.Name });
-        await Save(ct);
+        // Hai yêu cầu vào lớp cùng lúc: bản sau vấp khoá (lớp, học viên) → báo đã là thành viên như MSG-78, không 500
+        await Save(ct, () => new AppException(ErrorCodes.AlreadyMember, "Bạn đã là thành viên của lớp này", AppErrorKind.BusinessRule));
         return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, now);
     }
 
@@ -271,7 +272,8 @@ public sealed class ClassService(
     private async Task<User> LoadActor(Guid id, CancellationToken ct) =>
         await users.GetByIdAsync(id, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
 
-    private async Task Save(CancellationToken ct)
+    /// <param name="onDuplicate">Lỗi trả khi yêu cầu khác cùng lúc đã ghi trước một khoá duy nhất; mặc định 409 DUPLICATE.</param>
+    private async Task Save(CancellationToken ct, Func<AppException>? onDuplicate = null)
     {
         try
         {
@@ -280,6 +282,11 @@ public sealed class ClassService(
         catch (ConcurrencyConflictException)
         {
             throw Concurrent();
+        }
+        catch (UniqueViolationException)
+        {
+            throw onDuplicate?.Invoke()
+                ?? new AppException(ErrorCodes.Duplicate, "Dữ liệu vừa được người khác ghi trước, tải lại rồi thử lại", AppErrorKind.Conflict);
         }
     }
 

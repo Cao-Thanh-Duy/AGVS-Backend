@@ -2006,7 +2006,7 @@ components:
             message: Bài tập chưa đủ nội dung để nộp
             details: [{ field: 'stages[0].completionConditions', message: Cần ít nhất một điều kiện hoàn thành }]
     RateLimited:
-      description: Quá 10 lần đăng nhập / phút / IP (`RATE_LIMITED`)
+      description: Quá giới hạn theo IP (`RATE_LIMITED`) — đăng nhập 60 lần / phút, đổi vé Unity 120 lần / phút (cấu hình `RateLimit:*`)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }

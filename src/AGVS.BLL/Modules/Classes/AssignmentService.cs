@@ -71,7 +71,15 @@ public sealed class AssignmentService(
         await ClassSupport.EnsureAssignedEnrollmentsAsync(classes, now, memberIds, [assignment], ct);
         audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(),
             new { Class = cls.Name, Exercise = exercise.Code, version.VersionNumber, request.DueAt, Trainees = memberIds.Count });
-        await uow.SaveChangesAsync(ct);
+        try
+        {
+            await uow.SaveChangesAsync(ct);
+        }
+        catch (UniqueViolationException)
+        {
+            // Hai yêu cầu giao cùng bài cùng lúc: bản sau vấp khoá (lớp, phiên bản) → như đã giao, không 500
+            throw new AppException(ErrorCodes.Duplicate, "Bài này đã được giao cho lớp", AppErrorKind.Conflict) { Details = [new ErrorDetail("exerciseId", "Đã giao")] };
+        }
         return await ToDtoAsync(assignment, memberIds, ct);
     }
 
@@ -106,8 +114,15 @@ public sealed class AssignmentService(
         var open = await classes.ListOpenAssignmentsForUserAsync(userId, ct);
         var enrollments = (await classes.GetAssignedEnrollmentsForUserAsync(userId, [.. open.Select(a => a.VersionId).Distinct()], ct))
             .ToDictionary(e => e.VersionId);
-        return [.. open.Select(a => new TraineeAssignmentDto(a.Id, a.ClassId, a.Class.Name, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId,
-            a.Version.VersionNumber, a.DueAt, enrollments.TryGetValue(a.VersionId, out var e) ? e.Status : EnrollmentStatus.NotStarted))];
+        // QA-M4: học viên ở nhiều lớp cùng được giao một phiên bản → một dòng (enrollment ASSIGNED dùng chung theo phiên bản).
+        // Lấy bài giao có hạn sớm nhất (không hạn xếp sau) làm đại diện, tên lớp ghép lại để học viên biết bài của lớp nào.
+        return [.. open.GroupBy(a => a.VersionId).Select(g =>
+        {
+            var first = g.OrderBy(a => a.DueAt ?? DateTimeOffset.MaxValue).ThenBy(a => a.CreatedAt).First();
+            var classNames = string.Join(", ", g.Select(a => a.Class.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.CurrentCulture));
+            return new TraineeAssignmentDto(first.Id, first.ClassId, classNames, first.Version.ExerciseId, first.Version.Exercise.Name, first.VersionId,
+                first.Version.VersionNumber, first.DueAt, enrollments.TryGetValue(first.VersionId, out var e) ? e.Status : EnrollmentStatus.NotStarted);
+        })];
     }
 
     // ───────────────────────────── tiện ích

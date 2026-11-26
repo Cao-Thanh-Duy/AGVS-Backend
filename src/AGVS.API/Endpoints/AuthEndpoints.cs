@@ -11,6 +11,7 @@ namespace AGVS.API.Endpoints;
 public static class AuthEndpoints
 {
     public const string LoginRateLimit = "login";
+    public const string TicketRateLimit = "ticket";
 
     /// <summary>Refresh token của Portal đi trong cookie này (HttpOnly) thay vì body — hợp đồng contract.2.</summary>
     public const string RefreshCookie = "agvs_rt";
@@ -68,7 +69,7 @@ public static class AuthEndpoints
         auth.MapPost("/exchange-ticket", async (ExchangeTicketRequest body, HttpContext http, IAuthService service, CancellationToken ct) =>
                 ToResponse(http, await service.ExchangeTicketAsync(body, ct)))
             .WithSummary("Simulation Client đổi vé lấy token riêng")
-            .RequireRateLimiting(LoginRateLimit)
+            .RequireRateLimiting(TicketRateLimit)
             .Produces<TokenResponse>()
             .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized)
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)

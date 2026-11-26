@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.23 — QA-1126:** không đổi field. Hành vi mới: `POST /exercises` và nhân bản bài tạo đồng thời không còn 500; `POST /me/classes/join` đồng thời → 422 `ALREADY_MEMBER`; `POST /classes/{id}/assignments` đồng thời → 409 `DUPLICATE`; `speedLimitKmh` > mục tiêu kịch bản → 422 `OUT_OF_RANGE`; `stages[i].routeCode` / `startPointCode` lạ → 400; publish bản không phải hiện hành → 422 `INVALID_STATE`, publish bản mới rút bản PUBLISHED cũ về READY; `currentApprovedVersionId` có thể null khi bài còn bản READY cũ; `/client/exercises` `assigned` một dòng / phiên bản (`className` có thể là "Lớp A, Lớp B"); 429 theo IP: đăng nhập 60/phút, đổi vé 120/phút riêng. Web: giới hạn tốc độ ở trình soạn bài lấy mục tiêu kịch bản.
+
 - [ ] **contract.22 — BE-REF:** tag `Manuals`: `GET /syllabi/{id}/manual` (mục lục + trang có ảnh), `POST /syllabi/{id}/manual` (nạp gói zip từ `tools/manuals`, Training Manager), `GET /syllabi/{id}/manual/pages/{pageIndex}` (ảnh WebP, cần đăng nhập Portal, ETag), `GET /manuals/usage`, `GET /exercise-versions/{id}/references` (mục, trang, khung tiêu đề, câu trích, chỗ dùng). Web: tab Tham chiếu giáo trình ở trang xem bài và P-10.
 
 - [ ] **contract.21 — BE-SEVERITY:** `Severity` thêm `SEVERE` (Rất nặng 11–30) và `SERIOUS` (Nghiêm trọng ≥ 31, không đánh rớt); `CRITICAL` = Nguy hiểm (đánh rớt) chỉ cho loại lỗi critical của score_rules. Mức độ của quy tắc do máy chủ suy từ điểm trừ khi lưu bài (bỏ lỗi `stages[i].rules[j].severity`). Web hiện nhãn 5 mức; Unity đang coi giá trị lạ là Nhẹ (chỉ ảnh hưởng chữ hiển thị).
@@ -91,6 +93,20 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-26 · QA-1126 · Sửa lỗi từ đợt kiểm thử toàn bộ (H1, H2, M1 – M4)
+
+**Đã làm** (nhánh `fix/QA-1126-dong-thoi-gioi-han-dang-nhap`, báo cáo `_qa/QA_ToanBo_2026-11-26.md` ở thư mục dự án):
+- **H1 — 500 khi thao tác đồng thời**: tạo / nhân bản bài vấp khoá `exercises.code` (mã EX = lớn nhất + 1) thì lấy mã mới và lưu lại (tối đa 5 lần, `ExerciseService.SaveNew`); vào lớp cùng lúc vấp khoá `class_members` → 422 `ALREADY_MEMBER`; giao bài cùng lúc vấp khoá (lớp, phiên bản) → 409 `DUPLICATE`; `Save` của ExerciseService / ClassService đổi mọi `UniqueViolationException` còn lại thành 409 `DUPLICATE`.
+- **H2 — cả phòng học chung một IP bị 429**: giới hạn đăng nhập theo IP đọc từ `RateLimit:LoginPerMinute` (mặc định 60, trước là 10); đổi vé Unity có giới hạn riêng `RateLimit:TicketPerMinute` (mặc định 120, policy `ticket`), không ăn chung lượt với đăng nhập. Dò mật khẩu một tài khoản vẫn bị khoá 5 lần sai / 15 phút (BR-01).
+- **M1**: giới hạn tốc độ của bài không vượt `maxSpeedKmh` mục tiêu của kịch bản (trước chỉ so với vùng nhanh nhất của xe → bài đẩy lùi cho 25 km/h); công thức `SpeedCap` giống `ContentSeedService.MaxSpeed` (bài = stage nhanh nhất, không vượt vùng nhỏ nhất).
+- **M2**: `stages[i].routeCode` / `startPointCode` phải thuộc tuyến / điểm xuất phát của kịch bản (lấy từ mục tiêu, như W-06) → 400 theo field; kịch bản chưa khai báo thì không kiểm.
+- **M3**: `CurrentApproved` chỉ theo `current_version_id`, không lùi về bản duyệt cũ (ngừng dùng bản hiện hành → bài không còn bản để giao); chỉ publish được bản hiện hành; publish bản mới rút bản PUBLISHED cũ về READY (mỗi bài một bản cho luyện tập).
+- **M4**: `ListForTraineeAsync` gộp bài giao cùng phiên bản ở nhiều lớp thành một dòng (đại diện = hạn sớm nhất, `className` ghép "Lớp A, Lớp B"); enrollment dùng chung theo phiên bản như cũ.
+**Kiểm tra**: build 0 warning; test 311/311 (thêm 10 ca `QA_*`); e2e `_qa/e2e/agvs-e2e.mjs` trên Postgres dev 301/301 (trước 295/301): 6 bài tạo song song ra 6 mã khác nhau, 3 lần vào lớp song song 1 thành công 2 × 422, 2 lần giao song song 201 + 409; 62 lần đăng nhập sai liên tiếp thì 429 sau lần 60 mà đổi vé vẫn xử lý.
+**Thay đổi hợp đồng API**: có — contract.23.
+**Ảnh hưởng Agent-Rules**: 01 §6 (`RATE_LIMITED`); 03.
+**Gợi ý cho người làm tiếp**: VPS có thể đặt `RateLimit__LoginPerMinute` nếu phòng học đông hơn. Bài đã ngừng dùng bản hiện hành mà còn bản READY cũ thì không giao được nữa — Training Manager sửa bài để duyệt bản mới. SDD v7.0 dòng "10 logins per minute per address" cần sửa ở lần cập nhật báo cáo tới.
 
 ### 2026-11-25 · BE-SEVERITY · Mức độ lỗi 5 mức, suy từ điểm trừ
 

@@ -150,7 +150,7 @@ Thêm một module mới (vd. `Exercises`):
 | `NOT_FOUND`              | 404  |                                                       |
 | `DUPLICATE`              | 409  | trùng tên / mã / email                                |
 | `CONCURRENT_EDIT`        | 409  | `rowVersion` lệch (người khác đã sửa)                 |
-| `RATE_LIMITED`           | 429  | đăng nhập quá 10 lần/phút/IP                          |
+| `RATE_LIMITED`           | 429  | quá giới hạn theo IP: đăng nhập 60/phút, đổi vé 120/phút (`RateLimit:*`) |
 | `INTERNAL_ERROR`         | 500  | lỗi lạ (chi tiết chỉ trong log)                       |
 
 - Mỗi endpoint khai báo `.WithSummary(...)` + `.Produces<T>()` + `.Produces<ErrorResponse>(status)` để
