@@ -94,6 +94,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · BE-PORTAL · Tách Portal khỏi landing page: nội bộ vào qua agvs-portal
+
+**Đã làm** (nhánh `feature/BE-PORTAL-tach-ten-mien`; Duy 26/11: tách cổng Portal ra khỏi landing page, nội bộ vào qua `agvs-portal.hisoft.vn`): nginx — tên miền chính `agvs.hisoft.vn` mở `/portal…` hoặc `/login` thì 301 sang `https://agvs-portal.hisoft.vn` giữ đường dẫn (`map $site_only`, `location ~ ^/(portal|login)(/|$)`); `agvs-portal` giữ như cũ (`/` → `/portal`). `build-web.sh` đọc `SITE_DOMAIN` trong `deploy/.env`, build Web với `VITE_SITE_URL=https://<SITE_DOMAIN>` để nút "Trang chủ" / tải Launcher trong Portal về đúng landing. Web (PR AGVS-Web) bỏ nút Portal ở landing.
+**Kiểm tra**: `deploy/nginx/test-nginx.sh` trên Docker máy dev — tất cả qua, thêm 5 kiểm tra (`agvs /portal/users?page=2` → 301 `https://agvs-portal.hisoft.vn/portal/users?page=2`, `/login` chuyển, `agvs-portal /login` trả Web, `/portalx` không chuyển).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §2 (Triển khai); 03. `deploy/README.md` cập nhật.
+**Gợi ý cho người làm tiếp**: VPS: `git pull` → `docker compose … up -d` (nạp lại nginx) → `./build-web.sh` (build Web có `VITE_SITE_URL`).
+
+
 ### 2026-11-26 · QA-1126 · Sửa lỗi từ đợt kiểm thử toàn bộ (H1, H2, M1 – M4)
 
 **Đã làm** (nhánh `fix/QA-1126-dong-thoi-gioi-han-dang-nhap`, báo cáo `_qa/QA_ToanBo_2026-11-26.md` ở thư mục dự án):

@@ -7,7 +7,7 @@ thường)**. Trên VPS không cần chứng chỉ; nginx nghe cổng 80 và tá
 
 ```
 Người dùng ─https─▶ proxy Hisoft ─http:80─▶ nginx ─┬─ agvs-api.hisoft.vn      → api (Launcher, Unity)
-                    (giữ chứng chỉ)                ├─ agvs.hisoft.vn          → Landing page (Web) + /api → api
+                    (giữ chứng chỉ)                ├─ agvs.hisoft.vn          → Landing page + /api → api; /portal, /login → agvs-portal
                                                    ├─ agvs-portal.hisoft.vn   → cùng bản Web, "/" vào thẳng /portal
                                                    └─ agvs-launcher.hisoft.vn → chuyển tới phần tải Launcher của landing
                     SSH tunnel ─▶ 127.0.0.1:8088 ─▶ nginx (cửa quản trị: tải gói > 100 MB, /openapi)
@@ -17,12 +17,14 @@ api ──▶ postgres (không mở cổng)      api ──▶ seq (log, chỉ 1
 | Client | Dùng địa chỉ |
 | --- | --- |
 | Landing page | `https://agvs.hisoft.vn` |
-| Web Portal | `https://agvs-portal.hisoft.vn` (hoặc nút Portal trên landing) |
+| Web Portal | `https://agvs-portal.hisoft.vn` (chỉ nội bộ; landing không có nút vào Portal) |
 | Launcher | `VITE_API_URL=https://agvs-api.hisoft.vn/api/v1` |
 | Unity (Editor) | AGVS ▸ Mạng ▸ Chọn máy chủ Backend… ▸ VPS ▸ `https://agvs-api.hisoft.vn/api/v1` |
 
-Landing và Portal là cùng một bản build AGVS_Web; mỗi tên miền gọi API qua `/api` của chính nó vì cookie đăng nhập
-`agvs_rt` là `SameSite=Strict`. `index.html` không cache nên triển khai bản Web mới là người dùng thấy ngay.
+Landing và Portal là cùng một bản build AGVS_Web nhưng tách tên miền (Duy 26/11): landing không có nút vào Portal, mở
+`agvs.hisoft.vn/portal…` hoặc `/login` thì chuyển 301 sang `agvs-portal.hisoft.vn` (giữ đường dẫn). Nút "Trang chủ" trong
+Portal về `https://<SITE_DOMAIN>` — `build-web.sh` đọc `SITE_DOMAIN` trong `.env` và build với `VITE_SITE_URL`, nên đổi tên
+miền thì build lại Web. Mỗi tên miền gọi API qua `/api` của chính nó vì cookie đăng nhập `agvs_rt` là `SameSite=Strict`. `index.html` không cache nên triển khai bản Web mới là người dùng thấy ngay.
 
 ## Bảo mật đã có sẵn
 
@@ -190,11 +192,12 @@ Trên máy mình:
 ```bash
 curl https://agvs-api.hisoft.vn/api/v1/health             # {"status":"ok",...}
 curl -I https://agvs-portal.hisoft.vn/                    # 302 → /portal
+curl -I https://agvs.hisoft.vn/portal                     # 301 → https://agvs-portal.hisoft.vn/portal
 curl -m 5 http://<IP VPS>/api/v1/health                   # phải KHÔNG trả lời (bị cắt) — gọi thẳng IP bị chặn
 curl -m 5 -H "Host: agvs-api.hisoft.vn" http://<IP VPS>/api/v1/health   # giả tên miền khi gọi thẳng IP: cũng bị cắt
 ```
 
-Mở `https://agvs.hisoft.vn` (landing) hoặc `https://agvs-portal.hisoft.vn` (Portal) → đăng nhập Administrator → W-03 tạo
+Mở `https://agvs-portal.hisoft.vn` (Portal) → đăng nhập Administrator → W-03 tạo
 tài khoản cho nhóm.
 
 Nếu tên miền hiện trang "Hệ thống đang bảo trì" của Hisoft dù container đang chạy: xem §11.
