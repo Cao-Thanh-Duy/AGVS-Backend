@@ -94,6 +94,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-26 · BE-NGINX · Nén file tĩnh của Web
+
+**Đã làm** (nhánh `feature/BE-NGINX-nen-file-tinh`; Duy 26/11: Portal trắng tinh lúc mở ngay sau khi build Web — file JS chính 472 KB chưa nén mất 43,6 s từ VPS qua Cloudflare, các lần sau 0,3 s vì Cloudflare đã lưu): nginx bật `gzip` + `gzip_static` (`gzip_vary`, `gzip_proxied any`, mức 6, từ 1 KB) chỉ cho CSS / JS / SVG / manifest (+ HTML), **không** nén JSON của API (phản hồi đăng nhập / làm mới có token — nén trên HTTPS mở đường cho BREACH). `build-web.sh` nén sẵn `.gz` (gzip -9, giữ file gốc) cho JS / CSS / HTML / SVG / JSON trên 1 KB.
+**Kiểm tra**: `deploy/nginx/test-nginx.sh` trên Docker — tất cả qua, thêm 6 kiểm tra (JS nén gzip + `Vary`, còn header bảo mật, không nhận gzip thì bản gốc, dùng file `.gz` nén sẵn, API không nén). Nén thử bản build Web thật: JS chính 472 → 153 KB, chunk Portal 441 → 121 KB, chunk 3D 971 → 260 KB, CSS 47 → 11 KB.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §2 (Triển khai); 03. `deploy/README.md` cập nhật.
+**Gợi ý cho người làm tiếp**: VPS: `git pull` → `docker compose … up -d` (nạp lại nginx) → `./build-web.sh` (tạo file `.gz`).
+
 ### 2026-11-26 · BE-PORTAL · Tách Portal khỏi landing page: nội bộ vào qua agvs-portal
 
 **Đã làm** (nhánh `feature/BE-PORTAL-tach-ten-mien`; Duy 26/11: tách cổng Portal ra khỏi landing page, nội bộ vào qua `agvs-portal.hisoft.vn`): nginx — tên miền chính `agvs.hisoft.vn` mở `/portal…` hoặc `/login` thì 301 sang `https://agvs-portal.hisoft.vn` giữ đường dẫn (`map $site_only`, `location ~ ^/(portal|login)(/|$)`); `agvs-portal` giữ như cũ (`/` → `/portal`). `build-web.sh` đọc `SITE_DOMAIN` trong `deploy/.env`, build Web với `VITE_SITE_URL=https://<SITE_DOMAIN>` để nút "Trang chủ" / tải Launcher trong Portal về đúng landing. Web (PR AGVS-Web) bỏ nút Portal ở landing.

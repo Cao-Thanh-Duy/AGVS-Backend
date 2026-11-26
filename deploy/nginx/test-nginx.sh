@@ -48,6 +48,12 @@ server {
 EOF
 mkdir -p "$tmp/web"
 echo "PORTAL" > "$tmp/web/index.html"
+# file tĩnh cho kiểm tra nén: app.js chưa nén sẵn (nginx nén lúc gửi), pre.css có bản .gz nén sẵn KHÁC nội dung gốc
+# — nhận được chữ của bản .gz là chứng tỏ gzip_static dùng file nén sẵn
+mkdir -p "$tmp/web/assets"
+for _ in $(seq 1 200); do echo "export const agvs = 'nén thử file tĩnh của AGVS';"; done > "$tmp/web/assets/app.js"
+for _ in $(seq 1 100); do echo ".agvs { color: #000; }"; done > "$tmp/web/assets/pre.css"
+echo "PRECOMPRESSED" | gzip -9 > "$tmp/web/assets/pre.css.gz"
 
 # danh sách proxy tin cậy cho lượt "đi qua proxy": mạng docker của test được coi là proxy Hisoft
 mkdir -p "$tmp/trusted"
@@ -129,6 +135,16 @@ contains "header nosniff" "$headers" "X-Content-Type-Options: nosniff"
 lacks "không lộ phiên bản nginx" "$headers" "nginx/"
 headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs-portal.hisoft.vn' http://127.0.0.1:18080/assets/x.js || true)
 contains "file /assets vẫn có header bảo mật" "$headers" "X-Frame-Options: DENY"
+headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs-portal.hisoft.vn' -H 'Accept-Encoding: gzip' http://127.0.0.1:18080/assets/app.js || true)
+contains "file JS được nén gzip" "$headers" "Content-Encoding: gzip"
+contains "nén kèm Vary: Accept-Encoding (Cloudflare giữ riêng bản nén / không nén)" "$headers" "Vary: Accept-Encoding"
+contains "file nén vẫn có header bảo mật" "$headers" "X-Frame-Options: DENY"
+headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs-portal.hisoft.vn' http://127.0.0.1:18080/assets/app.js || true)
+lacks "trình duyệt không nhận gzip thì gửi bản gốc" "$headers" "Content-Encoding"
+expect "file nén sẵn (.gz) được dùng" "$(body agvs-portal.hisoft.vn /assets/pre.css 18080 --compressed)" "PRECOMPRESSED"
+long=$(printf 'a%.0s' $(seq 1 1500))
+headers=$(curl -s -D - -o /dev/null -m 10 -H 'Host: agvs-api.hisoft.vn' -H 'Accept-Encoding: gzip' "http://127.0.0.1:18080/api/v1/x?q=$long" || true)
+lacks "phản hồi API không nén (token trong JSON — tránh BREACH)" "$headers" "Content-Encoding"
 
 head -c $((101 * 1024 * 1024)) /dev/zero > "$tmp/big.bin"
 expect "tải lên > 100 MB qua tên miền bị chặn" \

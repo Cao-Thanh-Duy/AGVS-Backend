@@ -12,6 +12,18 @@ server_tokens off;
 # chuyển hướng giữ đường dẫn tương đối: nginx chỉ thấy HTTP sau proxy Hisoft, ghi tuyệt đối sẽ đẩy người dùng xuống http://
 absolute_redirect off;
 
+# Nén file tĩnh của Web (Duy 26/11): sau mỗi lần build Web, Cloudflare lấy file mới từ VPS — file JS chính 472 KB chưa nén
+# có lần mất 43 s khi VPS đang bận, Portal trắng tới lúc đó. gzip_static trả bản .gz build-web.sh nén sẵn (không tốn CPU),
+# thiếu thì nén lúc gửi. KHÔNG nén JSON của API: phản hồi đăng nhập / làm mới phiên có token, nén trên HTTPS mở đường cho
+# kiểu dò BREACH — gzip_types chỉ gồm loại file tĩnh (text/html luôn được nén, API không trả html).
+gzip on;
+gzip_static on;
+gzip_vary on;
+gzip_proxied any;
+gzip_comp_level 6;
+gzip_min_length 1024;
+gzip_types text/css application/javascript text/javascript image/svg+xml application/manifest+json;
+
 # log ghi cả IP người dùng và IP đã kết nối tới VPS (proxy) — dùng khi kiểm tra danh sách proxy tin cậy
 log_format agvs '$remote_addr via $realip_remote_addr [$time_local] "$host" "$request" $status $body_bytes_sent $request_time';
 # access_log đặt trong từng server (cấp http của nginx gốc đã có một dòng — đặt thêm ở đây là ghi đôi)
