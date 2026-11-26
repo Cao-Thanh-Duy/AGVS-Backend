@@ -24,7 +24,9 @@ api ──▶ postgres (không mở cổng)      api ──▶ seq (log, chỉ 1
 Landing và Portal là cùng một bản build AGVS_Web nhưng tách tên miền (Duy 26/11): landing không có nút vào Portal, mở
 `agvs.hisoft.vn/portal…` hoặc `/login` thì chuyển 301 sang `agvs-portal.hisoft.vn` (giữ đường dẫn). Nút "Trang chủ" trong
 Portal về `https://<SITE_DOMAIN>` — `build-web.sh` đọc `SITE_DOMAIN` trong `.env` và build với `VITE_SITE_URL`, nên đổi tên
-miền thì build lại Web. Mỗi tên miền gọi API qua `/api` của chính nó vì cookie đăng nhập `agvs_rt` là `SameSite=Strict`. `index.html` không cache nên triển khai bản Web mới là người dùng thấy ngay.
+miền thì build lại Web. Mỗi tên miền gọi API qua `/api` của chính nó vì cookie đăng nhập `agvs_rt` là `SameSite=Strict`.
+nginx nén file tĩnh (JS, CSS, HTML, SVG): `build-web.sh` nén sẵn bản `.gz` cạnh file gốc (`gzip_static`), JS chính 472 KB → 153 KB
+nên lần đầu Cloudflare lấy file mới từ VPS sau mỗi lần build Web nhanh hơn ~3 lần. JSON của API không nén (có token — tránh BREACH). `index.html` không cache nên triển khai bản Web mới là người dùng thấy ngay.
 
 ## Bảo mật đã có sẵn
 

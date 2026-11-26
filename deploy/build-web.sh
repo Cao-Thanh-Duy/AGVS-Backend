@@ -40,4 +40,8 @@ docker run --rm \
 mkdir -p web
 find web -mindepth 1 -delete
 cp -r "$WEB_DIR/dist/." web/
+# nén sẵn cho nginx gzip_static (file .gz cạnh file gốc): lần đầu Cloudflare lấy file mới từ VPS chỉ còn ~1/3 dung lượng.
+# Ảnh / video / model 3D đã nén sẵn theo định dạng nên bỏ qua; giữ file gốc (-k) cho trình duyệt không nhận gzip.
+find web -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' -o -name '*.webmanifest' \) \
+  -size +1k -exec gzip -9 -k -f {} +
 echo "Đã cập nhật deploy/web ($(du -sh web | cut -f1)). Mở lại trang (Ctrl + F5) để thấy bản mới."
