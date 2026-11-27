@@ -22,5 +22,7 @@ public class Release : BaseEntity
     public List<string> Notes { get; set; } = [];
     /// <summary>Administrator đăng bản (client_releases.published_by).</summary>
     public Guid PublishedById { get; set; }
+    /// <summary>Số lượt tải gói qua /downloads (lượt tải tiếp phần giữa file không tính); lệch ERD có chủ ý (BE-ADMIN 27/11).</summary>
+    public long DownloadCount { get; set; }
     public User PublishedBy { get; set; } = null!;
 }

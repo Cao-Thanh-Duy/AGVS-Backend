@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.26 — BE-ADMIN:** `CreateUserRequest.role` / `AssignRoleRequest.role` không nhận ADMIN; thêm `ClientRelease.downloadCount`, `Dashboard.launcherDownloadCount` (Web: bỏ lựa chọn Quản trị viên, hiện lượt tải ở dashboard Admin).
+
 - [ ] **contract.25 — BE-EQUIP:** `VehicleCategory` thêm `TOWBAR`, `DOLLY` (thiết bị kéo đẩy). `GET /vehicles` trả thêm 3 thiết bị `TOWBAR_AERO`, `TOWBAR_HYDRO`, `DOLLY_5FT` có bộ phận + thông số; F16D / F4D bỏ 12 bộ phận `EXTERNAL_EQUIPMENT` (chuyển sang thiết bị). Thiết bị không tính vào `LAST_ACTIVE_VEHICLE`, không nhận giới hạn tốc độ, **không** vào `/client/content` (Unity / Launcher không đổi). Web: tab "Thiết bị kéo đẩy" ở W-04, lọc thiết bị khỏi chỗ chọn xe.
 
 - [ ] **contract.24 — BE-RESULTS:** `TraineeResult.className`, `assignmentId` thành nullable (null = tự luyện ngoài lớp); thêm `kind` (`EnrollmentType`: ASSIGNED | LEARN | PRACTICE) và `lastSessionId` (phiên gần nhất, mở W-13). `/results`, `/results/summary`, `/results/export` thêm query `source` = CLASS | SELF (bỏ trống = cả hai). Mặc định W-12 giờ có cả lượt tự luyện ngoài lớp. Web: ô Lớp thêm "Chỉ bài giao qua lớp" / "Tự luyện (ngoài lớp)", bấm dòng mở phiên.
@@ -97,6 +99,12 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-27 · BE-ADMIN · Không tạo thêm Quản trị viên; đếm lượt tải Launcher
+
+**Đã làm**: `POST /users` và `PUT /users/{id}/role` từ chối vai trò ADMIN (VALIDATION_FAILED) — tài khoản Quản trị viên chỉ có từ `BootstrapAdminService`. Cột `client_releases.download_count` (migration `AddReleaseDownloadCount`): `GET /downloads/{app}/{version}/{file}` cộng 1 khi tải từ đầu file (không Range hoặc `bytes=0-`; tải tiếp đoạn sau không tính), lỗi đếm không làm hỏng lượt tải. `ClientRelease.downloadCount`, `Dashboard.launcherDownloadCount` (Admin: tổng lượt tải mọi bản Launcher).
+**Cách test**: `dotnet test` (thêm test chặn tạo / đổi thành Admin, đếm lượt tải, dashboard); chạy API, tải `/downloads/launcher/<ver>/<file>` 2 lần → `GET /dashboard` bằng tài khoản admin có `launcherDownloadCount` = 2.
+**Chưa kiểm**: migration trên Postgres thật (Docker Desktop không chạy trên máy làm task).
 
 ### 2026-11-26 · BE-EQUIP · Thiết bị kéo đẩy (2 cần kéo, dolly) là mục riêng ở W-04, thông số xe lấy từ Unity
 

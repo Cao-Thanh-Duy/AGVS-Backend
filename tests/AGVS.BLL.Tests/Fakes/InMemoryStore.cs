@@ -549,6 +549,16 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     Task<bool> IReleaseRepository.AnyAsync(CancellationToken ct) => Task.FromResult(Releases.Count > 0);
 
+    Task<bool> IReleaseRepository.AddDownloadAsync(ReleaseApp app, string version, string fileName, CancellationToken ct)
+    {
+        var r = Releases.FirstOrDefault(x => x.App == app && x.Version == version && x.FileName == fileName);
+        if (r is not null) r.DownloadCount++;
+        return Task.FromResult(r is not null);
+    }
+
+    Task<long> IReleaseRepository.CountDownloadsAsync(ReleaseApp app, CancellationToken ct) =>
+        Task.FromResult(Releases.Where(r => r.App == app).Sum(r => r.DownloadCount));
+
     public void Add(Release release) => Releases.Add(release);
 
     Task<(IReadOnlyList<Release> Items, int Total)> IReleaseRepository.ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct)

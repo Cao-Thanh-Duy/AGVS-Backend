@@ -48,6 +48,7 @@ public class DashboardServiceTests
             App = ReleaseApp.Simulator,
             Version = "1.2.0",
             FileName = "a",
+            DownloadCount = 100,
             DownloadUrl = "u",
             Sha256 = new string('a', 64),
             ReleasedAt = Now.AddDays(-3),
@@ -58,6 +59,7 @@ public class DashboardServiceTests
             App = ReleaseApp.Launcher,
             Version = "9.9.9",
             FileName = "b",
+            DownloadCount = 5,
             DownloadUrl = "u",
             Sha256 = new string('b', 64),
             ReleasedAt = Now.AddDays(-1),
@@ -129,6 +131,7 @@ public class DashboardServiceTests
         Assert.Equal(UserRole.Admin, d.Role);
         Assert.Equal(6, d.ActiveUserCount);
         Assert.Equal("1.2.0", d.PublishedClientVersion);
+        Assert.Equal(5, d.LauncherDownloadCount); // chỉ tính Launcher, không cộng 100 lượt của Simulator
         Assert.Null(d.PendingReviewCount);
         Assert.Null(d.MyDraftCount);
         Assert.Null(d.InProgressSessionCount);

@@ -37,6 +37,20 @@ public class ReleaseServiceTests
         new(app, version, $"AGVS-Simulator_{version}.zip", new MemoryStream(Encoding.UTF8.GetBytes(content)), signature, false, "Dòng 1\nDòng 2", "https://agvs.test");
 
     [Fact]
+    public async Task Tai_file_ban_phat_hanh_thi_dem_luot_tai_app_la_thi_bo_qua()
+    {
+        var launcher = Launcher("sig");
+        _store.Releases.Add(launcher);
+
+        await _sut.RecordDownloadAsync("launcher", "0.2.0", launcher.FileName);
+        await _sut.RecordDownloadAsync("LAUNCHER", "0.2.0", launcher.FileName);
+        await _sut.RecordDownloadAsync("khong-co", "0.2.0", launcher.FileName);
+        await _sut.RecordDownloadAsync("launcher", "9.9.9", launcher.FileName);
+
+        Assert.Equal(2, launcher.DownloadCount);
+    }
+
+    [Fact]
     public async Task Ban_da_ky_tra_thong_tin_cap_nhat()
     {
         _store.Releases.Add(Launcher("sig"));

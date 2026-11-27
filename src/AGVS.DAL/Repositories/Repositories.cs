@@ -426,6 +426,13 @@ internal sealed class LaunchTicketRepository(AgvsDbContext db) : ILaunchTicketRe
 
 internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
 {
+    public async Task<bool> AddDownloadAsync(ReleaseApp app, string version, string fileName, CancellationToken ct = default) =>
+        await db.Releases.Where(r => r.App == app && r.Version == version && r.FileName == fileName)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.DownloadCount, r => r.DownloadCount + 1), ct) > 0;
+
+    public async Task<long> CountDownloadsAsync(ReleaseApp app, CancellationToken ct = default) =>
+        await db.Releases.Where(r => r.App == app).SumAsync(r => (long?)r.DownloadCount, ct) ?? 0;
+
     public Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default) =>
         db.Releases.AsNoTracking().Where(r => r.App == app && r.Status == ReleaseStatus.Published).OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
 

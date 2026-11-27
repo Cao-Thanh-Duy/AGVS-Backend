@@ -148,6 +148,20 @@ public class UserServiceTests
     }
 
     [Fact]
+    public async Task Khong_tao_duoc_va_khong_doi_duoc_thanh_Quan_tri_vien()
+    {
+        var create = await Assert.ThrowsAsync<AppException>(() =>
+            _sut.CreateAsync(_admin.Id, NewTrainee() with { Role = UserRole.Admin }));
+        Assert.Equal(ErrorCodes.ValidationFailed, create.Code);
+        Assert.DoesNotContain(_store.Users, u => u.Username == "trainee01");
+
+        var assign = await Assert.ThrowsAsync<AppException>(() =>
+            _sut.AssignRoleAsync(_admin.Id, Get("instructor").Id, new AssignRoleRequest(UserRole.Admin, null, "0")));
+        Assert.Equal(ErrorCodes.ValidationFailed, assign.Code);
+        Assert.Equal(UserRole.Instructor, Get("instructor").Role);
+    }
+
+    [Fact]
     public async Task Doi_sang_cung_vai_tro_tra_VALIDATION_FAILED()
     {
         var ex = await Assert.ThrowsAsync<AppException>(() =>

@@ -108,10 +108,15 @@ public static class SystemEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
         // Tải gói: công khai như trang tải Launcher; Range để Launcher tải tiếp khi đứt mạng (LCH-02)
-        api.MapGet("/downloads/{app}/{version}/{fileName}", (string app, string version, string fileName, IReleaseStorage storage) =>
-                storage.Resolve(app, version, fileName) is { } path
-                    ? Results.File(path, "application/octet-stream", fileName, enableRangeProcessing: true)
-                    : Results.NotFound())
+        api.MapGet("/downloads/{app}/{version}/{fileName}", async (string app, string version, string fileName, HttpContext http,
+                IReleaseStorage storage, IReleaseService releases, CancellationToken ct) =>
+            {
+                if (storage.Resolve(app, version, fileName) is not { } path) return Results.NotFound();
+                // Đếm lượt tải (dashboard Admin): chỉ yêu cầu tải từ đầu file — tải tiếp (Range bắt đầu > 0) và HEAD không tính
+                if (HttpMethods.IsGet(http.Request.Method) && IsFromStart(http.Request.Headers.Range.ToString()))
+                    await releases.RecordDownloadAsync(app, version, fileName, ct);
+                return Results.File(path, "application/octet-stream", fileName, enableRangeProcessing: true);
+            })
             .WithTags("Releases")
             .WithSummary("Tải gói cài của bản phát hành (hỗ trợ Range — tải tiếp)")
             .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
@@ -119,4 +124,8 @@ public static class SystemEndpoints
             .AllowAnonymous();
         return api;
     }
+
+    /// <summary>Không có Range, hoặc Range bắt đầu từ byte 0 ("bytes=0-…").</summary>
+    internal static bool IsFromStart(string range) =>
+        string.IsNullOrWhiteSpace(range) || range.Replace(" ", "", StringComparison.Ordinal).StartsWith("bytes=0-", StringComparison.OrdinalIgnoreCase);
 }
