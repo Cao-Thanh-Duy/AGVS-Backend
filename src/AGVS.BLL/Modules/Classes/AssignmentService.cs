@@ -45,6 +45,10 @@ public sealed class AssignmentService(
         EnsureDueInFuture(request.DueAt, now);
 
         var exercise = await exercises.GetAsync(request.ExerciseId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bài tập", AppErrorKind.NotFound);
+        // Duy 27/11: chỉ giao bài tập (luyện tập / tự soạn). Bài học LEARN chạy ở chế độ học, kết quả không vào bài giao (W-12 không hiện)
+        if (exercise.Purpose == ExercisePurpose.Learn)
+            throw new AppException(ErrorCodes.ValidationFailed, "Bài học quy trình không giao được cho lớp — chọn bài luyện tập hoặc bài tự soạn.", AppErrorKind.BadRequest)
+            { Details = [new ErrorDetail("exerciseId", "Không giao được bài học quy trình")] };
         // BR-26 (MSG-55): chỉ giao phiên bản READY hoặc PUBLISHED hiện hành; bản nháp mới hơn (BR-20) không được giao
         var version = ExerciseService.CurrentApproved(exercise)
             ?? throw new AppException(ErrorCodes.ExerciseNotReady, "Chỉ giao được bài đã duyệt (READY hoặc PUBLISHED)", AppErrorKind.BusinessRule);
