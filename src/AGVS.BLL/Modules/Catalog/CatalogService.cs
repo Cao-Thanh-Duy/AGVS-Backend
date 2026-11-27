@@ -372,7 +372,11 @@ public sealed class CatalogService(
             || (o.Condition == RuleCondition.Fault && hasFault));
 
     private static ScenarioSummaryDto ToSummary(Scenario s) =>
-        new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt);
+        new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt, Edition(s.Syllabus));
+
+    /// <summary>"VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026" — kịch bản theo bản giáo trình nào (null khi chưa nạp quan hệ).</summary>
+    private static string? Edition(Syllabus? s) =>
+        s is null ? null : $"{s.Code} · {AGVS.BLL.Modules.Manuals.ManualService.EditionLabel(s)}";
 
     private static ScenarioDto ToDto(Scenario s)
     {
@@ -402,7 +406,7 @@ public sealed class CatalogService(
             apron.ValueKind is JsonValueKind.Object ? apron.Clone() : null,
             ReadFaults(s.FaultOptions),
             ReadRuleOptions(s.RuleOptions),
-            RowVersionOf(s.RowVersion));
+            RowVersionOf(s.RowVersion), Edition(s.Syllabus));
     }
 
     // ───────────────────────────── jsonb

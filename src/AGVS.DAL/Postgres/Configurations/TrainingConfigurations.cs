@@ -15,7 +15,8 @@ internal sealed class SyllabusConfiguration : IEntityTypeConfiguration<Syllabus>
         b.ToTable("syllabi");
         b.Property(x => x.Id).HasColumnName("syllabus_id");
         b.Property(x => x.Code).HasMaxLength(32);
-        b.HasIndex(x => x.Code).IsUnique();
+        // mỗi dòng là một bản giáo trình: cùng mã, khác lần ban hành / sửa đổi (Duy 27/11)
+        b.HasIndex(x => new { x.Code, x.Issue, x.Revision }).IsUnique();
         b.Property(x => x.Title).HasMaxLength(200);
         b.Property(x => x.Issue).HasMaxLength(8);
         b.Property(x => x.Revision).HasMaxLength(8);

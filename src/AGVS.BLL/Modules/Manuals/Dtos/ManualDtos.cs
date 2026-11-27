@@ -3,7 +3,7 @@ namespace AGVS.BLL.Modules.Manuals.Dtos;
 /// <summary>Khung trên trang, tỉ lệ 0 – 1 của chiều rộng / cao ảnh. Page = số thứ tự trang trong PDF (từ 1).</summary>
 public sealed record BoxDto(int Page, double X, double Y, double W, double H);
 
-/// <summary>Trang có ảnh. Label = số in "8-21"; LabelBox = khung dòng "Trang: 8-21".</summary>
+/// <summary>Trang của PDF. Label = số in "8-21"; LabelBox = khung dòng "Trang: 8-21"; Width / Height = cỡ trang (điểm PDF).</summary>
 public sealed record ManualPageDto(int PageIndex, string? Label, int Width, int Height, BoxDto? LabelBox);
 
 public sealed record ManualSectionDto(
@@ -19,12 +19,22 @@ public sealed record ManualDto(
     Guid SyllabusId, string SyllabusCode, string Title, string Issue, string Revision, DateOnly IssueDate,
     ManualEditionDto? Edition, bool EditionMismatch);
 
-public sealed record ManualUsageRefDto(string Code, string? EndCode, IReadOnlyList<string> PageLabels);
+/// <summary>Một bản giáo trình trên trang Giáo trình: lần ban hành, số kịch bản đang theo bản này, ảnh trang đã nạp chưa.</summary>
+public sealed record ManualSummaryDto(
+    Guid SyllabusId, string SyllabusCode, string Title, string Issue, string Revision, DateOnly IssueDate, bool IsLatest,
+    int ScenarioCount, bool HasImages, int PageCount, int SectionCount, DateTimeOffset? UploadedAt, string? UploadedBy);
 
-public sealed record ManualUsageSyllabusDto(string SyllabusCode, IReadOnlyList<ManualUsageRefDto> References);
+/// <summary>
+/// Kết quả đọc PDF trước khi nạp (trang Giáo trình). ExistingSyllabusId: đã có bản cùng mã + lần ban hành + sửa đổi (nạp sẽ thay ảnh).
+/// LatestEdition: bản mới nhất đang có của mã này, vd. "03/00 · 13/03/2026". Warnings: điều người nạp cần biết trước khi xác nhận.
+/// </summary>
+public sealed record ManualUploadPreviewDto(
+    Guid UploadId, string FileName, string SyllabusCode, string? Title, string Issue, string Revision, DateOnly? IssueDate,
+    int PageCount, int SectionCount, int LabelCount, int QuoteCount, int QuoteFound, Guid? ExistingSyllabusId, bool ExistingHasImages,
+    int ScenarioCount, string? LatestEdition, IReadOnlyList<string> Warnings);
 
-/// <summary>Mọi mục giáo trình đang được trích — đầu vào của script xuất ảnh (tools/manuals).</summary>
-public sealed record ManualUsageDto(IReadOnlyList<ManualUsageSyllabusDto> Syllabi);
+public sealed record ConfirmManualUploadRequest(string Title, DateOnly? IssueDate);
+
 
 public enum ReferenceUseKind { Exercise, Stage, Step, Rule }
 
@@ -51,5 +61,5 @@ public sealed record OtherSourceDto(string Text, IReadOnlyList<ReferenceUseDto> 
 
 public sealed record ExerciseReferencesDto(Guid VersionId, IReadOnlyList<ManualReferenceGroupDto> Manuals, IReadOnlyList<OtherSourceDto> OtherSources);
 
-/// <summary>File ảnh trang trên đĩa + SHA-256 (ETag).</summary>
-public sealed record ManualPageFile(string Path, string Sha256);
+/// <summary>File PDF trên đĩa + SHA-256 (ETag).</summary>
+public sealed record ManualFile(string Path, string Sha256);

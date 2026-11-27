@@ -140,6 +140,32 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Cac_giai_doan_phai_theo_cung_ban_giao_trinh()
+    {
+        // Duy 27/11: bộ kịch bản theo một bản giáo trình — kịch bản dựng theo bản M-096 khác không ghép chung bài được
+        var newer = new Syllabus { Id = Guid.CreateVersion7(), Code = "VJC-VJAA-M-096", Title = "M-096", Issue = "04", Revision = "00", IssueDate = new DateOnly(2027, 1, 1) };
+        _store.Syllabi.Add(newer);
+        _towbar.SyllabusId = newer.Id;
+
+        var ex = await Fails(() => Draft(_instructor, Input("Lẫn bản giáo trình", Stage(_pushback, 1), Stage(_towbar, 2))));
+
+        Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
+        Assert.Contains(ex.Details, d => d.Field == "stages");
+        Assert.Empty(_store.Exercises);
+    }
+
+    [Fact]
+    public async Task Quy_trinh_tham_chieu_khong_bat_buoc()
+    {
+        // tham chiếu giáo trình của bài suy từ kịch bản; ô quy trình tham chiếu để trống vẫn lưu và nộp được
+        var detail = await Draft(_instructor, Input() with { ReferenceProcedure = null });
+        var problems = await _sut.ValidateAsync(_instructor.Id, detail.LatestVersion.Id);
+
+        Assert.Equal("", detail.LatestVersion.ReferenceProcedure);
+        Assert.DoesNotContain(problems.Problems, p => p.Field == "referenceProcedure");
+    }
+
+    [Fact]
     public async Task EM03_Su_co_chi_chon_trong_kich_ban_cua_stage_BR10()
     {
         // S07-F16D không cho WARNING_LIGHT

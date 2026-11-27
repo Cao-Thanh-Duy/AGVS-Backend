@@ -45,9 +45,10 @@ public sealed record ApronMapDto(
 
 // Kịch bản (W-05, P-09, SRS 3.4.3)
 
+/// <summary>SyllabusEdition: bản giáo trình kịch bản được dựng theo, vd. "VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026" (Duy 27/11).</summary>
 public sealed record ScenarioSummaryDto(
     Guid Id, string Code, string Name, ExerciseGroup ExerciseGroup, Guid VehicleId, string VehicleCode, string MapCode,
-    CatalogStatus Status, DateTimeOffset UpdatedAt);
+    CatalogStatus Status, DateTimeOffset UpdatedAt, string? SyllabusEdition = null);
 
 public sealed record ScenarioObjectiveDto(
     int Order, string Type, string? TargetCode, decimal? ToleranceM, decimal? MaxSpeedKmh, decimal? HeadingToleranceDeg);
@@ -102,7 +103,7 @@ public sealed record ScenarioDto(
     IReadOnlyList<ScenarioObjectiveDto> Objectives, IReadOnlyList<ScenarioStepDto> Steps,
     IReadOnlyList<SpeedZoneDto> SpeedZones, CompletionTolerancesDto CompletionTolerances,
     JsonElement? ApronTraffic, IReadOnlyList<ScenarioFaultOptionDto> FaultOptions, IReadOnlyList<ScenarioRuleOptionDto> RuleOptions,
-    string RowVersion);
+    string RowVersion, string? SyllabusEdition = null);
 
 /// <summary>Điểm trừ riêng của một loại lỗi trong kịch bản; null = về điểm trừ mặc định của score_rules.</summary>
 public sealed record RulePenaltyEdit(string RuleKey, int? Penalty);

@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Exercises;
@@ -9,39 +7,66 @@ using AGVS.BLL.Modules.Manuals.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
 
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
 namespace AGVS.BLL.Modules.Manuals;
 
 public interface IManualService
 {
+    /// <summary>Mọi bản giáo trình (trang Giáo trình): lần ban hành, số kịch bản theo bản đó, PDF đã nạp chưa.</summary>
+    Task<IReadOnlyList<ManualSummaryDto>> ListAsync(CancellationToken ct = default);
     Task<ManualDto> GetManualAsync(Guid syllabusId, CancellationToken ct = default);
-    /// <summary>Nạp gói zip do tools/manuals xuất (manifest.json + pages/pNNN.webp). Cùng lần ban hành thì thay bản cũ.</summary>
-    Task<ManualDto> UploadAsync(Guid actorId, Guid syllabusId, Stream zip, CancellationToken ct = default);
-    Task<ManualPageFile?> GetPageImageAsync(Guid syllabusId, int pageIndex, CancellationToken ct = default);
-    Task<ManualUsageDto> GetUsageAsync(CancellationToken ct = default);
+    /// <summary>Đọc PDF (mã, lần ban hành, ngày, mục lục) và giữ 30 phút chờ xác nhận — chưa ghi gì.</summary>
+    Task<ManualUploadPreviewDto> PreviewAsync(Guid actorId, string fileName, Stream pdf, CancellationToken ct = default);
+    /// <summary>Lưu PDF thành một bản giáo trình (cùng mã + lần ban hành + sửa đổi thì thay file cũ, khác thì thêm bản mới).</summary>
+    Task<ManualDto> ConfirmAsync(Guid actorId, Guid uploadId, ConfirmManualUploadRequest request, CancellationToken ct = default);
+    Task<ManualFile?> GetFileAsync(Guid syllabusId, CancellationToken ct = default);
     Task<ExerciseReferencesDto> GetVersionReferencesAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
 }
 
-public sealed partial class ManualService(
+/// <summary>
+/// Giáo trình (Duy 27/11): mỗi dòng syllabi là một bản (mã + lần ban hành + sửa đổi + ngày); kịch bản gắn với bản nó được dựng theo.
+/// Training Manager nạp PDF, máy chủ đọc bằng <see cref="ManualPdfReader"/> và lưu nguyên file (không tạo ảnh) — Web hiển thị bằng pdf.js.
+/// Tham chiếu của bài tập suy từ kịch bản các giai đoạn, không gõ tay ở bài.
+/// </summary>
+public sealed class ManualService(
     IManualRepository manuals, IUserRepository users, IManualStorage storage, IExerciseService exercises,
-    IAuditTrail audit, IUnitOfWork uow, IOptions<ManualStorageOptions> options) : IManualService
+    IAuditTrail audit, IUnitOfWork uow, IMemoryCache cache, IOptions<ManualStorageOptions> options) : IManualService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly TimeSpan UploadLifetime = TimeSpan.FromMinutes(30);
 
-    [GeneratedRegex(@"^pages/p\d{3,4}\.webp$")]
-    private static partial Regex PageFile();
+    private sealed record PendingUpload(Guid ActorId, string FileName, string TempPath, string Sha256, PdfManual Manual);
 
-    [GeneratedRegex(@"^[A-Za-z0-9]{1,8}$")]
-    private static partial Regex IssuePart();
+    // ---------- Danh sách, chi tiết, file ----------
 
-    // ---------- Giáo trình + mục lục ----------
+    public async Task<IReadOnlyList<ManualSummaryDto>> ListAsync(CancellationToken ct = default)
+    {
+        var syllabi = await manuals.ListSyllabiAsync(ct);
+        var editions = (await manuals.ListCurrentAsync(withDetails: true, ct)).ToDictionary(e => e.SyllabusId);
+        var counts = await manuals.CountActiveScenariosAsync(ct);
+        var latest = syllabi.GroupBy(s => s.Code).ToDictionary(g => g.Key, g => g.MaxBy(EditionKey)!.Id);
+        return [.. syllabi.OrderBy(s => s.Code, StringComparer.Ordinal).ThenByDescending(EditionKey).Select(s =>
+        {
+            var e = editions.GetValueOrDefault(s.Id);
+            return new ManualSummaryDto(s.Id, s.Code, s.Title, s.Issue, s.Revision, s.IssueDate, latest[s.Code] == s.Id,
+                counts.GetValueOrDefault(s.Id), e is not null && e.PdfPath.Length > 0, e?.PageCount ?? 0, e?.Sections.Count ?? 0,
+                e?.CreatedAt, e?.UploadedBy.Username);
+        })];
+    }
 
     public async Task<ManualDto> GetManualAsync(Guid syllabusId, CancellationToken ct = default)
     {
         var syllabus = await manuals.GetSyllabusAsync(syllabusId, ct) ?? throw NotFound("Không tìm thấy giáo trình");
         var edition = await manuals.GetCurrentAsync(syllabusId, withDetails: true, ct);
         return ToManualDto(syllabus, edition);
+    }
+
+    public async Task<ManualFile?> GetFileAsync(Guid syllabusId, CancellationToken ct = default)
+    {
+        var edition = await manuals.GetCurrentAsync(syllabusId, withDetails: false, ct);
+        return edition is not null && storage.Resolve(edition.PdfPath) is { } path ? new ManualFile(path, edition.SourceSha256) : null;
     }
 
     private static ManualDto ToManualDto(Syllabus s, ManualEdition? e) => new(
@@ -56,201 +81,201 @@ public sealed partial class ManualService(
         x.Code, x.ParentCode, ManualReferenceParser.Display(x.Code), x.Title, x.Level,
         x.StartPageIndex, x.StartPageLabel, x.EndPageIndex, ReadBox(x.TitleBox));
 
-    // Danh mục giáo trình (syllabi) là bản Backend đang dùng; ảnh của lần ban hành khác thì Web cảnh báo đối chiếu lại
     private static bool Mismatch(Syllabus s, ManualEdition e) =>
         !string.Equals(s.Issue, e.Issue, StringComparison.OrdinalIgnoreCase) || !string.Equals(s.Revision, e.Revision, StringComparison.OrdinalIgnoreCase);
 
-    private static string EditionLabel(ManualEdition e) => $"Ban hành {e.Issue} / Sửa đổi {e.Revision}";
+    /// <summary>"Ban hành 03 / Sửa đổi 00 · 13/03/2026".</summary>
+    public static string EditionLabel(Syllabus s) => $"Ban hành {s.Issue} / Sửa đổi {s.Revision} · {s.IssueDate:dd/MM/yyyy}";
 
-    // ---------- Nạp gói ảnh ----------
+    private static (string, string) EditionKey(Syllabus s) => (s.Issue.PadLeft(4, '0'), s.Revision.PadLeft(4, '0'));
 
-    private sealed record ManifestBox(int Page, double X, double Y, double W, double H);
-    private sealed record ManifestPage(int Index, string? Label, string File, int Width, int Height, string Sha256, ManifestBox? LabelBox);
-    private sealed record ManifestSection(string Code, string? ParentCode, string Title, int Level, int StartPage, string? StartPageLabel, int EndPage, ManifestBox? TitleBox);
-    private sealed record ManifestQuote(string RefKey, string SectionCode, string Quote, List<ManifestBox>? Boxes);
-    private sealed record Manifest(
-        int Format, string SyllabusCode, string Issue, string Revision, string? IssueDate, int PageCount, string SourceSha256,
-        List<ManifestPage> Pages, List<ManifestSection> Sections, List<ManifestQuote>? Quotes);
+    // ---------- Nạp PDF: xem trước rồi xác nhận ----------
 
-    public async Task<ManualDto> UploadAsync(Guid actorId, Guid syllabusId, Stream zip, CancellationToken ct = default)
+    public async Task<ManualUploadPreviewDto> PreviewAsync(Guid actorId, string fileName, Stream pdf, CancellationToken ct = default)
     {
-        var actor = await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
-        var syllabus = await manuals.GetSyllabusAsync(syllabusId, ct) ?? throw NotFound("Không tìm thấy giáo trình");
-
-        // ZipArchive cần stream tua được: chép gói ra file tạm (xoá khi đóng), chặn gói quá lớn ngay khi chép
-        await using var temp = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1 << 16,
-            FileOptions.DeleteOnClose | FileOptions.Asynchronous);
+        var max = options.Value.MaxUploadBytes;
+        using var copy = new MemoryStream();
         var buffer = new byte[1 << 16];
-        long size = 0;
         int read;
-        while ((read = await zip.ReadAsync(buffer, ct)) > 0)
+        while ((read = await pdf.ReadAsync(buffer, ct)) > 0)
         {
-            size += read;
-            if (size > options.Value.MaxUploadBytes) throw Invalid($"Gói vượt {options.Value.MaxUploadBytes / 1024 / 1024} MB");
-            await temp.WriteAsync(buffer.AsMemory(0, read), ct);
+            if (copy.Length + read > max) throw Invalid($"File vượt {max / 1024 / 1024} MB");
+            copy.Write(buffer, 0, read);
         }
-        temp.Position = 0;
+        var bytes = copy.ToArray();
+        if (bytes.Length < 5 || bytes[0] != '%' || bytes[1] != 'P' || bytes[2] != 'D' || bytes[3] != 'F') throw Invalid("File không phải PDF");
 
-        ZipArchive archive;
+        PdfManual manual;
         try
         {
-            archive = new ZipArchive(temp, ZipArchiveMode.Read, leaveOpen: true);
+            manual = ManualPdfReader.Read(bytes);
         }
-        catch (InvalidDataException)
+        catch (ManualPdfException e)
         {
-            throw Invalid("File không phải gói zip do tools/manuals xuất");
+            throw Invalid(e.Message);
         }
-        using var _ = archive;
-        var manifest = ReadManifest(archive);
-        Validate(manifest, syllabus, archive);
+        catch (Exception e) when (e is not AppException and not OperationCanceledException)
+        {
+            throw Invalid("Không đọc được file PDF (file hỏng hoặc có mật khẩu)");
+        }
+        if (manual.Sections.Count == 0) throw Invalid("PDF không có mục lục (bookmark) — xuất lại PDF từ Word có bật bookmark");
+
+        var uploadId = Guid.CreateVersion7();
+        var temp = Path.Combine(Path.GetTempPath(), $"agvs-manual-{uploadId:N}.pdf");
+        await File.WriteAllBytesAsync(temp, bytes, ct);
+        var sha = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        var entry = new PendingUpload(actorId, Path.GetFileName(fileName), temp, sha, manual);
+        cache.Set(CacheKey(uploadId), entry, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = UploadLifetime }
+            .RegisterPostEvictionCallback((_, value, _, _) => TryDelete(((PendingUpload)value!).TempPath)));
+
+        var sameCode = (await manuals.ListSyllabiAsync(ct)).Where(s => s.Code == manual.Code).ToList();
+        var existing = sameCode.FirstOrDefault(s => s.Issue == manual.Issue && s.Revision == manual.Revision);
+        var latest = sameCode.MaxBy(EditionKey);
+        var counts = await manuals.CountActiveScenariosAsync(ct);
+        var hasImages = existing is not null && await manuals.GetCurrentAsync(existing.Id, withDetails: false, ct) is { PdfPath.Length: > 0 };
+        var quotes = QuoteBoxes(manual);
+
+        var warnings = new List<string>();
+        if (existing is not null)
+            warnings.Add(hasImages ? "Bản này đã có PDF — xác nhận sẽ thay file cũ." : "Bản này đã có trong danh mục, chưa có PDF.");
+        else if (latest is not null && EditionKey(latest).CompareTo((manual.Issue.PadLeft(4, '0'), manual.Revision.PadLeft(4, '0'))) > 0)
+            warnings.Add($"Bản này cũ hơn bản đang có ({latest.Issue}/{latest.Revision}).");
+        else
+            warnings.Add("Bản giáo trình mới: chưa có kịch bản nào theo bản này. Kịch bản đang dùng vẫn theo bản cũ cho tới khi đội phát triển phát hành bộ kịch bản mới.");
+        if (manual.IssueDate is null) warnings.Add("Không đọc được ngày ban hành — nhập tay trước khi xác nhận.");
+        var missing = quotes.Count(q => q.Boxes.Count == 0);
+        if (missing > 0) warnings.Add($"{missing} câu trích không tìm thấy trong PDF (vẫn hiện câu, không tô).");
+
+        return new ManualUploadPreviewDto(uploadId, entry.FileName, manual.Code, existing?.Title ?? latest?.Title, manual.Issue, manual.Revision,
+            manual.IssueDate, manual.PageCount, manual.Sections.Count, manual.Labels.Count, quotes.Count, quotes.Count - missing,
+            existing?.Id, hasImages, existing is null ? 0 : counts.GetValueOrDefault(existing.Id),
+            latest is null ? null : $"{latest.Issue}/{latest.Revision} · {latest.IssueDate:dd/MM/yyyy}", warnings);
+    }
+
+    public async Task<ManualDto> ConfirmAsync(Guid actorId, Guid uploadId, ConfirmManualUploadRequest request, CancellationToken ct = default)
+    {
+        if (!cache.TryGetValue(CacheKey(uploadId), out PendingUpload? pending) || pending is null || pending.ActorId != actorId || !File.Exists(pending.TempPath))
+            throw NotFound("Bản xem trước không còn (quá 30 phút) — chọn lại file PDF");
+        var title = (request.Title ?? "").Trim();
+        if (title.Length is < 3 or > 200) throw new AppException(ErrorCodes.ValidationFailed, "Tên giáo trình dài 3–200 ký tự") { Details = [new ErrorDetail("title", "Tên giáo trình dài 3–200 ký tự")] };
+        var m = pending.Manual;
+        var issueDate = request.IssueDate ?? m.IssueDate
+            ?? throw new AppException(ErrorCodes.ValidationFailed, "Nhập ngày ban hành") { Details = [new ErrorDetail("issueDate", "Nhập ngày ban hành")] };
+        var actor = await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+
+        var syllabus = await manuals.FindSyllabusAsync(m.Code, m.Issue, m.Revision, ct);
+        var created = syllabus is null;
+        if (syllabus is null)
+        {
+            syllabus = new Syllabus { Id = Guid.CreateVersion7(), Code = m.Code, Title = title, Issue = m.Issue, Revision = m.Revision, IssueDate = issueDate };
+            manuals.Add(syllabus);
+        }
+        else
+        {
+            syllabus.Title = title;
+            syllabus.IssueDate = issueDate;
+        }
 
         var edition = new ManualEdition
         {
             SyllabusId = syllabus.Id,
-            Issue = manifest.Issue,
-            Revision = manifest.Revision,
-            IssueDate = DateOnly.TryParse(manifest.IssueDate, out var d) ? d : null,
-            PageCount = (short)manifest.PageCount,
-            SourceSha256 = manifest.SourceSha256.ToLowerInvariant(),
+            Issue = m.Issue,
+            Revision = m.Revision,
+            IssueDate = issueDate,
+            PageCount = (short)m.PageCount,
+            SourceSha256 = pending.Sha256,
             UploadedById = actor.Id,
             UploadedBy = actor,
         };
-        var folder = $"{syllabus.Code}/{manifest.Issue}-{manifest.Revision}-{edition.Id:N}";
+        var folder = $"{m.Code}/{m.Issue}-{m.Revision}-{edition.Id:N}";
         try
         {
-            foreach (var p in manifest.Pages)
+            await using (var file = File.OpenRead(pending.TempPath))
+                edition.PdfPath = await storage.SaveAsync(folder, "manual.pdf", file, ct);
+            for (var i = 1; i <= m.PageCount; i++)
             {
-                await using var image = archive.GetEntry(p.File)!.Open();
-                await using var copy = new MemoryStream();
-                await image.CopyToAsync(copy, ct);
-                var bytes = copy.ToArray();
-                if (!IsWebp(bytes)) throw Invalid($"{p.File} không phải ảnh WebP");
-                var sha = Convert.ToHexStringLower(SHA256.HashData(bytes));
-                copy.Position = 0;
-                var path = await storage.SaveAsync(folder, Path.GetFileName(p.File), copy, ct);
+                var (w, h) = m.Sizes[i - 1];
                 edition.Pages.Add(new ManualPage
                 {
-                    PageIndex = (short)p.Index,
-                    PageLabel = p.Label,
-                    ImagePath = path,
-                    Width = (short)p.Width,
-                    Height = (short)p.Height,
-                    Sha256 = sha,
-                    LabelBox = WriteBox(p.LabelBox),
+                    PageIndex = (short)i,
+                    PageLabel = m.Labels.GetValueOrDefault(i),
+                    Width = (short)Math.Round(w),
+                    Height = (short)Math.Round(h),
+                    LabelBox = WriteBox(m.LabelBoxes.GetValueOrDefault(i)),
                 });
             }
-            foreach (var s in manifest.Sections)
+            foreach (var s in m.Sections)
                 edition.Sections.Add(new ManualSection
                 {
                     Code = s.Code,
                     ParentCode = s.ParentCode,
-                    Title = s.Title.Trim(),
+                    Title = s.Title.Length > 300 ? s.Title[..300] : s.Title,
                     Level = (short)s.Level,
                     StartPageIndex = (short)s.StartPage,
-                    StartPageLabel = s.StartPageLabel,
+                    StartPageLabel = m.Labels.GetValueOrDefault(s.StartPage),
                     EndPageIndex = (short)s.EndPage,
                     TitleBox = WriteBox(s.TitleBox),
                 });
-            foreach (var q in manifest.Quotes ?? [])
+            foreach (var (q, boxes) in QuoteBoxes(m))
                 edition.Quotes.Add(new ManualQuote
                 {
-                    RefKey = q.RefKey,
+                    RefKey = $"scenario:{q.ScenarioCode}",
                     SectionCode = q.SectionCode,
-                    Quote = q.Quote.Length > 300 ? q.Quote[..300] : q.Quote,
-                    Boxes = JsonSerializer.Serialize((q.Boxes ?? []).Select(ToBoxDto), Json),
+                    Quote = q.Text.Length > 300 ? q.Text[..300] : q.Text,
+                    Boxes = JsonSerializer.Serialize(boxes.Select(ToBoxDto), Json),
                 });
 
-            var old = await manuals.FindAsync(syllabus.Id, manifest.Issue, manifest.Revision, ct);
-            var oldFolder = old?.Pages.Select(p => p.ImagePath).FirstOrDefault() is { } oldPath ? oldPath[..oldPath.LastIndexOf('/')] : null;
-            if (old is not null) manuals.Remove(old);
+            var old = created ? [] : await manuals.ListBySyllabusAsync(syllabus.Id, ct);
+            var oldFolders = old.Select(o => o.PdfPath).Where(p => p.Contains('/')).Select(p => p[..p.LastIndexOf('/')]).ToList();
+            foreach (var o in old) manuals.Remove(o);
             manuals.Add(edition);
             audit.Record(actor, AuditActions.ManualUploaded, "SYLLABUS", syllabus.Id.ToString(), new
             {
                 syllabus.Code,
-                manifest.Issue,
-                manifest.Revision,
-                Pages = edition.Pages.Count,
+                m.Issue,
+                m.Revision,
+                IssueDate = issueDate,
+                Pages = m.PageCount,
                 Sections = edition.Sections.Count,
                 Quotes = edition.Quotes.Count,
-                Replaced = old is not null,
+                NewEdition = created,
+                Replaced = old.Count > 0,
             });
             await uow.SaveChangesAsync(ct);
-            if (oldFolder is not null) storage.DeleteFolder(oldFolder);
+            foreach (var f in oldFolders) storage.DeleteFolder(f);
         }
         catch
         {
             storage.DeleteFolder(folder);
             throw;
         }
-        return await GetManualAsync(syllabusId, ct);
+        cache.Remove(CacheKey(uploadId));
+        return await GetManualAsync(syllabus.Id, ct);
     }
 
-    private static Manifest ReadManifest(ZipArchive archive)
+    /// <summary>Câu trích (<see cref="ManualQuotes"/>) của giáo trình này kèm khung tìm được trong các trang của mục.</summary>
+    private static List<(ManualQuotes.Quote Quote, IReadOnlyList<PdfBox> Boxes)> QuoteBoxes(PdfManual m)
     {
-        var entry = archive.GetEntry("manifest.json") ?? throw Invalid("Gói thiếu manifest.json");
-        try
+        var sections = m.Sections.ToDictionary(s => s.Code, StringComparer.Ordinal);
+        return [.. ManualQuotes.All.Where(q => q.SyllabusCode == m.Code).Select(q =>
         {
-            using var stream = entry.Open();
-            return JsonSerializer.Deserialize<Manifest>(stream, Json) ?? throw Invalid("manifest.json rỗng");
-        }
-        catch (JsonException e)
-        {
-            throw Invalid($"manifest.json sai dạng: {e.Message}");
-        }
+            IReadOnlyList<PdfBox> boxes = sections.TryGetValue(q.SectionCode, out var s)
+                ? ManualPdfReader.FindQuote(m, Enumerable.Range(s.StartPage, s.EndPage - s.StartPage + 1), q.Text)
+                : [];
+            return (q, boxes);
+        })];
     }
 
-    private static void Validate(Manifest m, Syllabus syllabus, ZipArchive archive)
+    private static string CacheKey(Guid id) => $"manual-upload:{id}";
+
+    private static void TryDelete(string path)
     {
-        if (m.Format != 1) throw Invalid("Gói xuất bằng phiên bản script khác (format phải là 1)");
-        if (!string.Equals(m.SyllabusCode, syllabus.Code, StringComparison.OrdinalIgnoreCase))
-            throw Invalid($"Gói của {m.SyllabusCode}, không phải {syllabus.Code}");
-        if (!IssuePart().IsMatch(m.Issue ?? "") || !IssuePart().IsMatch(m.Revision ?? "")) throw Invalid("Lần ban hành / sửa đổi không hợp lệ");
-        if (m.PageCount is < 1 or > 2000) throw Invalid("Số trang không hợp lệ");
-        if (m.Pages is null || m.Pages.Count == 0) throw Invalid("Gói không có trang nào");
-        if (m.Sections is null) throw Invalid("Gói thiếu mục lục");
-        var seen = new HashSet<int>();
-        foreach (var p in m.Pages)
-        {
-            if (p.Index < 1 || p.Index > m.PageCount || !seen.Add(p.Index)) throw Invalid($"Trang {p.Index} không hợp lệ hoặc lặp");
-            if (!PageFile().IsMatch(p.File ?? "") || archive.GetEntry(p.File!) is null) throw Invalid($"Thiếu ảnh {p.File}");
-            if (p.Width is < 100 or > 5000 || p.Height is < 100 or > 8000) throw Invalid($"Kích thước ảnh trang {p.Index} không hợp lệ");
-        }
-        var codes = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var s in m.Sections)
-        {
-            if (string.IsNullOrWhiteSpace(s.Code) || s.Code.Length > 32 || !codes.Add(s.Code)) throw Invalid($"Mục \"{s.Code}\" không hợp lệ hoặc lặp");
-            if (string.IsNullOrWhiteSpace(s.Title)) throw Invalid($"Mục {s.Code} thiếu tiêu đề");
-            if (s.StartPage < 1 || s.EndPage < s.StartPage || s.EndPage > m.PageCount) throw Invalid($"Trang của mục {s.Code} không hợp lệ");
-        }
+        try { File.Delete(path); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
-    private static bool IsWebp(byte[] b) =>
-        b.Length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
-
-    // ---------- Ảnh trang ----------
-
-    public async Task<ManualPageFile?> GetPageImageAsync(Guid syllabusId, int pageIndex, CancellationToken ct = default)
-    {
-        if (pageIndex is < 1 or > short.MaxValue) return null;
-        var page = await manuals.GetPageAsync(syllabusId, (short)pageIndex, ct);
-        return page is not null && storage.Resolve(page.ImagePath) is { } path ? new ManualPageFile(path, page.Sha256) : null;
-    }
-
-    // ---------- Mục đang được trích (cho script xuất ảnh) ----------
-
-    public async Task<ManualUsageDto> GetUsageAsync(CancellationToken ct = default)
-    {
-        var syllabi = await manuals.ListSyllabiAsync(ct);
-        var texts = await manuals.ListReferenceTextsAsync(ct);
-        var refs = texts.SelectMany(t => ManualReferenceParser.Parse(t.Text, t.DefaultSyllabusCode).Refs).ToList();
-        return new ManualUsageDto([.. syllabi.Select(s => new ManualUsageSyllabusDto(s.Code, [..
-            refs.Where(r => r.SyllabusCode == s.Code)
-                .GroupBy(r => (r.Code, r.EndCode))
-                .Select(g => new ManualUsageRefDto(g.Key.Code, g.Key.EndCode, [.. g.SelectMany(r => r.PageLabels).Distinct().Order()]))
-                .OrderBy(r => r.Code, StringComparer.Ordinal)]))]);
-    }
-
-    // ---------- Tham chiếu của một phiên bản bài tập ----------
+    // ---------- Tham chiếu của một phiên bản bài tập (suy từ kịch bản các giai đoạn) ----------
 
     private sealed record Use(ManualRef Ref, ReferenceUseDto Dto);
 
@@ -260,8 +285,11 @@ public sealed partial class ManualService(
         var version = await exercises.GetVersionAsync(actorId, versionId, ct);
         var scenarios = (await manuals.ListScenariosWithStepsAsync([.. version.Stages.Select(s => s.ScenarioId).Distinct()], ct))
             .ToDictionary(s => s.Id);
-        var syllabi = (await manuals.ListSyllabiAsync(ct)).ToDictionary(s => s.Code);
-        var editions = (await manuals.ListCurrentAsync(ct)).ToDictionary(e => e.SyllabusId);
+        var editions = (await manuals.ListCurrentAsync(withDetails: true, ct)).ToDictionary(e => e.SyllabusId);
+        // mã giáo trình ghi trong tham chiếu ("M-096 §8.5") ứng với bản giáo trình của kịch bản trong bài — không lấy bản mới nhất
+        var byCode = scenarios.Values.Select(s => s.Syllabus).DistinctBy(s => s.Code).ToDictionary(s => s.Code);
+        var all = await manuals.ListSyllabiAsync(ct);
+        Syllabus? SyllabusOf(string code) => byCode.GetValueOrDefault(code) ?? all.Where(s => s.Code == code).MaxBy(EditionKey);
 
         var uses = new List<Use>();
         var others = new List<(string Text, ReferenceUseDto Use)>();
@@ -272,8 +300,6 @@ public sealed partial class ManualService(
             others.AddRange(parsed.OtherSources.Select(o => (o, use)));
         }
 
-        var firstSyllabus = version.Stages.OrderBy(s => s.StageNumber).Select(s => scenarios.GetValueOrDefault(s.ScenarioId)?.Syllabus.Code).FirstOrDefault();
-        Collect(version.ReferenceProcedure, firstSyllabus, new ReferenceUseDto(ReferenceUseKind.Exercise, null, "Quy trình tham chiếu của bài", null));
         foreach (var stage in version.Stages.OrderBy(s => s.StageNumber))
         {
             if (!scenarios.TryGetValue(stage.ScenarioId, out var scenario)) continue;
@@ -292,15 +318,15 @@ public sealed partial class ManualService(
         var groups = new List<ManualReferenceGroupDto>();
         foreach (var bySyllabus in uses.GroupBy(u => u.Ref.SyllabusCode).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
-            var syllabus = syllabi.GetValueOrDefault(bySyllabus.Key);
+            var syllabus = SyllabusOf(bySyllabus.Key);
             var edition = syllabus is null ? null : editions.GetValueOrDefault(syllabus.Id);
             var items = bySyllabus.GroupBy(u => (u.Ref.Code, u.Ref.EndCode))
                 .Select(g => ToReference(g.Key.Code, g.Key.EndCode, [.. g], edition, quoteKeys))
                 .OrderBy(i => i.StartPage ?? int.MaxValue).ThenBy(i => i.Code, StringComparer.Ordinal)
                 .ToList();
             groups.Add(new ManualReferenceGroupDto(
-                syllabus?.Id, bySyllabus.Key, syllabus?.Title, edition is null ? null : EditionLabel(edition),
-                edition is not null && edition.Pages.Count > 0, syllabus is not null && edition is not null && Mismatch(syllabus, edition), items));
+                syllabus?.Id, bySyllabus.Key, syllabus?.Title, syllabus is null ? null : EditionLabel(syllabus),
+                edition is not null && edition.PdfPath.Length > 0, syllabus is not null && edition is not null && Mismatch(syllabus, edition), items));
         }
         var otherDtos = others.GroupBy(o => o.Text, StringComparer.OrdinalIgnoreCase)
             .Select(g => new OtherSourceDto(g.First().Text, [.. g.Select(x => x.Use).DistinctBy(u => u.Label)]))
@@ -344,9 +370,9 @@ public sealed partial class ManualService(
 
     private static string Shorten(string text, int max) => text.Length <= max ? text : text[..(max - 1)].TrimEnd() + "…";
 
-    private static BoxDto ToBoxDto(ManifestBox b) => new(b.Page, b.X, b.Y, b.W, b.H);
+    private static BoxDto ToBoxDto(PdfBox b) => new(b.Page, b.X, b.Y, b.W, b.H);
 
-    private static string? WriteBox(ManifestBox? b) => b is null ? null : JsonSerializer.Serialize(ToBoxDto(b), Json);
+    private static string? WriteBox(PdfBox? b) => b is null ? null : JsonSerializer.Serialize(ToBoxDto(b), Json);
 
     private static BoxDto? ReadBox(string? json) => json is null ? null : JsonSerializer.Deserialize<BoxDto>(json, Json);
 

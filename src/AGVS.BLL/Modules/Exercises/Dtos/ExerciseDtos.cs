@@ -53,7 +53,7 @@ public sealed record ExerciseStageDto(
     IReadOnlyList<EvaluationRuleDto> Rules, IReadOnlyList<CompletionConditionDto> CompletionConditions);
 
 public sealed record ExerciseVersionInput(
-    string Name, string LearningObjective, string ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
+    string Name, string LearningObjective, string? ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
     int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string? RowVersion);
 
 public sealed record ExerciseVersionSummaryDto(
@@ -66,9 +66,10 @@ public sealed record ExerciseVersionDto(
     string Name, string LearningObjective, string ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
     int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string RowVersion);
 
+/// <summary>OutdatedSyllabus: kịch bản của bài theo bản giáo trình đã có bản mới hơn (Duy 27/11) — Web gắn nhãn "Theo giáo trình cũ".</summary>
 public sealed record ExerciseSummaryDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,
-    VersionStatus Status, Guid? CurrentApprovedVersionId, int StageCount, DateTimeOffset UpdatedAt);
+    VersionStatus Status, Guid? CurrentApprovedVersionId, int StageCount, DateTimeOffset UpdatedAt, bool OutdatedSyllabus = false);
 
 public sealed record ExerciseDetailDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,

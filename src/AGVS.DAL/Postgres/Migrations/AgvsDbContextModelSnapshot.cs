@@ -697,6 +697,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("page_count");
 
+                    b.Property<string>("PdfPath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("pdf_path");
+
                     b.Property<string>("Revision")
                         .IsRequired()
                         .HasMaxLength(8)
@@ -749,12 +755,6 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("height");
 
-                    b.Property<string>("ImagePath")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("image_path");
-
                     b.Property<string>("LabelBox")
                         .HasColumnType("jsonb")
                         .HasColumnName("label_box");
@@ -767,12 +767,6 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("page_label");
-
-                    b.Property<string>("Sha256")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("sha256");
 
                     b.Property<short>("Width")
                         .HasColumnType("smallint")
@@ -3899,9 +3893,9 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.HasKey("Id")
                         .HasName("pk_syllabi");
 
-                    b.HasIndex("Code")
+                    b.HasIndex("Code", "Issue", "Revision")
                         .IsUnique()
-                        .HasDatabaseName("ix_syllabi_code");
+                        .HasDatabaseName("ix_syllabi_code_issue_revision");
 
                     b.ToTable("syllabi", (string)null);
 

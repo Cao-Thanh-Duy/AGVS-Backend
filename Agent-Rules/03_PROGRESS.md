@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.27 — BE-MANUAL:** giáo trình theo bản (mỗi `syllabi` một lần ban hành), nạp PDF thay gói zip: `GET /manuals`, `POST /manuals/preview`, `POST /manuals/preview/{uploadId}/confirm`, `GET /syllabi/{id}/manual/file`; bỏ endpoint ảnh trang và `/manuals/usage`. `referenceProcedure` không bắt buộc, tham chiếu của bài suy từ kịch bản; bài không trộn kịch bản hai bản giáo trình (400 `stages`); `ExerciseSummary.outdatedSyllabus`, `ScenarioSummary.syllabusEdition`. Web: trang Giáo trình, pdf.js thay ảnh.
+
 - [ ] **contract.26 — BE-DEMO:** tên đăng nhập nhận dấu `-` và giữ chữ hoa (`AGVS.CT-Duy`), trùng / đăng nhập không phân biệt hoa thường. `GET /users/username-suggestion?fullName=` → `{ username }` (Admin). `UserImportPreview.rows[].usernameGenerated` (ô userName trống → hệ thống sinh). Web P-06 hiện tên tự tạo, P-07 đánh dấu "tự tạo"; Launcher / Unity không đổi (gửi tên như người dùng gõ). `PUT /sessions/{id}/comment` chỉ cho phiên ASSIGNED và chỉ người đã giao bài đó (Training Manager không còn nhận xét mọi phiên) → 403; `SessionDetail.canComment`. Web W-13 chỉ hiện ô nhận xét khi `canComment`.
 
 - [ ] **contract.26 — BE-ADMIN:** `CreateUserRequest.role` / `AssignRoleRequest.role` không nhận ADMIN; thêm `ClientRelease.downloadCount`, `Dashboard.launcherDownloadCount` (Web: bỏ lựa chọn Quản trị viên, hiện lượt tải ở dashboard Admin).
@@ -101,6 +103,18 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-27 · BE-MANUAL · Giáo trình theo bản, nạp PDF trên Portal, tham chiếu bài suy từ kịch bản
+
+**Đã làm** (nhánh `feature/BE-MANUAL-pdf-ban-giao-trinh`; Duy 27/11: tham chiếu giáo trình phức tạp và cứng, kịch bản có tham chiếu rồi thì bài không gõ lại; mỗi bộ kịch bản theo một bản giáo trình (lần ban hành, ngày), giáo trình mới thì có bộ kịch bản mới; tải PDF lên Portal, không tạo ảnh)
+- `ManualPdfReader` (PdfPig): chuyển `tools/manuals/build_manuals.py` sang C# — lần ban hành / sửa đổi / ngày ở đầu trang, bookmark → chương + mục cấp 2, mục sâu dò theo dòng tiêu đề đậm, phụ lục M-095 đánh số lại (`PL3:3.5`), số trang in "Trang: 8-21", khung tiêu đề, tìm câu trích (đoạn văn, ô bảng). Gom chữ theo baseline (Word tách mảnh cùng dòng). So với 2 gói cũ: M-095 92 mục, M-096 313 mục, trang / tiêu đề / khung / số trang in khớp 100 %, câu trích tìm được 104/104 như cũ.
+- Mỗi `syllabi` là một bản (index duy nhất `code, issue, revision`, migration `ManualPdfPerEdition`: bỏ `manual_pages.image_path/sha256`, thêm `manual_editions.pdf_path`, xoá các lần nạp ảnh cũ). `ManualService`: `ListAsync` (bản, số kịch bản ACTIVE, đã có PDF, mới nhất), `PreviewAsync` (đọc PDF ~2 giây, giữ 30 phút), `ConfirmAsync` (lưu PDF, trang, mục lục, câu trích; cùng bản thì thay file), `GetFileAsync` (PDF, ETag, Range). Bỏ nạp zip, ảnh trang, `/manuals/usage`; xoá `tools/manuals`.
+- Câu trích `ManualQuotes.cs` (108 câu, chép từ gói ảnh 25/11 — file Excel cũ không còn cần).
+- Tham chiếu của bài suy từ kịch bản; mã giáo trình trong chuỗi ứng với bản của kịch bản. `referenceProcedure` không bắt buộc. Bài trộn kịch bản hai bản giáo trình → 400 `stages`. `ExerciseSummary.outdatedSyllabus`, `ScenarioSummary/Scenario.syllabusEdition`.
+**Kiểm tra**: build 0 warning, `dotnet test` 337/337 (thêm: không trộn bản giáo trình, quy trình tham chiếu để trống), format sạch, openapi không thêm lỗi lint. API local: preview + confirm 2 PDF thật (M-095 104 trang, M-096 239 trang), tải file 200 `application/pdf`, tham chiếu EX03-F16D có nhãn bản giáo trình, 27 câu trích có khung.
+**Thay đổi hợp đồng API**: contract.27.
+**Ảnh hưởng Agent-Rules**: 01 §2, §8; 03. `deploy/README.md`, `docs/api/README.md`.
+**Sau khi triển khai**: nạp lại 2 PDF ở trang Giáo trình (migration xoá các lần nạp ảnh cũ).
 
 ### 2026-11-27 · BE-DEMO · Tên đăng nhập AGVS.CT-Duy, tài khoản nhóm và dữ liệu demo giống thật
 

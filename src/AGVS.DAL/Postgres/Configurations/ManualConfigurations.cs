@@ -16,6 +16,7 @@ internal sealed class ManualEditionConfiguration : IEntityTypeConfiguration<Manu
         b.Property(x => x.Issue).HasMaxLength(8);
         b.Property(x => x.Revision).HasMaxLength(8);
         b.Property(x => x.SourceSha256).HasMaxLength(64);
+        b.Property(x => x.PdfPath).HasMaxLength(300);
         b.HasIndex(x => new { x.SyllabusId, x.Issue, x.Revision }).IsUnique();
         b.HasOne(x => x.Syllabus).WithMany().HasForeignKey(x => x.SyllabusId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.UploadedBy).WithMany().HasForeignKey(x => x.UploadedById).OnDelete(DeleteBehavior.Restrict);
@@ -32,8 +33,6 @@ internal sealed class ManualPageConfiguration : IEntityTypeConfiguration<ManualP
         b.ToTable("manual_pages");
         b.Property(x => x.Id).HasColumnName("page_id");
         b.Property(x => x.PageLabel).HasMaxLength(16);
-        b.Property(x => x.ImagePath).HasMaxLength(200);
-        b.Property(x => x.Sha256).HasMaxLength(64);
         b.Property(x => x.LabelBox).HasColumnType("jsonb");
         b.HasIndex(x => new { x.EditionId, x.PageIndex }).IsUnique();
     }
