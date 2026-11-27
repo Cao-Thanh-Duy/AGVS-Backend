@@ -23,7 +23,7 @@ namespace AGVS.BLL.Modules.Client;
 // để Unity (JsonUtility) đọc thẳng.
 
 public sealed record ClientContentPackageDto(
-    string ContentVersion, DateTimeOffset GeneratedAt, IReadOnlyList<VehicleDetailDto> Vehicles, IReadOnlyList<ApronMapDto> Maps,
+    string ContentVersion, DateTimeOffset GeneratedAt, IReadOnlyList<VehicleDetailDto> Vehicles, IReadOnlyList<VehicleDetailDto> Equipment, IReadOnlyList<ApronMapDto> Maps,
     IReadOnlyList<SyllabusDto> Syllabi, IReadOnlyList<ScenarioDto> Scenarios, IReadOnlyList<WeatherPresetDto> WeatherPresets,
     ScoringSettingsDto Scoring, SpeedLimitSettingsDto SpeedLimits, IReadOnlyList<FaultDefinitionDto> Faults);
 
@@ -60,16 +60,13 @@ public sealed class ClientContentService(
 
     public async Task<ClientContentResult> GetContentAsync(string? ifNoneMatch, CancellationToken ct = default)
     {
-        // Học viên chỉ thấy xe ACTIVE và kịch bản ACTIVE của xe ACTIVE (SRS 3.4.1, 3.4.3). Thiết bị kéo đẩy (Towbar, Dolly) không vào gói:
-        // Unity tìm hiểu thiết bị bằng danh mục có sẵn trong bản build, gói giữ đúng hợp đồng cũ (chỉ xe lái được).
+        // Học viên chỉ thấy xe ACTIVE và kịch bản ACTIVE của xe ACTIVE (SRS 3.4.1, 3.4.3). Thiết bị kéo đẩy (Towbar, Dolly) đi riêng ở
+        // equipment để vehicles giữ đúng hợp đồng cũ (chỉ xe lái được). Duy 28/11: Unity phủ chữ bộ phận / thông số Portal sửa lên danh mục
+        // có sẵn trong bản build (khớp theo highlight key), nên gói có cả bộ phận RETIRED kèm status để Unity ẩn đi.
         var vehicles = new List<VehicleDetailDto>();
-        foreach (var v in (await catalog.ListVehiclesAsync(CatalogStatus.Active, ct)).Where(v => v.Category.IsDrivable())
-                     .OrderBy(v => v.Code, StringComparer.Ordinal))
-        {
-            // Bộ phận ngừng dùng chỉ còn trên Portal, client không nhận
-            var detail = await catalog.GetVehicleAsync(v.Id, ct);
-            vehicles.Add(detail with { Components = [.. detail.Components.Where(c => c.Status == CatalogStatus.Active)] });
-        }
+        var equipment = new List<VehicleDetailDto>();
+        foreach (var v in (await catalog.ListVehiclesAsync(CatalogStatus.Active, ct)).OrderBy(v => v.Code, StringComparer.Ordinal))
+            (v.Category.IsDrivable() ? vehicles : equipment).Add(await catalog.GetVehicleAsync(v.Id, ct));
         var vehicleIds = vehicles.Select(v => v.Id).ToHashSet();
 
         var scenarios = new List<ScenarioDto>();
@@ -84,12 +81,12 @@ public sealed class ClientContentService(
         var faults = await settings.ListFaultsAsync(ct);
 
         // Mã phiên bản = hash nội dung (không gồm thời điểm tạo): chỉ đổi khi dữ liệu đổi nên client chỉ tải lại khi cần
-        var json = JsonSerializer.SerializeToUtf8Bytes(new object[] { vehicles, maps, syllabi, scenarios, presets, scoring, speed, faults }, HashJson);
+        var json = JsonSerializer.SerializeToUtf8Bytes(new object[] { vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults }, HashJson);
         var version = "c-" + Convert.ToHexStringLower(SHA256.HashData(json))[..16];
         if (Matches(ifNoneMatch, version)) return new ClientContentResult(version, null);
 
         return new ClientContentResult(version, new ClientContentPackageDto(
-            version, clock.GetUtcNow(), vehicles, maps, syllabi, scenarios, presets, scoring, speed, faults));
+            version, clock.GetUtcNow(), vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults));
     }
 
     /// <summary>If-None-Match có thể là mã trần (Unity lưu contentVersion), ETag có ngoặc kép, ETag yếu W/"…" hoặc danh sách; "*" khớp mọi bản.</summary>

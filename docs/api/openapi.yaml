@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.29
+  version: 1.0.0-contract.31
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -684,6 +684,7 @@ paths:
       tags: [Vehicles]
       operationId: updateVehicleComponent
       summary: Sửa bộ phận
+      description: 'contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua.'
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -3139,7 +3140,8 @@ components:
       properties:
         contentVersion: { type: string, description: 'Hash nội dung (không gồm generatedAt) — đổi khi và chỉ khi nội dung đổi', example: c-9f2a61c04b7d3e18 }
         generatedAt: { type: string, format: date-time }
-        vehicles: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' } }
+        vehicles: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' }, description: 'Xe lái được (F16D, F4D). contract.31 — components có cả bộ phận RETIRED kèm status (Unity ẩn khỏi màn tìm hiểu); Unity phủ name / location / function / operation / inspection / safetyNote lên danh mục có sẵn theo highlightKey, thông số xe lên mục Tổng quan' }
+        equipment: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' }, description: 'contract.31 — thiết bị kéo đẩy (TOWBAR, DOLLY) ACTIVE, cùng dạng vehicles' }
         maps: { type: array, items: { $ref: '#/components/schemas/ApronMap' } }
         syllabi: { type: array, items: { $ref: '#/components/schemas/Syllabus' } }
         scenarios: { type: array, items: { $ref: '#/components/schemas/Scenario' } }

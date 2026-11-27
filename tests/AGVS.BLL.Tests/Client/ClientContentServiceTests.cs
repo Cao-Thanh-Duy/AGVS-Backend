@@ -116,6 +116,8 @@ public class ClientContentServiceTests
         Assert.Equal(result.ContentVersion, p.ContentVersion);
         Assert.Equal(Now, p.GeneratedAt);
         Assert.Equal(["F16D", "F4D"], p.Vehicles.Select(v => v.Code).Order());
+        // thiết bị kéo đẩy đi riêng ở equipment (Duy 28/11: Unity phủ chữ bộ phận Portal sửa lên màn tìm hiểu thiết bị)
+        Assert.Equal(["DOLLY_5FT", "TOWBAR_AERO", "TOWBAR_HYDRO"], p.Equipment.Select(v => v.Code).Order());
         Assert.Single(p.Maps);
         Assert.Equal(2, p.Syllabi.Count);
         Assert.Equal(19, p.Scenarios.Count);
@@ -141,7 +143,7 @@ public class ClientContentServiceTests
     }
 
     [Fact]
-    public async Task Bo_phan_ngung_dung_khong_co_trong_goi()
+    public async Task Goi_co_ca_bo_phan_ngung_dung_kem_trang_thai_de_Unity_an()
     {
         _store.Components.AddRange(
             new VehicleComponent { VehicleId = ReferenceData.F16dId, Name = "Còi", Zone = "CABIN", Location = "Vô-lăng", Function = "Báo", HighlightKey = "coi" },
@@ -149,7 +151,10 @@ public class ClientContentServiceTests
 
         var f16d = (await _sut.GetContentAsync(null)).Package!.Vehicles.Single(v => v.Code == "F16D");
 
-        Assert.Equal("coi", Assert.Single(f16d.Components).HighlightKey);
+        // Duy 28/11: Unity khớp bộ phận theo highlight key, bộ phận RETIRED gửi kèm status để Unity ẩn khỏi màn tìm hiểu
+        Assert.Equal(2, f16d.Components.Count);
+        Assert.Equal(CatalogStatus.Retired, f16d.Components.Single(c => c.HighlightKey == "den").Status);
+        Assert.Equal(CatalogStatus.Active, f16d.Components.Single(c => c.HighlightKey == "coi").Status);
     }
 
     [Fact]

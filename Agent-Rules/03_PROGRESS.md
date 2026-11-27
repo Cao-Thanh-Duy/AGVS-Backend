@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.31 — BE-CLIENT:** `ClientContentPackage.equipment` (thiết bị kéo đẩy, dạng VehicleDetail); `vehicles[].components` / `equipment[].components` có cả bộ phận RETIRED kèm `status` (trước: bỏ hẳn). `PUT /vehicles/{id}/components/{componentId}` chỉ đổi phần chữ, giữ `code`, `zone`, `highlightKey`, `displayOrder`. Unity phủ chữ bộ phận / thông số lên màn tìm hiểu; Web khoá 4 trường đó.
+
 - [ ] **contract.30 — BE-EXERCISES:** `ExerciseSummary.ownerName` (họ tên người soạn). Giảng viên chỉ thấy bài của mình và bài người khác đã đăng (PUBLISHED); xem phiên bản chưa đăng của người khác → 403.
 
 - [ ] **contract.29 — BE-CLASS:** `SessionDetail` thêm `className`, `assignedBy`, `commentedBy`, `commentedAt`; `TraineeResult` thêm `latestComment`, `commentedBy`, `commentedAt`, `commentedSessionId` (chỉ thêm field). Web W-11 tab Bài đã giao, W-13 hiện lớp.
@@ -107,6 +109,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-28 · BE-CLIENT · Gói nội dung cho Unity có thiết bị kéo đẩy và bộ phận ngừng dùng; khoá trường gắn mô hình
+
+**Đã làm** (nhánh `feature/BE-CLIENT-xe-cho-unity`; Duy 28/11: thông tin xe / bộ phận sửa trên Portal thì Unity đổi theo; xác định trường nào đổi được): `ClientContentService` — gói có `equipment` (TOWBAR_AERO, TOWBAR_HYDRO, DOLLY_5FT, cùng dạng `VehicleDetailDto`, nằm trong hash `contentVersion`); bộ phận RETIRED không còn bị bỏ mà gửi kèm `status` để Unity ẩn (Unity cần biết bộ phận nào bị ngừng dùng; bộ phận vắng mặt có thể chỉ là Unity có mà CSDL chưa có). `CatalogService.UpdateComponentAsync` chỉ đổi phần chữ (`ApplyText`): mã, khu vực, highlight key (Unity khớp bộ phận theo khoá này = Id trong danh mục), thứ tự giữ nguyên, giá trị gửi lên bị bỏ qua. Thêm bộ phận (`CreateComponentAsync`, Web không dùng) giữ nguyên.
+**Kiểm tra**: build 0 warning, test 342/342 (đổi `Goi_co_ca_bo_phan_ngung_dung_kem_trang_thai_de_Unity_an`; ES01 kiểm `equipment`; VS03 kiểm sửa bộ phận không đổi 4 trường).
+**Thay đổi hợp đồng API**: contract.31.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-11-28 · BE-EXERCISES · Giảng viên chỉ thấy bài mình + bài đã đăng; bài định sẵn thuộc CTDuy
 

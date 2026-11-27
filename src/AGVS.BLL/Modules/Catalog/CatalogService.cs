@@ -128,8 +128,9 @@ public sealed class CatalogService(
         await componentValidator.EnsureValidAsync(input, ct);
         var actor = await LoadActor(actorId, ct);
         var component = await LoadComponent(vehicleId, componentId, ct);
-        await EnsureHighlightKeyFree(vehicleId, input.HighlightKey.Trim(), component.Id, ct);
-        Apply(component, input);
+        // Duy 28/11: mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity (Unity khớp bộ phận theo highlight key)
+        // nên không đổi khi sửa; chỉ nhận phần chữ hiện cho học viên. Giá trị gửi lên ở các trường đó bị bỏ qua.
+        ApplyText(component, input);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentUpdated = component.Name, component.HighlightKey });
         await Save("Bộ phận", ct);
         return ToDto(component);
@@ -500,6 +501,16 @@ public sealed class CatalogService(
         c.SafetyNote = Blank(input.SafetyNote);
         c.HighlightKey = input.HighlightKey.Trim();
         c.DisplayOrder = (short)input.DisplayOrder;
+    }
+
+    private static void ApplyText(VehicleComponent c, VehicleComponentInput input)
+    {
+        c.Name = input.Name.Trim();
+        c.Location = input.Location.Trim();
+        c.Function = input.Function.Trim();
+        c.Operation = Blank(input.Operation);
+        c.Inspection = Blank(input.Inspection);
+        c.SafetyNote = Blank(input.SafetyNote);
     }
 
     private async Task EnsureHighlightKeyFree(Guid vehicleId, string key, Guid? exceptId, CancellationToken ct)

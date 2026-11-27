@@ -174,8 +174,12 @@ public class CatalogServiceTests
         Assert.Equal("Part_banh_xe", created.HighlightKey);
         Assert.Single((await _sut.GetVehicleAsync(ReferenceData.F16dId)).Components);
 
-        var updated = await _sut.UpdateComponentAsync(_manager.Id, ReferenceData.F16dId, created.Id, Component() with { Name = "Lốp xe" });
+        var updated = await _sut.UpdateComponentAsync(_manager.Id, ReferenceData.F16dId, created.Id,
+            Component("Part_khac") with { Name = "Lốp xe", Code = "X-1", Zone = "CABIN", DisplayOrder = 99, SafetyNote = "Không đứng gần" });
         Assert.Equal("Lốp xe", updated.Name);
+        Assert.Equal("Không đứng gần", updated.SafetyNote);
+        // Duy 28/11: mã, khu vực, highlight key, thứ tự gắn với mô hình Unity — sửa bộ phận không đổi các trường này
+        Assert.Equal(("Part_banh_xe", "F16D-009", "EXTERIOR", 9), (updated.HighlightKey, updated.Code, updated.Zone, updated.DisplayOrder));
 
         await _sut.DeleteComponentAsync(_manager.Id, ReferenceData.F16dId, created.Id);
         Assert.Empty(_store.Components);
