@@ -638,6 +638,37 @@ public class ClassServiceTests
     }
 
     [Fact]
+    public async Task Lop_khac_giao_lai_bai_da_lam_thi_hoc_vien_phai_lam_lai()
+    {
+        // Duy 27/11: làm rồi ở lớp A, lớp B giao lại cùng bài → /client/exercises không còn mang lượt / điểm cũ
+        var a = await NewClass(_instructor, "Lớp A");
+        await _classes.AddMembersAsync(_instructor.Id, a.Id, new AddMembersRequest([_t1.Username]));
+        var (exercise, _) = Exercise("Bài chung");
+        var first = await _assign.AssignAsync(_instructor.Id, a.Id, new AssignExerciseRequest(exercise.Id, null));
+        var assignedA = _store.ClassExercises.Single(c => c.Id == first.Id);
+        assignedA.CreatedAt = Now.AddDays(-3);
+        _store.Sessions.Add(new TrainingSession
+        {
+            EnrollmentId = _store.Enrollments.Single().Id,
+            Mode = EnrollmentType.Assigned,
+            StartedAt = Now.AddDays(-2),
+            EndedAt = Now.AddDays(-2).AddMinutes(10),
+            Outcome = SessionOutcome.Passed,
+            Score = 95,
+            ClientVersion = "1.0.0",
+        });
+        Assert.Equal(EnrollmentStatus.Passed, Assert.Single(await _assign.ListForTraineeAsync(_t1.Id)).Status);
+
+        var b = await NewClass(_instructor, "Lớp B");
+        await _classes.AddMembersAsync(_instructor.Id, b.Id, new AddMembersRequest([_t1.Username]));
+        await _assign.AssignAsync(_instructor.Id, b.Id, new AssignExerciseRequest(exercise.Id, null));
+
+        var row = Assert.Single(await _assign.ListForTraineeAsync(_t1.Id));
+        Assert.Equal(EnrollmentStatus.NotStarted, row.Status);
+        Assert.Equal(0, row.Attempts!.Count);
+    }
+
+    [Fact]
     public async Task ST07_Huy_bai_giao_OPEN_thanh_CANCELLED_khong_con_trong_danh_sach_hoc_vien_phien_da_lam_van_giu_TC_F09_03()
     {
         var cls = await ClassWith(_instructor, _t1);
