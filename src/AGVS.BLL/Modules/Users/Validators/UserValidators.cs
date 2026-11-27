@@ -1,5 +1,6 @@
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Users.Dtos;
+using AGVS.DAL.Entities;
 
 using FluentValidation;
 
@@ -16,7 +17,9 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
             .Length(2, 100).WithMessage("Họ tên dài 2–100 ký tự");
         RuleFor(x => x.Email).NotEmpty().WithMessage("Nhập email")
             .MaximumLength(256).Matches(AccountRules.EmailPattern()).WithMessage("Email không đúng định dạng");
-        RuleFor(x => x.Role).IsInEnum();
+        RuleFor(x => x.Role).IsInEnum()
+            // Không tạo thêm Quản trị viên từ Portal: tài khoản Admin chỉ có từ khởi tạo hệ thống (27/11)
+            .NotEqual(UserRole.Admin).WithMessage("Không tạo được tài khoản Quản trị viên mới");
         RuleFor(x => x.InitialPassword).Br05Password("Mật khẩu khởi tạo");
     }
 }
@@ -38,7 +41,8 @@ public sealed class AssignRoleRequestValidator : AbstractValidator<AssignRoleReq
 {
     public AssignRoleRequestValidator()
     {
-        RuleFor(x => x.Role).IsInEnum();
+        RuleFor(x => x.Role).IsInEnum()
+            .NotEqual(UserRole.Admin).WithMessage("Không đổi được tài khoản khác thành Quản trị viên");
         RuleFor(x => x.Reason).MaximumLength(200);
         RuleFor(x => x.RowVersion).NotEmpty();
     }

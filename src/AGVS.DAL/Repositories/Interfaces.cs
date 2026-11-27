@@ -255,6 +255,10 @@ public interface IReleaseRepository
     Task<List<Release>> ListPublishedAsync(ReleaseApp app, CancellationToken ct = default);
     /// <summary>Bản SUPERSEDED mới nhất của ứng dụng phát hành trước <paramref name="before"/> (đang theo dõi, kèm người phát hành) — đích rollback.</summary>
     Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default);
+    /// <summary>Cộng 1 lượt tải cho bản có đúng phiên bản + tên file (UPDATE nguyên tử, không đọc trước). false = không có bản đó.</summary>
+    Task<bool> AddDownloadAsync(ReleaseApp app, string version, string fileName, CancellationToken ct = default);
+    /// <summary>Tổng lượt tải mọi bản của ứng dụng (kể cả bản đã thay / thu hồi).</summary>
+    Task<long> CountDownloadsAsync(ReleaseApp app, CancellationToken ct = default);
 }
 
 /// <summary>Ảnh trang + mục lục giáo trình (tab Tham chiếu giáo trình). "Hiện hành" = lần ban hành nạp gần nhất của giáo trình.</summary>

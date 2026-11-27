@@ -974,6 +974,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<long>("DownloadCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("download_count");
+
                     b.Property<string>("DownloadUrl")
                         .IsRequired()
                         .HasColumnType("text")

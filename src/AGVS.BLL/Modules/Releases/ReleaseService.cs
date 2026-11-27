@@ -51,7 +51,8 @@ public sealed record ClientReleaseDto(
     ReleaseStatus Status,
     string PublishedBy,
     string FileName,
-    bool Signed);
+    bool Signed,
+    long DownloadCount);
 
 public sealed record ClientReleasePageDto(IReadOnlyList<ClientReleaseDto> Items, int Total, int Page, int PageSize);
 
@@ -70,6 +71,8 @@ public interface IReleaseService
     Task<ClientVersionDto> GetClientVersionAsync(CancellationToken ct = default);
     /// <summary>null khi chưa có bản Launcher đã ký (API trả 204, Launcher chạy tiếp).</summary>
     Task<LauncherUpdateDto?> GetLauncherUpdateAsync(CancellationToken ct = default);
+    /// <summary>Ghi một lượt tải gói (GET /downloads). Không ném lỗi: đếm hỏng không được làm hỏng lượt tải.</summary>
+    Task RecordDownloadAsync(string appFolder, string version, string fileName, CancellationToken ct = default);
 }
 
 public sealed partial class ReleaseService(
@@ -82,6 +85,19 @@ public sealed partial class ReleaseService(
 {
     [GeneratedRegex(@"^\d{1,4}\.\d{1,4}\.\d{1,6}$")]
     private static partial Regex SemVer();
+
+    public async Task RecordDownloadAsync(string appFolder, string version, string fileName, CancellationToken ct = default)
+    {
+        if (!Enum.TryParse<ReleaseApp>(appFolder, ignoreCase: true, out var app)) return;
+        try
+        {
+            await releases.AddDownloadAsync(app, version, fileName, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Đếm là số liệu phụ: CSDL lỗi thì vẫn cho tải file
+        }
+    }
 
     public async Task<ClientReleasePageDto> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default)
     {
@@ -181,7 +197,7 @@ public sealed partial class ReleaseService(
 
     private static ClientReleaseDto ToDto(Release r) => new(
         r.Id, r.App, r.Version, r.Mandatory, r.DownloadUrl, r.Sha256.Trim(), r.SizeBytes,
-        r.Notes.Count == 0 ? null : string.Join('\n', r.Notes), r.ReleasedAt, r.Status, r.PublishedBy?.Username ?? "", r.FileName, r.Signature is not null);
+        r.Notes.Count == 0 ? null : string.Join('\n', r.Notes), r.ReleasedAt, r.Status, r.PublishedBy?.Username ?? "", r.FileName, r.Signature is not null, r.DownloadCount);
 
     public async Task<ReleaseDto> GetLatestAsync(ReleaseApp app, CancellationToken ct = default)
     {

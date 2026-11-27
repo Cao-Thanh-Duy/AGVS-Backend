@@ -24,7 +24,8 @@ public sealed class DashboardService(IResultRepository results, IUserRepository 
         {
             case UserRole.Admin:
                 var release = await releases.GetLatestAsync(ReleaseApp.Simulator, ct);
-                return new DashboardDto(actor.Role, await results.CountActiveUsersAsync(ct), release?.Version, null, null, null, null, null, null, []);
+                return new DashboardDto(actor.Role, await results.CountActiveUsersAsync(ct), release?.Version, null, null, null, null, null, null, [],
+                    await releases.CountDownloadsAsync(ReleaseApp.Launcher, ct));
 
             case UserRole.TrainingManager:
                 // Training Manager: hàng chờ duyệt của mọi tác giả, số liệu mọi lớp; bài nháp / bị trả lại là của chính mình

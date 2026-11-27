@@ -89,4 +89,6 @@ public sealed record ResultExport(string FileName, string ContentType, byte[] Co
 /// <summary>Ô trang chủ Portal theo vai trò (W-02); ô không thuộc vai trò để null.</summary>
 public sealed record DashboardDto(
     UserRole Role, int? ActiveUserCount, string? PublishedClientVersion, int? PendingReviewCount, int? MyDraftCount, int? MyReturnedCount,
-    int? MyClassCount, int? OpenAssignmentCount, int? InProgressSessionCount, IReadOnlyList<SessionSummaryDto> RecentSessions);
+    int? MyClassCount, int? OpenAssignmentCount, int? InProgressSessionCount, IReadOnlyList<SessionSummaryDto> RecentSessions,
+    // Admin: tổng lượt tải gói Launcher qua /downloads, mọi bản (BE-ADMIN 27/11)
+    long? LauncherDownloadCount = null);
