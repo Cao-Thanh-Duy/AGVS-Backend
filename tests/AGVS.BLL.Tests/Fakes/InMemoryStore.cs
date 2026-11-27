@@ -375,6 +375,12 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void Add(ExerciseEnrollment enrollment) => Enrollments.Add(enrollment);
 
+    public Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Where(a => a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+                && Members.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId))
+            .Select(a => { a.Class ??= Classes.First(c => c.Id == a.ClassId); a.AssignedBy ??= Users.First(u => u.Id == a.AssignedById); return a; })
+            .OrderBy(a => a.CreatedAt).ToList());
+
     public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
         Task.FromResult(Sessions.Select(LinkSession).Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
             && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
@@ -435,6 +441,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         s.Enrollment.User = Users.First(u => u.Id == s.Enrollment.UserId);
         s.Enrollment.Version = LinkVersion(Versions.First(v => v.Id == s.Enrollment.VersionId));
         s.WeatherPreset = s.WeatherPresetId is { } presetId ? Presets.FirstOrDefault(x => x.Id == presetId) : null;
+        s.CommentedBy = s.CommentedById is { } by ? Users.FirstOrDefault(u => u.Id == by) : null;
         var rules = s.Enrollment.Version.Stages.SelectMany(st => st.Rules).ToDictionary(r => r.Id);
         foreach (var v in s.Stages.SelectMany(st => st.Violations)) v.Rule = v.RuleId is { } id && rules.TryGetValue(id, out var r) ? r : null;
         var steps = Scenarios.SelectMany(sc => sc.Objectives).SelectMany(o => o.Steps).ToDictionary(st => st.Id);
@@ -477,7 +484,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
         Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .OrderBy(s => s.StartedAt)
-            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late, !string.IsNullOrEmpty(s.InstructorComment)))
+            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late, !string.IsNullOrEmpty(s.InstructorComment),
+                s.InstructorComment, Users.FirstOrDefault(u => u.Id == s.CommentedById)?.FullName, s.CommentedAt))
             .ToList());
 
     public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(

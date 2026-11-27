@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.28
+  version: 1.0.0-contract.29
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -3345,6 +3345,10 @@ components:
               nullable: true
               description: 'contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt'
               items: { $ref: '#/components/schemas/SessionAttempt' }
+            className: { type: string, nullable: true, description: 'contract.29 — phiên bài giao: lớp của bài giao gần nhất trước lúc bắt đầu phiên; null với phiên khác' }
+            assignedBy: { type: string, nullable: true, description: 'contract.29 — họ tên người giao bài đó cho lớp' }
+            commentedBy: { type: string, nullable: true, description: 'contract.29 — họ tên người viết nhận xét' }
+            commentedAt: { type: string, format: date-time, nullable: true, description: 'contract.29 — lúc viết nhận xét' }
             stages:
               type: array
               items:
@@ -3427,6 +3431,10 @@ components:
         kind: { $ref: '#/components/schemas/EnrollmentType', description: 'ASSIGNED = bài giao qua lớp, LEARN = Học quy trình, PRACTICE = Luyện tập' }
         lastSessionId: { type: string, format: uuid, nullable: true, description: Phiên đã kết thúc gần nhất; null khi chưa làm }
         bestSessionId: { type: string, format: uuid, nullable: true, description: 'contract.28 — lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau, BR-27) — W-12 mở lượt này; null khi chưa làm' }
+        latestComment: { type: string, nullable: true, description: 'contract.29 — dòng bài giao: nhận xét mới nhất trong các lượt từ lúc lớp giao bài' }
+        commentedBy: { type: string, nullable: true, description: 'contract.29 — họ tên người viết nhận xét đó' }
+        commentedAt: { type: string, format: date-time, nullable: true }
+        commentedSessionId: { type: string, format: uuid, nullable: true, description: 'contract.29 — lượt có nhận xét đó (mở W-13)' }
         status: { $ref: '#/components/schemas/EnrollmentStatus' }
         attemptCount: { type: integer }
         bestScore: { type: integer, nullable: true }

@@ -3998,6 +3998,14 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("client_version");
 
+                    b.Property<DateTimeOffset?>("CommentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("commented_at");
+
+                    b.Property<Guid?>("CommentedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("commented_by_id");
+
                     b.Property<short?>("CurrentStage")
                         .HasColumnType("smallint")
                         .HasColumnName("current_stage");
@@ -4069,6 +4077,9 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_training_sessions");
+
+                    b.HasIndex("CommentedById")
+                        .HasDatabaseName("ix_training_sessions_commented_by_id");
 
                     b.HasIndex("Outcome")
                         .HasDatabaseName("ix_training_sessions_in_progress")
@@ -4984,6 +4995,12 @@ namespace AGVS.DAL.Postgres.Migrations
 
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingSession", b =>
                 {
+                    b.HasOne("AGVS.DAL.Entities.User", "CommentedBy")
+                        .WithMany()
+                        .HasForeignKey("CommentedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_training_sessions_users_commented_by_id");
+
                     b.HasOne("AGVS.DAL.Entities.ExerciseEnrollment", "Enrollment")
                         .WithMany("Sessions")
                         .HasForeignKey("EnrollmentId")
@@ -4996,6 +5013,8 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasForeignKey("WeatherPresetId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_training_sessions_weather_presets_weather_preset_id");
+
+                    b.Navigation("CommentedBy");
 
                     b.Navigation("Enrollment");
 

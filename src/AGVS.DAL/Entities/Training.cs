@@ -75,6 +75,12 @@ public class TrainingSession
     public decimal? ReactionTimeSec { get; set; }
     public bool Late { get; set; }
     public string? InstructorComment { get; set; }
+    /// <summary>
+    /// Người viết nhận xét và lúc viết (Duy 28/11: W-11 bài đã giao xem được ai nhận xét). Lệch ERD có chủ ý: ERD chỉ có instructor_comment.
+    /// </summary>
+    public Guid? CommentedById { get; set; }
+    public User? CommentedBy { get; set; }
+    public DateTimeOffset? CommentedAt { get; set; }
     public required string ClientVersion { get; set; }
     public bool StartedOffline { get; set; }
 
