@@ -104,6 +104,15 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-RESULTS (sửa 2) · Giảng viên chỉ thấy kết quả bài mình giao; Unity tính bài giao từ lần giao gần nhất
+
+**Đã làm** (nhánh `fix/BE-RESULTS-giang-vien-chi-bai-giao`; Duy 27/11: giảng viên chỉ nên thấy kết quả học viên lớp mình đã giao bài, Manager thấy hết cả ngoài lớp; lớp khác giao lại bài đã làm thì phải làm lại)
+- W-12 / tóm tắt / xuất file: giảng viên không còn dòng tự luyện ngoài lớp (chỉ Training Manager). Chi tiết phiên, đường đi: giảng viên chỉ xem phiên bài giao (ASSIGNED) của học viên lớp mình. "Đang tập": giảng viên chỉ thấy phiên bài giao.
+- `/client/exercises` `assigned` (dòng gộp nhiều lớp cùng phiên bản): tính lượt từ lần giao **gần nhất** (trước: sớm nhất), nên lớp mới giao lại bài cũ thì thẻ ở Unity về "chưa làm". ERD v7.0 không gắn enrollment với lớp (duy nhất theo học viên × phiên bản × loại) nên tách theo mốc thời gian giao.
+**Kiểm tra**: build 0 warning; test 341/341 (thêm `Lop_khac_giao_lai_bai_da_lam_thi_hoc_vien_phai_lam_lai`; đổi 2 test phạm vi giảng viên); format sạch.
+**Thay đổi hợp đồng API**: không đổi field; giảng viên xem phiên tự luyện → 403.
+**Ảnh hưởng Agent-Rules**: 01 §8 (Kết quả); 03.
+
 ### 2026-11-27 · BE-RESULTS (sửa) · Bài giao của lớp chỉ tính lượt từ lúc lớp giao bài
 
 **Đã làm** (nhánh `fix/BE-RESULTS-luot-theo-lop`; Duy 27/11: tạo lớp, thêm học viên, giao bài xong thì học viên đã có kết quả dù chưa làm — bài từng làm ở lớp khác / trước khi giao vẫn mang điểm sang): enrollment ASSIGNED dùng chung theo học viên × phiên bản (BR-27) nên số liệu nay tính lại từ các phiên. `Results/AttemptStats` (lượt, điểm cao nhất, trạng thái, trễ, lần gần nhất, phiên tính điểm / gần nhất) chỉ lấy lượt bắt đầu từ mốc giao. W-12 dòng bài giao (`ClassRowsAsync`) dùng mốc `ClassExercise.CreatedAt` của lớp đó, kể cả lỗi hay gặp và lọc kết quả / thời gian; cột "Đạt / học viên" ở W-11 (`CountPassedAsync(…, since)`); `/client/exercises` `assigned` dùng mốc giao sớm nhất của dòng gộp (`TraineeAssignmentDto.AssignedAt`, `Attempts`). Dòng tự luyện giữ nguyên. Truy vấn lượt dùng chung `AttemptQuery` (IResultRepository + IClassRepository).

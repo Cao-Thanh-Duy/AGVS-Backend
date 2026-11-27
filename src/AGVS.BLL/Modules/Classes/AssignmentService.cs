@@ -126,9 +126,9 @@ public sealed class AssignmentService(
         {
             var first = g.OrderBy(a => a.DueAt ?? DateTimeOffset.MaxValue).ThenBy(a => a.CreatedAt).First();
             var classNames = string.Join(", ", g.Select(a => a.Class.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.CurrentCulture));
-            // Enrollment dùng chung giữa các lớp: chỉ tính lượt từ lúc bài được giao lần đầu cho học viên này (Duy 27/11 — vào lớp mới
-            // mà bài giao đã mang lượt / điểm làm ở lớp khác hoặc trước khi giao)
-            var assignedAt = g.Min(a => a.CreatedAt);
+            // Enrollment dùng chung giữa các lớp: chỉ tính lượt từ lần giao gần nhất cho học viên này (Duy 27/11 — lớp khác giao lại
+            // bài đã làm thì học viên phải làm lại, không mang kết quả cũ)
+            var assignedAt = g.Max(a => a.CreatedAt);
             var stats = enrollments.TryGetValue(first.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], assignedAt) : AttemptStats.None;
             return new TraineeAssignmentDto(first.Id, first.ClassId, classNames, first.Version.ExerciseId, first.Version.Exercise.Name, first.VersionId,
                 first.Version.VersionNumber, first.DueAt, stats.Status, assignedAt, stats);

@@ -239,7 +239,7 @@ public class ResultServiceTests
     }
 
     [Fact]
-    public async Task Giang_vien_chi_thay_tu_luyen_cua_hoc_vien_lop_minh()
+    public async Task Giang_vien_khong_thay_tu_luyen_chi_Training_Manager_thay()
     {
         Seed();
         var e = Enrollment(_t3, _otherVersion, EnrollmentType.Learn, EnrollmentStatus.Passed, 1, 80, Now.AddDays(-1));
@@ -248,7 +248,10 @@ public class ResultServiceTests
         var ins = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Self)));
         var mgr = await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(Source: ResultSource.Self)));
 
-        Assert.Equal([_t1.Id], ins.Items.Select(r => r.TraineeId)); // t3 thuộc lớp B của giảng viên khác
+        // Duy 27/11: giảng viên chỉ thấy kết quả bài mình giao, kể cả học viên lớp mình tự luyện ngoài lớp cũng không thấy
+        Assert.Empty(ins.Items);
+        var all = await _sut.ListResultsAsync(_ins.Id, new ListResultsRequest(new ResultFilter()));
+        Assert.All(all.Items, r => Assert.Equal(EnrollmentType.Assigned, r.Kind));
         Assert.Equal(2, mgr.Total);
         Assert.Contains(mgr.Items, r => r.TraineeId == _t3.Id && r.Kind == EnrollmentType.Learn);
     }
@@ -651,7 +654,9 @@ public class ResultServiceTests
         Seed();
         var practice = _store.Sessions.First(x => x.Mode == EnrollmentType.Practice); // lượt luyện tập của t1 (lớp A của giảng viên)
 
-        var detail = await _sut.GetSessionAsync(_ins.Id, practice.Id);
+        // Giảng viên không xem được lượt tự luyện (Duy 27/11); Training Manager xem được nhưng không nhận xét
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.GetSessionAsync(_ins.Id, practice.Id))).Code);
+        var detail = await _sut.GetSessionAsync(_mgr.Id, practice.Id);
         var ex = await Fails(() => _sut.CommentAsync(_ins.Id, practice.Id, new CommentSessionRequest("x")));
 
         Assert.False(detail.CanComment);

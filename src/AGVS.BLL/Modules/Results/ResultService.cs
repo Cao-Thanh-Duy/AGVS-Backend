@@ -139,6 +139,8 @@ public sealed class ResultService(
             if (userIds.Count == 0) return [];
         }
         var sessions = await results.ListSessionsAsync(userIds, SessionOutcome.InProgress, endedOnly: false, traineesOnly: true, InProgressLimit, ct);
+        // Giảng viên chỉ thấy học viên đang làm bài giao (không thấy lượt tự luyện ngoài lớp)
+        if (instructorId is not null) sessions = [.. sessions.Where(s => s.Mode == EnrollmentType.Assigned)];
         return [.. sessions.Select(s =>
         {
             var stage = s.CurrentStage ?? 1;
@@ -216,7 +218,8 @@ public sealed class ResultService(
         var instructorId = await ScopeAsync(actor, filter.ClassId, ct);
         var rows = new List<ResultRow>();
         if (filter.Source != ResultSource.Self) rows.AddRange(await ClassRowsAsync(instructorId, filter, ct));
-        if (filter.Source != ResultSource.Class && filter.ClassId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
+        // Duy 27/11: giảng viên chỉ thấy kết quả bài mình giao cho lớp mình; tự luyện ngoài lớp chỉ Training Manager xem
+        if (filter.Source != ResultSource.Class && filter.ClassId is null && instructorId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
 
         // Dòng bài giao đã có phiên gần nhất / tính điểm theo mốc giao của lớp (ClassRowsAsync); dòng tự luyện tính trên mọi lượt
         var self = rows.Where(r => r.Dto.Kind != EnrollmentType.Assigned).Select(r => r.EnrollmentId).OfType<Guid>().Distinct().ToList();
@@ -281,8 +284,8 @@ public sealed class ResultService(
     }
 
     /// <summary>
-    /// Tự luyện ngoài lớp: enrollment LEARN / PRACTICE đã làm ít nhất một lần. Giảng viên chỉ thấy học viên các lớp của mình (BR-11),
-    /// Training Manager thấy mọi học viên. Một dòng = học viên × phiên bản bài (bài định sẵn lên phiên bản mới thì thành dòng mới).
+    /// Tự luyện ngoài lớp: enrollment LEARN / PRACTICE đã làm ít nhất một lần. Chỉ Training Manager xem (Duy 27/11: giảng viên
+    /// chỉ thấy bài mình giao). Một dòng = học viên × phiên bản bài (bài định sẵn lên phiên bản mới thì thành dòng mới).
     /// </summary>
     private async Task<List<ResultRow>> SelfRowsAsync(Guid? instructorId, ResultFilter filter, CancellationToken ct)
     {
@@ -391,7 +394,9 @@ public sealed class ResultService(
     private async Task EnsureCanViewAsync(User actor, TrainingSession session, CancellationToken ct)
     {
         if (session.Enrollment.UserId == actor.Id || actor.Role == UserRole.TrainingManager) return;
-        if (actor.Role == UserRole.Instructor && await results.IsInInstructorClassAsync(actor.Id, session.Enrollment.UserId, ct)) return;
+        // Giảng viên: chỉ phiên bài giao của học viên lớp mình (lượt tự luyện ngoài lớp chỉ Training Manager xem — Duy 27/11)
+        if (actor.Role == UserRole.Instructor && session.Mode == EnrollmentType.Assigned
+            && await results.IsInInstructorClassAsync(actor.Id, session.Enrollment.UserId, ct)) return;
         throw OutsideClass();
     }
 
