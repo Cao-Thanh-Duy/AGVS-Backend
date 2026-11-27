@@ -29,7 +29,15 @@ public sealed record SessionDetailDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
     DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
     string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
-    bool CanComment = false);
+    bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null);
+
+/// <summary>
+/// Một lượt của cùng học viên × cùng bài (cùng enrollment) — dải "Các lượt làm" ở W-13 (Duy 27/11: học viên làm nhiều lần, nhận xét
+/// gắn từng lượt). <see cref="Number"/> đánh từ 1 theo thời gian bắt đầu; <see cref="IsBest"/> = lượt tính điểm (điểm cao nhất, BR-27).
+/// </summary>
+public sealed record SessionAttemptDto(
+    Guid SessionId, int Number, int? Score, SessionOutcome Outcome, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, bool Late,
+    bool HasComment, bool IsBest, bool IsLatest);
 
 public sealed record SessionTrackDto(Guid SessionId, IReadOnlyList<TelemetrySampleDto> Samples);
 
@@ -48,12 +56,13 @@ public sealed record InProgressSessionDto(
 /// <summary>
 /// Một dòng W-12: học viên × bài giao của lớp (<see cref="Kind"/> = ASSIGNED, có lớp + bài giao) hoặc học viên × bài tự luyện
 /// không qua lớp (LEARN = Học quy trình, PRACTICE = Luyện tập; <see cref="ClassName"/>, <see cref="AssignmentId"/> null).
-/// <see cref="LastSessionId"/> = phiên đã kết thúc gần nhất (mở W-13), null khi chưa làm.
+/// <see cref="LastSessionId"/> = phiên đã kết thúc gần nhất, <see cref="BestSessionId"/> = lượt điểm cao nhất (bằng điểm thì lượt sau) —
+/// W-12 mở lượt này (Duy 27/11: kết quả tính theo điểm cao nhất, BR-27); null khi chưa làm.
 /// </summary>
 public sealed record TraineeResultDto(
     Guid TraineeId, string TraineeUsername, string TraineeName, string? ClassName, Guid ExerciseId, string ExerciseName, Guid? AssignmentId,
     EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes,
-    EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null);
+    EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null, Guid? BestSessionId = null);
 
 public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
 

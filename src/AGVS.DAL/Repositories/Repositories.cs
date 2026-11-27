@@ -534,6 +534,17 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         return rows.ToDictionary(r => r.EnrollmentId, r => r.Id);
     }
 
+    public async Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default)
+    {
+        if (enrollmentIds.Count == 0) return [];
+        return await db.TrainingSessions.AsNoTracking()
+            .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
+            .OrderBy(s => s.StartedAt)
+            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
+                s.InstructorComment != null && s.InstructorComment != ""))
+            .ToListAsync(ct);
+    }
+
     public async Task<List<MistakeCount>> CountMistakesAsync(
         IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
     {

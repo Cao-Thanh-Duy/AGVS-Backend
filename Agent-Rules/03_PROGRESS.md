@@ -104,6 +104,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-ATTEMPTS · W-12 mở lượt điểm cao nhất, W-13 có các lượt làm
+
+**Đã làm** (nhánh `feature/BE-ATTEMPTS-cac-luot-lam`; Duy 27/11: giảng viên nhận xét xong không thấy lại — dòng W-12 luôn mở lượt mới nhất nên học viên làm thêm lượt là nhận xét ở lượt trước "mất"; lọc theo lớp bấm bài học viên làm nhiều lần thì ra lượt mới nhất chứ không phải lượt cao nhất): `IResultRepository.ListAttemptsAsync` (mọi lượt đã kết thúc của enrollment, cũ trước, có cờ đã nhận xét). `TraineeResult.bestSessionId` = lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau — BR-27); `lastSessionId` giữ. `SessionDetail.attempts` = các lượt của cùng học viên × cùng bài (số thứ tự, điểm, kết quả, trễ, có nhận xét, `isBest`, `isLatest`). Nhận xét vẫn gắn từng lượt.
+**Kiểm tra**: build 0 warning; `ResultServiceTests` 35/35 (thêm `Dong_mo_luot_diem_cao_nhat_chi_tiet_co_cac_luot_lam`). API local: học viên 3 lượt (63 / 84 / 89) → `bestSessionId` lượt 89, `attempts` 3 dòng đánh dấu đúng.
+**Thay đổi hợp đồng API**: contract.28 — `TraineeResult.bestSessionId`, `SessionDetail.attempts`, schema `SessionAttempt` (chỉ thêm field).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · BE-DEMO (sửa) · Lý do trả lại của bài demo sửa được trên W-08
 
 **Đã làm** (nhánh `fix/BE-DEMO-ly-do-tra-lai`; Duy 27/11: bài bị trả lại bảo thêm CHAIN_UNSTABLE ở giai đoạn 2 nhưng không thấy chỗ thêm): bài "Kéo dolly đường công vụ — K18-B" (nhân bản EX05-F4D) có giai đoạn 2 là S02-F4D khởi động — kịch bản không cho loại lỗi này, còn giai đoạn 4 – 5 đã có sẵn, nên lý do không sửa được. Seed giờ bỏ quy tắc tuỳ chọn CHAIN_UNSTABLE ở giai đoạn 3 (S09-F4D nối rơ-moóc) trước khi nộp (`SaveDraftAsync`), lý do trả lại ghi đúng giai đoạn 3 và tên loại lỗi như trên giao diện.

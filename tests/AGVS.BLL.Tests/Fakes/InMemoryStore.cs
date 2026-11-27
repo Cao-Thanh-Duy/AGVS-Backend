@@ -473,6 +473,12 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .GroupBy(s => s.EnrollmentId).ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.StartedAt).First().Id));
 
+    public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
+            .OrderBy(s => s.StartedAt)
+            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late, !string.IsNullOrEmpty(s.InstructorComment)))
+            .ToList());
+
     public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
         IReadOnlyCollection<Guid> versionIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
     {
