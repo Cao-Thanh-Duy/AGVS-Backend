@@ -68,6 +68,7 @@ public sealed class SessionService(
             Outcome = SessionOutcome.InProgress,
             ClientVersion = request.ClientVersion.Trim(),
             Late = IsLate(assignment, now),
+            ClassExerciseId = assignment?.Id,
         };
         sessions.Add(session);
         try
@@ -174,6 +175,7 @@ public sealed class SessionService(
                 StartedAt = record.StartedAt,
                 ClientVersion = record.ClientVersion.Trim(),
                 StartedOffline = record.StartedOffline,
+                ClassExerciseId = assignment?.Id,
             };
         }
         else
@@ -181,6 +183,8 @@ public sealed class SessionService(
             session = existing;
             enrollment = existing.Enrollment;
             if (record.Mode == EnrollmentType.Assigned && record.AssignmentId is { } id) assignment = await classes.GetAssignmentAsync(id, ct);
+            // Phiên bắt đầu trước khi có cột bài giao: gắn theo bản ghi nộp (chỉ khi bài giao đúng phiên bản của enrollment)
+            if (session.ClassExerciseId is null && assignment?.VersionId == enrollment.VersionId) session.ClassExerciseId = assignment.Id;
             if (replacingAborted) sessions.RemoveStages(session);
         }
 

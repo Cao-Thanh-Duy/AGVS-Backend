@@ -56,6 +56,13 @@ public class TrainingSession
     public Guid Id { get; set; }
     public Guid EnrollmentId { get; set; }
     public ExerciseEnrollment Enrollment { get; set; } = null!;
+    /// <summary>
+    /// Bài giao của lớp mà phiên ASSIGNED làm cho (Duy 28/11: một học viên ở 3 lớp cùng được giao một bài phải làm riêng từng lớp).
+    /// Lệch ERD có chủ ý: enrollment ASSIGNED duy nhất theo học viên × phiên bản nên không phân biệt được lớp. Null = phiên không
+    /// phải bài giao, hoặc phiên cũ không xác định được lớp (khi đó tính theo mốc giao).
+    /// </summary>
+    public Guid? ClassExerciseId { get; set; }
+    public ClassExercise? ClassExercise { get; set; }
     public Guid? WeatherPresetId { get; set; }
     public WeatherPreset? WeatherPreset { get; set; }
     public EnrollmentType Mode { get; set; }

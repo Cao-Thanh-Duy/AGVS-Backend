@@ -3181,7 +3181,7 @@ components:
       properties:
         learn: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: 'Mọi vai trò — 19 bài học của thư viện kịch bản (S-09)' }
         predefined: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
-        assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: TRAINEE }
+        assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: 'TRAINEE. Mỗi bài giao một dòng (Duy 28/11): học viên ở nhiều lớp cùng được giao một phiên bản thấy nhiều dòng, kết quả mỗi dòng chỉ tính phiên nộp với assignmentId của dòng đó' }
         demo: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
         testRun: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
 

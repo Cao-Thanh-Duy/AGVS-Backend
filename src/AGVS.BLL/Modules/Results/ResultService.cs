@@ -91,17 +91,20 @@ public sealed class ResultService(
         var actor = await ActorAsync(actorId, ct);
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
-        var attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
-        // Phiên bài giao thuộc lớp nào: bài giao gần nhất trước lúc bắt đầu phiên (enrollment dùng chung giữa các lớp — Duy 28/11)
+        IEnumerable<SessionAttempt> attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
+        // Phiên bài giao thuộc lớp nào: bài giao gắn ở phiên; phiên cũ chưa gắn thì bài giao gần nhất trước lúc bắt đầu phiên
+        // (enrollment dùng chung giữa các lớp — Duy 28/11). Các lượt chỉ gồm lượt của cùng bài giao.
         ClassExercise? assignment = null;
         if (session.Mode == EnrollmentType.Assigned)
         {
             var assigned = await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct);
-            assignment = assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
+            assignment = assigned.FirstOrDefault(a => a.Id == session.ClassExerciseId)
+                ?? assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
+            if (assignment is not null) attempts = AttemptStats.For(attempts, assignment);
         }
         return ToDetail(session, await CanCommentAsync(actor, session, ct)) with
         {
-            Attempts = ToAttempts(attempts),
+            Attempts = ToAttempts([.. attempts]),
             ClassName = assignment?.Class.Name,
             AssignedBy = assignment?.AssignedBy.FullName,
             CommentedBy = session.CommentedBy?.FullName,
@@ -270,17 +273,17 @@ public sealed class ResultService(
         var enrollmentIds = enrollments.Values.Select(e => e.Id).ToList();
         var attempts = enrollmentIds.Count == 0 ? Enumerable.Empty<SessionAttempt>().ToLookup(x => x.EnrollmentId)
             : (await results.ListAttemptsAsync(enrollmentIds, ct)).ToLookup(x => x.EnrollmentId);
-        // Lỗi đếm theo từng mốc giao (lượt trước khi lớp giao bài không thuộc lớp này)
-        var mistakesBySince = new Dictionary<DateTimeOffset, ILookup<Guid, MistakeCount>>();
+        // Lỗi đếm theo từng bài giao (lượt của lớp khác / trước khi lớp giao bài không thuộc lớp này)
+        var mistakesByAssignment = new Dictionary<Guid, ILookup<Guid, MistakeCount>>();
 
         var rows = new List<ResultRow>();
         foreach (var a in assignments)
             foreach (var m in members[a.ClassId])
             {
                 var e = enrollments.GetValueOrDefault((m.UserId, a.VersionId));
-                var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a.CreatedAt);
+                var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a);
                 // Nhận xét mới nhất trong các lượt của lớp này (W-11 bài đã giao — Duy 28/11)
-                var commented = e is null ? null : attempts[e.Id].Where(x => x.StartedAt >= a.CreatedAt && x.HasComment)
+                var commented = e is null ? null : AttemptStats.For(attempts[e.Id], a).Where(x => x.HasComment)
                     .OrderBy(x => x.CommentedAt ?? x.StartedAt).LastOrDefault();
                 if (filter.Outcome is not null && s.Status != filter.Outcome) continue;
                 // Khoảng thời gian lọc theo lần làm gần nhất; học viên chưa làm lần nào bị bỏ khi có khoảng thời gian
@@ -291,8 +294,8 @@ public sealed class ResultService(
                 if (e is not null && s.Count > 0)
                 {
                     var from = filter.From is { } f && f > a.CreatedAt ? f : a.CreatedAt;
-                    if (!mistakesBySince.TryGetValue(from, out var lookup))
-                        mistakesBySince[from] = lookup = (await results.CountMistakesAsync(enrollmentIds, from, filter.To, ct)).ToLookup(x => x.EnrollmentId);
+                    if (!mistakesByAssignment.TryGetValue(a.Id, out var lookup))
+                        mistakesByAssignment[a.Id] = lookup = (await results.CountMistakesAsync(enrollmentIds, from, filter.To, a.Id, ct)).ToLookup(x => x.EnrollmentId);
                     own = [.. lookup[e.Id]];
                 }
                 var frequent = own.OrderByDescending(x => x.Count).ThenBy(x => x.MistakeType, StringComparer.Ordinal)
@@ -325,7 +328,7 @@ public sealed class ResultService(
                 && (filter.From is null || e.LastAttemptAt >= filter.From) && (filter.To is null || e.LastAttemptAt <= filter.To))
             .ToList();
         if (enrollments.Count == 0) return [];
-        var mistakes = (await results.CountMistakesAsync([.. enrollments.Select(e => e.Id)], filter.From, filter.To, ct)).ToLookup(m => m.EnrollmentId);
+        var mistakes = (await results.CountMistakesAsync([.. enrollments.Select(e => e.Id)], filter.From, filter.To, ct: ct)).ToLookup(m => m.EnrollmentId);
         return [.. enrollments.Select(e =>
         {
             var own = mistakes[e.Id].ToList();
@@ -431,7 +434,11 @@ public sealed class ResultService(
     private async Task<bool> CanCommentAsync(User actor, TrainingSession session, CancellationToken ct) =>
         session.Mode == EnrollmentType.Assigned
         && actor.Role is UserRole.Instructor or UserRole.TrainingManager
-        && await results.IsAssignedByAsync(actor.Id, session.Enrollment.UserId, session.Enrollment.VersionId, ct);
+        && (session.ClassExerciseId is { } assignmentId
+            // Phiên gắn bài giao: chỉ người giao bài đó cho lớp đó (Duy 28/11 — mỗi lớp nhận xét lượt của lớp mình)
+            ? (await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct))
+                .Any(a => a.Id == assignmentId && a.AssignedById == actor.Id)
+            : await results.IsAssignedByAsync(actor.Id, session.Enrollment.UserId, session.Enrollment.VersionId, ct));
 
     private static AppException OutsideClass() =>
         new(ErrorCodes.Forbidden, "Bạn không có quyền xem dữ liệu ngoài lớp của mình", AppErrorKind.Forbidden);

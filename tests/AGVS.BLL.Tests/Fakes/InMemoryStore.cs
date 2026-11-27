@@ -381,9 +381,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
             .Select(a => { a.Class ??= Classes.First(c => c.Id == a.ClassId); a.AssignedBy ??= Users.First(u => u.Id == a.AssignedById); return a; })
             .OrderBy(a => a.CreatedAt).ToList());
 
-    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
-        Task.FromResult(Sessions.Select(LinkSession).Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
-            && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
+    public Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Select(LinkSession).Where(s => s.Enrollment.VersionId == assignment.VersionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
+            && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed
+            && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt)))
             .Select(s => s.Enrollment.UserId).Distinct().Count());
 
     // ───────────────────────────── ISessionRepository
@@ -485,7 +486,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late, !string.IsNullOrEmpty(s.InstructorComment),
-                s.InstructorComment, Users.FirstOrDefault(u => u.Id == s.CommentedById)?.FullName, s.CommentedAt))
+                s.InstructorComment, Users.FirstOrDefault(u => u.Id == s.CommentedById)?.FullName, s.CommentedAt, s.ClassExerciseId))
             .ToList());
 
     public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(
@@ -497,8 +498,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     }
 
     public Task<List<MistakeCount>> CountMistakesAsync(
-        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default) =>
-        Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && (from == null || s.StartedAt >= from) && (to == null || s.StartedAt <= to))
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, Guid? classExerciseId = null, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId)
+            && (classExerciseId == null || s.ClassExerciseId == classExerciseId || s.ClassExerciseId == null) && (from == null || s.StartedAt >= from) && (to == null || s.StartedAt <= to))
             .SelectMany(s => s.Stages.SelectMany(st => st.Violations).Select(v => (s.EnrollmentId, v.MistakeType)))
             .GroupBy(x => x).Select(g => new MistakeCount(g.Key.EnrollmentId, g.Key.MistakeType, g.Count())).ToList());
 

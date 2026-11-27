@@ -407,9 +407,10 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 
     public void Add(ExerciseEnrollment enrollment) => db.ExerciseEnrollments.Add(enrollment);
 
-    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
-        db.TrainingSessions.Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
-                && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
+    public Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        db.TrainingSessions.Where(s => s.Enrollment.VersionId == assignment.VersionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
+                && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed
+                && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt)))
             .Select(s => s.Enrollment.UserId).Distinct().CountAsync(ct);
 
     public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
@@ -542,10 +543,11 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         AttemptQuery.ListAsync(db, enrollmentIds, ct);
 
     public async Task<List<MistakeCount>> CountMistakesAsync(
-        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, Guid? classExerciseId = null, CancellationToken ct = default)
     {
         var rows = await db.ViolationEvents.AsNoTracking()
             .Where(v => enrollmentIds.Contains(v.SessionStage.Session.EnrollmentId)
+                && (classExerciseId == null || v.SessionStage.Session.ClassExerciseId == classExerciseId || v.SessionStage.Session.ClassExerciseId == null)
                 && (from == null || v.SessionStage.Session.StartedAt >= from)
                 && (to == null || v.SessionStage.Session.StartedAt <= to))
             .GroupBy(v => new { v.SessionStage.Session.EnrollmentId, v.MistakeType })
@@ -683,7 +685,7 @@ internal static class AttemptQuery
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
                 s.InstructorComment != null && s.InstructorComment != "", s.InstructorComment,
-                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt))
+                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt, s.ClassExerciseId))
             .ToListAsync(ct);
     }
 }

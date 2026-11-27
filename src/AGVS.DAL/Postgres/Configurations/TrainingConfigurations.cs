@@ -308,6 +308,7 @@ internal sealed class TrainingSessionConfiguration : IEntityTypeConfiguration<Tr
         b.HasOne(x => x.Enrollment).WithMany(e => e.Sessions).HasForeignKey(x => x.EnrollmentId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.WeatherPreset).WithMany().HasForeignKey(x => x.WeatherPresetId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.CommentedBy).WithMany().HasForeignKey(x => x.CommentedById).OnDelete(DeleteBehavior.SetNull);
+        b.HasOne(x => x.ClassExercise).WithMany().HasForeignKey(x => x.ClassExerciseId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

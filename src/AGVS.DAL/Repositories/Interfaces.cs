@@ -140,7 +140,7 @@ public sealed record MistakeCount(Guid EnrollmentId, string MistakeType, int Cou
 /// <summary>Một lượt đã kết thúc của enrollment (W-12 mở lượt điểm cao nhất, W-13 dải các lượt làm).</summary>
 public sealed record SessionAttempt(
     Guid EnrollmentId, Guid SessionId, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, short? Score, SessionOutcome Outcome, bool Late, bool HasComment,
-    string? Comment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null);
+    string? Comment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? ClassExerciseId = null);
 
 /// <summary>Truy vấn chỉ đọc cho kết quả, lịch sử, chi tiết phiên và dashboard (SRS 3.13.1 – 3.13.3, W-02).</summary>
 public interface IResultRepository
@@ -165,7 +165,7 @@ public interface IResultRepository
     Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default);
     /// <summary>Đếm lỗi theo enrollment trong các phiên bắt đầu trong khoảng [from, to] (null = không giới hạn).</summary>
     Task<List<MistakeCount>> CountMistakesAsync(
-        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default);
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, Guid? classExerciseId = null, CancellationToken ct = default);
 
     /// <summary>Phiên (chỉ đọc) kèm người học, phiên bản, bài, kịch bản các stage, giai đoạn, bước, vi phạm, quy tắc.</summary>
     Task<TrainingSession?> GetSessionDetailAsync(Guid sessionId, CancellationToken ct = default);
@@ -235,7 +235,8 @@ public interface IClassRepository
     Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default);
     void Add(ExerciseEnrollment enrollment);
     /// <summary>Số học viên có lượt ĐẠT bài giao từ <paramref name="since"/> (lúc lớp giao bài) — enrollment ASSIGNED dùng chung giữa các lớp.</summary>
-    Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default);
+    /// <summary>Số học viên đạt bài giao này: phiên gắn đúng bài giao, phiên cũ chưa gắn bài giao thì tính từ lúc giao.</summary>
+    Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
     Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default);
 }
 
