@@ -104,6 +104,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-RESULTS (sửa) · Bài giao của lớp chỉ tính lượt từ lúc lớp giao bài
+
+**Đã làm** (nhánh `fix/BE-RESULTS-luot-theo-lop`; Duy 27/11: tạo lớp, thêm học viên, giao bài xong thì học viên đã có kết quả dù chưa làm — bài từng làm ở lớp khác / trước khi giao vẫn mang điểm sang): enrollment ASSIGNED dùng chung theo học viên × phiên bản (BR-27) nên số liệu nay tính lại từ các phiên. `Results/AttemptStats` (lượt, điểm cao nhất, trạng thái, trễ, lần gần nhất, phiên tính điểm / gần nhất) chỉ lấy lượt bắt đầu từ mốc giao. W-12 dòng bài giao (`ClassRowsAsync`) dùng mốc `ClassExercise.CreatedAt` của lớp đó, kể cả lỗi hay gặp và lọc kết quả / thời gian; cột "Đạt / học viên" ở W-11 (`CountPassedAsync(…, since)`); `/client/exercises` `assigned` dùng mốc giao sớm nhất của dòng gộp (`TraineeAssignmentDto.AssignedAt`, `Attempts`). Dòng tự luyện giữ nguyên. Truy vấn lượt dùng chung `AttemptQuery` (IResultRepository + IClassRepository).
+**Kiểm tra**: build 0 warning; test 340/340 (thêm `Lop_moi_giao_lai_bai_da_lam_chi_tinh_luot_tu_luc_giao`; 2 test cũ thêm phiên vì số liệu không còn đọc cột enrollment); format sạch. API + Postgres dev: học viên đã làm 4 lượt (75 điểm) ở K19-A, lớp mới giao lại cùng bài → W-12 lớp mới NOT_STARTED 0 lượt, W-11 0/1.
+**Còn lưu ý**: Unity gộp bài giao cùng phiên bản ở nhiều lớp thành một thẻ (QA-M4) nên thẻ tính từ mốc giao sớm nhất.
+**Thay đổi hợp đồng API**: không đổi field; giá trị số liệu bài giao đổi ý nghĩa (từ lúc giao).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · BE-ATTEMPTS · W-12 mở lượt điểm cao nhất, W-13 có các lượt làm
 
 **Đã làm** (nhánh `feature/BE-ATTEMPTS-cac-luot-lam`; Duy 27/11: giảng viên nhận xét xong không thấy lại — dòng W-12 luôn mở lượt mới nhất nên học viên làm thêm lượt là nhận xét ở lượt trước "mất"; lọc theo lớp bấm bài học viên làm nhiều lần thì ra lượt mới nhất chứ không phải lượt cao nhất): `IResultRepository.ListAttemptsAsync` (mọi lượt đã kết thúc của enrollment, cũ trước, có cờ đã nhận xét). `TraineeResult.bestSessionId` = lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau — BR-27); `lastSessionId` giữ. `SessionDetail.attempts` = các lượt của cùng học viên × cùng bài (số thứ tự, điểm, kết quả, trễ, có nhận xét, `isBest`, `isLatest`). Nhận xét vẫn gắn từng lượt.

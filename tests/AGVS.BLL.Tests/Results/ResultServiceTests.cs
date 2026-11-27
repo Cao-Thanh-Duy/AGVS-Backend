@@ -307,6 +307,34 @@ public class ResultServiceTests
     }
 
     [Fact]
+    public async Task Lop_moi_giao_lai_bai_da_lam_chi_tinh_luot_tu_luc_giao()
+    {
+        // Duy 27/11: t1 đã làm bài đẩy lùi ở lớp A; lớp C mới giao lại cùng bài → dòng lớp C chưa có lượt nào
+        Seed();
+        var classC = Class("K19C01", "K19-C01", _ins, _t1);
+        _store.ClassExercises.Add(new ClassExercise { ClassId = classC.Id, VersionId = _pushVersion.Id, AssignedById = _ins.Id, CreatedAt = Now.AddHours(-1) });
+
+        var rows = (await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(TraineeId: _t1.Id, Source: ResultSource.Class))))
+            .Items.Where(r => r.ExerciseName == "Đẩy lùi A320").ToList();
+
+        var c = Assert.Single(rows, r => r.ClassName == "K19-C01");
+        Assert.Equal(EnrollmentStatus.NotStarted, c.Status);
+        Assert.Equal(0, c.AttemptCount);
+        Assert.Null(c.BestScore);
+        Assert.Null(c.LastSessionId);
+        Assert.Empty(c.FrequentMistakes);
+        var a = Assert.Single(rows, r => r.ClassName == _classA.Name);
+        Assert.Equal((EnrollmentStatus.Passed, 2, (int?)90), (a.Status, a.AttemptCount, a.BestScore)); // lớp A giữ lượt cũ
+
+        // làm một lượt sau khi lớp C giao → lớp C chỉ thấy lượt đó
+        var e1 = _store.Enrollments.Single(e => e.UserId == _t1.Id && e.VersionId == _pushVersion.Id && e.EnrollmentType == EnrollmentType.Assigned);
+        var fresh = Session(e1, Now.AddMinutes(-30), 75, SessionOutcome.Failed, "STOP_POSITION");
+        c = (await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(ClassId: classC.Id)))).Items.Single();
+        Assert.Equal((EnrollmentStatus.NotPassed, 1, (int?)75, fresh.Id), (c.Status, c.AttemptCount, c.BestScore, c.BestSessionId));
+        Assert.Equal(["STOP_POSITION"], c.FrequentMistakes);
+    }
+
+    [Fact]
     public async Task Xuat_CSV_ghi_Tu_luyen_o_cot_lop()
     {
         Seed();

@@ -578,8 +578,21 @@ public class ClassServiceTests
         var cls = await ClassWith(_instructor, _t1, _t2, _t3);
         var (ex, _) = Exercise("Bài A");
         var a = await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null));
-        _store.Enrollments.Single(e => e.UserId == _t1.Id).Status = EnrollmentStatus.Passed;
-        _store.Enrollments.Single(e => e.UserId == _t2.Id).Status = EnrollmentStatus.NotPassed;
+        // đếm theo lượt làm từ lúc giao (enrollment ASSIGNED dùng chung giữa các lớp): t1 đạt, t2 trượt, t3 đạt trước khi lớp giao
+        void Attempt(User u, SessionOutcome outcome, DateTimeOffset at) => _store.Sessions.Add(new TrainingSession
+        {
+            EnrollmentId = _store.Enrollments.Single(e => e.UserId == u.Id).Id,
+            Mode = EnrollmentType.Assigned,
+            StartedAt = at,
+            EndedAt = at.AddMinutes(10),
+            Outcome = outcome,
+            Score = 90,
+            ClientVersion = "1.0.0",
+        });
+        var assignedAt = _store.ClassExercises.Single(c => c.Id == a.Id).CreatedAt;
+        Attempt(_t1, SessionOutcome.Passed, assignedAt.AddHours(1));
+        Attempt(_t2, SessionOutcome.Failed, assignedAt.AddHours(1));
+        Attempt(_t3, SessionOutcome.Passed, assignedAt.AddHours(-1));
 
         var listed = Assert.Single(await _assign.ListAsync(_instructor.Id, cls.Id));
 

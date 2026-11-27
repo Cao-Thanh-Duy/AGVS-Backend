@@ -407,9 +407,13 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 
     public void Add(ExerciseEnrollment enrollment) => db.ExerciseEnrollments.Add(enrollment);
 
-    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
-        db.ExerciseEnrollments.CountAsync(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned
-            && e.Status == EnrollmentStatus.Passed && userIds.Contains(e.UserId), ct);
+    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
+        db.TrainingSessions.Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
+                && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
+            .Select(s => s.Enrollment.UserId).Distinct().CountAsync(ct);
+
+    public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
+        AttemptQuery.ListAsync(db, enrollmentIds, ct);
 }
 
 internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRepository
@@ -534,16 +538,8 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         return rows.ToDictionary(r => r.EnrollmentId, r => r.Id);
     }
 
-    public async Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default)
-    {
-        if (enrollmentIds.Count == 0) return [];
-        return await db.TrainingSessions.AsNoTracking()
-            .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
-            .OrderBy(s => s.StartedAt)
-            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
-                s.InstructorComment != null && s.InstructorComment != ""))
-            .ToListAsync(ct);
-    }
+    public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
+        AttemptQuery.ListAsync(db, enrollmentIds, ct);
 
     public async Task<List<MistakeCount>> CountMistakesAsync(
         IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
@@ -667,4 +663,19 @@ internal sealed class ManualRepository(AgvsDbContext db) : IManualRepository
     public Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>
         db.Scenarios.AsNoTracking().Include(s => s.Syllabus).Include(s => s.Objectives).ThenInclude(o => o.Steps)
             .Where(s => scenarioIds.Contains(s.Id)).AsSplitQuery().ToListAsync(ct);
+}
+
+/// <summary>Mọi lượt đã kết thúc của các enrollment, cũ trước — dùng chung cho kết quả (W-12) và bài giao (lớp, /client/exercises).</summary>
+internal static class AttemptQuery
+{
+    public static async Task<List<SessionAttempt>> ListAsync(AgvsDbContext db, IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct)
+    {
+        if (enrollmentIds.Count == 0) return [];
+        return await db.TrainingSessions.AsNoTracking()
+            .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
+            .OrderBy(s => s.StartedAt)
+            .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
+                s.InstructorComment != null && s.InstructorComment != ""))
+            .ToListAsync(ct);
+    }
 }
