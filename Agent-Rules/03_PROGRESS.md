@@ -104,6 +104,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-ATTEMPTS · W-12 mở lượt điểm cao nhất, W-13 có các lượt làm
+
+**Đã làm** (nhánh `feature/BE-ATTEMPTS-cac-luot-lam`; Duy 27/11: giảng viên nhận xét xong không thấy lại — dòng W-12 luôn mở lượt mới nhất nên học viên làm thêm lượt là nhận xét ở lượt trước "mất"; lọc theo lớp bấm bài học viên làm nhiều lần thì ra lượt mới nhất chứ không phải lượt cao nhất): `IResultRepository.ListAttemptsAsync` (mọi lượt đã kết thúc của enrollment, cũ trước, có cờ đã nhận xét). `TraineeResult.bestSessionId` = lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau — BR-27); `lastSessionId` giữ. `SessionDetail.attempts` = các lượt của cùng học viên × cùng bài (số thứ tự, điểm, kết quả, trễ, có nhận xét, `isBest`, `isLatest`). Nhận xét vẫn gắn từng lượt.
+**Kiểm tra**: build 0 warning; `ResultServiceTests` 35/35 (thêm `Dong_mo_luot_diem_cao_nhat_chi_tiet_co_cac_luot_lam`). API local: học viên 3 lượt (63 / 84 / 89) → `bestSessionId` lượt 89, `attempts` 3 dòng đánh dấu đúng.
+**Thay đổi hợp đồng API**: contract.28 — `TraineeResult.bestSessionId`, `SessionDetail.attempts`, schema `SessionAttempt` (chỉ thêm field).
+
 ### 2026-11-27 · BE-ASSIGN · Không giao bài học quy trình cho lớp
 
 **Đã làm** (nhánh `fix/BE-ASSIGN-khong-giao-bai-hoc`; Duy 27/11: chỉ cho giao bài tập, bài học làm xong không hiện trên Web): `AssignmentService.AssignAsync` từ chối bài `purpose = LEARN` → 400 `VALIDATION_FAILED`, `details[field=exerciseId]`. Bài học chạy chế độ học (enrollment LEARN), phiên ASSIGNED không nhận bài học nên bài giao loại này không bao giờ có kết quả ở W-12. Bài giao bài học đã tạo trước đây không bị đụng.

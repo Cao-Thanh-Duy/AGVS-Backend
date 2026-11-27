@@ -281,6 +281,32 @@ public class ResultServiceTests
     }
 
     [Fact]
+    public async Task Dong_mo_luot_diem_cao_nhat_chi_tiet_co_cac_luot_lam()
+    {
+        var (s1, _) = Seed();
+        var enrollment = _store.Enrollments.Single(e => e.Id == s1.EnrollmentId);
+        var all = _store.Sessions.Where(s => s.EnrollmentId == enrollment.Id).OrderBy(s => s.StartedAt).ToList();
+        // thêm một lượt mới hơn nhưng điểm thấp, có nhận xét ở lượt cũ
+        var low = Session(enrollment, Now.AddMinutes(-5), 10, SessionOutcome.Failed);
+        all[0].InstructorComment = "Chưa chờ tín hiệu";
+        var best = _store.Sessions.Where(s => s.EnrollmentId == enrollment.Id && s.Score != null)
+            .OrderByDescending(s => s.Score).ThenByDescending(s => s.StartedAt).First();
+
+        var row = (await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(TraineeId: _t1.Id))))
+            .Items.Single(r => r.Kind == EnrollmentType.Assigned && r.ExerciseName == "Đẩy lùi A320");
+        Assert.Equal(low.Id, row.LastSessionId);
+        Assert.Equal(best.Id, row.BestSessionId); // W-12 mở lượt tính điểm, không phải lượt mới nhất
+
+        var detail = await _sut.GetSessionAsync(_mgr.Id, low.Id);
+        Assert.NotNull(detail.Attempts);
+        Assert.Equal(all.Count + 1, detail.Attempts!.Count);
+        Assert.Equal(Enumerable.Range(1, all.Count + 1), detail.Attempts.Select(a => a.Number));
+        Assert.Equal(best.Id, detail.Attempts.Single(a => a.IsBest).SessionId);
+        Assert.Equal(low.Id, detail.Attempts.Single(a => a.IsLatest).SessionId);
+        Assert.True(detail.Attempts[0].HasComment);
+    }
+
+    [Fact]
     public async Task Xuat_CSV_ghi_Tu_luyen_o_cot_lop()
     {
         Seed();

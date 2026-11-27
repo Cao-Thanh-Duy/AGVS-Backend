@@ -90,7 +90,8 @@ public sealed class ResultService(
         var actor = await ActorAsync(actorId, ct);
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
-        return ToDetail(session, await CanCommentAsync(actor, session, ct));
+        var attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
+        return ToDetail(session, await CanCommentAsync(actor, session, ct)) with { Attempts = ToAttempts(attempts) };
     }
 
     public async Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default)
@@ -217,9 +218,22 @@ public sealed class ResultService(
         if (filter.Source != ResultSource.Self) rows.AddRange(await ClassRowsAsync(instructorId, filter, ct));
         if (filter.Source != ResultSource.Class && filter.ClassId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
 
-        var latest = await results.LatestSessionIdsAsync([.. rows.Select(r => r.EnrollmentId).OfType<Guid>().Distinct()], ct);
-        return [.. rows.Select(r => r.EnrollmentId is { } id && latest.TryGetValue(id, out var session)
-            ? r with { Dto = r.Dto with { LastSessionId = session } } : r)];
+        var attempts = (await results.ListAttemptsAsync([.. rows.Select(r => r.EnrollmentId).OfType<Guid>().Distinct()], ct))
+            .GroupBy(a => a.EnrollmentId).ToDictionary(g => g.Key, g => g.ToList());
+        return [.. rows.Select(r => r.EnrollmentId is { } id && attempts.TryGetValue(id, out var list)
+            ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = Best(list)?.SessionId } } : r)];
+    }
+
+    /// <summary>Lượt tính điểm: điểm cao nhất (BR-27), bằng điểm thì lượt sau; null khi không lượt nào có điểm.</summary>
+    private static SessionAttempt? Best(IReadOnlyList<SessionAttempt> attempts) =>
+        attempts.Where(a => a.Score.HasValue).OrderByDescending(a => a.Score).ThenByDescending(a => a.StartedAt).FirstOrDefault()
+        ?? attempts.LastOrDefault();
+
+    private static List<SessionAttemptDto> ToAttempts(IReadOnlyList<SessionAttempt> list)
+    {
+        var best = Best(list);
+        return [.. list.Select((a, i) => new SessionAttemptDto(a.SessionId, i + 1, a.Score, a.Outcome, a.StartedAt, a.EndedAt, a.Late, a.HasComment,
+            a.SessionId == best?.SessionId, i == list.Count - 1))];
     }
 
     /// <summary>Mỗi dòng = một học viên của lớp × một bài giao của lớp đó; số liệu lấy từ enrollment ASSIGNED dùng chung (BR-27).</summary>

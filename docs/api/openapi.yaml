@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.27
+  version: 1.0.0-contract.28
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -3340,6 +3340,11 @@ components:
             canComment:
               type: boolean
               description: 'contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên'
+            attempts:
+              type: array
+              nullable: true
+              description: 'contract.28 — mọi lượt đã kết thúc của cùng học viên × cùng bài (cùng enrollment), cũ trước; nhận xét gắn từng lượt'
+              items: { $ref: '#/components/schemas/SessionAttempt' }
             stages:
               type: array
               items:
@@ -3375,6 +3380,21 @@ components:
         currentStage: { type: integer }
         startedAt: { type: string, format: date-time }
         lastHeartbeatAt: { type: string, format: date-time }
+    SessionAttempt:
+      type: object
+      description: contract.28 — một lượt trong dải "Các lượt làm" của W-13
+      required: [sessionId, number, outcome, startedAt, late, hasComment, isBest, isLatest]
+      properties:
+        sessionId: { type: string, format: uuid }
+        number: { type: integer, description: Lượt thứ mấy (từ 1, theo thời gian bắt đầu) }
+        score: { type: integer, nullable: true }
+        outcome: { $ref: '#/components/schemas/SessionOutcome' }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time, nullable: true }
+        late: { type: boolean }
+        hasComment: { type: boolean }
+        isBest: { type: boolean, description: Lượt tính điểm (điểm cao nhất) }
+        isLatest: { type: boolean }
     PracticeHistory:
       type: object
       required: [learnedScenarios, practice, assigned, sessions]
@@ -3405,7 +3425,8 @@ components:
         exerciseName: { type: string }
         assignmentId: { type: string, format: uuid, nullable: true, description: null = tự luyện ngoài lớp }
         kind: { $ref: '#/components/schemas/EnrollmentType', description: 'ASSIGNED = bài giao qua lớp, LEARN = Học quy trình, PRACTICE = Luyện tập' }
-        lastSessionId: { type: string, format: uuid, nullable: true, description: Phiên đã kết thúc gần nhất — mở W-13; null khi chưa làm }
+        lastSessionId: { type: string, format: uuid, nullable: true, description: Phiên đã kết thúc gần nhất; null khi chưa làm }
+        bestSessionId: { type: string, format: uuid, nullable: true, description: 'contract.28 — lượt tính điểm (điểm cao nhất, bằng điểm thì lượt sau, BR-27) — W-12 mở lượt này; null khi chưa làm' }
         status: { $ref: '#/components/schemas/EnrollmentStatus' }
         attemptCount: { type: integer }
         bestScore: { type: integer, nullable: true }
