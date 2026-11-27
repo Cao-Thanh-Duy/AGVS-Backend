@@ -67,8 +67,12 @@ dotnet ef migrations add <Ten> -p src/AGVS.DAL -s src/AGVS.API -o Postgres/Migra
 git config core.hooksPath .githooks        # lần đầu: bật hook pre-commit / pre-push
 ```
 
-Tài khoản demo (seed, chỉ Development): `admin`, `manager`, `instructor`, `trainee` — mật khẩu trong
-`appsettings.Development.json` (`Seed:DemoPassword`). **Không dùng ở môi trường thật.**
+Tài khoản demo (seed khi CSDL trống, máy dev và VPS demo): 5 tài khoản nhóm `AGVS.Admin`, `AGVS.CT-Duy` (Training Manager),
+`AGVS.TM-Hoang` (Instructor), `AGVS.NQ-Lanh`, `AGVS.HNT-An` (Trainee) — `DemoTeam` trong `Modules/Seed/DevSeedService.cs`; mật khẩu
+`Seed:DemoPassword` (`appsettings.Development.json`, VPS `SEED_DEMO_PASSWORD`). Kèm dữ liệu demo `DemoDataService` (`Seed:DemoData`,
+mặc định bật): học viên, lớp, bài giao, bài tự soạn, phiên tập 6 tuần — gọi chính service nghiệp vụ với `DemoClock` lùi về quá khứ,
+hạt giống ngẫu nhiên cố định; đường chạy mẫu `DemoTracks` lấy tuyến `ApronRoute` của scene Unity `Apron_TSN_Logic`. Đổi luật nghiệp vụ
+mà seed demo hỏng thì sửa seed trong cùng PR. **Không dùng ở môi trường thật.**
 
 Cấu hình: `appsettings.json` (mặc định, không chứa bí mật) + `appsettings.Development.json` (chỉ máy dev). Môi
 trường thật đặt bằng biến môi trường: `ConnectionStrings__Postgres`, `Jwt__SigningKey` (≥ 32 ký tự),
@@ -123,7 +127,11 @@ Thêm một module mới (vd. `Exercises`):
 - DTO là `record`; ánh xạ entity → DTO viết tay (hàm `ToXxxDto`) trong service.
 - Thời gian luôn `DateTimeOffset` UTC, lấy qua `TimeProvider` (test được), không `DateTime.Now`.
 - Khoá chính `Guid` v7 (`Guid.CreateVersion7()`). Enum lưu dạng chữ trong CSDL và JSON.
-- Tên đăng nhập lưu chữ thường, so sánh không phân biệt hoa thường.
+- Tên đăng nhập (Duy 27/11): dạng `AGVS.<chữ đầu họ và đệm>-<Tên>` do `Common/UsernameGenerator` sinh (P-06 gợi ý qua
+  `GET /users/username-suggestion`, import để trống cột userName thì tự sinh; trùng thêm số `AGVS.CT-Duy2`). Luật BR-04: 4–32 ký tự
+  chữ không dấu, số, `.`, `_`, `-`. **Lưu đúng chữ hoa**, so sánh / đăng nhập không phân biệt hoa thường: tra cứu bằng
+  `lower(username)` (index duy nhất `ix_users_username_lower`, migration `UsernameKeepsCase`), tập tên trong C# dùng
+  `StringComparer.OrdinalIgnoreCase`; khoá so sánh `AccountRules.UsernameKey`.
 - Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format AGVS.slnx` (đầy đủ, không chỉ `whitespace`: CI kiểm tra cả thứ tự `using`) trước khi commit.
 
 ## 6. API & hợp đồng với client
@@ -196,7 +204,7 @@ Thêm một module mới (vd. `Exercises`):
 - **Quy tắc chấm theo kịch bản (BE-RULES)**: cột `scenarios.rule_options` (jsonb, lệch ERD có chủ ý) = danh sách `{ ruleKey, requirement: REQUIRED|OPTIONAL|CONDITIONAL, condition: null|NIGHT_OR_WEATHER|FAULT }`, sinh từ bảng `ReferenceData.ScenarioRules.cs` (bảng lấy từ loại lỗi mà bài học Unity thật sự ghi — rà bằng `tools/scenario-rules/scan.cjs`, chia bắt buộc / tuỳ chọn do người duyệt). LIGHTS chỉ khi stage ban đêm / mưa / sương (kể cả đổi thời tiết giữa stage), EMERGENCY_TIMEOUT chỉ khi stage có sự cố, TIME_LIMIT luôn được. Soạn bài: quy tắc MISTAKE ngoài bảng → 400 `stages[i].rules[j].mistakeType`; thiếu quy tắc bắt buộc → `EXERCISE_INCOMPLETE` khi nộp. Mẫu quy tắc (sự kiện, cách phát hiện, mức, lời nhắc) ở `Modules/Exercises/RuleTemplates`. Bài định sẵn: lúc khởi động `ContentSeedService.SyncRulesAsync` so tập quy tắc (loại lỗi + điểm trừ) từng stage với bảng, lệch thì tạo phiên bản mới (nháp → nộp → đăng) — đổi bảng thì lần khởi động sau các bài định sẵn lên phiên bản mới. **Điểm trừ riêng theo kịch bản (BE-PENALTY)**: `rule_options[].penalty` (không có = mặc định score_rules; bằng mặc định thì không lưu riêng), sửa bằng `PUT /scenarios/{id}/rule-penalties` (`Seed/ScenarioPenaltyService`: lưu qua `CatalogService.UpdateRulePenaltiesAsync` rồi chạy `ContentSeedService.SeedAsync` để bài định sẵn dùng kịch bản lên phiên bản mới ngay — tách service vì ContentSeedService phụ thuộc CatalogService); bài soạn mới lấy điểm trừ này làm mặc định.
 - **Mức độ lỗi (BE-SEVERITY, Duy 25/11)**: 5 mức `Minor` Nhẹ 0–5 · `Major` Nặng 6–10 · `Severe` Rất nặng 11–30 · `Serious` Nghiêm trọng ≥ 31 (vẫn làm tiếp) · `Critical` Nguy hiểm (loại lỗi `critical` của score_rules, va chạm tàu bay / người — đánh rớt bài). Mức của quy tắc do máy chủ suy từ điểm trừ khi lưu bài (`Exercises/SeverityScale`), không nhận mức client gửi; chỉ `Critical` làm phiên FAILED. Tên enum ≤ 8 ký tự vì cột `severity` varchar(8).
 - **Nội dung cho Unity (BE-09)**: `Modules/Client/ClientContentService`. `contentVersion` = hash nội dung (`c-` + 16 hex), không dùng thời gian, nên thêm dữ liệu mới vào gói phải nằm trong phần được hash; bài chỉ giao cho client khi mọi kịch bản của nó còn ACTIVE trong gói.
-- **Kết quả (BE-10)**: `Modules/Results/{ResultService, DashboardService, ResultFileWriter}`, truy vấn ở `IResultRepository`. Phạm vi BR-11: học viên xem phiên của mình, giảng viên xem học viên các lớp mình (`IsInInstructorClassAsync`), Training Manager xem tất cả; W-12 gồm hai loại dòng (Duy 26/11): học viên × bài giao của lớp (enrollment ASSIGNED, bỏ bài giao CANCELLED) và học viên × bài tự luyện ngoài lớp (enrollment LEARN / PRACTICE đã làm, `className` null; giảng viên chỉ thấy học viên lớp mình); `source` = CLASS / SELF lọc nguồn, lọc `classId` thì chỉ bài giao; mỗi dòng có `lastSessionId` để mở W-13. Dashboard và `/sessions/in-progress` chỉ đếm phiên của học viên (bỏ phiên trình diễn / chạy thử của giảng viên). CSV dùng chung `Common/CsvText` (BOM, CRLF, chặn công thức Excel). Cột `training_sessions.current_stage` (lệch ERD có chủ ý) lưu giai đoạn từ heartbeat cho W-12.
+- **Kết quả (BE-10)**: `Modules/Results/{ResultService, DashboardService, ResultFileWriter}`, truy vấn ở `IResultRepository`. Phạm vi BR-11: học viên xem phiên của mình, giảng viên xem học viên các lớp mình (`IsInInstructorClassAsync`), Training Manager xem tất cả; W-12 gồm hai loại dòng (Duy 26/11): học viên × bài giao của lớp (enrollment ASSIGNED, bỏ bài giao CANCELLED) và học viên × bài tự luyện ngoài lớp (enrollment LEARN / PRACTICE đã làm, `className` null; giảng viên chỉ thấy học viên lớp mình); `source` = CLASS / SELF lọc nguồn, lọc `classId` thì chỉ bài giao; mỗi dòng có `lastSessionId` để mở W-13. Nhận xét phiên (`CommentAsync`) chỉ cho phiên ASSIGNED và chỉ người đã giao bài đó cho lớp của học viên (`IsAssignedByAsync`, Duy 27/11); `SessionDetailDto.CanComment` báo cho Web. Dashboard và `/sessions/in-progress` chỉ đếm phiên của học viên (bỏ phiên trình diễn / chạy thử của giảng viên). CSV dùng chung `Common/CsvText` (BOM, CRLF, chặn công thức Excel). Cột `training_sessions.current_stage` (lệch ERD có chủ ý) lưu giai đoạn từ heartbeat cho W-12.
 - **Phiên tập**: "attempt" đổi thành **training session** (`/sessions/...`, `sessionId` do client sinh). **Mọi phiên
   đều thuộc một Exercise Enrollment** (loại LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO) và **đều được chấm điểm**;
   IN_PROGRESS + heartbeat 30 giây, quá 10 phút không heartbeat → ABORTED (BR-41).

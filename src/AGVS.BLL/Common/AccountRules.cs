@@ -8,8 +8,11 @@ namespace AGVS.BLL.Common;
 /// <summary>Luật tài khoản dùng chung cho tạo tài khoản, import và đổi mật khẩu.</summary>
 public static partial class AccountRules
 {
-    /// <summary>BR-04: 4–32 ký tự, chỉ chữ, số, dấu chấm và gạch dưới; so sánh không phân biệt hoa thường.</summary>
-    [GeneratedRegex("^[A-Za-z0-9._]{4,32}$")]
+    /// <summary>
+    /// BR-04: 4–32 ký tự, chỉ chữ không dấu, số, dấu chấm, gạch dưới và gạch ngang (dạng AGVS.CT-Duy, Duy 27/11).
+    /// Lưu đúng chữ hoa / thường như khi tạo, so sánh và đăng nhập không phân biệt hoa thường.
+    /// </summary>
+    [GeneratedRegex("^[A-Za-z0-9._-]{4,32}$")]
     public static partial Regex UsernamePattern();
 
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
@@ -23,7 +26,13 @@ public static partial class AccountRules
             .Matches("[A-Za-z]").WithMessage($"{label} cần ít nhất một chữ cái")
             .Matches("[0-9]").WithMessage($"{label} cần ít nhất một chữ số");
 
-    public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
+    /// <summary>Tên đăng nhập để lưu: chỉ bỏ khoảng trắng hai đầu, giữ chữ hoa (AGVS.CT-Duy).</summary>
+    public static string NormalizeUsername(string username) => username.Trim();
+
+    /// <summary>Khoá so sánh tên đăng nhập (chữ thường) — mọi chỗ kiểm trùng / tìm theo tên dùng khoá này.</summary>
+    public static string UsernameKey(string username) => username.Trim().ToLowerInvariant();
+
+    public const string UsernameRuleMessage = "Tên đăng nhập 4–32 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới và gạch ngang";
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 

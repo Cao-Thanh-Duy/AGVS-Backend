@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.26 — BE-DEMO:** tên đăng nhập nhận dấu `-` và giữ chữ hoa (`AGVS.CT-Duy`), trùng / đăng nhập không phân biệt hoa thường. `GET /users/username-suggestion?fullName=` → `{ username }` (Admin). `UserImportPreview.rows[].usernameGenerated` (ô userName trống → hệ thống sinh). Web P-06 hiện tên tự tạo, P-07 đánh dấu "tự tạo"; Launcher / Unity không đổi (gửi tên như người dùng gõ). `PUT /sessions/{id}/comment` chỉ cho phiên ASSIGNED và chỉ người đã giao bài đó (Training Manager không còn nhận xét mọi phiên) → 403; `SessionDetail.canComment`. Web W-13 chỉ hiện ô nhận xét khi `canComment`.
+
 - [ ] **contract.26 — BE-ADMIN:** `CreateUserRequest.role` / `AssignRoleRequest.role` không nhận ADMIN; thêm `ClientRelease.downloadCount`, `Dashboard.launcherDownloadCount` (Web: bỏ lựa chọn Quản trị viên, hiện lượt tải ở dashboard Admin).
 
 - [ ] **contract.25 — BE-EQUIP:** `VehicleCategory` thêm `TOWBAR`, `DOLLY` (thiết bị kéo đẩy). `GET /vehicles` trả thêm 3 thiết bị `TOWBAR_AERO`, `TOWBAR_HYDRO`, `DOLLY_5FT` có bộ phận + thông số; F16D / F4D bỏ 12 bộ phận `EXTERNAL_EQUIPMENT` (chuyển sang thiết bị). Thiết bị không tính vào `LAST_ACTIVE_VEHICLE`, không nhận giới hạn tốc độ, **không** vào `/client/content` (Unity / Launcher không đổi). Web: tab "Thiết bị kéo đẩy" ở W-04, lọc thiết bị khỏi chỗ chọn xe.
@@ -99,6 +101,18 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-27 · BE-DEMO · Tên đăng nhập AGVS.CT-Duy, tài khoản nhóm và dữ liệu demo giống thật
+
+**Đã làm** (nhánh `feature/BE-DEMO-tai-khoan-du-lieu`; Duy 27/11: tên đăng nhập có cấu trúc AGVS.CT-Duy, admin chỉ nhập họ tên + email; xoá hết dữ liệu, làm bộ dữ liệu mới giống hệ thống thật)
+- **Tên đăng nhập**: `Common/UsernameGenerator` (bỏ dấu, Đ → D, chữ đầu họ + đệm tối đa 4, tên một chữ → AGVS.Madonna, trùng thêm số). BR-04 nhận `-`; lưu đúng chữ hoa, tra cứu `lower(username)` + index duy nhất `ix_users_username_lower` (migration `UsernameKeepsCase`, thay `ix_users_username`). `GET /users/username-suggestion`; import để trống userName thì sinh (tránh trùng CSDL và trong file), `usernameGenerated`; mẫu import có dòng để trống.
+- **Seed**: `DevSeedService` tạo 5 tài khoản nhóm (`DemoTeam`, không bắt đổi mật khẩu), bỏ cấu hình `Seed:Admin/Manager/…` và bản Launcher giả 0.1.0. `DemoDataService` (chạy cuối `InitializeDatabaseAsync`, `Seed:DemoData`): 3 cán bộ thêm, 62 học viên (có tên trùng → AGVS.NV-An2, tên 4 chữ), 5 lớp (K17 lưu trữ), 17 bài giao (chỉ PRACTICE / tự soạn — phiên ASSIGNED không nhận bài LEARN), 5 bài tự soạn READY / PUBLISHED / RETURNED / PENDING / DRAFT, ~600 phiên (bài giao ~54 % đạt, có nộp trễ, bỏ dở, lỗi nguy hiểm), telemetry 2 giây / mẫu theo `DemoTracks`, 40+ nhận xét giảng viên, LOGIN theo ngày, 2 học viên bị vô hiệu, 1 tài khoản mới chờ đổi mật khẩu. Mọi thao tác qua service thật với `DemoClock`.
+- **Nhận xét giảng viên** (Duy 27/11: chỉ người giao bài nhận xét kết quả bài đó): `ResultService.CanCommentAsync` = phiên ASSIGNED + `IResultRepository.IsAssignedByAsync` (người xem đã giao phiên bản bài này, chưa huỷ, cho lớp có học viên); trước đây giảng viên của lớp hoặc mọi Training Manager đều nhận xét được, cả phiên tự luyện. `SessionDetailDto.CanComment`. Dữ liệu demo chỉ nhận xét phiên bài giao bằng người giao.
+- **Sửa lỗi W-12**: tỉ lệ đạt theo bài coi bài học COMPLETED là đạt (trước đó dòng tự luyện LEARN luôn 0 % kéo "Tỉ lệ đạt chung" xuống 27 %).
+- `docker-compose.prod.yml` / `.env.example`: bỏ `SEED_*_USERNAME/EMAIL`, thêm `SEED_DEMO_DATA`; `deploy/README.md` §3, §9 (làm lại dữ liệu demo).
+**Kiểm tra**: build 0 warning, `dotnet test` 335/335 (thêm test sinh tên, gợi ý, import tự sinh, seed nhóm, tỉ lệ đạt bài học, quyền nhận xét), format sạch. Postgres Docker: CSDL trống → migrate + seed 35 giây (64 học viên, 5 lớp, 607 phiên); đăng nhập `agvs.admin` / `AGVS.CT-DUY` được, Trainee vào Portal 403; gợi ý `Cao Thành Duy` → `AGVS.CT-Duy2`; Web W-02, W-03, W-12 (78 % đạt chung), W-13 đường chạy trên bản đồ.
+**Thay đổi hợp đồng API**: contract.26.
+**Ảnh hưởng Agent-Rules**: 01 §3, §5; 03.
 
 ### 2026-11-27 · BE-ADMIN · Không tạo thêm Quản trị viên; đếm lượt tải Launcher
 

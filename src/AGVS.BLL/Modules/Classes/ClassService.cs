@@ -146,13 +146,13 @@ public sealed class ClassService(
             };
 
         var normalized = names.Select(AccountRules.NormalizeUsername).ToList();
-        var found = (await classes.FindUsersByUsernamesAsync([.. normalized.Distinct()], ct)).ToDictionary(u => u.Username);
+        var found = (await classes.FindUsersByUsernamesAsync([.. normalized.Distinct()], ct)).ToDictionary(u => u.Username, StringComparer.OrdinalIgnoreCase);
         var current = (await classes.ListMembersAsync(cls.Id, ct)).Select(m => m.UserId).ToHashSet();
         var now = clock.GetUtcNow();
         var added = new List<string>();
         var addedIds = new List<Guid>();
         var skipped = new List<ErrorDetail>();
-        var seen = new HashSet<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var name in normalized)
         {

@@ -63,6 +63,7 @@ public static class BllServiceCollection
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IManualService, ManualService>();
         services.AddScoped<DevSeedService>();
+        services.AddScoped<DemoDataService>();
         services.AddScoped<BootstrapAdminService>();
         services.AddScoped<ContentSeedService>();
         services.AddScoped<IScenarioPenaltyService, ScenarioPenaltyService>();

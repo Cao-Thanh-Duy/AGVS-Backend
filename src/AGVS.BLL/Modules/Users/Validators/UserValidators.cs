@@ -12,7 +12,7 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
     public CreateUserRequestValidator()
     {
         RuleFor(x => x.Username).NotEmpty().WithMessage("Nhập tên đăng nhập")
-            .Matches(AccountRules.UsernamePattern()).WithMessage("Tên đăng nhập 4–32 ký tự, chỉ gồm chữ, số, dấu chấm và gạch dưới");
+            .Matches(AccountRules.UsernamePattern()).WithMessage(AccountRules.UsernameRuleMessage);
         RuleFor(x => x.FullName).NotEmpty().WithMessage("Nhập họ tên")
             .Length(2, 100).WithMessage("Họ tên dài 2–100 ký tự");
         RuleFor(x => x.Email).NotEmpty().WithMessage("Nhập email")

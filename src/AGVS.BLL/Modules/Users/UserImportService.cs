@@ -42,16 +42,19 @@ public sealed class UserImportService(
     {
         if (string.Equals(format, "CSV", StringComparison.OrdinalIgnoreCase))
         {
-            var csv = string.Join(',', Header) + "\r\nNguyễn Văn A,trainee01,trainee01@agvs.local\r\n";
+            var csv = string.Join(',', Header) + "\r\nNguyễn Văn An,,an.nguyen@agvs.local\r\nCao Thành Duy,AGVS.CT-Duy,duy.cao@agvs.local\r\n";
             // BOM để Excel mở đúng tiếng Việt
             return new FileDownload("AGVS_user_import_template.csv", "text/csv", [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv)]);
         }
         using var wb = new XLWorkbook();
         var ws = wb.AddWorksheet("Users");
         for (var i = 0; i < Header.Length; i++) ws.Cell(1, i + 1).Value = Header[i];
-        ws.Cell(2, 1).Value = "Nguyễn Văn A";
-        ws.Cell(2, 2).Value = "trainee01";
-        ws.Cell(2, 3).Value = "trainee01@agvs.local";
+        // userName để trống thì hệ thống tự sinh AGVS.<viết tắt họ đệm>-<Tên>
+        ws.Cell(2, 1).Value = "Nguyễn Văn An";
+        ws.Cell(2, 3).Value = "an.nguyen@agvs.local";
+        ws.Cell(3, 1).Value = "Cao Thành Duy";
+        ws.Cell(3, 2).Value = "AGVS.CT-Duy";
+        ws.Cell(3, 3).Value = "duy.cao@agvs.local";
         ws.Row(1).Style.Font.Bold = true;
         ws.Columns().AdjustToContents();
         using var ms = new MemoryStream();
@@ -125,23 +128,36 @@ public sealed class UserImportService(
             Username: AccountRules.NormalizeUsername(Cell(r, 1)),
             Email: AccountRules.NormalizeEmail(Cell(r, 2)))).ToList();
         var takenNames = await users.ExistingUsernamesAsync([.. parsed.Select(p => p.Username).Where(u => u.Length > 0)], ct);
+        // Ô userName trống → sinh AGVS.CT-Duy (Duy 27/11), tránh tên đã có trong CSDL và tên của các dòng khác trong file
+        var reserved = new HashSet<string>(await users.UsernamesStartingWithAsync(UsernameGenerator.Prefix, ct), StringComparer.OrdinalIgnoreCase);
+        reserved.UnionWith(parsed.Select(p => p.Username).Where(u => u.Length > 0));
+        var generated = new HashSet<int>();
+        for (var i = 0; i < parsed.Count; i++)
+        {
+            if (parsed[i].Username.Length > 0 || UsernameGenerator.Base(parsed[i].FullName) is not { } baseName) continue;
+            var name = UsernameGenerator.NextAvailable(baseName, reserved);
+            reserved.Add(name);
+            parsed[i] = parsed[i] with { Username = name };
+            generated.Add(i);
+        }
         var takenEmails = await users.ExistingEmailsAsync([.. parsed.Select(p => p.Email).Where(e => e.Length > 0)], ct);
-        var seenNames = new HashSet<string>();
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var seenEmails = new HashSet<string>();
 
         var result = new List<UserImportRowDto>(parsed.Count);
-        foreach (var p in parsed)
+        for (var i = 0; i < parsed.Count; i++)
         {
+            var p = parsed[i];
             // Mỗi dòng kiểm tra độc lập như SRS 3.3.1 (BR-31)
             var errors = new List<ErrorDetail>();
             if (p.FullName.Length is < 2 or > 100) errors.Add(new("fullName", "Họ tên dài 2–100 ký tự"));
-            if (!AccountRules.UsernamePattern().IsMatch(p.Username)) errors.Add(new("userName", "Tên đăng nhập 4–32 ký tự, chỉ gồm chữ, số, dấu chấm và gạch dưới"));
+            if (!AccountRules.UsernamePattern().IsMatch(p.Username)) errors.Add(new("userName", AccountRules.UsernameRuleMessage));
             else if (takenNames.Contains(p.Username)) errors.Add(new("userName", "Tên đăng nhập đã tồn tại"));
             else if (!seenNames.Add(p.Username)) errors.Add(new("userName", "Tên đăng nhập bị lặp trong file"));
             if (p.Email.Length > 256 || !AccountRules.EmailPattern().IsMatch(p.Email)) errors.Add(new("email", "Email không đúng định dạng"));
             else if (takenEmails.Contains(p.Email)) errors.Add(new("email", "Email đã được dùng"));
             else if (!seenEmails.Add(p.Email)) errors.Add(new("email", "Email bị lặp trong file"));
-            result.Add(new UserImportRowDto(p.Row, p.FullName, p.Username, p.Email, errors.Count == 0, errors));
+            result.Add(new UserImportRowDto(p.Row, p.FullName, p.Username, p.Email, errors.Count == 0, errors, generated.Contains(i)));
         }
         return result;
     }

@@ -12,8 +12,9 @@ internal sealed class UserRepository(AgvsDbContext db) : IUserRepository
 
     public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default)
     {
-        var normalized = username.Trim().ToLowerInvariant();
-        return db.Users.FirstOrDefaultAsync(u => u.Username == normalized, ct);
+        // tên lưu giữ chữ hoa (AGVS.CT-Duy) nên so bằng lower(); index duy nhất trên lower(username) (migration UsernameKeepsCase)
+        var key = username.Trim().ToLowerInvariant();
+        return db.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == key, ct);
     }
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Users.AnyAsync(ct);
@@ -71,8 +72,18 @@ internal sealed class UserRepository(AgvsDbContext db) : IUserRepository
     public Task<bool> EmailInUseAsync(string email, Guid? exceptUserId, CancellationToken ct = default) =>
         db.Users.AnyAsync(u => u.Email == email && u.Id != exceptUserId, ct);
 
-    public async Task<HashSet<string>> ExistingUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
-        [.. await db.Users.Where(u => usernames.Contains(u.Username)).Select(u => u.Username).ToListAsync(ct)];
+    public async Task<HashSet<string>> ExistingUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default)
+    {
+        var keys = usernames.Select(u => u.Trim().ToLowerInvariant()).Distinct().ToList();
+        return new HashSet<string>(
+            await db.Users.Where(u => keys.Contains(u.Username.ToLower())).Select(u => u.Username).ToListAsync(ct), StringComparer.OrdinalIgnoreCase);
+    }
+
+    public Task<List<string>> UsernamesStartingWithAsync(string prefix, CancellationToken ct = default)
+    {
+        var key = prefix.Trim().ToLowerInvariant();
+        return db.Users.Where(u => u.Username.ToLower().StartsWith(key)).Select(u => u.Username).ToListAsync(ct);
+    }
 
     public async Task<HashSet<string>> ExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default) =>
         [.. await db.Users.Where(u => u.Email != null && emails.Contains(u.Email)).Select(u => u.Email!).ToListAsync(ct)];
@@ -358,8 +369,11 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 
     public void Remove(ClassMember member) => db.ClassMembers.Remove(member);
 
-    public Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
-        db.Users.Where(u => usernames.Contains(u.Username)).ToListAsync(ct);
+    public Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default)
+    {
+        var keys = usernames.Select(u => u.Trim().ToLowerInvariant()).Distinct().ToList();
+        return db.Users.Where(u => keys.Contains(u.Username.ToLower())).ToListAsync(ct);
+    }
 
     public Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default) =>
         db.ClassMembers.AsNoTracking().Include(m => m.Class).ThenInclude(c => c.Instructor)
@@ -554,6 +568,10 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
 
     public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
         db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
+
+    public Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        db.ClassExercises.AnyAsync(a => a.AssignedById == actorId && a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+            && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId), ct);
 
     public Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default) =>
         db.ClassMembers.AsNoTracking()

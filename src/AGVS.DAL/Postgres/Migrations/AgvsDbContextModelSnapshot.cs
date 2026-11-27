@@ -4189,10 +4189,6 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.HasIndex("Role")
                         .HasDatabaseName("ix_users_role_id");
 
-                    b.HasIndex("Username")
-                        .IsUnique()
-                        .HasDatabaseName("ix_users_username");
-
                     b.ToTable("users", (string)null);
                 });
 

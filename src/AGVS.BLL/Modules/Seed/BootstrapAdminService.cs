@@ -34,7 +34,7 @@ public sealed class BootstrapAdminService(
         if (string.IsNullOrWhiteSpace(opt.AdminPassword)) return;
         if (await users.CountActiveAdminsAsync(ct) > 0) return;
 
-        var username = opt.AdminUsername.Trim().ToLowerInvariant();
+        var username = opt.AdminUsername.Trim();
         if (await users.GetByUsernameAsync(username, ct) is not null)
         {
             logger.LogWarning("Bootstrap: đã có tài khoản {Username} nhưng không phải Administrator ACTIVE — bỏ qua", username);
