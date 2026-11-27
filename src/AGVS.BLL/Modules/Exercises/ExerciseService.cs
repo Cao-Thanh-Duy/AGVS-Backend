@@ -671,8 +671,11 @@ public sealed class ExerciseService(
 
     private static bool CanEditAll(User actor, Exercise e) => actor.Role == UserRole.TrainingManager || e.OwnerId == actor.Id;
 
-    /// <summary>Instructor thấy bài của mình và bài READY/PUBLISHED của mọi người; Training Manager thấy tất cả.</summary>
-    private static bool CanView(User actor, Exercise e) => CanEditAll(actor, e) || e.Versions.Any(v => IsApproved(v.Status));
+    /// <summary>
+    /// Training Manager thấy tất cả; Instructor thấy bài của mình và bài người khác đã đăng (PUBLISHED, gồm bài định sẵn) — Duy 28/11:
+    /// bài chỉ duyệt xong (READY) của người khác không hiện với giảng viên.
+    /// </summary>
+    private static bool CanView(User actor, Exercise e) => CanEditAll(actor, e) || e.Versions.Any(v => v.Status == VersionStatus.Published);
 
     private static void EnsureCanEdit(User actor, Exercise e)
     {
@@ -682,8 +685,8 @@ public sealed class ExerciseService(
 
     private static void EnsureCanViewVersion(User actor, ExerciseVersion v)
     {
-        if (!CanEditAll(actor, v.Exercise) && !IsApproved(v.Status) && v.Status != VersionStatus.Retired)
-            throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
+        if (!CanEditAll(actor, v.Exercise) && v.Status is not (VersionStatus.Published or VersionStatus.Retired))
+            throw Forbidden("Bạn chỉ xem được bài của mình và bài đã đăng");
     }
 
     private static ExerciseVersion Latest(Exercise e) => e.Versions.OrderByDescending(v => v.VersionNumber).First();
@@ -697,13 +700,16 @@ public sealed class ExerciseService(
 
     /// <summary>Người không sửa được bài chỉ thấy phiên bản đã duyệt, không thấy bản nháp mới hơn.</summary>
     private static ExerciseVersion? VisibleLatest(User actor, Exercise e) =>
-        e.Versions.Count == 0 ? null : CanEditAll(actor, e) ? Latest(e) : CurrentApproved(e);
+        e.Versions.Count == 0 ? null
+        : CanEditAll(actor, e) ? Latest(e)
+        : e.Versions.Where(v => v.Status == VersionStatus.Published).MaxBy(v => v.VersionNumber);
 
     // ───────────────────────────── ánh xạ
 
     private static ExerciseSummaryDto ToExerciseSummary(Exercise e, ExerciseVersion v) =>
         new(e.Id, e.Code, e.Name, VehicleCode(v), e.Purpose, e.IsPredefined, e.Owner.Username, v.Status,
-            CurrentApproved(e)?.Id, v.Stages.Count, e.UpdatedAt);
+            CurrentApproved(e)?.Id, v.Stages.Count, e.UpdatedAt)
+        { OwnerName = e.Owner.FullName };
 
     private ExerciseDetailDto ToDetail(User actor, Exercise e)
     {

@@ -564,14 +564,20 @@ public class ExerciseServiceTests
     }
 
     [Fact]
-    public async Task Danh_sach_Instructor_thay_bai_cua_minh_va_bai_da_duyet_cua_nguoi_khac()
+    public async Task Danh_sach_Instructor_thay_bai_cua_minh_va_bai_da_dang_cua_nguoi_khac()
     {
         await Draft(_instructor, Input("Bài nháp của tôi"));
         await Draft(_other, Input("Bài nháp người khác"));
-        await Ready(_other);   // "Đẩy lùi A320 ban đêm" READY của người khác
+        var readyId = await Ready(_other);   // "Đẩy lùi A320 ban đêm" READY của người khác
 
+        // Duy 28/11: bài READY của người khác chưa hiện với giảng viên, đăng (PUBLISHED) rồi mới hiện
         var mine = await _sut.ListAsync(_instructor.Id, new ListExercisesRequest());
+        Assert.Equal(["Bài nháp của tôi"], mine.Items.Select(i => i.Name));
+        Assert.Equal(_instructor.FullName, Assert.Single(mine.Items).OwnerName);
+        await _sut.PublishAsync(_manager.Id, readyId);
+        mine = await _sut.ListAsync(_instructor.Id, new ListExercisesRequest());
         Assert.Equal(["Bài nháp của tôi", "Đẩy lùi A320 ban đêm"], mine.Items.Select(i => i.Name).Order());
+        await _sut.WithdrawAsync(_manager.Id, readyId);
 
         var all = await _sut.ListAsync(_manager.Id, new ListExercisesRequest());
         Assert.Equal(3, all.Total);

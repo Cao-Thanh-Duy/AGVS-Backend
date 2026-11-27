@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.30 — BE-EXERCISES:** `ExerciseSummary.ownerName` (họ tên người soạn). Giảng viên chỉ thấy bài của mình và bài người khác đã đăng (PUBLISHED); xem phiên bản chưa đăng của người khác → 403.
+
 - [ ] **contract.29 — BE-CLASS:** `SessionDetail` thêm `className`, `assignedBy`, `commentedBy`, `commentedAt`; `TraineeResult` thêm `latestComment`, `commentedBy`, `commentedAt`, `commentedSessionId` (chỉ thêm field). Web W-11 tab Bài đã giao, W-13 hiện lớp.
 
 - [ ] **contract.27 — BE-MANUAL:** giáo trình theo bản (mỗi `syllabi` một lần ban hành), nạp PDF thay gói zip: `GET /manuals`, `POST /manuals/preview`, `POST /manuals/preview/{uploadId}/confirm`, `GET /syllabi/{id}/manual/file`; bỏ endpoint ảnh trang và `/manuals/usage`. `referenceProcedure` không bắt buộc, tham chiếu của bài suy từ kịch bản; bài không trộn kịch bản hai bản giáo trình (400 `stages`); `ExerciseSummary.outdatedSyllabus`, `ScenarioSummary.syllabusEdition`. Web: trang Giáo trình, pdf.js thay ảnh.
@@ -105,6 +107,12 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-28 · BE-EXERCISES · Giảng viên chỉ thấy bài mình + bài đã đăng; bài định sẵn thuộc CTDuy
+
+**Đã làm** (nhánh `fix/BE-EXERCISES-giang-vien-bai-da-dang`; Duy 28/11: W-07 phải biết ai soạn; Manager thấy hết, giảng viên thấy bài của mình và bài Manager đã đăng; bài có sẵn ghi Manager CTDuy soạn): `ExerciseService` — giảng viên thấy bài người khác chỉ khi có phiên bản PUBLISHED (trước: READY hoặc PUBLISHED), danh sách hiện đúng phiên bản đã đăng, xem phiên bản chưa đăng của người khác → 403. `ExerciseSummary.ownerName`. `ContentSeedService`: chủ bài định sẵn là `DemoTeam.Manager` (AGVS.CT-Duy) khi tài khoản đó có và là Training Manager còn dùng — bài đang thuộc `agvs-system` được chuyển sang lúc khởi động; không có thì giữ tài khoản hệ thống.
+**Kiểm tra**: build 0 warning, test 341/341 (đổi `Danh_sach_Instructor_thay_bai_cua_minh_va_bai_da_dang_cua_nguoi_khac`). Postgres dev: khởi động "chuyển 29 bài định sẵn sang AGVS.CT-Duy"; AGVS.TM-Hoang thấy 32 bài = bài của mình (RETURNED, READY) + bài đã đăng.
+**Thay đổi hợp đồng API**: contract.30.
 
 ### 2026-11-28 · BE-RESULTS (sửa 3) · Làm bài ở lớp nào chỉ tính cho lớp đó
 

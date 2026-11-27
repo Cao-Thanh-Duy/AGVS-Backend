@@ -76,7 +76,7 @@ public sealed class ContentSeedService(
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
-        var owner = await SystemOwnerAsync(ct);
+        var owner = await OwnerAsync(ct);
         var scenarios = new Dictionary<string, ScenarioDto>();
         foreach (var s in await catalog.ListScenariosAsync(new ListScenariosRequest(), ct))
             scenarios[s.Code] = await catalog.GetScenarioAsync(s.Id, ct);
@@ -233,7 +233,34 @@ public sealed class ContentSeedService(
         return Math.Min(scenarios.Select(StageSpeed).DefaultIfEmpty(5m).Max(), zoneCap);
     }
 
-    /// <summary>Chủ của bài định sẵn: Training Manager hệ thống, tắt (không đăng nhập được), mật khẩu ngẫu nhiên không ai biết.</summary>
+    /// <summary>
+    /// Chủ của bài định sẵn: Training Manager nhóm <see cref="DemoTeam.Manager"/> (Duy 28/11: W-07 ghi người soạn là CTDuy) khi
+    /// tài khoản đó có và còn dùng — bài định sẵn đang thuộc tài khoản hệ thống thì chuyển sang; không có thì dùng tài khoản hệ thống.
+    /// </summary>
+    private async Task<User> OwnerAsync(CancellationToken ct)
+    {
+        var system = await SystemOwnerAsync(ct);
+        var manager = await users.GetByUsernameAsync(DemoTeam.Manager, ct);
+        if (manager is not { Role: UserRole.TrainingManager, Status: UserStatus.Active }) return system;
+        var moved = 0;
+        foreach (var e in await exercises.ListWithVersionsAsync(ct))
+        {
+            if (!e.IsPredefined || e.OwnerId != system.Id) continue;
+            var tracked = await exercises.GetAsync(e.Id, ct);
+            if (tracked is null) continue;
+            tracked.OwnerId = manager.Id;
+            tracked.Owner = manager;
+            moved++;
+        }
+        if (moved > 0)
+        {
+            await uow.SaveChangesAsync(ct);
+            logger.LogInformation("Seed nội dung: chuyển {Count} bài định sẵn sang {Owner}", moved, manager.Username);
+        }
+        return manager;
+    }
+
+    /// <summary>Tài khoản hệ thống cho bài định sẵn: Training Manager hệ thống, tắt (không đăng nhập được), mật khẩu ngẫu nhiên không ai biết.</summary>
     private async Task<User> SystemOwnerAsync(CancellationToken ct)
     {
         var user = await users.GetByUsernameAsync(SystemUsername, ct);
