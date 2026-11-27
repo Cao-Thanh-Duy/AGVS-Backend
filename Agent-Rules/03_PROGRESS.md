@@ -104,6 +104,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-DEMO (sửa) · Lý do trả lại của bài demo sửa được trên W-08
+
+**Đã làm** (nhánh `fix/BE-DEMO-ly-do-tra-lai`; Duy 27/11: bài bị trả lại bảo thêm CHAIN_UNSTABLE ở giai đoạn 2 nhưng không thấy chỗ thêm): bài "Kéo dolly đường công vụ — K18-B" (nhân bản EX05-F4D) có giai đoạn 2 là S02-F4D khởi động — kịch bản không cho loại lỗi này, còn giai đoạn 4 – 5 đã có sẵn, nên lý do không sửa được. Seed giờ bỏ quy tắc tuỳ chọn CHAIN_UNSTABLE ở giai đoạn 3 (S09-F4D nối rơ-moóc) trước khi nộp (`SaveDraftAsync`), lý do trả lại ghi đúng giai đoạn 3 và tên loại lỗi như trên giao diện.
+**Kiểm tra**: build 0 warning; seed CSDL trống (64 học viên, 578 phiên): bài RETURNED, giai đoạn 3 không có CHAIN_UNSTABLE và kịch bản S09-F4D cho thêm (OPTIONAL).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · BE-MANUAL · Giáo trình theo bản, nạp PDF trên Portal, tham chiếu bài suy từ kịch bản
 
 **Đã làm** (nhánh `feature/BE-MANUAL-pdf-ban-giao-trinh`; Duy 27/11: tham chiếu giáo trình phức tạp và cứng, kịch bản có tham chiếu rồi thì bài không gõ lại; mỗi bộ kịch bản theo một bản giáo trình (lần ban hành, ngày), giáo trình mới thì có bộ kịch bản mới; tải PDF lên Portal, không tạo ảnh)

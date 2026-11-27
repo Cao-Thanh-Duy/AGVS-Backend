@@ -213,7 +213,7 @@ public sealed class DemoDataService(
             ("k18a", DemoTeam.Instructor, f16[2], "Đẩy lùi A320 có sự cố — lớp K18-A", 14, "approve", null),
             ("tm", DemoTeam.Manager, f16[^1], "Bài tổng hợp F16D ca đêm", 22, "publish", null),
             ("returned", DemoTeam.Instructor, f4[^1], "Kéo dolly đường công vụ — K18-B", 20, "return",
-                "Giai đoạn 2 chưa có quy tắc kiểm tra xích dolly; bổ sung quy tắc CHAIN_UNSTABLE rồi nộp lại."),
+                "Giai đoạn 3 (nối rơ-moóc) thiếu quy tắc \"Dây xích / cần kéo không ổn định\" — đoàn dolly vừa nối dễ lắc; thêm quy tắc này ở tab Quy tắc của giai đoạn 3 rồi nộp lại."),
             ("pending", binh, f4[2], "Lùi dolly vào ô — bài ôn tập K19-A", 38, null, null),
             ("draft", phuc, f16[1], "Kéo tiến A320 vào vị trí 30 — nháp", 0, null, null),
         ];
@@ -229,22 +229,32 @@ public sealed class DemoDataService(
             result[p.Key] = detail.Id;
             if (p.Day == 0) continue;
 
+            var versionId = detail.LatestVersion.Id;
+            if (p.Key == "returned")
+                // Lý do trả lại phải sửa được trên W-08: bỏ quy tắc tuỳ chọn CHAIN_UNSTABLE của giai đoạn 3 (S09-F4D nối rơ-moóc) trước khi nộp
+                versionId = (await exercises.SaveDraftAsync(author, detail.Id, WithoutRule(detail.LatestVersion, 3, "CHAIN_UNSTABLE"), ct)).Id;
+
             clock.Now = At(p.Day, 10.2);
-            await exercises.SubmitAsync(author, detail.LatestVersion.Id, new SubmitRequest("Nộp duyệt"), ct);
+            await exercises.SubmitAsync(author, versionId, new SubmitRequest("Nộp duyệt"), ct);
             if (p.Review is null || p.Author == DemoTeam.Manager && p.Review != "publish") continue;
 
             clock.Now = At(p.Day + 1, 8.7);
             var manager = staff[p.Author == DemoTeam.Manager ? tuan : DemoTeam.Manager];
             if (p.Review == "return")
-                await exercises.ReviewAsync(manager, detail.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Return, p.Reason), ct);
+                await exercises.ReviewAsync(manager, versionId, new ReviewDecisionRequest(ReviewDecision.Return, p.Reason), ct);
             else if (p.Review == "approve")
-                await exercises.ReviewAsync(manager, detail.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null), ct);
+                await exercises.ReviewAsync(manager, versionId, new ReviewDecisionRequest(ReviewDecision.Approve, null), ct);
             else
                 // Training Manager tự soạn: nộp là READY ngay (BR-19), rồi đăng vào thư viện luyện tập
-                await exercises.PublishAsync(staff[DemoTeam.Manager], detail.LatestVersion.Id, ct);
+                await exercises.PublishAsync(staff[DemoTeam.Manager], versionId, ct);
         }
         return result;
     }
+
+    private static ExerciseVersionInput WithoutRule(ExerciseVersionDto v, int stageNumber, string mistakeType) =>
+        new(v.Name, v.LearningObjective, v.ReferenceProcedure, v.TimeOfDay, v.TimeLimitMin, v.SpeedLimitKmh, v.PassThreshold,
+            [.. v.Stages.Select(st => st.StageNumber != stageNumber ? st : st with { Rules = [.. st.Rules.Where(r => r.MistakeType != mistakeType)] })],
+            v.RowVersion);
 
     // ───────────────────────────── lớp và giao bài
 
