@@ -2270,7 +2270,7 @@ components:
             publishedBy: { type: string, example: admin }
             fileName: { type: string, example: AGVS-Simulator_1.0.0.zip }
             signed: { type: boolean, description: 'Có chữ ký (bắt buộc với LAUNCHER, BR-45)' }
-            downloadCount: { type: integer, format: int64, description: 'Số lượt tải file qua /downloads (lượt tải từ đầu file; tải tiếp đoạn sau bằng Range không tính)' }
+            downloadCount: { type: integer, format: int64, minimum: 0, example: 128, description: 'Số lượt tải file qua /downloads (lượt tải từ đầu file; tải tiếp đoạn sau bằng Range không tính)' }
     ClientReleasePage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3370,7 +3370,7 @@ components:
         role: { $ref: '#/components/schemas/UserRole' }
         activeUserCount: { type: integer, nullable: true, description: ADMIN }
         publishedClientVersion: { type: string, nullable: true, description: ADMIN }
-        launcherDownloadCount: { type: integer, format: int64, nullable: true, description: 'ADMIN — tổng lượt tải Launcher của mọi phiên bản' }
+        launcherDownloadCount: { type: integer, format: int64, minimum: 0, nullable: true, example: 1250, description: 'ADMIN — tổng lượt tải Launcher của mọi phiên bản' }
         pendingReviewCount: { type: integer, nullable: true, description: TRAINING_MANAGER }
         myDraftCount: { type: integer, nullable: true, description: INSTRUCTOR / TRAINING_MANAGER }
         myReturnedCount: { type: integer, nullable: true }
