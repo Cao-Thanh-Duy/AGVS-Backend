@@ -69,7 +69,8 @@ public sealed record ExerciseVersionDto(
 /// <summary>OutdatedSyllabus: kịch bản của bài theo bản giáo trình đã có bản mới hơn (Duy 27/11) — Web gắn nhãn "Theo giáo trình cũ".</summary>
 public sealed record ExerciseSummaryDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,
-    VersionStatus Status, Guid? CurrentApprovedVersionId, int StageCount, DateTimeOffset UpdatedAt, bool OutdatedSyllabus = false);
+    VersionStatus Status, Guid? CurrentApprovedVersionId, int StageCount, DateTimeOffset UpdatedAt, bool OutdatedSyllabus = false,
+    string? OwnerName = null);
 
 public sealed record ExerciseDetailDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,
