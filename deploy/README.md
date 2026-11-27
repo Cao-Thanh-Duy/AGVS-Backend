@@ -277,7 +277,7 @@ docker compose -f docker-compose.prod.yml start api
 ```
 
 Gói phát hành (W-15) nằm ở volume `agvs-prod_releases-data`, không có trong bản sao lưu CSDL; tải lại được từ bản build gốc.
-Ảnh trang giáo trình nằm ở volume `agvs-prod_manuals-data`; mất thì nạp lại gói zip (`tools/manuals/README.md`), mục lục trong CSDL vẫn còn nhưng ảnh trả 404 tới khi nạp lại.
+File PDF giáo trình nằm ở volume `agvs-prod_manuals-data`; mất thì nạp lại PDF ở trang Giáo trình của Portal (Training Manager), mục lục trong CSDL vẫn còn nhưng file trả 404 tới khi nạp lại.
 
 ## 11. Gặp lỗi
 

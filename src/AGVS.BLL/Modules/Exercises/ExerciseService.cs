@@ -67,11 +67,17 @@ public sealed class ExerciseService(
     public async Task<ExercisePageDto> ListAsync(Guid actorId, ListExercisesRequest request, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
+        // Duy 27/11: bài dùng kịch bản theo bản giáo trình không còn mới nhất (đã có bản mới cùng mã) → nhãn "Theo giáo trình cũ"
+        var syllabi = await catalog.ListSyllabiAsync(ct);
+        var latest = syllabi.GroupBy(s => s.Code).Select(g => g.MaxBy(s => (s.Issue.PadLeft(4, '0'), s.Revision.PadLeft(4, '0')))!.Id).ToHashSet();
         var rows = (await exercises.ListWithVersionsAsync(ct))
             .Where(e => CanView(actor, e))
             .Select(e => (Exercise: e, Version: VisibleLatest(actor, e)))
             .Where(x => x.Version is not null)
-            .Select(x => ToExerciseSummary(x.Exercise, x.Version!))
+            .Select(x => ToExerciseSummary(x.Exercise, x.Version!) with
+            {
+                OutdatedSyllabus = x.Version!.Stages.Any(s => s.Scenario is not null && !latest.Contains(s.Scenario.SyllabusId)),
+            })
             .ToList();
 
         IEnumerable<ExerciseSummaryDto> q = rows;
@@ -419,7 +425,7 @@ public sealed class ExerciseService(
     {
         var problems = new List<ErrorDetail>();
         if (string.IsNullOrWhiteSpace(v.LearningObjective)) problems.Add(new("learningObjective", "Thiếu mục tiêu học tập"));
-        if (string.IsNullOrWhiteSpace(v.ReferenceProcedure)) problems.Add(new("referenceProcedure", "Thiếu quy trình tham chiếu"));
+        // quy trình tham chiếu không còn bắt buộc: tham chiếu giáo trình của bài suy từ kịch bản các giai đoạn (Duy 27/11)
         if (v.Stages.Count == 0) problems.Add(new("stages", "Bài cần ít nhất một stage"));
         foreach (var (s, i) in v.Stages.OrderBy(s => s.StageNumber).Select((s, i) => (s, i)))
         {
@@ -504,6 +510,13 @@ public sealed class ExerciseService(
                 Details = [.. scenarios.Select((s, i) => new ErrorDetail($"stages[{i}].scenarioId", s!.Vehicle.Code))],
             };
 
+        // Duy 27/11: mỗi bộ kịch bản theo một bản giáo trình — một bài không trộn kịch bản của hai bản giáo trình khác nhau
+        if (scenarios.Select(s => s!.SyllabusId).Distinct().Count() > 1)
+            throw new AppException(ErrorCodes.ValidationFailed, "Các giai đoạn phải dùng kịch bản theo cùng một bản giáo trình")
+            {
+                Details = [new ErrorDetail("stages", "Các giai đoạn phải dùng kịch bản theo cùng một bản giáo trình")],
+            };
+
         // BR-24 (MSG-54, MSG-64): giá trị trong khoảng của score_rules và giới hạn tốc độ
         var range = new List<ErrorDetail>();
         void InRange(string key, int value, string field)
@@ -524,7 +537,7 @@ public sealed class ExerciseService(
             throw new AppException(ErrorCodes.OutOfRange, "Giá trị ngoài khoảng cho phép", AppErrorKind.BusinessRule) { Details = range };
 
         version.LearningObjective = input.LearningObjective.Trim();
-        version.ReferenceProcedure = input.ReferenceProcedure.Trim();
+        version.ReferenceProcedure = (input.ReferenceProcedure ?? "").Trim();
         version.TimeOfDay = input.TimeOfDay;
         version.TimeLimitMin = (short)input.TimeLimitMin;
         version.SpeedLimitKmh = input.SpeedLimitKmh;

@@ -8,14 +8,14 @@ public sealed class ManualStorageOptions
 {
     public const string Section = "Manuals";
 
-    /// <summary>Thư mục ảnh trang giáo trình (tương đối thì tính từ thư mục chạy API). Máy chủ thật: volume riêng.</summary>
+    /// <summary>Thư mục file PDF giáo trình (tương đối thì tính từ thư mục chạy API). Máy chủ thật: volume riêng.</summary>
     public string Root { get; set; } = "storage/manuals";
 
-    /// <summary>Kích thước tối đa gói zip tải lên (byte). Hai giáo trình chỉ trang được dùng ~30 MB.</summary>
-    public long MaxUploadBytes { get; set; } = 300L * 1024 * 1024;
+    /// <summary>Kích thước tối đa file PDF tải lên (byte). M-095 ~6 MB, M-096 ~13 MB; proxy Hisoft giới hạn 100 MB.</summary>
+    public long MaxUploadBytes { get; set; } = 90L * 1024 * 1024;
 }
 
-/// <summary>Kho ảnh trang giáo trình trên đĩa máy chủ. Đường dẫn lưu trong CSDL là tương đối: "<thư mục>/p021.webp".</summary>
+/// <summary>Kho file PDF giáo trình trên đĩa máy chủ. Đường dẫn lưu trong CSDL là tương đối: "<thư mục>/manual.pdf".</summary>
 public interface IManualStorage
 {
     Task<string> SaveAsync(string folder, string fileName, Stream content, CancellationToken ct = default);

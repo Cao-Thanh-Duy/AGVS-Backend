@@ -268,26 +268,25 @@ public interface IReleaseRepository
 /// <summary>Ảnh trang + mục lục giáo trình (tab Tham chiếu giáo trình). "Hiện hành" = lần ban hành nạp gần nhất của giáo trình.</summary>
 public interface IManualRepository
 {
+    /// <summary>Một bản giáo trình (syllabi = mã + lần ban hành + sửa đổi + ngày, Duy 27/11).</summary>
     Task<Syllabus?> GetSyllabusAsync(Guid syllabusId, CancellationToken ct = default);
     Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default);
-    /// <summary>Lần ban hành hiện hành (chỉ đọc); <paramref name="withDetails"/> kèm trang, mục lục, câu trích.</summary>
+    /// <summary>Bản giáo trình theo mã + lần ban hành + sửa đổi (đang theo dõi).</summary>
+    Task<Syllabus?> FindSyllabusAsync(string code, string issue, string revision, CancellationToken ct = default);
+    void Add(Syllabus syllabus);
+    /// <summary>Ảnh đã nạp của bản giáo trình (chỉ đọc); <paramref name="withDetails"/> kèm trang, mục lục, câu trích.</summary>
     Task<ManualEdition?> GetCurrentAsync(Guid syllabusId, bool withDetails, CancellationToken ct = default);
-    /// <summary>Lần ban hành hiện hành của mọi giáo trình, kèm trang, mục lục, câu trích (chỉ đọc).</summary>
-    Task<List<ManualEdition>> ListCurrentAsync(CancellationToken ct = default);
-    /// <summary>Lần ban hành đã nạp (đang theo dõi, kèm trang) — nạp lại cùng lần thì xoá bản này.</summary>
-    Task<ManualEdition?> FindAsync(Guid syllabusId, string issue, string revision, CancellationToken ct = default);
-    /// <summary>Trang có ảnh của lần ban hành hiện hành.</summary>
-    Task<ManualPage?> GetPageAsync(Guid syllabusId, short pageIndex, CancellationToken ct = default);
+    /// <summary>Ảnh đã nạp của mọi bản giáo trình (chỉ đọc).</summary>
+    Task<List<ManualEdition>> ListCurrentAsync(bool withDetails, CancellationToken ct = default);
+    /// <summary>Mọi lần nạp ảnh của bản giáo trình (đang theo dõi, kèm trang) — nạp lại thì xoá các bản này.</summary>
+    Task<List<ManualEdition>> ListBySyllabusAsync(Guid syllabusId, CancellationToken ct = default);
     void Add(ManualEdition edition);
     void Remove(ManualEdition edition);
-    /// <summary>Mọi chuỗi tham chiếu giáo trình đang có: kịch bản, bước, bài tập, quy tắc chấm, vùng tốc độ.</summary>
-    Task<List<ReferenceText>> ListReferenceTextsAsync(CancellationToken ct = default);
+    /// <summary>Số kịch bản đang dùng (ACTIVE) theo từng bản giáo trình.</summary>
+    Task<Dictionary<Guid, int>> CountActiveScenariosAsync(CancellationToken ct = default);
     /// <summary>Kịch bản kèm giáo trình, mục tiêu, bước (chỉ đọc).</summary>
     Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default);
 }
-
-/// <summary>Chuỗi tham chiếu + mã giáo trình mặc định khi chuỗi không ghi (giáo trình của kịch bản).</summary>
-public sealed record ReferenceText(string Text, string? DefaultSyllabusCode);
 
 /// <summary>Lưu mọi thay đổi Postgres trong một giao dịch — BLL gọi một lần ở cuối mỗi nghiệp vụ.</summary>
 public interface IUnitOfWork

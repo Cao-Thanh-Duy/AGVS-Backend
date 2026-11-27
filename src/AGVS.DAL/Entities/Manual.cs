@@ -1,10 +1,10 @@
 namespace AGVS.DAL.Entities;
 
-// Ảnh trang giáo trình + mục lục (tab Tham chiếu giáo trình). Lệch ERD v7.0 có chủ ý: 4 bảng kỹ thuật, không phải thực thể
-// nghiệp vụ. Ảnh nằm trên đĩa máy chủ (Manuals:Root), CSDL chỉ giữ đường dẫn. Toạ độ khung (tiêu đề mục, số trang in,
-// câu trích) là jsonb tỉ lệ 0 – 1 của trang: { page, x, y, w, h }.
+// File PDF giáo trình + mục lục (tab Tham chiếu giáo trình). Lệch ERD v7.0 có chủ ý: 4 bảng kỹ thuật, không phải thực thể
+// nghiệp vụ. PDF nằm trên đĩa máy chủ (Manuals:Root), chỉ phục vụ sau đăng nhập Portal; Web hiển thị trang bằng pdf.js (Duy 27/11:
+// không tạo ảnh). Toạ độ khung (tiêu đề mục, số trang in, câu trích) là jsonb tỉ lệ 0 – 1 của trang: { page, x, y, w, h }.
 
-/// <summary>Một lần ban hành giáo trình đã nạp ảnh (manual_editions). Nạp lại cùng lần ban hành thì thay bản cũ.</summary>
+/// <summary>File PDF đã nạp của một bản giáo trình (manual_editions). Nạp lại cùng bản thì thay file cũ.</summary>
 public class ManualEdition : BaseEntity
 {
     public Guid SyllabusId { get; set; }
@@ -13,8 +13,10 @@ public class ManualEdition : BaseEntity
     public required string Revision { get; set; }
     public DateOnly? IssueDate { get; set; }
     public short PageCount { get; set; }
-    /// <summary>SHA-256 của PDF dùng để xuất (đối chiếu khi cần, PDF không lên máy chủ).</summary>
+    /// <summary>SHA-256 của file PDF (ETag khi tải về).</summary>
     public required string SourceSha256 { get; set; }
+    /// <summary>Đường dẫn file PDF tương đối trong Manuals:Root.</summary>
+    public string PdfPath { get; set; } = "";
     public Guid UploadedById { get; set; }
     public User UploadedBy { get; set; } = null!;
 
@@ -23,17 +25,15 @@ public class ManualEdition : BaseEntity
     public ICollection<ManualQuote> Quotes { get; set; } = [];
 }
 
-/// <summary>Trang đã có ảnh (manual_pages). PageIndex = số thứ tự trang trong PDF (từ 1), PageLabel = số in "8-21".</summary>
+/// <summary>Trang của PDF (manual_pages). PageIndex = số thứ tự trang trong PDF (từ 1), PageLabel = số in "8-21"; Width / Height = cỡ trang (điểm PDF).</summary>
 public class ManualPage : Entity
 {
     public Guid EditionId { get; set; }
     public ManualEdition Edition { get; set; } = null!;
     public short PageIndex { get; set; }
     public string? PageLabel { get; set; }
-    public required string ImagePath { get; set; }
     public short Width { get; set; }
     public short Height { get; set; }
-    public required string Sha256 { get; set; }
     /// <summary>jsonb: khung dòng "Trang: 8-21" ở đầu trang, null nếu trang không có số in.</summary>
     public string? LabelBox { get; set; }
 }

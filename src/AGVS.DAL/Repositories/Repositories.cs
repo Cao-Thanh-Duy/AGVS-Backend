@@ -147,13 +147,13 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
     public void Remove(VehicleComponent component) => db.VehicleComponents.Remove(component);
 
     public Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default) =>
-        db.Syllabi.AsNoTracking().OrderBy(s => s.Code).ToListAsync(ct);
+        db.Syllabi.AsNoTracking().OrderBy(s => s.Code).ThenBy(s => s.Issue).ThenBy(s => s.Revision).ToListAsync(ct);
 
     public Task<List<ApronMap>> ListMapsAsync(CancellationToken ct = default) =>
         db.Maps.AsNoTracking().OrderBy(m => m.Code).ToListAsync(ct);
 
     public Task<List<Scenario>> ListScenariosAsync(Guid? vehicleId, ExerciseGroup? group, CatalogStatus? status, CancellationToken ct = default) =>
-        db.Scenarios.AsNoTracking().Include(s => s.Vehicle).Include(s => s.Map)
+        db.Scenarios.AsNoTracking().Include(s => s.Vehicle).Include(s => s.Map).Include(s => s.Syllabus)
             .Where(s => (vehicleId == null || s.VehicleId == vehicleId) && (group == null || s.ExerciseGroup == group) && (status == null || s.Status == status))
             .OrderBy(s => s.Vehicle.Code).ThenBy(s => s.Code).ToListAsync(ct);
 
@@ -624,7 +624,12 @@ internal sealed class ManualRepository(AgvsDbContext db) : IManualRepository
         db.Syllabi.AsNoTracking().FirstOrDefaultAsync(s => s.Id == syllabusId, ct);
 
     public Task<List<Syllabus>> ListSyllabiAsync(CancellationToken ct = default) =>
-        db.Syllabi.AsNoTracking().OrderBy(s => s.Code).ToListAsync(ct);
+        db.Syllabi.AsNoTracking().OrderBy(s => s.Code).ThenBy(s => s.Issue).ThenBy(s => s.Revision).ToListAsync(ct);
+
+    public Task<Syllabus?> FindSyllabusAsync(string code, string issue, string revision, CancellationToken ct = default) =>
+        db.Syllabi.FirstOrDefaultAsync(s => s.Code == code && s.Issue == issue && s.Revision == revision, ct);
+
+    public void Add(Syllabus syllabus) => db.Syllabi.Add(syllabus);
 
     private IQueryable<ManualEdition> Current(bool withDetails)
     {
@@ -636,41 +641,17 @@ internal sealed class ManualRepository(AgvsDbContext db) : IManualRepository
     public Task<ManualEdition?> GetCurrentAsync(Guid syllabusId, bool withDetails, CancellationToken ct = default) =>
         Current(withDetails).FirstOrDefaultAsync(e => e.SyllabusId == syllabusId, ct);
 
-    public Task<List<ManualEdition>> ListCurrentAsync(CancellationToken ct = default) => Current(true).ToListAsync(ct);
+    public Task<List<ManualEdition>> ListCurrentAsync(bool withDetails, CancellationToken ct = default) => Current(withDetails).ToListAsync(ct);
 
-    public Task<ManualEdition?> FindAsync(Guid syllabusId, string issue, string revision, CancellationToken ct = default) =>
-        db.ManualEditions.Include(e => e.Pages)
-            .FirstOrDefaultAsync(e => e.SyllabusId == syllabusId && e.Issue == issue && e.Revision == revision, ct);
-
-    public async Task<ManualPage?> GetPageAsync(Guid syllabusId, short pageIndex, CancellationToken ct = default)
-    {
-        var edition = await Current(false).Where(e => e.SyllabusId == syllabusId).Select(e => (Guid?)e.Id).FirstOrDefaultAsync(ct);
-        return edition is null ? null
-            : await db.ManualPages.AsNoTracking().FirstOrDefaultAsync(p => p.EditionId == edition && p.PageIndex == pageIndex, ct);
-    }
+    public Task<List<ManualEdition>> ListBySyllabusAsync(Guid syllabusId, CancellationToken ct = default) =>
+        db.ManualEditions.Include(e => e.Pages).Where(e => e.SyllabusId == syllabusId).ToListAsync(ct);
 
     public void Add(ManualEdition edition) => db.ManualEditions.Add(edition);
     public void Remove(ManualEdition edition) => db.ManualEditions.Remove(edition);
 
-    public async Task<List<ReferenceText>> ListReferenceTextsAsync(CancellationToken ct = default)
-    {
-        var scenarios = await db.Scenarios.AsNoTracking().Where(s => s.ManualSection != null)
-            .Select(s => new ReferenceText(s.ManualSection!, s.Syllabus.Code)).ToListAsync(ct);
-        var steps = await db.ScenarioSteps.AsNoTracking().Where(s => s.ManualReference != null)
-            .Select(s => new ReferenceText(s.ManualReference!, s.Objective.Scenario.Syllabus.Code)).ToListAsync(ct);
-        // bài tập: giáo trình mặc định lấy theo kịch bản stage đầu (mọi stage cùng xe → cùng giáo trình, BR-37)
-        var versions = await db.ExerciseVersions.AsNoTracking()
-            .Select(v => new ReferenceText(v.ReferenceProcedure, v.Stages.OrderBy(st => st.StageNumber).Select(st => st.Scenario.Syllabus.Code).FirstOrDefault()))
-            .ToListAsync(ct);
-        var rules = await db.EvaluationRules.AsNoTracking()
-            .Select(r => new ReferenceText(r.Source, r.Stage.Scenario.Syllabus.Code)).ToListAsync(ct);
-        var zones = await db.Maps.AsNoTracking().Select(m => m.SpeedZones).ToListAsync(ct);
-        var zoneSources = zones.SelectMany(json =>
-            System.Text.Json.JsonDocument.Parse(json).RootElement.EnumerateArray()
-                .Where(z => z.TryGetProperty("source", out var src) && src.ValueKind == System.Text.Json.JsonValueKind.String)
-                .Select(z => new ReferenceText(z.GetProperty("source").GetString()!, null)).ToList());
-        return [.. scenarios, .. steps, .. versions, .. rules, .. zoneSources];
-    }
+    public Task<Dictionary<Guid, int>> CountActiveScenariosAsync(CancellationToken ct = default) =>
+        db.Scenarios.AsNoTracking().Where(s => s.Status == CatalogStatus.Active)
+            .GroupBy(s => s.SyllabusId).ToDictionaryAsync(g => g.Key, g => g.Count(), ct);
 
     public Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>
         db.Scenarios.AsNoTracking().Include(s => s.Syllabus).Include(s => s.Objectives).ThenInclude(o => o.Steps)

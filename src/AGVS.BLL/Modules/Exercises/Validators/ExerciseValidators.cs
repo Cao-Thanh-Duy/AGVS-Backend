@@ -18,7 +18,8 @@ public sealed class ExerciseVersionInputValidator : AbstractValidator<ExerciseVe
     {
         RuleFor(x => x.Name).NotEmpty().WithMessage("Nhập tên bài").Length(3, 120).WithMessage("Tên bài từ 3 đến 120 ký tự");
         RuleFor(x => x.LearningObjective).NotNull().MaximumLength(2_000);
-        RuleFor(x => x.ReferenceProcedure).NotNull().MaximumLength(200);
+        // không bắt buộc (Duy 27/11): ghi chú thêm của giảng viên; tham chiếu giáo trình suy từ kịch bản
+        RuleFor(x => x.ReferenceProcedure).MaximumLength(200);
         RuleFor(x => x.TimeOfDay).IsInEnum();
         RuleFor(x => x.SpeedLimitKmh).InclusiveBetween(1, 40).WithMessage("Giới hạn tốc độ phải từ 1 đến 40 km/h");
         RuleFor(x => x.Stages).NotEmpty().WithMessage("Bài cần ít nhất một stage")
