@@ -218,20 +218,17 @@ public sealed class ResultService(
         if (filter.Source != ResultSource.Self) rows.AddRange(await ClassRowsAsync(instructorId, filter, ct));
         if (filter.Source != ResultSource.Class && filter.ClassId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
 
-        var attempts = (await results.ListAttemptsAsync([.. rows.Select(r => r.EnrollmentId).OfType<Guid>().Distinct()], ct))
-            .GroupBy(a => a.EnrollmentId).ToDictionary(g => g.Key, g => g.ToList());
-        return [.. rows.Select(r => r.EnrollmentId is { } id && attempts.TryGetValue(id, out var list)
-            ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = Best(list)?.SessionId } } : r)];
+        // Dòng bài giao đã có phiên gần nhất / tính điểm theo mốc giao của lớp (ClassRowsAsync); dòng tự luyện tính trên mọi lượt
+        var self = rows.Where(r => r.Dto.Kind != EnrollmentType.Assigned).Select(r => r.EnrollmentId).OfType<Guid>().Distinct().ToList();
+        if (self.Count == 0) return rows;
+        var attempts = (await results.ListAttemptsAsync(self, ct)).GroupBy(a => a.EnrollmentId).ToDictionary(g => g.Key, g => g.ToList());
+        return [.. rows.Select(r => r.Dto.Kind != EnrollmentType.Assigned && r.EnrollmentId is { } id && attempts.TryGetValue(id, out var list)
+            ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = AttemptStats.Best(list)?.SessionId } } : r)];
     }
-
-    /// <summary>Lượt tính điểm: điểm cao nhất (BR-27), bằng điểm thì lượt sau; null khi không lượt nào có điểm.</summary>
-    private static SessionAttempt? Best(IReadOnlyList<SessionAttempt> attempts) =>
-        attempts.Where(a => a.Score.HasValue).OrderByDescending(a => a.Score).ThenByDescending(a => a.StartedAt).FirstOrDefault()
-        ?? attempts.LastOrDefault();
 
     private static List<SessionAttemptDto> ToAttempts(IReadOnlyList<SessionAttempt> list)
     {
-        var best = Best(list);
+        var best = AttemptStats.Best(list);
         return [.. list.Select((a, i) => new SessionAttemptDto(a.SessionId, i + 1, a.Score, a.Outcome, a.StartedAt, a.EndedAt, a.Late, a.HasComment,
             a.SessionId == best?.SessionId, i == list.Count - 1))];
     }
@@ -249,25 +246,36 @@ public sealed class ResultService(
         var versionIds = assignments.Select(a => a.VersionId).Distinct().ToList();
         var enrollments = userIds.Count == 0 ? [] : (await results.ListAssignedEnrollmentsAsync(versionIds, userIds, ct))
             .ToDictionary(e => (e.UserId, e.VersionId));
-        var mistakes = enrollments.Count == 0 ? Enumerable.Empty<MistakeCount>().ToLookup(m => m.EnrollmentId)
-            : (await results.CountMistakesAsync([.. enrollments.Values.Select(e => e.Id)], filter.From, filter.To, ct)).ToLookup(m => m.EnrollmentId);
+        var enrollmentIds = enrollments.Values.Select(e => e.Id).ToList();
+        var attempts = enrollmentIds.Count == 0 ? Enumerable.Empty<SessionAttempt>().ToLookup(x => x.EnrollmentId)
+            : (await results.ListAttemptsAsync(enrollmentIds, ct)).ToLookup(x => x.EnrollmentId);
+        // Lỗi đếm theo từng mốc giao (lượt trước khi lớp giao bài không thuộc lớp này)
+        var mistakesBySince = new Dictionary<DateTimeOffset, ILookup<Guid, MistakeCount>>();
 
         var rows = new List<ResultRow>();
         foreach (var a in assignments)
             foreach (var m in members[a.ClassId])
             {
                 var e = enrollments.GetValueOrDefault((m.UserId, a.VersionId));
-                var status = e?.Status ?? EnrollmentStatus.NotStarted;
-                if (filter.Outcome is not null && status != filter.Outcome) continue;
+                var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a.CreatedAt);
+                if (filter.Outcome is not null && s.Status != filter.Outcome) continue;
                 // Khoảng thời gian lọc theo lần làm gần nhất; học viên chưa làm lần nào bị bỏ khi có khoảng thời gian
                 if ((filter.From is not null || filter.To is not null)
-                    && (e?.LastAttemptAt is not { } last || (filter.From is not null && last < filter.From) || (filter.To is not null && last > filter.To)))
+                    && (s.LastAttemptAt is not { } last || (filter.From is not null && last < filter.From) || (filter.To is not null && last > filter.To)))
                     continue;
-                var own = e is null ? [] : mistakes[e.Id].ToList();
+                List<MistakeCount> own = [];
+                if (e is not null && s.Count > 0)
+                {
+                    var from = filter.From is { } f && f > a.CreatedAt ? f : a.CreatedAt;
+                    if (!mistakesBySince.TryGetValue(from, out var lookup))
+                        mistakesBySince[from] = lookup = (await results.CountMistakesAsync(enrollmentIds, from, filter.To, ct)).ToLookup(x => x.EnrollmentId);
+                    own = [.. lookup[e.Id]];
+                }
                 var frequent = own.OrderByDescending(x => x.Count).ThenBy(x => x.MistakeType, StringComparer.Ordinal)
                     .Take(RowMistakeCount).Select(x => x.MistakeType).ToList();
                 rows.Add(new ResultRow(new TraineeResultDto(m.UserId, m.User.Username, m.User.FullName, a.Class.Name, a.Version.ExerciseId,
-                    a.Version.Exercise.Name, a.Id, status, e?.AttemptCount ?? 0, e?.BestScore, e?.Late ?? false, e?.LastAttemptAt, frequent), e?.Id, own));
+                    a.Version.Exercise.Name, a.Id, s.Status, s.Count, s.BestScore, s.Late, s.LastAttemptAt, frequent,
+                    LastSessionId: s.LastSessionId, BestSessionId: s.BestSessionId), e?.Id, own));
             }
         return rows;
     }

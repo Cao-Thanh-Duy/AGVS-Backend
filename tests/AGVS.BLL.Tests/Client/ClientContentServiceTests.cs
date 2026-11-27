@@ -295,7 +295,7 @@ public class ClientContentServiceTests
         var cancelled = new ClassExercise { ClassId = cls.Id, VersionId = v2.Id, AssignedById = _ins.Id, Status = ClassExerciseStatus.Cancelled };
         var foreign = new ClassExercise { ClassId = other.Id, VersionId = v2.Id, AssignedById = _ins2.Id };
         _store.ClassExercises.AddRange([open, cancelled, foreign]);
-        _store.Enrollments.Add(new ExerciseEnrollment
+        var enrollment = new ExerciseEnrollment
         {
             UserId = _t1.Id,
             VersionId = v1.Id,
@@ -304,6 +304,19 @@ public class ClientContentServiceTests
             AttemptCount = 1,
             BestScore = 70,
             Late = true,
+        };
+        _store.Enrollments.Add(enrollment);
+        // số liệu bài giao tính từ các lượt làm sau lúc giao
+        _store.Sessions.Add(new TrainingSession
+        {
+            EnrollmentId = enrollment.Id,
+            Mode = EnrollmentType.Assigned,
+            StartedAt = open.CreatedAt.AddHours(1),
+            EndedAt = open.CreatedAt.AddHours(2),
+            Outcome = SessionOutcome.Failed,
+            Score = 70,
+            Late = true,
+            ClientVersion = "1.0.0",
         });
 
         var mine = (await _sut.GetExercisesAsync(_t1.Id)).Assigned;

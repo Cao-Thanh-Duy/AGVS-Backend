@@ -10,6 +10,7 @@ using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Classes.Dtos;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Exercises.Dtos;
+using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Sessions.Dtos;
 using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Settings.Dtos;
@@ -123,7 +124,14 @@ public sealed class ClientContentService(
                 ? new EnrollmentInfoDto(e.Id, e.EnrollmentType, e.Status, e.AttemptCount, e.BestScore, e.PassedAt, e.Late, e.LastAttemptAt)
                 : new EnrollmentInfoDto(null, type, EnrollmentStatus.NotStarted, 0, null, null, false, null);
         ClientExerciseDto Make(Exercise ex, ExerciseVersion v, EnrollmentType type, TraineeAssignmentDto? assignment = null) =>
-            new(ex.Id, ex.Name, assignment?.AssignmentId, assignment?.ClassName, assignment?.DueAt, ExerciseService.ToVersionDto(v), Info(v, type));
+            new(ex.Id, ex.Name, assignment?.AssignmentId, assignment?.ClassName, assignment?.DueAt, ExerciseService.ToVersionDto(v),
+                assignment?.Attempts is { } s ? AssignedInfo(v, s) : Info(v, type));
+        // Bài giao: số liệu chỉ tính lượt từ lúc giao (enrollment ASSIGNED dùng chung giữa các lớp)
+        EnrollmentInfoDto AssignedInfo(ExerciseVersion v, AttemptStats s)
+        {
+            var e = enrollments.GetValueOrDefault((v.Id, EnrollmentType.Assigned));
+            return new(e?.Id, EnrollmentType.Assigned, s.Status, s.Count, s.BestScore, s.Status == EnrollmentStatus.Passed ? e?.PassedAt : null, s.Late, s.LastAttemptAt);
+        }
         static ExerciseVersion? LatestPublished(Exercise e) =>
             e.Versions.Where(v => v.Status == VersionStatus.Published).MaxBy(v => v.VersionNumber);
         static IReadOnlyList<ClientExerciseDto> Sorted(IEnumerable<ClientExerciseDto> list) =>

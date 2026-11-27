@@ -1,4 +1,5 @@
 using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Results;
 using AGVS.DAL.Entities;
 
 namespace AGVS.BLL.Modules.Classes.Dtos;
@@ -37,4 +38,4 @@ public sealed record AssignmentDto(
 /// <summary>Bài được giao còn mở của một học viên — nguồn cho /client/exercises (BE-09) và màn S-04.</summary>
 public sealed record TraineeAssignmentDto(
     Guid AssignmentId, Guid ClassId, string ClassName, Guid ExerciseId, string ExerciseName, Guid ExerciseVersionId, int VersionNumber,
-    DateTimeOffset? DueAt, EnrollmentStatus Status);
+    DateTimeOffset? DueAt, EnrollmentStatus Status, DateTimeOffset? AssignedAt = null, AttemptStats? Attempts = null);

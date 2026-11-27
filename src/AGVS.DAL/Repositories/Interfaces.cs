@@ -231,7 +231,9 @@ public interface IClassRepository
     Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
     Task<List<ExerciseEnrollment>> GetAssignedEnrollmentsForUserAsync(Guid userId, IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default);
     void Add(ExerciseEnrollment enrollment);
-    Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+    /// <summary>Số học viên có lượt ĐẠT bài giao từ <paramref name="since"/> (lúc lớp giao bài) — enrollment ASSIGNED dùng chung giữa các lớp.</summary>
+    Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default);
+    Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default);
 }
 
 public interface IRefreshTokenRepository

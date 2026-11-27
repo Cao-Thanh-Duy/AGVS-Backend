@@ -375,9 +375,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void Add(ExerciseEnrollment enrollment) => Enrollments.Add(enrollment);
 
-    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
-        Task.FromResult(Enrollments.Count(e => e.VersionId == versionId && e.EnrollmentType == EnrollmentType.Assigned
-            && e.Status == EnrollmentStatus.Passed && userIds.Contains(e.UserId)));
+    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
+        Task.FromResult(Sessions.Select(LinkSession).Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
+            && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
+            .Select(s => s.Enrollment.UserId).Distinct().Count());
 
     // ───────────────────────────── ISessionRepository
 
