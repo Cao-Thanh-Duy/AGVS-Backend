@@ -490,6 +490,7 @@ public class SessionServiceTests
         Assert.Equal(existing.Id, result.Enrollment!.EnrollmentId); // enrollment tạo lúc giao bài (BR-25) được dùng lại
         Assert.Single(_store.Enrollments);
         Assert.Equal(1, existing.AttemptCount);
+        Assert.Equal(assignment.Id, _store.Sessions.Single().ClassExerciseId); // phiên gắn đúng bài giao của lớp (Duy 28/11)
     }
 
     // ───────────────────────────── quyền theo loại phiên (BR-30, BR-39)

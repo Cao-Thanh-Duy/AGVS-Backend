@@ -338,6 +338,29 @@ public class ResultServiceTests
     }
 
     [Fact]
+    public async Task Nhan_xet_luu_nguoi_viet_chi_tiet_co_lop_va_nguoi_giao()
+    {
+        // Duy 28/11: W-11 bài đã giao xem được người giao, nhận xét, người nhận xét; W-13 biết bài làm của lớp nào
+        var (s1, _) = Seed();
+
+        await _sut.CommentAsync(_ins.Id, s1.Id, new CommentSessionRequest("Chưa chờ tín hiệu"));
+        var detail = await _sut.GetSessionAsync(_mgr.Id, s1.Id);
+
+        Assert.Equal(_classA.Name, detail.ClassName);
+        Assert.Equal(_ins.FullName, detail.AssignedBy);
+        Assert.Equal(_ins.FullName, detail.CommentedBy);
+        Assert.Equal(Now, detail.CommentedAt);
+
+        var row = (await _sut.ListResultsAsync(_mgr.Id, new ListResultsRequest(new ResultFilter(ClassId: _classA.Id, TraineeId: _t1.Id))))
+            .Items.Single(r => r.ExerciseName == "Đẩy lùi A320");
+        Assert.Equal(("Chưa chờ tín hiệu", _ins.FullName, (Guid?)s1.Id), (row.LatestComment, row.CommentedBy, row.CommentedSessionId));
+
+        // xoá nhận xét thì xoá luôn người viết
+        await _sut.CommentAsync(_ins.Id, s1.Id, new CommentSessionRequest(""));
+        Assert.Null((await _sut.GetSessionAsync(_mgr.Id, s1.Id)).CommentedBy);
+    }
+
+    [Fact]
     public async Task Xuat_CSV_ghi_Tu_luyen_o_cot_lop()
     {
         Seed();

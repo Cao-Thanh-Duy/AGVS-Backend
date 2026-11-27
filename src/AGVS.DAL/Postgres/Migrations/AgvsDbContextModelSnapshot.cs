@@ -3992,11 +3992,23 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("session_id");
 
+                    b.Property<Guid?>("ClassExerciseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_exercise_id");
+
                     b.Property<string>("ClientVersion")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("client_version");
+
+                    b.Property<DateTimeOffset?>("CommentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("commented_at");
+
+                    b.Property<Guid?>("CommentedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("commented_by_id");
 
                     b.Property<short?>("CurrentStage")
                         .HasColumnType("smallint")
@@ -4069,6 +4081,12 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_training_sessions");
+
+                    b.HasIndex("ClassExerciseId")
+                        .HasDatabaseName("ix_training_sessions_class_exercise_id");
+
+                    b.HasIndex("CommentedById")
+                        .HasDatabaseName("ix_training_sessions_commented_by_id");
 
                     b.HasIndex("Outcome")
                         .HasDatabaseName("ix_training_sessions_in_progress")
@@ -4984,6 +5002,18 @@ namespace AGVS.DAL.Postgres.Migrations
 
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingSession", b =>
                 {
+                    b.HasOne("AGVS.DAL.Entities.ClassExercise", "ClassExercise")
+                        .WithMany()
+                        .HasForeignKey("ClassExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_training_sessions_class_exercises_class_exercise_id");
+
+                    b.HasOne("AGVS.DAL.Entities.User", "CommentedBy")
+                        .WithMany()
+                        .HasForeignKey("CommentedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_training_sessions_users_commented_by_id");
+
                     b.HasOne("AGVS.DAL.Entities.ExerciseEnrollment", "Enrollment")
                         .WithMany("Sessions")
                         .HasForeignKey("EnrollmentId")
@@ -4996,6 +5026,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasForeignKey("WeatherPresetId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_training_sessions_weather_presets_weather_preset_id");
+
+                    b.Navigation("ClassExercise");
+
+                    b.Navigation("CommentedBy");
 
                     b.Navigation("Enrollment");
 

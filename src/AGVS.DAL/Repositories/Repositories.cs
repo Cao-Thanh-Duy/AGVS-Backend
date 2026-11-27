@@ -407,9 +407,10 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 
     public void Add(ExerciseEnrollment enrollment) => db.ExerciseEnrollments.Add(enrollment);
 
-    public Task<int> CountPassedAsync(Guid versionId, IReadOnlyCollection<Guid> userIds, DateTimeOffset since, CancellationToken ct = default) =>
-        db.TrainingSessions.Where(s => s.Enrollment.VersionId == versionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
-                && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed && s.StartedAt >= since)
+    public Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
+        db.TrainingSessions.Where(s => s.Enrollment.VersionId == assignment.VersionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
+                && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed
+                && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt)))
             .Select(s => s.Enrollment.UserId).Distinct().CountAsync(ct);
 
     public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
@@ -542,10 +543,11 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         AttemptQuery.ListAsync(db, enrollmentIds, ct);
 
     public async Task<List<MistakeCount>> CountMistakesAsync(
-        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default)
+        IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, Guid? classExerciseId = null, CancellationToken ct = default)
     {
         var rows = await db.ViolationEvents.AsNoTracking()
             .Where(v => enrollmentIds.Contains(v.SessionStage.Session.EnrollmentId)
+                && (classExerciseId == null || v.SessionStage.Session.ClassExerciseId == classExerciseId || v.SessionStage.Session.ClassExerciseId == null)
                 && (from == null || v.SessionStage.Session.StartedAt >= from)
                 && (to == null || v.SessionStage.Session.StartedAt <= to))
             .GroupBy(v => new { v.SessionStage.Session.EnrollmentId, v.MistakeType })
@@ -557,6 +559,7 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
     public Task<TrainingSession?> GetSessionDetailAsync(Guid sessionId, CancellationToken ct = default) =>
         db.TrainingSessions.AsNoTracking()
             .Include(s => s.WeatherPreset)
+            .Include(s => s.CommentedBy)
             .Include(s => s.Enrollment).ThenInclude(e => e.User)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
@@ -575,6 +578,12 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
 
     public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
         db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
+
+    public Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        db.ClassExercises.AsNoTracking().Include(a => a.Class).Include(a => a.AssignedBy)
+            .Where(a => a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+                && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId))
+            .OrderBy(a => a.CreatedAt).ToListAsync(ct);
 
     public Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default) =>
         db.ClassExercises.AnyAsync(a => a.AssignedById == actorId && a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
@@ -675,7 +684,8 @@ internal static class AttemptQuery
             .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
-                s.InstructorComment != null && s.InstructorComment != ""))
+                s.InstructorComment != null && s.InstructorComment != "", s.InstructorComment,
+                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt, s.ClassExerciseId))
             .ToListAsync(ct);
     }
 }

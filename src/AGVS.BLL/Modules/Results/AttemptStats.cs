@@ -25,6 +25,16 @@ public sealed record AttemptStats(
         return new AttemptStats(list.Count, best?.Score, status, best?.Late ?? false, last.EndedAt ?? last.StartedAt, best?.SessionId, last.SessionId);
     }
 
+    /// <summary>
+    /// Số liệu của một bài giao (Duy 28/11: học viên ở 3 lớp cùng được giao một bài làm ở lớp nào chỉ tính cho lớp đó). Phiên cũ chưa
+    /// gắn bài giao thì tính theo mốc giao.
+    /// </summary>
+    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) => Of(For(attempts, assignment));
+
+    /// <summary>Các lượt thuộc bài giao: gắn đúng bài giao, hoặc chưa gắn bài giao (phiên cũ) và bắt đầu từ lúc giao.</summary>
+    public static IEnumerable<SessionAttempt> For(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) =>
+        attempts.Where(a => a.ClassExerciseId == assignment.Id || (a.ClassExerciseId is null && a.StartedAt >= assignment.CreatedAt));
+
     /// <summary>Lượt tính điểm: điểm cao nhất (BR-27), bằng điểm thì lượt sau; không lượt nào có điểm thì lượt cuối.</summary>
     public static SessionAttempt? Best(IReadOnlyList<SessionAttempt> attempts) =>
         attempts.Where(a => a.Score.HasValue).OrderByDescending(a => a.Score).ThenByDescending(a => a.StartedAt).FirstOrDefault()
