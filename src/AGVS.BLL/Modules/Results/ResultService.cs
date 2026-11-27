@@ -69,7 +69,8 @@ public sealed class ResultService(
         await ActorAsync(userId, ct);
         var enrollments = await results.ListEnrollmentsWithVersionAsync(userId, ct);
         // Bài học = 1 stage = 1 kịch bản; gộp theo kịch bản phòng khi bài học có nhiều phiên bản
-        var learned = enrollments.Where(e => e.EnrollmentType == EnrollmentType.Learn && e.AttemptCount > 0)
+        // Đã học = có lượt học hoàn thành (bỏ dở không tính) — Unity dùng để hiện "Đã học" trên thẻ S-09 (Duy 27/11)
+        var learned = enrollments.Where(e => e.EnrollmentType == EnrollmentType.Learn && e.Status == EnrollmentStatus.Completed)
             .Select(e => (Enrollment: e, Scenario: FirstStage(e.Version)?.Scenario))
             .Where(x => x.Scenario is not null)
             .GroupBy(x => x.Scenario!.Code, StringComparer.Ordinal)

@@ -109,6 +109,7 @@
 **Đã làm** (nhánh `fix/BE-RESULTS-giang-vien-chi-bai-giao`; Duy 27/11: giảng viên chỉ nên thấy kết quả học viên lớp mình đã giao bài, Manager thấy hết cả ngoài lớp; lớp khác giao lại bài đã làm thì phải làm lại)
 - W-12 / tóm tắt / xuất file: giảng viên không còn dòng tự luyện ngoài lớp (chỉ Training Manager). Chi tiết phiên, đường đi: giảng viên chỉ xem phiên bài giao (ASSIGNED) của học viên lớp mình. "Đang tập": giảng viên chỉ thấy phiên bài giao.
 - `/client/exercises` `assigned` (dòng gộp nhiều lớp cùng phiên bản): tính lượt từ lần giao **gần nhất** (trước: sớm nhất), nên lớp mới giao lại bài cũ thì thẻ ở Unity về "chưa làm". ERD v7.0 không gắn enrollment với lớp (duy nhất theo học viên × phiên bản × loại) nên tách theo mốc thời gian giao.
+- `/me/history` `learnedScenarios`: chỉ bài học có lượt hoàn thành (trước: có lượt bất kỳ, kể cả bỏ dở) — Unity ghép vào thẻ "Đã học" ở S-09.
 **Kiểm tra**: build 0 warning; test 341/341 (thêm `Lop_khac_giao_lai_bai_da_lam_thi_hoc_vien_phai_lam_lai`; đổi 2 test phạm vi giảng viên); format sạch.
 **Thay đổi hợp đồng API**: không đổi field; giảng viên xem phiên tự luyện → 403.
 **Ảnh hưởng Agent-Rules**: 01 §8 (Kết quả); 03.
