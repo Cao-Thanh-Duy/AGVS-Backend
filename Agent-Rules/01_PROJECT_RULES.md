@@ -67,8 +67,12 @@ dotnet ef migrations add <Ten> -p src/AGVS.DAL -s src/AGVS.API -o Postgres/Migra
 git config core.hooksPath .githooks        # lần đầu: bật hook pre-commit / pre-push
 ```
 
-Tài khoản demo (seed, chỉ Development): `admin`, `manager`, `instructor`, `trainee` — mật khẩu trong
-`appsettings.Development.json` (`Seed:DemoPassword`). **Không dùng ở môi trường thật.**
+Tài khoản demo (seed khi CSDL trống, máy dev và VPS demo): 5 tài khoản nhóm `AGVS.Admin`, `AGVS.CT-Duy` (Training Manager),
+`AGVS.TM-Hoang` (Instructor), `AGVS.NQ-Lanh`, `AGVS.HNT-An` (Trainee) — `DemoTeam` trong `Modules/Seed/DevSeedService.cs`; mật khẩu
+`Seed:DemoPassword` (`appsettings.Development.json`, VPS `SEED_DEMO_PASSWORD`). Kèm dữ liệu demo `DemoDataService` (`Seed:DemoData`,
+mặc định bật): học viên, lớp, bài giao, bài tự soạn, phiên tập 6 tuần — gọi chính service nghiệp vụ với `DemoClock` lùi về quá khứ,
+hạt giống ngẫu nhiên cố định; đường chạy mẫu `DemoTracks` lấy tuyến `ApronRoute` của scene Unity `Apron_TSN_Logic`. Đổi luật nghiệp vụ
+mà seed demo hỏng thì sửa seed trong cùng PR. **Không dùng ở môi trường thật.**
 
 Cấu hình: `appsettings.json` (mặc định, không chứa bí mật) + `appsettings.Development.json` (chỉ máy dev). Môi
 trường thật đặt bằng biến môi trường: `ConnectionStrings__Postgres`, `Jwt__SigningKey` (≥ 32 ký tự),
@@ -123,7 +127,11 @@ Thêm một module mới (vd. `Exercises`):
 - DTO là `record`; ánh xạ entity → DTO viết tay (hàm `ToXxxDto`) trong service.
 - Thời gian luôn `DateTimeOffset` UTC, lấy qua `TimeProvider` (test được), không `DateTime.Now`.
 - Khoá chính `Guid` v7 (`Guid.CreateVersion7()`). Enum lưu dạng chữ trong CSDL và JSON.
-- Tên đăng nhập lưu chữ thường, so sánh không phân biệt hoa thường.
+- Tên đăng nhập (Duy 27/11): dạng `AGVS.<chữ đầu họ và đệm>-<Tên>` do `Common/UsernameGenerator` sinh (P-06 gợi ý qua
+  `GET /users/username-suggestion`, import để trống cột userName thì tự sinh; trùng thêm số `AGVS.CT-Duy2`). Luật BR-04: 4–32 ký tự
+  chữ không dấu, số, `.`, `_`, `-`. **Lưu đúng chữ hoa**, so sánh / đăng nhập không phân biệt hoa thường: tra cứu bằng
+  `lower(username)` (index duy nhất `ix_users_username_lower`, migration `UsernameKeepsCase`), tập tên trong C# dùng
+  `StringComparer.OrdinalIgnoreCase`; khoá so sánh `AccountRules.UsernameKey`.
 - Định dạng theo `.editorconfig` (LF, dòng trống cuối file); `dotnet format AGVS.slnx` (đầy đủ, không chỉ `whitespace`: CI kiểm tra cả thứ tự `using`) trước khi commit.
 
 ## 6. API & hợp đồng với client

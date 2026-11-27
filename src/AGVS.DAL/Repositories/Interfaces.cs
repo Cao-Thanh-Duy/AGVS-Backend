@@ -18,8 +18,10 @@ public interface IUserRepository
     Task<int> CountActiveAdminsAsync(CancellationToken ct = default);
     /// <summary>Email (đã chuẩn hoá chữ thường) đã dùng bởi tài khoản khác <paramref name="exceptUserId"/>.</summary>
     Task<bool> EmailInUseAsync(string email, Guid? exceptUserId, CancellationToken ct = default);
-    /// <summary>Trong các tên đăng nhập / email cho trước, trả những cái đã có trong CSDL (import, BR-31).</summary>
+    /// <summary>Trong các tên đăng nhập / email cho trước, trả những cái đã có trong CSDL (import, BR-31). Tên so không phân biệt hoa thường, tập trả về cũng vậy.</summary>
     Task<HashSet<string>> ExistingUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default);
+    /// <summary>Mọi tên đăng nhập bắt đầu bằng <paramref name="prefix"/> (không phân biệt hoa thường) — để sinh tên AGVS.CT-Duy2 khi trùng.</summary>
+    Task<List<string>> UsernamesStartingWithAsync(string prefix, CancellationToken ct = default);
     Task<HashSet<string>> ExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default);
 }
 

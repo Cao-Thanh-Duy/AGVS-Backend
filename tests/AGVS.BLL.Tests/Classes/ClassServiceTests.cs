@@ -236,8 +236,8 @@ public class ClassServiceTests
             [" TRAINEE02 ", "trainee01", "khong_co", "instructor", "trainee_off", "trainee03", "Trainee03"]));
 
         Assert.Equal(["trainee02", "trainee03"], result.Added);
-        // Mỗi tên bị bỏ qua kèm lý do dạng "tên: lý do" (MSG-32); tên lặp trong cùng yêu cầu chỉ thêm một lần
-        Assert.Equal(["instructor", "khong_co", "trainee01", "trainee03", "trainee_off"], result.Skipped.Select(x => x.Message.Split(":")[0]).Order(StringComparer.Ordinal));
+        // Mỗi tên bị bỏ qua kèm lý do dạng "tên: lý do" (MSG-32), giữ tên như người dùng gõ; tên lặp (không phân biệt hoa thường) chỉ thêm một lần
+        Assert.Equal(["Trainee03", "instructor", "khong_co", "trainee01", "trainee_off"], result.Skipped.Select(x => x.Message.Split(":")[0]).Order(StringComparer.Ordinal));
         Assert.Equal(3, (await _classes.ListMembersAsync(_instructor.Id, cls.Id)).Count);
         Assert.All(_store.Members.Where(m => m.UserId != _t1.Id), m => Assert.Equal(_instructor.Id, m.AddedById));
     }

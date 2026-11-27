@@ -22,6 +22,9 @@ public sealed record UserPageDto(IReadOnlyList<UserDto> Items, int Total, int Pa
 
 public sealed record CreateUserRequest(string Username, string FullName, string Email, UserRole Role, string InitialPassword);
 
+/// <summary>Tên đăng nhập gợi ý theo họ tên (AGVS.CT-Duy), đã tránh trùng; null khi họ tên không có chữ dùng được.</summary>
+public sealed record UsernameSuggestionDto(string? Username);
+
 public sealed record UpdateUserRequest(string FullName, string Email, UserStatus Status, string RowVersion);
 
 public sealed record AssignRoleRequest(UserRole Role, string? Reason, string RowVersion);
@@ -32,7 +35,8 @@ public sealed record ListUsersRequest(int Page = 1, int PageSize = 20, string? S
 
 // Import (SRS 3.3.2, BR-31)
 
-public sealed record UserImportRowDto(int RowNumber, string FullName, string Username, string Email, bool Valid, IReadOnlyList<ErrorDetail> Errors);
+/// <summary>UsernameGenerated: ô userName trong file trống, tên do hệ thống sinh (AGVS.CT-Duy).</summary>
+public sealed record UserImportRowDto(int RowNumber, string FullName, string Username, string Email, bool Valid, IReadOnlyList<ErrorDetail> Errors, bool UsernameGenerated = false);
 
 public sealed record UserImportPreviewDto(Guid PreviewId, int ValidCount, int InvalidCount, IReadOnlyList<UserImportRowDto> Rows);
 

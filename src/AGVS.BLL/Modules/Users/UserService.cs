@@ -13,6 +13,8 @@ public interface IUserService
 {
     Task<UserPageDto> ListAsync(ListUsersRequest request, CancellationToken ct = default);
     Task<UserDto> GetAsync(Guid userId, CancellationToken ct = default);
+    /// <summary>Gợi ý tên đăng nhập AGVS.&lt;viết tắt họ đệm&gt;-&lt;Tên&gt; cho P-06, thêm số khi trùng (Duy 27/11).</summary>
+    Task<UsernameSuggestionDto> SuggestUsernameAsync(string? fullName, CancellationToken ct = default);
     Task<UserDto> CreateAsync(Guid actorId, CreateUserRequest request, CancellationToken ct = default);
     Task<UserDto> UpdateAsync(Guid actorId, Guid userId, UpdateUserRequest request, CancellationToken ct = default);
     Task<UserDto> AssignRoleAsync(Guid actorId, Guid userId, AssignRoleRequest request, CancellationToken ct = default);
@@ -43,6 +45,12 @@ public sealed class UserService(
     }
 
     public async Task<UserDto> GetAsync(Guid userId, CancellationToken ct = default) => ToDto(await Load(userId, ct));
+
+    public async Task<UsernameSuggestionDto> SuggestUsernameAsync(string? fullName, CancellationToken ct = default)
+    {
+        if (UsernameGenerator.Base(fullName) is not { } baseName) return new UsernameSuggestionDto(null);
+        return new UsernameSuggestionDto(UsernameGenerator.NextAvailable(baseName, await users.UsernamesStartingWithAsync(baseName, ct)));
+    }
 
     public async Task<UserDto> CreateAsync(Guid actorId, CreateUserRequest request, CancellationToken ct = default)
     {

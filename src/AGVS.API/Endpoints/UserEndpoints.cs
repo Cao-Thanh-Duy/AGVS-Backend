@@ -26,6 +26,13 @@ public static class UserEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized)
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden);
 
+        users.MapGet("/username-suggestion", ([FromQuery] string? fullName, IUserService service, CancellationToken ct) =>
+                service.SuggestUsernameAsync(fullName, ct))
+            .WithSummary("Gợi ý tên đăng nhập theo họ tên (P-06): AGVS.<chữ đầu họ và đệm>-<Tên>, thêm số khi trùng")
+            .Produces<UsernameSuggestionDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized)
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden);
+
         users.MapPost("/", async (CreateUserRequest body, HttpContext http, IUserService service, CancellationToken ct) =>
             {
                 var created = await service.CreateAsync(http.User.GetUserId(), body, ct);

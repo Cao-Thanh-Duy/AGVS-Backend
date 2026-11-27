@@ -165,7 +165,8 @@ public sealed class ResultService(
         var scored = rows.Where(r => r.Dto.BestScore is not null).Select(r => (decimal)r.Dto.BestScore!.Value).ToList();
         var passRates = rows.GroupBy(r => r.Dto.ExerciseId)
             .Select(g => new ExercisePassRateDto(g.Key, g.First().Dto.ExerciseName,
-                Math.Round((decimal)g.Count(r => r.Dto.Status == EnrollmentStatus.Passed) / g.Count(), 4)))
+                // bài học (LEARN) không có đạt / chưa đạt: hoàn thành (COMPLETED) tính là đạt, nếu không tỉ lệ của bài học luôn 0 %
+                Math.Round((decimal)g.Count(r => r.Dto.Status is EnrollmentStatus.Passed or EnrollmentStatus.Completed) / g.Count(), 4)))
             .OrderBy(p => p.ExerciseName, StringComparer.OrdinalIgnoreCase).ToList();
         // Một enrollment có thể xuất hiện ở hai dòng (học viên ở hai lớp cùng được giao một bài): chỉ đếm lỗi một lần
         var mistakes = rows.Where(r => r.EnrollmentId is not null).DistinctBy(r => r.EnrollmentId).SelectMany(r => r.Mistakes)

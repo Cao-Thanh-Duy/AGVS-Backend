@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.22
+  version: 1.0.0-contract.26
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -277,6 +277,21 @@ paths:
               schema: { $ref: '#/components/schemas/User' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Duplicate' }
+  /users/username-suggestion:
+    get:
+      tags: [Users]
+      summary: Gợi ý tên đăng nhập theo họ tên (P-06)
+      description: |
+        Dạng `AGVS.<chữ đầu họ và đệm>-<Tên>` (Cao Thành Duy → AGVS.CT-Duy, Hoàng Nguyễn Thái An → AGVS.HNT-An), bỏ dấu, tên một chữ →
+        AGVS.Madonna, họ đệm tối đa 4 chữ. Trùng (không phân biệt hoa thường) thì thêm số: AGVS.CT-Duy2. Họ tên không có chữ dùng được → `username: null`.
+      parameters:
+        - { name: fullName, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/UsernameSuggestion' } } }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /users/{userId}:
     parameters: [{ $ref: '#/components/parameters/UserId' }]
     get:
@@ -2158,11 +2173,22 @@ components:
       type: object
       required: [username, fullName, email, role, initialPassword]
       properties:
-        username: { type: string, minLength: 4, maxLength: 32, pattern: '^[A-Za-z0-9._]+$' }
+        username:
+          type: string
+          minLength: 4
+          maxLength: 32
+          pattern: '^[A-Za-z0-9._-]+$'
+          example: AGVS.CT-Duy
+          description: Lưu đúng chữ hoa / thường; trùng và đăng nhập so không phân biệt hoa thường (contract.26)
         fullName: { type: string, minLength: 2, maxLength: 100 }
         email: { type: string, format: email }
         role: { allOf: [{ $ref: '#/components/schemas/UserRole' }], description: 'Không nhận ADMIN (VALIDATION_FAILED): tài khoản Quản trị viên chỉ có từ khởi tạo hệ thống' }
         initialPassword: { type: string, format: password, minLength: 8 }
+    UsernameSuggestion:
+      type: object
+      required: [username]
+      properties:
+        username: { type: string, nullable: true, example: AGVS.CT-Duy }
     UpdateUserRequest:
       type: object
       required: [fullName, email, status, rowVersion]
@@ -2203,6 +2229,7 @@ components:
               email: { type: string }
               valid: { type: boolean }
               errors: { type: array, items: { $ref: '#/components/schemas/ErrorDetail' } }
+              usernameGenerated: { type: boolean, description: 'Ô userName trong file để trống, tên do hệ thống sinh (AGVS.CT-Duy)' }
     ConfirmUserImportRequest:
       type: object
       required: [previewId]

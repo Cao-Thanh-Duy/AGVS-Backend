@@ -16,7 +16,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(x => x.Role).HasColumnName("role_id").HasConversion(RoleDefinitionConfiguration.IdConverter);
         b.HasOne<RoleDefinition>().WithMany().HasForeignKey(x => x.Role).OnDelete(DeleteBehavior.Restrict);
         b.Property(x => x.Username).HasMaxLength(32);
-        b.HasIndex(x => x.Username).IsUnique();
+        // index duy nhất trên lower(username) tạo bằng SQL ở migration UsernameKeepsCase (EF không khai được index biểu thức)
         b.Property(x => x.PasswordHash).HasMaxLength(100);
         b.Property(x => x.FullName).HasMaxLength(100);
         b.Property(x => x.Email).HasMaxLength(256);

@@ -38,7 +38,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Users.FirstOrDefault(u => u.Id == id));
 
     public Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default) =>
-        Task.FromResult(Users.FirstOrDefault(u => u.Username == username.Trim().ToLowerInvariant()));
+        Task.FromResult(Users.FirstOrDefault(u => string.Equals(u.Username, username.Trim(), StringComparison.OrdinalIgnoreCase)));
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => Task.FromResult(Users.Count > 0);
 
@@ -63,7 +63,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Users.Any(u => u.Email == email && u.Id != exceptUserId));
 
     public Task<HashSet<string>> ExistingUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
-        Task.FromResult(Users.Select(u => u.Username).Where(usernames.Contains).ToHashSet());
+        Task.FromResult(Users.Select(u => u.Username).Where(n => usernames.Contains(n, StringComparer.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+    public Task<List<string>> UsernamesStartingWithAsync(string prefix, CancellationToken ct = default) =>
+        Task.FromResult(Users.Select(u => u.Username).Where(n => n.StartsWith(prefix.Trim(), StringComparison.OrdinalIgnoreCase)).ToList());
 
     public Task<HashSet<string>> ExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default) =>
         Task.FromResult(Users.Where(u => u.Email != null).Select(u => u.Email!).Where(emails.Contains).ToHashSet());
@@ -334,7 +337,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public void Remove(ClassMember member) => Members.Remove(member);
 
     public Task<List<User>> FindUsersByUsernamesAsync(IReadOnlyCollection<string> usernames, CancellationToken ct = default) =>
-        Task.FromResult(Users.Where(u => usernames.Contains(u.Username)).ToList());
+        Task.FromResult(Users.Where(u => usernames.Contains(u.Username, StringComparer.OrdinalIgnoreCase)).ToList());
 
     public Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default)
     {

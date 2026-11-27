@@ -41,13 +41,14 @@ public class UserServiceTests
     // ───────────────────────────── tạo, sửa, vô hiệu hoá (3.3.1)
 
     [Fact]
-    public async Task Tao_tai_khoan_luu_chu_thuong_bat_doi_mat_khau_va_ghi_audit()
+    public async Task Tao_tai_khoan_giu_chu_hoa_bat_doi_mat_khau_va_ghi_audit()
     {
         var dto = await _sut.CreateAsync(_admin.Id, NewTrainee());
 
-        Assert.Equal("trainee01", dto.Username);
+        // tên đăng nhập giữ đúng chữ hoa như khi tạo (AGVS.CT-Duy, Duy 27/11)
+        Assert.Equal("Trainee01", dto.Username);
         Assert.True(dto.MustChangePassword);
-        Assert.True(_hasher.Verify("matkhau123", Get("trainee01").PasswordHash));
+        Assert.True(_hasher.Verify("matkhau123", Get("Trainee01").PasswordHash));
         Assert.Contains(_store.Audit, a => a.Action == AuditActions.UserCreated && a.UserId == _admin.Id);
         Assert.DoesNotContain(_store.Audit, a => a.Detail != null && a.Detail.Contains("matkhau123"));
     }
@@ -262,5 +263,29 @@ public class UserServiceTests
         var csv = _import.GetTemplate("csv");
         Assert.Equal("text/csv", csv.ContentType);
         Assert.Contains("fullName,userName,email", Encoding.UTF8.GetString(csv.Content));
+    }
+    [Fact]
+    public async Task Goi_y_ten_dang_nhap_AGVS_tranh_trung_khong_phan_biet_hoa_thuong()
+    {
+        Assert.Equal("AGVS.CT-Duy", (await _sut.SuggestUsernameAsync("Cao Thành Duy")).Username);
+        await _sut.CreateAsync(_admin.Id, new CreateUserRequest("agvs.ct-duy", "Cao Thành Duy", "duy@agvs.local", UserRole.TrainingManager, "matkhau123"));
+
+        Assert.Equal("AGVS.CT-Duy2", (await _sut.SuggestUsernameAsync("Cao Thành Duy")).Username);
+        Assert.Null((await _sut.SuggestUsernameAsync("  ")).Username);
+        // tạo trùng khác hoa thường bị chặn
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            _sut.CreateAsync(_admin.Id, new CreateUserRequest("AGVS.CT-DUY", "Cao Thành Duy", "duy2@agvs.local", UserRole.Trainee, "matkhau123")));
+        Assert.Equal(ErrorCodes.Duplicate, ex.Code);
+    }
+
+    [Fact]
+    public async Task Import_de_trong_ten_dang_nhap_thi_tu_sinh_va_tranh_trung_trong_file()
+    {
+        var preview = await _import.PreviewAsync(_admin.Id, Csv(
+            "fullName,userName,email\nNguyễn Văn An,,an1@agvs.local\nNguyễn Văn An,,an2@agvs.local\nLê Na,AGVS.Na-Le,na@agvs.local\n"));
+
+        Assert.Equal(["AGVS.NV-An", "AGVS.NV-An2", "AGVS.Na-Le"], preview.Rows.Select(r => r.Username));
+        Assert.Equal([true, true, false], preview.Rows.Select(r => r.UsernameGenerated));
+        Assert.All(preview.Rows, r => Assert.True(r.Valid));
     }
 }

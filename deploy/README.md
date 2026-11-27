@@ -131,11 +131,12 @@ cp .env.example .env && chmod 600 .env && nano .env
 - `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEQ_ADMIN_PASSWORD`: **mỗi biến một chuỗi riêng**, sinh bằng
   `openssl rand -base64 48`.
 - Administrator đầu tiên: đặt `BOOTSTRAP_ADMIN_PASSWORD` (≥ 8 ký tự, có chữ và số). Đăng nhập lần đầu phải đổi mật khẩu.
-- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` mạnh nếu muốn cả nhóm có sẵn 4 tài khoản (Admin, Training Manager, Instructor,
-  Trainee) để thử (khi đó **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`). Tên đăng nhập và email từng tài khoản đặt ở
-  `SEED_ADMIN_USERNAME` / `SEED_ADMIN_EMAIL`… (mặc định `admin`, `manager`, `instructor`, `trainee`, không email). Tên đăng
-  nhập 4–32 ký tự, chỉ chữ, số, dấu chấm, gạch dưới — **không có `@`**; đăng nhập bằng tên đăng nhập, không bằng email. Chỉ
-  có tác dụng ở lần chạy đầu (CSDL chưa có tài khoản nào). Đi demo thật thì đổi mật khẩu hoặc vô hiệu các tài khoản này ở W-03.
+- `SEED_DEMO=true` + `SEED_DEMO_PASSWORD` mạnh: tạo 5 tài khoản nhóm `AGVS.Admin` (Admin), `AGVS.CT-Duy` (Training Manager),
+  `AGVS.TM-Hoang` (Instructor), `AGVS.NQ-Lanh`, `AGVS.HNT-An` (Trainee) — danh sách + email ở `DemoTeam` (`Modules/Seed/DevSeedService.cs`),
+  khi đó **bỏ trống** `BOOTSTRAP_ADMIN_PASSWORD`. `SEED_DEMO_DATA=true` (mặc định) thêm dữ liệu demo giống hệ thống thật
+  (`DemoDataService`): ~60 học viên, 3 giảng viên, 2 Training Manager, 5 lớp, bài giao, bài tự soạn đủ trạng thái, ~600 phiên tập
+  6 tuần có đường chạy, nhận xét, nhật ký. Chỉ chạy ở lần khởi động đầu với CSDL trống. Đăng nhập không phân biệt hoa thường
+  (`agvs.ct-duy` cũng vào). Bàn giao thật thì tắt và làm lại CSDL (§9 "Làm lại dữ liệu demo").
 
 ## 4. Bản Web (landing + Portal)
 
@@ -238,6 +239,20 @@ docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 ```
 
 Web: `./build-web.sh` (§4).
+
+### Làm lại dữ liệu demo (xoá sạch CSDL)
+
+Mất **toàn bộ** tài khoản, lớp, bài tự soạn, phiên tập, nhật ký và danh sách bản phát hành (file gói trong volume `releases-data`
+vẫn còn nhưng phải tải lên lại ở W-15). Sao lưu trước:
+
+```bash
+cd /opt/agvs/AGVS-Backend && git pull && cd deploy
+./backup.sh
+docker compose -f docker-compose.prod.yml --env-file .env stop api
+docker compose -f docker-compose.prod.yml --env-file .env exec postgres sh -c 'dropdb -U agvs --force agvs && createdb -U agvs agvs'
+docker compose -f docker-compose.prod.yml --env-file .env up -d --build api   # migrate + seed (SEED_DEMO=true)
+docker compose -f docker-compose.prod.yml --env-file .env logs api | grep -i seed  # "Seed demo: xong — … phiên tập"
+```
 
 ## 10. Sao lưu và khôi phục
 

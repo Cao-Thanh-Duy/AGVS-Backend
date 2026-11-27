@@ -254,6 +254,19 @@ public class ResultServiceTests
     }
 
     [Fact]
+    public async Task Bai_hoc_da_hoan_thanh_tinh_la_dat_trong_ti_le_dat()
+    {
+        Seed();
+        var e = Enrollment(_t3, _otherVersion, EnrollmentType.Learn, EnrollmentStatus.Completed, 1, 75, Now.AddDays(-1));
+        Session(e, Now.AddDays(-1), 75, SessionOutcome.Completed);
+
+        var summary = await _sut.GetSummaryAsync(_mgr.Id, new ResultFilter(Source: ResultSource.Self));
+
+        // bài học không có đạt / chưa đạt: hoàn thành = đạt, trước đây luôn 0 %
+        Assert.Equal(1m, summary.PassRateByExercise.Single(p => p.ExerciseId == _otherVersion.ExerciseId).PassRate);
+    }
+
+    [Fact]
     public async Task Moi_dong_kem_phien_gan_nhat_de_mo_chi_tiet()
     {
         var (s1, _) = Seed();
