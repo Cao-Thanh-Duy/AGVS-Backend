@@ -42,7 +42,7 @@ public sealed class UserImportService(
     {
         if (string.Equals(format, "CSV", StringComparison.OrdinalIgnoreCase))
         {
-            var csv = string.Join(',', Header) + "\r\nNguyễn Văn An,,an.nguyen@agvs.local\r\nCao Thành Duy,AGVS.CT-Duy,duy.cao@agvs.local\r\n";
+            var csv = string.Join(',', Header) + "\r\nNguyễn Văn An,,an.nguyen@agvs.local\r\nLê Minh Khoa,AGVS.LM-Khoa,khoa.le@agvs.local\r\n";
             // BOM để Excel mở đúng tiếng Việt
             return new FileDownload("AGVS_user_import_template.csv", "text/csv", [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(csv)]);
         }
@@ -52,9 +52,9 @@ public sealed class UserImportService(
         // userName để trống thì hệ thống tự sinh AGVS.<viết tắt họ đệm>-<Tên>
         ws.Cell(2, 1).Value = "Nguyễn Văn An";
         ws.Cell(2, 3).Value = "an.nguyen@agvs.local";
-        ws.Cell(3, 1).Value = "Cao Thành Duy";
-        ws.Cell(3, 2).Value = "AGVS.CT-Duy";
-        ws.Cell(3, 3).Value = "duy.cao@agvs.local";
+        ws.Cell(3, 1).Value = "Lê Minh Khoa";
+        ws.Cell(3, 2).Value = "AGVS.LM-Khoa";
+        ws.Cell(3, 3).Value = "khoa.le@agvs.local";
         ws.Row(1).Style.Font.Bold = true;
         ws.Columns().AdjustToContents();
         using var ms = new MemoryStream();

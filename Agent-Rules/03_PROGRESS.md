@@ -104,6 +104,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-USERS · File mẫu import dùng tên giả
+
+**Đã làm** (nhánh `fix/BE-USERS-mau-import-ten-gia`; Duy 27/11: không lấy tài khoản thật làm ví dụ): dòng mẫu có userName trong file mẫu import (CSV, XLSX) đổi từ Cao Thành Duy / AGVS.CT-Duy sang tên giả Lê Minh Khoa / AGVS.LM-Khoa.
+**Kiểm tra**: build, test 341/341.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · BE-RESULTS (sửa 2) · Giảng viên chỉ thấy kết quả bài mình giao; Unity tính bài giao từ lần giao gần nhất
 
 **Đã làm** (nhánh `fix/BE-RESULTS-giang-vien-chi-bai-giao`; Duy 27/11: giảng viên chỉ nên thấy kết quả học viên lớp mình đã giao bài, Manager thấy hết cả ngoài lớp; lớp khác giao lại bài đã làm thì phải làm lại)
