@@ -92,7 +92,21 @@ public sealed class ResultService(
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
         var attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
-        return ToDetail(session, await CanCommentAsync(actor, session, ct)) with { Attempts = ToAttempts(attempts) };
+        // Phiên bài giao thuộc lớp nào: bài giao gần nhất trước lúc bắt đầu phiên (enrollment dùng chung giữa các lớp — Duy 28/11)
+        ClassExercise? assignment = null;
+        if (session.Mode == EnrollmentType.Assigned)
+        {
+            var assigned = await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct);
+            assignment = assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
+        }
+        return ToDetail(session, await CanCommentAsync(actor, session, ct)) with
+        {
+            Attempts = ToAttempts(attempts),
+            ClassName = assignment?.Class.Name,
+            AssignedBy = assignment?.AssignedBy.FullName,
+            CommentedBy = session.CommentedBy?.FullName,
+            CommentedAt = session.CommentedAt,
+        };
     }
 
     public async Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default)
@@ -123,6 +137,9 @@ public sealed class ResultService(
 
         var comment = request.Comment.Trim();
         session.InstructorComment = comment.Length == 0 ? null : comment;
+        // ai nhận xét, lúc nào (W-11 bài đã giao, W-13); xoá nhận xét thì xoá luôn
+        session.CommentedById = session.InstructorComment is null ? null : actor.Id;
+        session.CommentedAt = session.InstructorComment is null ? null : clock.GetUtcNow();
         await uow.SaveChangesAsync(ct);
         return ToSummary(session);
     }
@@ -262,6 +279,9 @@ public sealed class ResultService(
             {
                 var e = enrollments.GetValueOrDefault((m.UserId, a.VersionId));
                 var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a.CreatedAt);
+                // Nhận xét mới nhất trong các lượt của lớp này (W-11 bài đã giao — Duy 28/11)
+                var commented = e is null ? null : attempts[e.Id].Where(x => x.StartedAt >= a.CreatedAt && x.HasComment)
+                    .OrderBy(x => x.CommentedAt ?? x.StartedAt).LastOrDefault();
                 if (filter.Outcome is not null && s.Status != filter.Outcome) continue;
                 // Khoảng thời gian lọc theo lần làm gần nhất; học viên chưa làm lần nào bị bỏ khi có khoảng thời gian
                 if ((filter.From is not null || filter.To is not null)
@@ -279,7 +299,13 @@ public sealed class ResultService(
                     .Take(RowMistakeCount).Select(x => x.MistakeType).ToList();
                 rows.Add(new ResultRow(new TraineeResultDto(m.UserId, m.User.Username, m.User.FullName, a.Class.Name, a.Version.ExerciseId,
                     a.Version.Exercise.Name, a.Id, s.Status, s.Count, s.BestScore, s.Late, s.LastAttemptAt, frequent,
-                    LastSessionId: s.LastSessionId, BestSessionId: s.BestSessionId), e?.Id, own));
+                    LastSessionId: s.LastSessionId, BestSessionId: s.BestSessionId)
+                {
+                    LatestComment = commented?.Comment,
+                    CommentedBy = commented?.CommentedBy,
+                    CommentedAt = commented?.CommentedAt,
+                    CommentedSessionId = commented?.SessionId,
+                }, e?.Id, own));
             }
         return rows;
     }

@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.29 — BE-CLASS:** `SessionDetail` thêm `className`, `assignedBy`, `commentedBy`, `commentedAt`; `TraineeResult` thêm `latestComment`, `commentedBy`, `commentedAt`, `commentedSessionId` (chỉ thêm field). Web W-11 tab Bài đã giao, W-13 hiện lớp.
+
 - [ ] **contract.27 — BE-MANUAL:** giáo trình theo bản (mỗi `syllabi` một lần ban hành), nạp PDF thay gói zip: `GET /manuals`, `POST /manuals/preview`, `POST /manuals/preview/{uploadId}/confirm`, `GET /syllabi/{id}/manual/file`; bỏ endpoint ảnh trang và `/manuals/usage`. `referenceProcedure` không bắt buộc, tham chiếu của bài suy từ kịch bản; bài không trộn kịch bản hai bản giáo trình (400 `stages`); `ExerciseSummary.outdatedSyllabus`, `ScenarioSummary.syllabusEdition`. Web: trang Giáo trình, pdf.js thay ảnh.
 
 - [ ] **contract.26 — BE-DEMO:** tên đăng nhập nhận dấu `-` và giữ chữ hoa (`AGVS.CT-Duy`), trùng / đăng nhập không phân biệt hoa thường. `GET /users/username-suggestion?fullName=` → `{ username }` (Admin). `UserImportPreview.rows[].usernameGenerated` (ô userName trống → hệ thống sinh). Web P-06 hiện tên tự tạo, P-07 đánh dấu "tự tạo"; Launcher / Unity không đổi (gửi tên như người dùng gõ). `PUT /sessions/{id}/comment` chỉ cho phiên ASSIGNED và chỉ người đã giao bài đó (Training Manager không còn nhận xét mọi phiên) → 403; `SessionDetail.canComment`. Web W-13 chỉ hiện ô nhận xét khi `canComment`.
@@ -103,6 +105,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-28 · BE-CLASS · Ai nhận xét, phiên bài giao thuộc lớp nào
+
+**Đã làm** (nhánh `feature/BE-CLASS-bai-giao-nhan-xet`; Duy 28/11: W-11 bài đã giao xem được người giao, nhận xét, người nhận xét; W-13 không biết học viên làm bài của lớp nào): cột `training_sessions.commented_by_id`, `commented_at` (migration `SessionCommentAuthor`, lệch ERD có chủ ý — ERD chỉ có `instructor_comment`), `CommentAsync` ghi người viết + lúc viết (xoá nhận xét thì xoá luôn). Nhận xét đã có điền người viết = người giao bài (từ 27/11 chỉ người giao mới nhận xét được). `SessionDetail`: `className` / `assignedBy` của bài giao gần nhất trước lúc bắt đầu phiên (`IResultRepository.ListTraineeAssignmentsAsync`), `commentedBy`, `commentedAt`. Dòng bài giao W-12: nhận xét mới nhất trong các lượt từ lúc lớp giao (`latestComment`, `commentedBy`, `commentedAt`, `commentedSessionId`); `SessionAttempt` mang thêm nhận xét.
+**Kiểm tra**: build 0 warning; test 342/342 (thêm `Nhan_xet_luu_nguoi_viet_chi_tiet_co_lop_va_nguoi_giao`).
+**Thay đổi hợp đồng API**: contract.29 (chỉ thêm field).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-11-27 · BE-USERS · File mẫu import dùng tên giả
 

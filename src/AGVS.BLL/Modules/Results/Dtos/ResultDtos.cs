@@ -29,7 +29,8 @@ public sealed record SessionDetailDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
     DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
     string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
-    bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null);
+    bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null,
+    string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null);
 
 /// <summary>
 /// Một lượt của cùng học viên × cùng bài (cùng enrollment) — dải "Các lượt làm" ở W-13 (Duy 27/11: học viên làm nhiều lần, nhận xét
@@ -62,7 +63,8 @@ public sealed record InProgressSessionDto(
 public sealed record TraineeResultDto(
     Guid TraineeId, string TraineeUsername, string TraineeName, string? ClassName, Guid ExerciseId, string ExerciseName, Guid? AssignmentId,
     EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes,
-    EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null, Guid? BestSessionId = null);
+    EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null, Guid? BestSessionId = null,
+    string? LatestComment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? CommentedSessionId = null);
 
 public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
 

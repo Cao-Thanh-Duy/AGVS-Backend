@@ -139,7 +139,8 @@ public sealed record MistakeCount(Guid EnrollmentId, string MistakeType, int Cou
 
 /// <summary>Một lượt đã kết thúc của enrollment (W-12 mở lượt điểm cao nhất, W-13 dải các lượt làm).</summary>
 public sealed record SessionAttempt(
-    Guid EnrollmentId, Guid SessionId, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, short? Score, SessionOutcome Outcome, bool Late, bool HasComment);
+    Guid EnrollmentId, Guid SessionId, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, short? Score, SessionOutcome Outcome, bool Late, bool HasComment,
+    string? Comment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null);
 
 /// <summary>Truy vấn chỉ đọc cho kết quả, lịch sử, chi tiết phiên và dashboard (SRS 3.13.1 – 3.13.3, W-02).</summary>
 public interface IResultRepository
@@ -160,6 +161,8 @@ public interface IResultRepository
     Task<Dictionary<Guid, Guid>> LatestSessionIdsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default);
     /// <summary>Mọi lượt đã kết thúc (bỏ phiên đang chạy) của các enrollment, cũ trước.</summary>
     Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default);
+    /// <summary>Bài giao (chưa huỷ) phiên bản này ở các lớp có học viên, kèm lớp và người giao — để biết phiên bài giao thuộc lớp nào (W-13).</summary>
+    Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default);
     /// <summary>Đếm lỗi theo enrollment trong các phiên bắt đầu trong khoảng [from, to] (null = không giới hạn).</summary>
     Task<List<MistakeCount>> CountMistakesAsync(
         IReadOnlyCollection<Guid> enrollmentIds, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct = default);

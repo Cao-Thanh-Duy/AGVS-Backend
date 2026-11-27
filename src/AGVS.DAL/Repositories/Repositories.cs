@@ -557,6 +557,7 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
     public Task<TrainingSession?> GetSessionDetailAsync(Guid sessionId, CancellationToken ct = default) =>
         db.TrainingSessions.AsNoTracking()
             .Include(s => s.WeatherPreset)
+            .Include(s => s.CommentedBy)
             .Include(s => s.Enrollment).ThenInclude(e => e.User)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
@@ -575,6 +576,12 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
 
     public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
         db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
+
+    public Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        db.ClassExercises.AsNoTracking().Include(a => a.Class).Include(a => a.AssignedBy)
+            .Where(a => a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+                && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId))
+            .OrderBy(a => a.CreatedAt).ToListAsync(ct);
 
     public Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default) =>
         db.ClassExercises.AnyAsync(a => a.AssignedById == actorId && a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
@@ -675,7 +682,8 @@ internal static class AttemptQuery
             .Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
-                s.InstructorComment != null && s.InstructorComment != ""))
+                s.InstructorComment != null && s.InstructorComment != "", s.InstructorComment,
+                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt))
             .ToListAsync(ct);
     }
 }
