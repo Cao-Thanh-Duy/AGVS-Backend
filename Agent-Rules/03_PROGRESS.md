@@ -104,6 +104,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-27 · BE-ASSIGN · Không giao bài học quy trình cho lớp
+
+**Đã làm** (nhánh `fix/BE-ASSIGN-khong-giao-bai-hoc`; Duy 27/11: chỉ cho giao bài tập, bài học làm xong không hiện trên Web): `AssignmentService.AssignAsync` từ chối bài `purpose = LEARN` → 400 `VALIDATION_FAILED`, `details[field=exerciseId]`. Bài học chạy chế độ học (enrollment LEARN), phiên ASSIGNED không nhận bài học nên bài giao loại này không bao giờ có kết quả ở W-12. Bài giao bài học đã tạo trước đây không bị đụng.
+**Kiểm tra**: build, `ClassServiceTests` 47/47 (thêm `Khong_giao_bai_hoc_quy_trinh_cho_lop`).
+**Thay đổi hợp đồng API**: không đổi field; `POST /classes/{id}/assignments` thêm trường hợp 400.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-27 · BE-DEMO (sửa) · Lý do trả lại của bài demo sửa được trên W-08
 
 **Đã làm** (nhánh `fix/BE-DEMO-ly-do-tra-lai`; Duy 27/11: bài bị trả lại bảo thêm CHAIN_UNSTABLE ở giai đoạn 2 nhưng không thấy chỗ thêm): bài "Kéo dolly đường công vụ — K18-B" (nhân bản EX05-F4D) có giai đoạn 2 là S02-F4D khởi động — kịch bản không cho loại lỗi này, còn giai đoạn 4 – 5 đã có sẵn, nên lý do không sửa được. Seed giờ bỏ quy tắc tuỳ chọn CHAIN_UNSTABLE ở giai đoạn 3 (S09-F4D nối rơ-moóc) trước khi nộp (`SaveDraftAsync`), lý do trả lại ghi đúng giai đoạn 3 và tên loại lỗi như trên giao diện.

@@ -225,6 +225,19 @@ public class ClassServiceTests
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _classes.RegenerateCodeAsync(_instructor.Id, cls.Id))).Code);
     }
 
+    [Fact]
+    public async Task Khong_giao_bai_hoc_quy_trinh_cho_lop()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, _) = Exercise("Học: Đẩy lùi A320");
+        ex.Purpose = ExercisePurpose.Learn;
+
+        var error = await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null)));
+
+        Assert.Equal(ErrorCodes.ValidationFailed, error.Code);
+        Assert.Contains(error.Details, d => d.Field == "exerciseId");
+    }
+
     // ───────────────────────────── thành viên (CLS-01, BR-25)
 
     [Fact]
