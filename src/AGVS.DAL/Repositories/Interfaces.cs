@@ -165,6 +165,8 @@ public interface IResultRepository
     Task<List<SessionTelemetry>> ListTelemetryAsync(Guid sessionId, CancellationToken ct = default);
     /// <summary>Người dùng là thành viên một lớp của giảng viên (BR-11).</summary>
     Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default);
+    /// <summary>Người dùng <paramref name="actorId"/> đã giao phiên bản bài này (chưa huỷ) cho một lớp có học viên <paramref name="traineeId"/>.</summary>
+    Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default);
     /// <summary>Học viên thuộc các lớp của giảng viên (null = mọi lớp), lọc thêm theo lớp.</summary>
     Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default);
     /// <summary>

@@ -28,7 +28,8 @@ public sealed record SessionDetailStageDto(
 public sealed record SessionDetailDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
     DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
-    string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages);
+    string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
+    bool CanComment = false);
 
 public sealed record SessionTrackDto(Guid SessionId, IReadOnlyList<TelemetrySampleDto> Samples);
 

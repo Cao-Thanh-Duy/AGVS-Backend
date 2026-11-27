@@ -499,6 +499,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
         Task.FromResult(Members.Any(m => m.UserId == userId && Classes.Any(c => c.Id == m.ClassId && c.InstructorId == instructorId)));
 
+    public Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Any(a => a.AssignedById == actorId && a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+            && Members.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId)));
+
     public Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default)
     {
         var classIds = Classes.Where(c => (instructorId == null || c.InstructorId == instructorId) && (classId == null || c.Id == classId))

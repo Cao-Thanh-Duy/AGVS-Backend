@@ -534,7 +534,7 @@ public class ResultServiceTests
         var (s1, _) = Seed();
         _store.Sessions.Single(s => s.Id == s1.Id).InstructorComment = "cũ";
 
-        var summary = await _sut.CommentAsync(_mgr.Id, s1.Id, new CommentSessionRequest("   "));
+        var summary = await _sut.CommentAsync(_ins.Id, s1.Id, new CommentSessionRequest("   "));
 
         Assert.Null(summary.InstructorComment);
     }
@@ -576,15 +576,33 @@ public class ResultServiceTests
     }
 
     [Fact]
-    public async Task Training_Manager_xem_va_nhan_xet_moi_phien()
+    public async Task Training_Manager_xem_moi_phien_nhung_chi_nguoi_giao_bai_moi_nhan_xet()
     {
-        var (_, s3) = Seed();
+        var (s1, s3) = Seed();
 
         var detail = await _sut.GetSessionAsync(_mgr.Id, s3.Id);
-        var summary = await _sut.CommentAsync(_mgr.Id, s3.Id, new CommentSessionRequest("Tốt"));
+        var mgr = await Fails(() => _sut.CommentAsync(_mgr.Id, s3.Id, new CommentSessionRequest("Tốt")));
+        var own = await _sut.GetSessionAsync(_ins.Id, s1.Id);
 
         Assert.Equal(s3.Id, detail.SessionId);
-        Assert.Equal("Tốt", summary.InstructorComment);
+        // Duy 27/11: nhận xét là của người giao bài — Training Manager không giao bài này thì chỉ xem
+        Assert.False(detail.CanComment);
+        Assert.Equal(ErrorCodes.Forbidden, mgr.Code);
+        Assert.True(own.CanComment);
+    }
+
+    [Fact]
+    public async Task Phien_tu_luyen_khong_co_nhan_xet()
+    {
+        Seed();
+        var practice = _store.Sessions.First(x => x.Mode == EnrollmentType.Practice); // lượt luyện tập của t1 (lớp A của giảng viên)
+
+        var detail = await _sut.GetSessionAsync(_ins.Id, practice.Id);
+        var ex = await Fails(() => _sut.CommentAsync(_ins.Id, practice.Id, new CommentSessionRequest("x")));
+
+        Assert.False(detail.CanComment);
+        Assert.Equal(ErrorCodes.Forbidden, ex.Code);
+        Assert.Null(practice.InstructorComment);
     }
 
     [Fact]

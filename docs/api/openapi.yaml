@@ -1803,6 +1803,9 @@ paths:
       tags: [Results]
       operationId: commentSession
       summary: Nhận xét của giảng viên (học viên thấy trong S-07)
+      description: |
+        Chỉ cho kết quả bài giao (phiên ASSIGNED), và chỉ người đã giao phiên bản bài đó cho lớp có học viên này (giảng viên hoặc
+        Training Manager tự giao). Phiên tự luyện / bài của người khác giao → 403 FORBIDDEN (contract.26, Duy 27/11).
       x-permission: RESULT_COMMENT_EXPORT
       requestBody:
         required: true
@@ -3285,6 +3288,9 @@ components:
             reactionTimeSec: { type: number, nullable: true }
             clientVersion: { type: string }
             exerciseVersionId: { type: string, format: uuid, nullable: true }
+            canComment:
+              type: boolean
+              description: 'contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên'
             stages:
               type: array
               items:

@@ -90,7 +90,7 @@ public sealed class ResultService(
         var actor = await ActorAsync(actorId, ct);
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
-        return ToDetail(session);
+        return ToDetail(session, await CanCommentAsync(actor, session, ct));
     }
 
     public async Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default)
@@ -112,10 +112,12 @@ public sealed class ResultService(
         await commentValidator.EnsureValidAsync(request, ct);
         var actor = await ActorAsync(actorId, ct);
         var session = await results.GetSessionForUpdateAsync(sessionId, ct) ?? throw SessionNotFound();
-        // BR-18: dữ liệu phiên chỉ đọc; chỉ giảng viên của lớp hoặc Training Manager được ghi nhận xét
-        var allowed = actor.Role == UserRole.TrainingManager
-            || (actor.Role == UserRole.Instructor && await results.IsInInstructorClassAsync(actor.Id, session.Enrollment.UserId, ct));
-        if (!allowed) throw OutsideClass();
+        // BR-18: dữ liệu phiên chỉ đọc. Nhận xét chỉ cho kết quả bài giao, và chỉ người đã giao bài đó cho lớp của học viên (Duy 27/11)
+        if (!await CanCommentAsync(actor, session, ct))
+            throw new AppException(ErrorCodes.Forbidden,
+                session.Mode == EnrollmentType.Assigned
+                    ? "Chỉ giảng viên đã giao bài này mới nhận xét được kết quả"
+                    : "Chỉ kết quả bài giao mới có nhận xét của giảng viên", AppErrorKind.Forbidden);
 
         var comment = request.Comment.Trim();
         session.InstructorComment = comment.Length == 0 ? null : comment;
@@ -371,6 +373,12 @@ public sealed class ResultService(
         throw OutsideClass();
     }
 
+    /// <summary>Phiên bài giao (ASSIGNED) và người xem chính là người đã giao phiên bản bài đó cho lớp có học viên này.</summary>
+    private async Task<bool> CanCommentAsync(User actor, TrainingSession session, CancellationToken ct) =>
+        session.Mode == EnrollmentType.Assigned
+        && actor.Role is UserRole.Instructor or UserRole.TrainingManager
+        && await results.IsAssignedByAsync(actor.Id, session.Enrollment.UserId, session.Enrollment.VersionId, ct);
+
     private static AppException OutsideClass() =>
         new(ErrorCodes.Forbidden, "Bạn không có quyền xem dữ liệu ngoài lớp của mình", AppErrorKind.Forbidden);
 
@@ -385,7 +393,7 @@ public sealed class ResultService(
             s.Enrollment.Version is null ? null : FirstStage(s.Enrollment.Version)?.Scenario?.Code,
             s.StartedAt, s.EndedAt, s.Outcome, s.Score, s.Late, s.InstructorComment);
 
-    private static SessionDetailDto ToDetail(TrainingSession s)
+    private static SessionDetailDto ToDetail(TrainingSession s, bool canComment)
     {
         var summary = ToSummary(s);
         var versionStages = s.Enrollment.Version.Stages.ToDictionary(st => (int)st.StageNumber);
@@ -400,7 +408,7 @@ public sealed class ResultService(
         }).ToList();
         return new SessionDetailDto(summary.SessionId, summary.Mode, summary.TraineeUsername, summary.ExerciseName, summary.ScenarioCode,
             summary.StartedAt, summary.EndedAt, summary.Outcome, summary.Score, summary.Late, summary.InstructorComment, s.TimeOfDay,
-            s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages);
+            s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages, canComment);
     }
 
     private static StepProgressState ToState(StepState state) => state switch

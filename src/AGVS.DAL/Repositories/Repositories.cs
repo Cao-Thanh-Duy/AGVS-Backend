@@ -569,6 +569,10 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
     public Task<bool> IsInInstructorClassAsync(Guid instructorId, Guid userId, CancellationToken ct = default) =>
         db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
 
+    public Task<bool> IsAssignedByAsync(Guid actorId, Guid traineeId, Guid versionId, CancellationToken ct = default) =>
+        db.ClassExercises.AnyAsync(a => a.AssignedById == actorId && a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
+            && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId), ct);
+
     public Task<List<Guid>> ListTraineeIdsAsync(Guid? instructorId, Guid? classId, CancellationToken ct = default) =>
         db.ClassMembers.AsNoTracking()
             .Where(m => (instructorId == null || m.Class.InstructorId == instructorId) && (classId == null || m.ClassId == classId)
