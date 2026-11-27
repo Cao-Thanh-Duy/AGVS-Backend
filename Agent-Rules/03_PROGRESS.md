@@ -106,6 +106,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · BE-RESULTS (sửa 3) · Làm bài ở lớp nào chỉ tính cho lớp đó
+
+**Đã làm** (nhánh `fix/BE-RESULTS-luot-theo-bai-giao`, tách từ `feature/BE-CLASS-bai-giao-nhan-xet` (#169); Duy 28/11: 3 lớp giao cùng một bài, học viên ở cả 3 lớp, làm ở 1 lớp thì 2 lớp kia cũng có kết quả): enrollment ASSIGNED duy nhất theo học viên × phiên bản nên tách theo mốc giao không đủ khi các lớp giao cùng lúc. Cột `training_sessions.class_exercise_id` (migration `SessionClassAssignment`, lệch ERD có chủ ý) = bài giao Unity gửi trong `assignmentId` lúc bắt đầu / nộp phiên; phiên cũ điền bài giao gần nhất trước lúc bắt đầu. Lượt của một bài giao (`AttemptStats.For`) = phiên gắn đúng bài giao, hoặc phiên chưa gắn (cũ) bắt đầu từ lúc giao. Dùng cho W-12 dòng bài giao (cả lỗi hay gặp, nhận xét mới nhất), W-11 "Đạt / học viên" (`CountPassedAsync(assignment, …)`), chi tiết phiên (lớp lấy từ bài giao của phiên, danh sách lượt chỉ của bài giao đó), quyền nhận xét (người giao chính bài giao của phiên). `/client/exercises` `assigned`: bỏ gộp theo phiên bản (QA-M4) — mỗi bài giao một dòng; Unity vốn phân biệt thẻ theo `assignmentId` nên không phải sửa.
+**Kiểm tra**: build 0 warning; test 342/342 (thay `QA_M4_…thay_mot_dong` bằng `Hoc_vien_o_ba_lop_cung_duoc_giao_mot_bai_lam_o_lop_nao_chi_tinh_cho_lop_do`; phiên nộp gắn đúng bài giao). Postgres dev: migration gắn lớp cho 324/324 phiên bài giao cũ; API thật: 3 lớp giao EX PRACTICE, AGVS.HNT-An ở cả 3 → Unity 3 thẻ; nộp ở lớp A (100 PASSED) → thẻ A PASSED 1 lượt, B / C NOT_STARTED 0 lượt; W-11 A 1/1, B 0/1, C 0/1; W-12 tương ứng.
+**Thay đổi hợp đồng API**: không đổi field; `/client/exercises` `assigned` một dòng / bài giao (đảo lại ghi chú contract.23).
+**Ảnh hưởng Agent-Rules**: 01 §8 (Kết quả); 03.
+
 ### 2026-11-28 · BE-CLASS · Ai nhận xét, phiên bài giao thuộc lớp nào
 
 **Đã làm** (nhánh `feature/BE-CLASS-bai-giao-nhan-xet`; Duy 28/11: W-11 bài đã giao xem được người giao, nhận xét, người nhận xét; W-13 không biết học viên làm bài của lớp nào): cột `training_sessions.commented_by_id`, `commented_at` (migration `SessionCommentAuthor`, lệch ERD có chủ ý — ERD chỉ có `instructor_comment`), `CommentAsync` ghi người viết + lúc viết (xoá nhận xét thì xoá luôn). Nhận xét đã có điền người viết = người giao bài (từ 27/11 chỉ người giao mới nhận xét được). `SessionDetail`: `className` / `assignedBy` của bài giao gần nhất trước lúc bắt đầu phiên (`IResultRepository.ListTraineeAssignmentsAsync`), `commentedBy`, `commentedAt`. Dòng bài giao W-12: nhận xét mới nhất trong các lượt từ lúc lớp giao (`latestComment`, `commentedBy`, `commentedAt`, `commentedSessionId`); `SessionAttempt` mang thêm nhận xét.

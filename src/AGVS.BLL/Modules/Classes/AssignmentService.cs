@@ -120,18 +120,13 @@ public sealed class AssignmentService(
         var enrollments = (await classes.GetAssignedEnrollmentsForUserAsync(userId, [.. open.Select(a => a.VersionId).Distinct()], ct))
             .ToDictionary(e => e.VersionId);
         var attempts = (await classes.ListAttemptsAsync([.. enrollments.Values.Select(e => e.Id)], ct)).ToLookup(x => x.EnrollmentId);
-        // QA-M4: học viên ở nhiều lớp cùng được giao một phiên bản → một dòng (enrollment ASSIGNED dùng chung theo phiên bản).
-        // Lấy bài giao có hạn sớm nhất (không hạn xếp sau) làm đại diện, tên lớp ghép lại để học viên biết bài của lớp nào.
-        return [.. open.GroupBy(a => a.VersionId).Select(g =>
+        // Duy 28/11: mỗi bài giao một dòng (học viên ở 3 lớp cùng được giao một bài thấy 3 thẻ, làm ở lớp nào tính cho lớp đó). Thay
+        // cách gộp theo phiên bản của QA-M4 — enrollment vẫn dùng chung, lượt tách theo bài giao gắn ở phiên.
+        return [.. open.OrderBy(a => a.DueAt ?? DateTimeOffset.MaxValue).ThenBy(a => a.CreatedAt).Select(a =>
         {
-            var first = g.OrderBy(a => a.DueAt ?? DateTimeOffset.MaxValue).ThenBy(a => a.CreatedAt).First();
-            var classNames = string.Join(", ", g.Select(a => a.Class.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.CurrentCulture));
-            // Enrollment dùng chung giữa các lớp: chỉ tính lượt từ lần giao gần nhất cho học viên này (Duy 27/11 — lớp khác giao lại
-            // bài đã làm thì học viên phải làm lại, không mang kết quả cũ)
-            var assignedAt = g.Max(a => a.CreatedAt);
-            var stats = enrollments.TryGetValue(first.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], assignedAt) : AttemptStats.None;
-            return new TraineeAssignmentDto(first.Id, first.ClassId, classNames, first.Version.ExerciseId, first.Version.Exercise.Name, first.VersionId,
-                first.Version.VersionNumber, first.DueAt, stats.Status, assignedAt, stats);
+            var stats = enrollments.TryGetValue(a.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], a) : AttemptStats.None;
+            return new TraineeAssignmentDto(a.Id, a.ClassId, a.Class.Name, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId,
+                a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats);
         })];
     }
 
@@ -139,7 +134,7 @@ public sealed class AssignmentService(
 
     private async Task<AssignmentDto> ToDtoAsync(ClassExercise a, IReadOnlyCollection<Guid> memberIds, CancellationToken ct) =>
         new(a.Id, a.ClassId, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId, a.Version.VersionNumber, a.DueAt, a.Status,
-            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await classes.CountPassedAsync(a.VersionId, memberIds, a.CreatedAt, ct));
+            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await classes.CountPassedAsync(a, memberIds, ct));
 
     private async Task<IReadOnlyCollection<Guid>> MemberIds(Guid classId, CancellationToken ct) =>
         [.. (await classes.ListMembersAsync(classId, ct)).Select(m => m.UserId)];
