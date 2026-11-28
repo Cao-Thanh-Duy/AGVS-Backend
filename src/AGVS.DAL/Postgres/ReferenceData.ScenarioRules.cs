@@ -60,6 +60,8 @@ public static partial class ReferenceData
             ["S13-F4D-RoiXeNangVeDiemCho"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake, Signal]),
             // S14-F4D (GĐ5): kéo vào ô rồi tháo như S09-F4D, chạy về khung trắng — thêm dừng sai chỗ
             ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
+            // S13-F16D (GĐ5): phần THÁO như S09-F16D sau kéo tiến (cần ở móc sau), tiến ra điểm tổ bay nhìn thấy
+            ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
         };
     }
 

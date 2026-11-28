@@ -137,5 +137,9 @@ public static class ManualQuotes
         new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "3.6", "Hệ thống phanh tay"),
         new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "5.1", "m) Người điều khiển phương tiện không được rời khỏi vị trí điều khiển khi động"),
         new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "5.2.4", "Phục vụ kéo thiết bị cấp điện"),
+        new("VJC-VJAA-M-096", "S13-F16D-ThaoCanSauKeoTien", "8.4.1", "Tháo cần kéo khỏi càng tàu bay"),
+        new("VJC-VJAA-M-096", "S13-F16D-ThaoCanSauKeoTien", "8.4.2", "Lắp cần kéo vào móc kéo ở đuôi xe kéo đẩy tàu bay"),
+        new("VJC-VJAA-M-096", "S13-F16D-ThaoCanSauKeoTien", "8.5.3", "29. Bỏ thiết lập chế độ ngắt lái X"),
+        new("VJC-VJAA-M-096", "S13-F16D-ThaoCanSauKeoTien", "12.5.1", "Lắp /tháo khỏi xe kéo"),
     ];
 }

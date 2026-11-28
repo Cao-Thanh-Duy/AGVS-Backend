@@ -129,6 +129,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #27 S13-F16D-ThaoCanSauKeoTien (G-13)
+
+**Đã làm** (nhánh `feat/gd5-g13-thao-can-sau-keo-tien` tách từ nhánh T-14 và merge nhánh G-06 LÙI stand 30 — merge sau #185 và #187; Unity nhánh `/main/develop/GD5-G13-thao-can-sau-keo-tien` cs:565)
+- Kịch bản #27 `S13-F16D-ThaoCanSauKeoTien` "Tháo cần sau kéo tiến" (F16D, M-096 8.4.1, 8.5.3, nhóm TowbarConnection, sự cố OBSTACLE): mục tiêu COMPLETE_STEPS (TW-01, ≤ 4 m, ≤ 5 km/h), 8 bước theo Unity (`t01-permit` … `t08-handover`, như S09-F16D THÁO; bước 2 bơm hạ bánh cần, tháo khỏi móc sau; bước 3 tiến xe ra điểm tổ bay nhìn thấy), quy tắc như S09-F16D.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: đầu `F16D_TW01_END` đã nối móc sau (= cuối S08-F16D), cuối `F16D_TW01_VISIBLE` cần ở móc sau.
+- Migration `ScenarioS13F16DThaoCanSauKeoTien` (chỉ InsertData). Bài LEARN thứ 27 tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 27 kịch bản, 13 F16D); 47 cặp ghép được (thêm S08-F16D → S13-F16D).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #26 S14-F4D-TraDollyVeBai (T-14)
 
 **Đã làm** (nhánh `feat/gd5-t14-tra-dolly-ve-bai` tách từ nhánh T-13 — merge sau #183, #184; Unity nhánh `/main/develop/GD5-T14-tra-dolly-ve-bai` cs:561)

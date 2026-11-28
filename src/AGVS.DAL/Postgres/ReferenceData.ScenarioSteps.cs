@@ -36,6 +36,7 @@ public static partial class ReferenceData
         Obj(24, 1, "HITCH_DOLLY", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S12-F4D-NoiDollyRaTapKet
         Obj(25, 1, "REACH_ZONE", "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"ULD-LOADER-A320\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S13-F4D-RoiXeNangVeDiemCho
         Obj(26, 1, "COMPLETE_STEPS", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S14-F4D-TraDollyVeBai
+        Obj(27, 1, "COMPLETE_STEPS", "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"TOW-FWD-01\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":4,\"maxSpeedKmh\":5}"), // S13-F16D-ThaoCanSauKeoTien
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -260,6 +261,15 @@ public static partial class ReferenceData
         Step(26, 4, "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại", "M-095 §3.5; Phụ lục 3 §3.5", null, "unhitch"),
         Step(26, 5, "Cất chèn bánh, lên xe, tiến tách ~2 m, N + phanh tay", "M-095 §3.2; §3.4", null, "pull-away"),
         Step(26, 6, "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay", "M-095 §3.2; §3.4", null, "finish"),
+        // S13-F16D (GĐ5): như S09-F16D THÁO nhưng sau kéo tiến — cần ở móc sau, xe tiến (không lùi) ra điểm tổ bay nhìn thấy
+        Step(27, 1, "Xác nhận đã dừng và được phép tháo", "M-096 §8.5.3 bước 20–26; SRS §3.12.5", null, "t01-permit"),
+        Step(27, 2, "Bơm hạ bánh cần, tháo cần khỏi móc sau", "M-096 §12.5.1; §8.4.1 a", null, "t02-detach-tug"),
+        Step(27, 3, "Tiến xe ra điểm tổ bay nhìn thấy", "M-096 §8.5.3 bước 27", null, "t03-move"),
+        Step(27, 4, "Mở khoá đầu nối càng mũi, đỡ cần bằng bánh", "M-096 §8.4.1 b–c; §12.5.2", null, "t04-unlock"),
+        Step(27, 5, "Rút cần khỏi càng mũi", "M-096 §8.4.1 d; §12.5.2", null, "t05-withdraw"),
+        Step(27, 6, "Đưa cần về móc đuôi xe", "M-096 §8.4.2 a–d; §8.5.3 bước 28", null, "t06-stow"),
+        Step(27, 7, "Khoá móc đuôi và lắc thử", "M-096 §8.4.2 e–f; §12.5.1", null, "t07-lock"),
+        Step(27, 8, "Xác nhận trả lái tàu bay và bàn giao", "M-096 §8.5.3 bước 29–31", null, "t08-handover"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()
