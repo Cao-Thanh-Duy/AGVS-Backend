@@ -129,6 +129,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ6 · 10 bài luyện tập định sẵn liền mạch mọi cặp giai đoạn
+
+**Đã làm** (nhánh `feat/gd6-sua-bai-dinh-san` tách từ #189 — merge sau #189; plan bài tập liền mạch mục 4b): 5 bài chèn kịch bản nối.
+- EX01-F4D: S01 → **S11** → S03 → S04 (T-02 khởi động trong nhà xưởng không nối được bãi).
+- EX02-F4D: **S12** (có ULD) → S10 ĐI → S05 TIẾN → **S13** (có ULD) → S10 VỀ → **S14** (sự cố OBSTACLE chuyển từ S08 cũ sang S14), giới hạn 45 phút.
+- EX05-F4D: S01 → **S11** → **S12** (có ULD) → S10 ĐI (WARNING_LIGHT) → S05 LÙI.
+- EX02-F16D: S01 → S02 → **S10** → S05 ĐI → **S11** → S06 TIẾN (sương nhẹ từ S05, TOWBAR_DISCONNECTED ở S06 — gắn theo giai đoạn nên tự dời).
+- EX03-F16D: … → S05 VỀ → **S12** → S04.
+- Sửa `SyncRulesAsync`: so cả kịch bản và sự cố của từng stage — trước chỉ so quy tắc + nhánh nên EX01-F4D (S02 → S11 cùng bộ quy tắc) không lên phiên bản mới.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 378/378 (`Ca_10_bai_dinh_san_lien_mach_moi_cap_giai_doan`, chuỗi 5 bài theo plan). Postgres dev (không reset): khởi động lần 1 tạo 8 bài học mới + 4 bài lên phiên bản mới, sau khi sửa so sánh lần 2 thêm EX01-F4D (không bài nào lên phiên bản thừa); `GET /exercise-versions/{id}`: 8 bài nhiều giai đoạn `continuity` khớp mọi cặp, 2 bài một giai đoạn.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · S05-F16D nhánh "Từ TW-01" (sau G-13, về cổng bãi GSE-1)
 
 **Đã làm** (nhánh `feat/gd5-g05-tu-tw01` tách từ #188 — merge sau #188; Unity nhánh `/main/develop/GD5-G05-ve-tu-tw01` cs:566): `scenario_states.json` xuất lại, state variants S05-F16D thêm nhánh `Từ TW-01`: đầu `F16D_TW01_VISIBLE` cần ở móc sau (= cuối S13-F16D), cuối `F16D_GSE1_GATE_IN` (= đầu S12-F16D). Bước, quy tắc giữ như nhánh VỀ (cùng lớp bài học Unity). Migration `ScenarioS05F16DTuTW01` (UpdateData `state_variants`). `StageContinuityTests`: S08 → S13 → S05 (trống nhánh) → S12 khớp cả 3 cặp, S05 tự chọn `Từ TW-01`.
