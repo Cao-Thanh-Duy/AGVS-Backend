@@ -57,6 +57,17 @@ public static class ExerciseEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status409Conflict)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
+        ex.MapDelete("/{exerciseId:guid}", async (Guid exerciseId, HttpContext http, IExerciseService service, CancellationToken ct) =>
+            {
+                await service.DeleteAsync(http.User.GetUserId(), exerciseId, ct);
+                return TypedResults.NoContent();
+            })
+            .WithSummary("Xoá bài nháp của tôi — mọi phiên bản DRAFT / RETURNED; lượt chạy thử xoá theo (contract.32)")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
         ex.MapPost("/{exerciseId:guid}/duplicate", async (Guid exerciseId, DuplicateExerciseRequest body, HttpContext http, IExerciseService service, CancellationToken ct) =>
             {
                 var created = await service.DuplicateAsync(http.User.GetUserId(), exerciseId, body, ct);

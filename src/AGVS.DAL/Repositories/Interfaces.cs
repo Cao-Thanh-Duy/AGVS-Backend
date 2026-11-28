@@ -106,6 +106,11 @@ public interface IExerciseRepository
     /// <summary>Hàng chờ duyệt: phiên bản PENDING, nộp sớm nhất trước.</summary>
     Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default);
     Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default);
+    /// <summary>
+    /// Xoá hẳn bài (chưa từng duyệt) cùng phiên bản, stage, quy tắc và lượt chạy thử (TEST_RUN) trên các phiên bản đó.
+    /// Lượt chạy thử xoá ngay; bài xoá khi SaveChanges.
+    /// </summary>
+    Task RemoveAsync(Exercise exercise, CancellationToken ct = default);
 }
 
 /// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>
