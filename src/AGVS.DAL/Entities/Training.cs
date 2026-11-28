@@ -128,6 +128,8 @@ public class SessionStage : Entity
     public decimal? WeatherChangedAtSec { get; set; }
     public short? Score { get; set; }
     public StageOutcome? Outcome { get; set; }
+    /// <summary>Unity gửi (GĐ4): null với giai đoạn 1 và phiên cũ (lệch ERD có chủ ý).</summary>
+    public StageEntry? Entry { get; set; }
 
     public ICollection<SessionStepProgress> Steps { get; set; } = [];
     public ICollection<ViolationEvent> Violations { get; set; } = [];

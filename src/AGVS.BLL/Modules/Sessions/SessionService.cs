@@ -358,6 +358,7 @@ public sealed class SessionService(
             WeatherChangedAtSec = r.WeatherChangedAtSec,
             Score = scored.Score,
             Outcome = scored.Outcome,
+            Entry = r.Entry,
         };
         // Bước không có trong kịch bản (client dùng nội dung cũ) bị bỏ qua, không làm hỏng cả bản ghi
         foreach (var step in r.Steps.GroupBy(p => p.StepOrder).Select(g => g.Last()))

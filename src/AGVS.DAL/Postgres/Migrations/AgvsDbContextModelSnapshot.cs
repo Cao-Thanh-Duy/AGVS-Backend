@@ -3781,6 +3781,11 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("session_stage_id");
 
+                    b.Property<string>("Entry")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("entry");
+
                     b.Property<string>("FaultInjected")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")

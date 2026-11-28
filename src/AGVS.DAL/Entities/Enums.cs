@@ -198,6 +198,13 @@ public enum StageOutcome
     Failed,
 }
 
+/// <summary>Cách vào giai đoạn của bài nhiều giai đoạn (GĐ4): nối tiếp giai đoạn trước, hay bản mô phỏng đặt lại xe vì không khớp.</summary>
+public enum StageEntry
+{
+    Continued,
+    AutoTransition,
+}
+
 public enum StepState
 {
     Pending,

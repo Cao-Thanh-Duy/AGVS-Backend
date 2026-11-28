@@ -23,7 +23,7 @@ public sealed record SessionViolationDto(
 public sealed record SessionDetailStageDto(
     int StageNumber, Guid? ScenarioId, string? ScenarioCode, string? FaultInjected, decimal? FaultTriggeredAtSec, Guid? WeatherPresetId,
     decimal? WeatherChangedAtSec, IReadOnlyList<int> CompletionMet, int? ProvisionalScore, IReadOnlyList<StepProgressRecord> Steps,
-    IReadOnlyList<SessionViolationDto> Violations, int Score, StageOutcome Outcome);
+    IReadOnlyList<SessionViolationDto> Violations, int Score, StageOutcome Outcome, StageEntry? Entry = null);
 
 public sealed record SessionDetailDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,

@@ -40,8 +40,12 @@ public sealed class ContentSeedService(
     private static readonly Guid FogLight = ReferenceData.WeatherPresets[3].Id;
     private static readonly Guid FogHeavy = ReferenceData.WeatherPresets[4].Id;
 
-    /// <summary>Một stage của bài luyện tập: kịch bản, thời tiết lúc vào, đổi thời tiết (giây), sự cố (theo trigger mặc định của kịch bản).</summary>
-    private sealed record PracticeStage(string Scenario, Guid? Weather = null, Guid? ChangeTo = null, int ChangeAtSec = 60, string? Fault = null);
+    /// <summary>
+    /// Một stage của bài luyện tập: kịch bản, thời tiết lúc vào, đổi thời tiết (giây), sự cố (theo trigger mặc định của kịch bản), nhánh của
+    /// kịch bản (GĐ4, contract.35: ghi rõ cho kịch bản nhiều cách làm để Unity và Portal cùng một nhánh, không phải đoán).
+    /// </summary>
+    private sealed record PracticeStage(string Scenario, Guid? Weather = null, Guid? ChangeTo = null, int ChangeAtSec = 60, string? Fault = null,
+        string? Branch = null);
 
     private sealed record Practice(string Code, string Name, string Objective, TimeOfDay Time, int TimeLimitMin, PracticeStage[] Stages);
 
@@ -51,28 +55,33 @@ public sealed class ContentSeedService(
         new("EX01-F4D-LamQuenXe", "Làm quen xe F4D", "Kiểm tra xe, khởi động, chạy tiến lùi và đỗ xe tắt máy F4D trong một ca.", TimeOfDay.Day, 30,
             [new("S01-F4D-KiemTraXe"), new("S02-F4D-KhoiDong"), new("S03-F4D-TienLuiLai"), new("S04-F4D-DungDoTatMay")]),
         new("EX02-F4D-DollyULD", "Kéo dolly có ULD đến xe nâng hàng và quay về", "Nối dolly, kéo trên đường công vụ tới xe nâng ULD, quay về và lùi dolly vào ô.", TimeOfDay.Day, 40,
-            [new("S09-F4D-NoiThaoRoMooc"), new("S10-F4D-KeoDuongCongVu"), new("S05-F4D-DollyXeNangULD"), new("S10-F4D-KeoDuongCongVu"),
-             new("S08-F4D-LuiDollyVaoO", Fault: "OBSTACLE")]),
+            [new("S09-F4D-NoiThaoRoMooc"), new("S10-F4D-KeoDuongCongVu", Branch: "ĐI · có ULD"), new("S05-F4D-DollyXeNangULD", Branch: "TIẾN · có ULD"),
+             new("S10-F4D-KeoDuongCongVu", Branch: "VỀ"), new("S08-F4D-LuiDollyVaoO", Fault: "OBSTACLE", Branch: "ô thẳng")]),
         new("EX03-F4D-BangChuyenMua", "Băng chuyền hành lý trong mưa", "Đưa xe hàng tới băng chuyền trong mưa to, xử lý mất phanh khi đang tiếp cận.", TimeOfDay.Day, 12,
             [new("S06-F4D-XeHangBangChuyen", RainHeavy, Fault: "BRAKE_FAILURE")]),
         new("EX04-F4D-GPUDemSuongMu", "Rơ-moóc GPU ban đêm, chuyển sương mù", "Đưa rơ-moóc GPU tới tàu bay ban đêm, sương mù xuống giữa chừng, dừng theo hiệu lệnh.", TimeOfDay.Night, 15,
             [new("S07-F4D-RoMoocGPU", Clear, FogHeavy, 60, "GROUND_CONTROL_STOP")]),
         new("EX05-F4D-CaDemULD", "Ca đêm: từ kiểm tra xe đến xe nâng ULD", "Ca đêm từ kiểm tra xe, khởi động, nối dolly tới lùi tiếp cận xe nâng ULD.", TimeOfDay.Night, 45,
-            [new("S01-F4D-KiemTraXe"), new("S02-F4D-KhoiDong"), new("S09-F4D-NoiThaoRoMooc"), new("S10-F4D-KeoDuongCongVu", Fault: "WARNING_LIGHT"),
-             new("S05-F4D-DollyXeNangULD")]),
+            [new("S01-F4D-KiemTraXe"), new("S02-F4D-KhoiDong"), new("S09-F4D-NoiThaoRoMooc"),
+             new("S10-F4D-KeoDuongCongVu", Fault: "WARNING_LIGHT", Branch: "ĐI · có ULD"), new("S05-F4D-DollyXeNangULD", Branch: "LÙI · có ULD")]),
         new("EX01-F16D-LamQuenXe", "Làm quen xe F16D", "Kiểm tra xe và cần kéo, khởi động, chạy tiến lùi và đỗ xe tắt máy F16D.", TimeOfDay.Day, 30,
             [new("S01-F16D-KiemTraXeVaCan"), new("S02-F16D-KhoiDong"), new("S03-F16D-TienLuiCheDoLai"), new("S04-F16D-DungDoTatMay")]),
         new("EX02-F16D-NoiCanTauBay", "Từ bãi đỗ đến khi nối cần với tàu bay", "Từ kiểm tra xe tới lắp cần, chạy kèm cần đến tàu bay trong sương nhẹ và nối cần.", TimeOfDay.Day, 40,
-            [new("S01-F16D-KiemTraXeVaCan"), new("S02-F16D-KhoiDong"), new("S09-F16D-LapThaoCan"), new("S05-F16D-ChayKemCan", FogLight),
-             new("S06-F16D-TiepCanNoiCan", FogLight, Fault: "TOWBAR_DISCONNECTED")]),
+            [new("S01-F16D-KiemTraXeVaCan"), new("S02-F16D-KhoiDong"), new("S09-F16D-LapThaoCan", Branch: "LẮP"),
+             new("S05-F16D-ChayKemCan", FogLight, Branch: "ĐI"),
+             new("S06-F16D-TiepCanNoiCan", FogLight, Fault: "TOWBAR_DISCONNECTED", Branch: "TIẾN vào (để đẩy lùi)")]),
         new("EX03-F16D-PushbackHoanChinh", "Pushback hoàn chỉnh", "Nối cần, đẩy lùi A320 theo PB-01, tháo cần, chạy về và đỗ xe tắt máy.", TimeOfDay.Day, 40,
-            [new("S06-F16D-TiepCanNoiCan"), new("S07-F16D-PushbackA320", Fault: "SHEAR_PIN_SHEARED"), new("S09-F16D-LapThaoCan"),
-             new("S05-F16D-ChayKemCan"), new("S04-F16D-DungDoTatMay")]),
+            [new("S06-F16D-TiepCanNoiCan", Branch: "TIẾN vào (để đẩy lùi)"), new("S07-F16D-PushbackA320", Fault: "SHEAR_PIN_SHEARED"),
+             new("S09-F16D-LapThaoCan", Branch: "THÁO"), new("S05-F16D-ChayKemCan", Branch: "VỀ"), new("S04-F16D-DungDoTatMay")]),
         new("EX04-F16D-PushbackDem", "Pushback ban đêm", "Nối cần và đẩy lùi A320 ban đêm, xử lý mất liên lạc tai nghe.", TimeOfDay.Night, 20,
-            [new("S06-F16D-TiepCanNoiCan"), new("S07-F16D-PushbackA320", Fault: "HEADSET_LOST")]),
+            [new("S06-F16D-TiepCanNoiCan", Branch: "TIẾN vào (để đẩy lùi)"), new("S07-F16D-PushbackA320", Fault: "HEADSET_LOST")]),
         new("EX05-F16D-KeoTienSuongMu", "Kéo tiến tàu bay trong sương mù", "Nối cần và kéo tiến A320 tới vị trí mới trong sương mù dày, xử lý vật cản trên tuyến.", TimeOfDay.Day, 20,
-            [new("S06-F16D-TiepCanNoiCan", FogHeavy), new("S08-F16D-KeoTienA320", FogHeavy, Fault: "OBSTACLE")]),
+            [new("S06-F16D-TiepCanNoiCan", FogHeavy, Branch: "LÙI vào (để kéo tiến)"), new("S08-F16D-KeoTienA320", FogHeavy, Fault: "OBSTACLE")]),
     ];
+
+    /// <summary>Chuỗi kịch bản + nhánh của 10 bài luyện tập định sẵn — để test kiểm nhánh hợp lệ và chỗ nào đã liền mạch (GĐ4).</summary>
+    public static IReadOnlyList<(string Code, IReadOnlyList<(string Scenario, string? Branch)> Stages)> PracticeChains =>
+        [.. Practices.Select(p => (p.Code, (IReadOnlyList<(string, string?)>)[.. p.Stages.Select(s => (s.Scenario, s.Branch))]))];
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
@@ -98,7 +107,8 @@ public sealed class ContentSeedService(
                 continue;
             }
             var resolved = stageScenarios.Select(s => s!).ToList();
-            var stages = p.Stages.Select((s, i) => Stage(i + 1, resolved[i], p.Time, s.Weather ?? Clear, s.ChangeTo, s.ChangeAtSec, s.Fault)).ToList();
+            var stages = p.Stages.Select((s, i) => Stage(i + 1, resolved[i], p.Time, s.Weather ?? Clear, s.ChangeTo, s.ChangeAtSec, s.Fault) with { Branch = s.Branch })
+                .ToList();
             var input = new ExerciseVersionInput(p.Name, p.Objective, string.Join("; ", resolved.Select(Procedure).Distinct()), p.Time,
                 p.TimeLimitMin, MaxSpeed(resolved), 80, stages, null);
             if (await CreateAsync(owner, p.Code, ExercisePurpose.Practice, input, ct)) created++;
@@ -119,8 +129,10 @@ public sealed class ContentSeedService(
         var exercise = (await exercises.ListWithVersionsAsync(ct)).FirstOrDefault(e => e.Code == code && e.IsPredefined && e.OwnerId == owner.Id);
         if (exercise is null) return false;
         var latest = (await exerciseService.GetAsync(owner.Id, exercise.Id, ct)).LatestVersion;
-        // so loại lỗi, điểm trừ và mức độ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) hay thang mức độ (BE-SEVERITY) cũng lên phiên bản mới
-        static string Keys(ExerciseStageDto s) => string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
+        // so loại lỗi, điểm trừ và mức độ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) hay thang mức độ (BE-SEVERITY) cũng lên phiên bản mới;
+        // GĐ4: nhánh của stage cũng so — bài định sẵn tạo trước khi có nhánh lên phiên bản mới có nhánh ghi rõ
+        static string Keys(ExerciseStageDto s) =>
+            s.Branch + "|" + string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
         if (latest.Stages.Count == expected.Stages.Count
             && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
             return false;
@@ -130,7 +142,7 @@ public sealed class ContentSeedService(
         try
         {
             var version = await exerciseService.SaveDraftAsync(owner.Id, tracked.Id, expected with { RowVersion = latest.RowVersion }, ct);
-            await exerciseService.SubmitAsync(owner.Id, version.Id, new SubmitRequest("Quy tắc chấm theo kịch bản (seed)"), ct);
+            await exerciseService.SubmitAsync(owner.Id, version.Id, new SubmitRequest("Quy tắc chấm, nhánh theo kịch bản (seed)"), ct);
             await exerciseService.PublishAsync(owner.Id, version.Id, ct);
             return true;
         }

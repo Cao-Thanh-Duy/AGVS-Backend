@@ -340,6 +340,7 @@ internal sealed class SessionStageConfiguration : IEntityTypeConfiguration<Sessi
         b.Property(x => x.FaultTriggeredAtSec).HasPrecision(8, 2);
         b.Property(x => x.WeatherChangedAtSec).HasPrecision(8, 2);
         b.Property(x => x.Outcome).HasMaxLength(8);
+        b.Property(x => x.Entry).HasMaxLength(16);
         b.HasOne(x => x.Session).WithMany(s => s.Stages).HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Scenario).WithMany().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.WeatherPreset).WithMany().HasForeignKey(x => x.WeatherPresetId).OnDelete(DeleteBehavior.Restrict);
