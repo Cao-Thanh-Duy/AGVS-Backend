@@ -30,6 +30,7 @@ public static partial class ReferenceData
         Obj(18, 1, "FOLLOW_PATH", "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"STAND-30-NOSE\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":1,\"maxSpeedKmh\":5}"), // S08-F16D-KeoTienA320
         Obj(19, 1, "HITCH_TOWBAR", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\"}"), // S09-F16D-LapThaoCan
         Obj(20, 1, "REACH_ZONE", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S10-F16D-LapCanTaiBai
+        Obj(21, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}"), // S11-F16D-ChuyenCanMocTruoc
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -211,6 +212,13 @@ public static partial class ReferenceData
         Step(20, 6, "Nhận OK, sẵn sàng chạy ra cổng", "M-096 §8.4.2 f; SRS Table 27", null, "l06-ready"),
         Step(20, 7, "Bật đèn xoay, vào số, nhả phanh tay, chạy kèm cần ≤ 25 km/h", "M-096 §8.2.2 b mục 1; ch.10", null, "y07-depart"),
         Step(20, 8, "Tới cổng bãi GSE-1: dừng hẳn, N, phanh tay ON", "M-096 §8.2.2 b mục 1; SRS Table 27", null, "y08-gate"),
+        Step(21, 1, "Xác nhận xe đã giữ trước khi chuyển cần", "M-096 §8.4.2 a; §8.2.2 b mục 2", null, "m01-hold"),
+        Step(21, 2, "Mở khoá, rút chốt móc đuôi, tách vòng kéo", "M-096 §12.5.1; §8.4.2 a – d", null, "m02-unhitch-rear"),
+        Step(21, 3, "Đưa cần vòng ra phía trước xe", "M-096 §8.3.2", null, "m03-carry"),
+        Step(21, 4, "Mở chốt móc trước, bơm nâng vòng kéo ngang chốt", "M-096 §12.5.1; §8.4.2 b – c", null, "m04-pump"),
+        Step(21, 5, "Đưa vòng kéo vào móc trước", "M-096 §12.5.1; §8.4.2 d", null, "m05-insert"),
+        Step(21, 6, "Đóng chốt, cài khoá, lắc thử", "M-096 §12.5.1, tr.12-8; §8.4.2 e", null, "m06-lock"),
+        Step(21, 7, "Nhận OK, sẵn sàng tiếp cận tàu bay", "M-096 §8.4.2 f; §8.3.2", null, "m07-ready"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

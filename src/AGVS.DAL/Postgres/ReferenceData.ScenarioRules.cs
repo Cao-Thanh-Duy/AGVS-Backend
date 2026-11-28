@@ -48,6 +48,8 @@ public static partial class ReferenceData
             ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
             // S10 (GĐ5): lắp như S09 LẮP rồi chạy kèm cần như S05 — đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường
             ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Brake, Lights], LightsAtNight: false),
+            // S11 (GĐ5): xe đứng yên, người hỗ trợ chuyển cần — lỗi thứ tự / thao tác khi chưa giữ xe / va chạm
+            ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake]),
         };
     }
 

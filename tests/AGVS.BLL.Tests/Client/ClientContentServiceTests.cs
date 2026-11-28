@@ -120,7 +120,7 @@ public class ClientContentServiceTests
         Assert.Equal(["DOLLY_5FT", "TOWBAR_AERO", "TOWBAR_HYDRO"], p.Equipment.Select(v => v.Code).Order());
         Assert.Single(p.Maps);
         Assert.Equal(2, p.Syllabi.Count);
-        Assert.Equal(20, p.Scenarios.Count);
+        Assert.Equal(21, p.Scenarios.Count);
         Assert.Equal("Bật đèn xoay", p.Scenarios.Single(s => s.Code == "S07-F16D-PushbackA320").Steps.Single().Instruction);
         Assert.Equal(5, p.WeatherPresets.Count);
         Assert.Equal(15, p.Scoring.Rules.Count);
@@ -137,7 +137,7 @@ public class ClientContentServiceTests
         var p = (await _sut.GetContentAsync(null)).Package!;
 
         Assert.Equal(["F16D"], p.Vehicles.Select(v => v.Code));
-        Assert.Equal(10, p.Scenarios.Count);
+        Assert.Equal(11, p.Scenarios.Count);
         Assert.All(p.Scenarios, s => Assert.Equal("F16D", s.VehicleCode));
         Assert.DoesNotContain(p.WeatherPresets, w => w.Name == "Sương mù dày");
     }
