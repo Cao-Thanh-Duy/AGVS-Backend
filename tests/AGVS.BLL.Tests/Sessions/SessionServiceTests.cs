@@ -458,6 +458,35 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Bai_giao_gioi_han_so_luot_lam_du_thi_khong_bat_dau_duoc_nua()
+    {
+        var v = Version();
+        var (_, assignment) = Assign(v, _t1);
+        assignment.MaxAttempts = 2;
+        await Submit(_t1, v, [Stage(1)], mode: EnrollmentType.Assigned, assignmentId: assignment.Id);
+        // còn 1 lượt: bắt đầu được
+        var (_, created) = await _sut.StartAsync(_t1.Id, Start(Guid.NewGuid(), EnrollmentType.Assigned, v, assignment.Id));
+        Assert.True(created);
+        await Submit(_t1, v, [Stage(1)], mode: EnrollmentType.Assigned, assignmentId: assignment.Id);
+
+        var ex = await Fails(() => _sut.StartAsync(_t1.Id, Start(Guid.NewGuid(), EnrollmentType.Assigned, v, assignment.Id)));
+        Assert.Equal(ErrorCodes.AttemptsExhausted, ex.Code);
+        Assert.Equal(AppErrorKind.BusinessRule, ex.Kind);
+    }
+
+    [Fact]
+    public async Task Bai_giao_khong_cho_lam_tre_qua_han_thi_khong_bat_dau_duoc()
+    {
+        var v = Version();
+        var (_, assignment) = Assign(v, _t1);
+        assignment.DueAt = Now.AddDays(-1);
+        assignment.AllowLate = false;
+
+        var ex = await Fails(() => _sut.StartAsync(_t1.Id, Start(Guid.NewGuid(), EnrollmentType.Assigned, v, assignment.Id)));
+        Assert.Equal(ErrorCodes.AssignmentOverdue, ex.Code);
+    }
+
+    [Fact]
     public async Task BR27_Bai_giao_qua_han_van_nhan_va_danh_dau_tre_TC_F06_03()
     {
         var v = Version();

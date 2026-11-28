@@ -27,15 +27,20 @@ public sealed record ClassCodeRequest(string ClassCode);
 
 public sealed record ClassInfoDto(Guid Id, string Name, string InstructorName, DateTimeOffset? JoinedAt);
 
-public sealed record AssignExerciseRequest(Guid ExerciseId, DateTimeOffset? DueAt);
+/// <summary>Duy 28/11: số lượt tối đa (1 – 20, null = không giới hạn), cách lấy điểm (mặc định cao nhất), cho làm khi quá hạn (mặc định có).</summary>
+public sealed record AssignExerciseRequest(
+    Guid ExerciseId, DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null);
 
-public sealed record UpdateAssignmentRequest(DateTimeOffset? DueAt);
+/// <summary>Đổi hạn nộp và tuỳ chọn: MaxAttempts null = không giới hạn; ScoringMethod / AllowLate null = giữ nguyên.</summary>
+public sealed record UpdateAssignmentRequest(DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null);
 
 public sealed record AssignmentDto(
     Guid Id, Guid ClassId, Guid ExerciseId, string ExerciseName, Guid ExerciseVersionId, int VersionNumber, DateTimeOffset? DueAt,
-    ClassExerciseStatus Status, string AssignedBy, DateTimeOffset CreatedAt, int TraineeCount, int PassedCount);
+    ClassExerciseStatus Status, string AssignedBy, DateTimeOffset CreatedAt, int TraineeCount, int PassedCount,
+    int? MaxAttempts = null, ScoringMethod ScoringMethod = ScoringMethod.Best, bool AllowLate = true);
 
 /// <summary>Bài được giao còn mở của một học viên — nguồn cho /client/exercises (BE-09) và màn S-04.</summary>
 public sealed record TraineeAssignmentDto(
     Guid AssignmentId, Guid ClassId, string ClassName, Guid ExerciseId, string ExerciseName, Guid ExerciseVersionId, int VersionNumber,
-    DateTimeOffset? DueAt, EnrollmentStatus Status, DateTimeOffset? AssignedAt = null, AttemptStats? Attempts = null);
+    DateTimeOffset? DueAt, EnrollmentStatus Status, DateTimeOffset? AssignedAt = null, AttemptStats? Attempts = null,
+    int? MaxAttempts = null, ScoringMethod ScoringMethod = ScoringMethod.Best, bool AllowLate = true);

@@ -264,6 +264,9 @@ internal sealed class ClassExerciseConfiguration : IEntityTypeConfiguration<Clas
         b.HasIndex(x => new { x.ClassId, x.VersionId }).IsUnique();
         b.Property(x => x.AssignedById).HasColumnName("assigned_by");
         b.Property(x => x.Status).HasMaxLength(16);
+        b.Property(x => x.ScoringMethod).HasMaxLength(8).HasDefaultValue(ScoringMethod.Best).HasSentinel(ScoringMethod.Best);
+        b.Property(x => x.AllowLate).HasDefaultValue(true).HasSentinel(true);
+        b.ToTable(t => t.HasCheckConstraint("ck_class_exercises_max_attempts", "max_attempts IS NULL OR max_attempts BETWEEN 1 AND 20"));
         b.HasOne(x => x.Class).WithMany().HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Version).WithMany().HasForeignKey(x => x.VersionId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.AssignedBy).WithMany().HasForeignKey(x => x.AssignedById).OnDelete(DeleteBehavior.Restrict);

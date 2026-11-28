@@ -226,6 +226,27 @@ public class ClassServiceTests
     }
 
     [Fact]
+    public async Task Giao_bai_luu_so_luot_cach_lay_diem_cho_lam_tre_va_doi_duoc()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, _) = Exercise("Bài A");
+
+        var bad = await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, MaxAttempts: 0)));
+        Assert.Equal(ErrorCodes.ValidationFailed, bad.Code);
+        Assert.Equal("maxAttempts", bad.Details.Single().Field);
+
+        var a = await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, 3, ScoringMethod.Average, false));
+        Assert.Equal((3, ScoringMethod.Average, false), (a.MaxAttempts, a.ScoringMethod, a.AllowLate));
+
+        // đổi: bỏ giới hạn, giữ cách lấy điểm (không gửi), cho làm trễ
+        var u = await _assign.UpdateAsync(_instructor.Id, a.Id, new UpdateAssignmentRequest(null, null, null, true));
+        Assert.Equal(((int?)null, ScoringMethod.Average, true), (u.MaxAttempts, u.ScoringMethod, u.AllowLate));
+
+        var trainee = Assert.Single(await _assign.ListForTraineeAsync(_t1.Id));
+        Assert.Equal(ScoringMethod.Average, trainee.ScoringMethod);
+    }
+
+    [Fact]
     public async Task Khong_giao_bai_hoc_quy_trinh_cho_lop()
     {
         var cls = await ClassWith(_instructor, _t1);

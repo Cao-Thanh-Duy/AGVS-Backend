@@ -35,6 +35,15 @@ public sealed record ClientExerciseDto(
 {
     /// <summary>Chỉ bài chạy thử (contract.33): vấn đề BR-23 còn thiếu; rỗng = chạy thử được, có thì Unity làm mờ, không cho bắt đầu.</summary>
     public IReadOnlyList<string>? TestRunIssues { get; init; }
+
+    /// <summary>Chỉ bài giao (contract.34): số lượt tối đa (null = không giới hạn); số lượt đã làm là enrollment.attemptCount.</summary>
+    public int? MaxAttempts { get; init; }
+
+    /// <summary>Chỉ bài giao (contract.34): cách lấy điểm khi làm nhiều lượt.</summary>
+    public ScoringMethod? ScoringMethod { get; init; }
+
+    /// <summary>Chỉ bài giao (contract.34): quá hạn còn cho làm (lượt ghi trễ) không.</summary>
+    public bool? AllowLate { get; init; }
 }
 
 public sealed record ClientExerciseDeliveryDto(
@@ -153,7 +162,9 @@ public sealed class ClientContentService(
             var versions = all.SelectMany(e => e.Versions.Select(v => (Exercise: e, Version: v))).ToDictionary(x => x.Version.Id);
             assigned = Sorted((await assignments.ListForTraineeAsync(userId, ct))
                 .Where(a => versions.TryGetValue(a.ExerciseVersionId, out var x) && Visible(x.Version))
-                .Select(a => Make(versions[a.ExerciseVersionId].Exercise, versions[a.ExerciseVersionId].Version, EnrollmentType.Assigned, a)));
+                .Select(a => Make(versions[a.ExerciseVersionId].Exercise, versions[a.ExerciseVersionId].Version, EnrollmentType.Assigned, a)
+                    with
+                { MaxAttempts = a.MaxAttempts, ScoringMethod = a.ScoringMethod, AllowLate = a.AllowLate }));
         }
         else if (user.Role is UserRole.Instructor or UserRole.TrainingManager)
         {

@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Exercises;
+using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Sessions.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
@@ -273,6 +274,13 @@ public sealed class SessionService(
                 if (assignment is null || assignment.VersionId != versionId || await classes.GetMemberAsync(assignment.ClassId, user.Id, ct) is null)
                     throw Forbidden();
                 if (assignment.Status != ClassExerciseStatus.Open) throw Rejected("Bài giao đã huỷ hoặc đã đóng");
+                // Duy 28/11: tuỳ chọn của bài giao — quá hạn không cho làm trễ, hết số lượt
+                if (!assignment.AllowLate && assignment.DueAt is { } due && clock.GetUtcNow() > due)
+                    throw new AppException(ErrorCodes.AssignmentOverdue, "Bài giao đã quá hạn nộp, giảng viên không cho làm trễ", AppErrorKind.BusinessRule);
+                if (assignment.MaxAttempts is { } max
+                    && await sessions.GetEnrollmentAsync(user.Id, versionId, EnrollmentType.Assigned, ct) is { } assigned
+                    && AttemptStats.For(await classes.ListAttemptsAsync([assigned.Id], ct), assignment).Count() >= max)
+                    throw new AppException(ErrorCodes.AttemptsExhausted, $"Bạn đã làm đủ {max} lượt cho phép của bài giao này", AppErrorKind.BusinessRule);
                 break;
             case EnrollmentType.Demo:
                 // Chạy trình diễn của giảng viên / Training Manager: mọi bài READY hoặc PUBLISHED (BR-30)

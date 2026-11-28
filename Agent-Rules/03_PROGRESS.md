@@ -110,6 +110,18 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · BE-ASSIGN · Giao bài có chọn số lần làm, cách lấy điểm, cho làm trễ
+
+**Đã làm** (nhánh `feature/BE-ASSIGN-tuy-chon-giao-bai`, tách từ BE-TESTRUN #174; Duy 28/11: lúc giao bài cho lớp thêm số lần làm tối thiểu 1, lấy điểm cao nhất hay trung bình, thêm tính năng cần thiết)
+- `class_exercises` thêm `max_attempts` (1 – 20, null = không giới hạn), `scoring_method` (Best / Latest / Average / First, mặc định Best), `allow_late` (mặc định true) — migration `AssignmentOptions`, lệch ERD có chủ ý.
+- `AttemptStats.Of(attempts, assignment)` lấy điểm theo cách của bài giao: cao nhất (BR-27), lượt gần nhất, lượt đầu, trung bình các lượt có điểm (đạt khi trung bình ≥ ngưỡng đạt của bài). Mọi số liệu theo bài giao (W-11, W-12, `/client/exercises`, số học viên đạt) đi qua đây nên đổi theo.
+- Giao bài / đổi bài giao nhận `maxAttempts`, `scoringMethod`, `allowLate` (PUT: maxAttempts null = bỏ giới hạn, hai cái kia null = giữ; hạn cũ đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác). Số lần ngoài 1 – 20 → 400 `maxAttempts`.
+- Bắt đầu phiên ASSIGNED: đủ số lượt → 422 `ATTEMPTS_EXHAUSTED`; quá hạn mà không cho làm trễ → 422 `ASSIGNMENT_OVERDUE`.
+- `/client/exercises` bài giao có `maxAttempts`, `scoringMethod`, `allowLate`.
+**Kiểm tra**: build 0 warning, test 357/357 (9 test mới: 6 cách lấy điểm, 2 chặn bắt đầu phiên, 1 giao / đổi tuỳ chọn).
+**Thay đổi hợp đồng API**: contract.34 — schema `ScoringMethod`, `AssignExerciseRequest` / PUT `/assignments/{id}` / `Assignment` thêm 3 trường, `ClientExercise` thêm 3 trường, mã `ATTEMPTS_EXHAUSTED`, `ASSIGNMENT_OVERDUE`.
+**Ảnh hưởng Agent-Rules**: 01 §8 (bài giao có tuỳ chọn); 03.
+
 ### 2026-11-28 · BE-TESTRUN · Bài nháp chưa đủ điều kiện thì Unity không cho chạy thử
 
 **Đã làm** (nhánh `feature/BE-TESTRUN-du-dieu-kien`, tách từ BE-EXERCISE #173; Duy 28/11: bài nháp chưa đủ điều kiện vẫn lưu được nhưng Unity vẫn cho chạy thử — chọn đề xuất không thêm trạng thái mới): `ExerciseService.Completeness` (kiểm tra BR-23 của Nộp duyệt) dùng chung, `CompletenessMessages` đổi `stages[i].…` thành "Giai đoạn i+1: …". `/client/exercises` → mỗi bài ở `testRun` có `testRunIssues` (rỗng = chạy thử được). `ExerciseSummary.draftIssueCount` cho bản DRAFT / RETURNED (W-07 ghi Đang soạn / Sẵn sàng chạy thử); `ListWithVersionsAsync` nạp thêm quy tắc + score rule để đếm.

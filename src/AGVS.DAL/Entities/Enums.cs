@@ -145,6 +145,19 @@ public enum Severity
     Critical,
 }
 
+/// <summary>Cách lấy điểm bài giao khi học viên làm nhiều lượt (Duy 28/11).</summary>
+public enum ScoringMethod
+{
+    /// <summary>Điểm cao nhất (BR-27, mặc định).</summary>
+    Best,
+    /// <summary>Lượt làm gần nhất.</summary>
+    Latest,
+    /// <summary>Trung bình các lượt có điểm; đạt khi trung bình ≥ ngưỡng đạt của bài.</summary>
+    Average,
+    /// <summary>Chỉ lượt đầu tiên.</summary>
+    First,
+}
+
 public enum ClassExerciseStatus
 {
     Open,
