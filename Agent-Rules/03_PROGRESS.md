@@ -30,6 +30,13 @@
 
 ## Đang mở
 
+### 2026-11-28 · GĐ5 5c · S06-F16D thêm bước bơm nâng vòng móc (pump-eye)
+
+**Đã làm** (nhánh `feat/gd5-5c-bom-vong-moc` từ develop, độc lập với #183 – #185; Unity nhánh `/main/develop/GD5-5c-bom-vong-moc-banh-can` cs:562): S06-F16D nhánh TIẾN có thêm bước `pump-eye` "Chờ người hỗ trợ bơm nâng vòng móc ngang chốt móc trước" (M-096 §8.3.2 a – b). Thêm ở thứ tự 8 (cuối) để giữ `RequiredStepOrders` của bài đã soạn; Unity chạy bước theo checkKey của lớp bài học. `scenario_states.json` xuất lại (chỉ đổi số bước nhánh TIẾN 7 → 8). Migration `ScenarioS06F16DBomVongMoc` (một InsertData).
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
 - [ ] **contract.36 — GĐ4:** `SessionStageRecord.entry` (CONTINUED / AUTO_TRANSITION), có cả trong `SessionDetail.stages[]`. Chỉ thêm field. Unity GĐ4 đã gửi; Web W-13 nhãn chuyển cảnh.
