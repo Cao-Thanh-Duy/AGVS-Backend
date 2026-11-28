@@ -144,6 +144,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("class_exercise_id");
 
+                    b.Property<bool>("AllowLate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("allow_late");
+
                     b.Property<Guid>("AssignedById")
                         .HasColumnType("uuid")
                         .HasColumnName("assigned_by");
@@ -159,6 +165,18 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<DateTimeOffset?>("DueAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("due_at");
+
+                    b.Property<short?>("MaxAttempts")
+                        .HasColumnType("smallint")
+                        .HasColumnName("max_attempts");
+
+                    b.Property<string>("ScoringMethod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasDefaultValue("Best")
+                        .HasColumnName("scoring_method");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -183,7 +201,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_class_exercises_class_id_version_id");
 
-                    b.ToTable("class_exercises", (string)null);
+                    b.ToTable("class_exercises", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_class_exercises_max_attempts", "max_attempts IS NULL OR max_attempts BETWEEN 1 AND 20");
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.ClassMember", b =>

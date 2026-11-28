@@ -29,7 +29,41 @@ public sealed record AttemptStats(
     /// Số liệu của một bài giao (Duy 28/11: học viên ở 3 lớp cùng được giao một bài làm ở lớp nào chỉ tính cho lớp đó). Phiên cũ chưa
     /// gắn bài giao thì tính theo mốc giao.
     /// </summary>
-    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) => Of(For(attempts, assignment));
+    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) =>
+        Of(For(attempts, assignment), assignment.ScoringMethod, assignment.Version?.PassThreshold);
+
+    /// <summary>
+    /// Số liệu theo cách lấy điểm của bài giao (Duy 28/11): điểm cao nhất (BR-27), lượt gần nhất, lượt đầu, hoặc trung bình các lượt có
+    /// điểm (đạt khi trung bình ≥ ngưỡng đạt của bài; không biết ngưỡng thì có lượt đạt). Count luôn là mọi lượt đã kết thúc.
+    /// </summary>
+    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ScoringMethod method, short? passThreshold)
+    {
+        var list = attempts.OrderBy(a => a.StartedAt).ToList();
+        if (method == ScoringMethod.Best || list.Count == 0) return Of(list);
+        var last = list[^1];
+        var lastAt = last.EndedAt ?? last.StartedAt;
+        if (method == ScoringMethod.Average)
+        {
+            var scored = list.Where(a => a.Score.HasValue).ToList();
+            short? avg = scored.Count == 0 ? null : (short)Math.Round(scored.Average(a => (double)a.Score!.Value), MidpointRounding.AwayFromZero);
+            var passed = passThreshold is { } t ? avg >= t : list.Any(a => a.Outcome == SessionOutcome.Passed);
+            var status = passed ? EnrollmentStatus.Passed
+                : list.Any(a => a.Outcome == SessionOutcome.Completed) ? EnrollmentStatus.Completed : EnrollmentStatus.NotPassed;
+            var best = Best(list);
+            return new AttemptStats(list.Count, avg, status, list.Any(a => a.Late), lastAt, best?.SessionId, last.SessionId);
+        }
+        // Lượt đầu / lượt gần nhất: điểm và kết quả của đúng lượt đó (lượt đó chưa có điểm thì lấy lượt có điểm gần nó nhất)
+        var pick = method == ScoringMethod.First
+            ? list.FirstOrDefault(a => a.Score.HasValue) ?? list[0]
+            : list.LastOrDefault(a => a.Score.HasValue) ?? last;
+        var st = pick.Outcome switch
+        {
+            SessionOutcome.Passed => EnrollmentStatus.Passed,
+            SessionOutcome.Completed => EnrollmentStatus.Completed,
+            _ => EnrollmentStatus.NotPassed,
+        };
+        return new AttemptStats(list.Count, pick.Score, st, pick.Late, lastAt, pick.SessionId, last.SessionId);
+    }
 
     /// <summary>Các lượt thuộc bài giao: gắn đúng bài giao, hoặc chưa gắn bài giao (phiên cũ) và bắt đầu từ lúc giao.</summary>
     public static IEnumerable<SessionAttempt> For(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) =>

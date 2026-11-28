@@ -24,6 +24,14 @@ public class ClassExercise : Entity
     public DateTimeOffset? DueAt { get; set; }
     public ClassExerciseStatus Status { get; set; } = ClassExerciseStatus.Open;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>
+    /// Số lượt tối đa mỗi học viên được làm bài giao này (null = không giới hạn). Lệch ERD có chủ ý (Duy 28/11: giao bài có chọn số lần làm).
+    /// </summary>
+    public short? MaxAttempts { get; set; }
+    /// <summary>Cách lấy điểm của bài giao khi học viên làm nhiều lượt (Duy 28/11). Mặc định điểm cao nhất (BR-27).</summary>
+    public ScoringMethod ScoringMethod { get; set; } = ScoringMethod.Best;
+    /// <summary>Quá hạn nộp vẫn cho làm (lượt ghi trễ) hay khoá bài. Mặc định cho làm như trước (BR-28).</summary>
+    public bool AllowLate { get; set; } = true;
 }
 
 /// <summary>

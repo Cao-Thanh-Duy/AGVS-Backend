@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.33
+  version: 1.0.0-contract.34
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1613,7 +1613,8 @@ paths:
     put:
       tags: [Assignments]
       operationId: updateAssignment
-      summary: Đổi hạn nộp
+      summary: Đổi hạn nộp và tuỳ chọn bài giao
+      description: 'contract.34 — maxAttempts null = không giới hạn; scoringMethod / allowLate bỏ trống = giữ nguyên. Hạn đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác.'
       x-permission: CLASS_MANAGE_OWN
       requestBody:
         required: true
@@ -1623,6 +1624,9 @@ paths:
               type: object
               properties:
                 dueAt: { type: string, format: date-time, nullable: true }
+                maxAttempts: { type: integer, minimum: 1, maximum: 20, nullable: true }
+                scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
+                allowLate: { type: boolean, nullable: true }
       responses:
         '200':
           description: OK
@@ -2110,6 +2114,8 @@ components:
         - CLASS_CODE_INVALID         # BR-40, MSG-77
         - ALREADY_MEMBER             # MSG-78
         - SESSION_REJECTED           # MSG-47
+        - ATTEMPTS_EXHAUSTED         # contract.34 — bài giao đã dùng hết số lượt cho phép (start phiên ASSIGNED)
+        - ASSIGNMENT_OVERDUE         # contract.34 — bài giao quá hạn, không cho làm trễ (start phiên ASSIGNED)
         - EXPORT_TOO_LARGE           # MSG-48
     HealthResponse:
       type: object
@@ -3124,12 +3130,19 @@ components:
         instructorName: { type: string }
         joinedAt: { type: string, format: date-time, nullable: true }
     AssignmentStatus: { type: string, enum: [OPEN, CANCELLED, CLOSED], description: 'CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)' }
+    ScoringMethod:
+      type: string
+      enum: [BEST, LATEST, AVERAGE, FIRST]
+      description: 'contract.34 — cách lấy điểm bài giao khi làm nhiều lượt: BEST điểm cao nhất (mặc định, BR-27) · LATEST lượt gần nhất · AVERAGE trung bình các lượt có điểm (đạt khi ≥ ngưỡng đạt của bài) · FIRST lượt đầu tiên'
     AssignExerciseRequest:
       type: object
       required: [exerciseId]
       properties:
         exerciseId: { type: string, format: uuid, description: Giao phiên bản READY/PUBLISHED hiện tại của bài }
         dueAt: { type: string, format: date-time, nullable: true }
+        maxAttempts: { type: integer, minimum: 1, maximum: 20, nullable: true, description: 'contract.34 — số lượt tối đa mỗi học viên; bỏ trống = không giới hạn' }
+        scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
+        allowLate: { type: boolean, nullable: true, description: 'contract.34 — quá hạn còn cho làm (lượt ghi trễ); mặc định true' }
     Assignment:
       type: object
       required: [id, classId, exerciseId, exerciseName, exerciseVersionId, versionNumber, status, assignedBy, createdAt, traineeCount, passedCount]
@@ -3145,7 +3158,10 @@ components:
         assignedBy: { type: string }
         createdAt: { type: string, format: date-time }
         traineeCount: { type: integer }
-        passedCount: { type: integer }
+        passedCount: { type: integer, description: 'Số học viên đạt theo cách lấy điểm của bài giao' }
+        maxAttempts: { type: integer, nullable: true, description: 'contract.34 — null = không giới hạn' }
+        scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
+        allowLate: { type: boolean, description: 'contract.34' }
 
     # ------------------------------------------------------------------ client content (Unity)
     ClientContentPackage:
@@ -3192,6 +3208,9 @@ components:
         dueAt: { type: string, format: date-time, nullable: true }
         version: { $ref: '#/components/schemas/ExerciseVersion' }
         enrollment: { $ref: '#/components/schemas/EnrollmentInfo' }
+        maxAttempts: { type: integer, nullable: true, description: 'contract.34 — chỉ bài giao: số lượt tối đa (null = không giới hạn); đã làm = enrollment.attemptCount' }
+        scoringMethod: { allOf: [{ $ref: '#/components/schemas/ScoringMethod' }], nullable: true, description: 'contract.34 — chỉ bài giao' }
+        allowLate: { type: boolean, nullable: true, description: 'contract.34 — chỉ bài giao: false thì quá hạn không bắt đầu được (ASSIGNMENT_OVERDUE)' }
         testRunIssues:
           type: array
           nullable: true

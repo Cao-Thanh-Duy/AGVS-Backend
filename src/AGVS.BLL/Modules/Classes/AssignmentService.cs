@@ -44,6 +44,7 @@ public sealed class AssignmentService(
         if (cls.Status != ClassStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Lớp đã lưu trữ, không giao bài được", AppErrorKind.BusinessRule);
         var now = clock.GetUtcNow();
         EnsureDueInFuture(request.DueAt, now);
+        EnsureMaxAttempts(request.MaxAttempts);
 
         var exercise = await exercises.GetAsync(request.ExerciseId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bài tập", AppErrorKind.NotFound);
         // Duy 27/11: chỉ giao bài tập (luyện tập / tự soạn). Bài học LEARN chạy ở chế độ học, kết quả không vào bài giao (W-12 không hiện)
@@ -72,10 +73,23 @@ public sealed class AssignmentService(
         assignment.AssignedBy = actor;
         assignment.DueAt = request.DueAt;
         assignment.Status = ClassExerciseStatus.Open;
+        assignment.MaxAttempts = (short?)request.MaxAttempts;
+        assignment.ScoringMethod = request.ScoringMethod ?? ScoringMethod.Best;
+        assignment.AllowLate = request.AllowLate ?? true;
 
         await ClassSupport.EnsureAssignedEnrollmentsAsync(classes, now, memberIds, [assignment], ct);
         audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(),
-            new { Class = cls.Name, Exercise = exercise.Code, version.VersionNumber, request.DueAt, Trainees = memberIds.Count });
+            new
+            {
+                Class = cls.Name,
+                Exercise = exercise.Code,
+                version.VersionNumber,
+                request.DueAt,
+                Trainees = memberIds.Count,
+                assignment.MaxAttempts,
+                ScoringMethod = assignment.ScoringMethod.ToString(),
+                assignment.AllowLate,
+            });
         try
         {
             await uow.SaveChangesAsync(ct);
@@ -93,10 +107,21 @@ public sealed class AssignmentService(
         var (actor, assignment) = await LoadManagedAssignment(actorId, assignmentId, ct);
         if (assignment.Status != ClassExerciseStatus.Open)
             throw new AppException(ErrorCodes.InvalidState, "Chỉ đổi hạn được bài giao đang mở", AppErrorKind.BusinessRule);
-        EnsureDueInFuture(request.DueAt, clock.GetUtcNow());
+        // hạn cũ đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác
+        if (request.DueAt != assignment.DueAt) EnsureDueInFuture(request.DueAt, clock.GetUtcNow());
+        EnsureMaxAttempts(request.MaxAttempts);
 
         assignment.DueAt = request.DueAt;
-        audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(), new { DueAtChanged = request.DueAt });
+        assignment.MaxAttempts = (short?)request.MaxAttempts;
+        if (request.ScoringMethod is { } method) assignment.ScoringMethod = method;
+        if (request.AllowLate is { } late) assignment.AllowLate = late;
+        audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(), new
+        {
+            DueAtChanged = request.DueAt,
+            assignment.MaxAttempts,
+            ScoringMethod = assignment.ScoringMethod.ToString(),
+            assignment.AllowLate,
+        });
         await uow.SaveChangesAsync(ct);
         return await ToDtoAsync(assignment, await MemberIds(assignment.ClassId, ct), ct);
     }
@@ -126,7 +151,7 @@ public sealed class AssignmentService(
         {
             var stats = enrollments.TryGetValue(a.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], a) : AttemptStats.None;
             return new TraineeAssignmentDto(a.Id, a.ClassId, a.Class.Name, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId,
-                a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats);
+                a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats, a.MaxAttempts, a.ScoringMethod, a.AllowLate);
         })];
     }
 
@@ -134,7 +159,26 @@ public sealed class AssignmentService(
 
     private async Task<AssignmentDto> ToDtoAsync(ClassExercise a, IReadOnlyCollection<Guid> memberIds, CancellationToken ct) =>
         new(a.Id, a.ClassId, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId, a.Version.VersionNumber, a.DueAt, a.Status,
-            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await classes.CountPassedAsync(a, memberIds, ct));
+            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await CountPassedAsync(a, memberIds, ct), a.MaxAttempts, a.ScoringMethod, a.AllowLate);
+
+    /// <summary>Số học viên đạt theo đúng cách lấy điểm của bài giao (trung bình / lượt gần nhất có thể khác "từng có lượt đạt").</summary>
+    private async Task<int> CountPassedAsync(ClassExercise a, IReadOnlyCollection<Guid> memberIds, CancellationToken ct)
+    {
+        if (a.ScoringMethod == ScoringMethod.Best) return await classes.CountPassedAsync(a, memberIds, ct);
+        var enrollments = await classes.GetAssignedEnrollmentsAsync(a.VersionId, memberIds, ct);
+        var attempts = (await classes.ListAttemptsAsync([.. enrollments.Select(e => e.Id)], ct)).ToLookup(x => x.EnrollmentId);
+        return enrollments.Count(e => AttemptStats.Of(attempts[e.Id], a).Status == EnrollmentStatus.Passed);
+    }
+
+    /// <summary>Số lượt tối đa 1 – 20 (bỏ trống = không giới hạn).</summary>
+    private static void EnsureMaxAttempts(int? maxAttempts)
+    {
+        if (maxAttempts is { } n && n is < 1 or > 20)
+            throw new AppException(ErrorCodes.ValidationFailed, "Số lần làm phải từ 1 đến 20")
+            {
+                Details = [new ErrorDetail("maxAttempts", "Số lần làm phải từ 1 đến 20 (bỏ trống = không giới hạn)")],
+            };
+    }
 
     private async Task<IReadOnlyCollection<Guid>> MemberIds(Guid classId, CancellationToken ct) =>
         [.. (await classes.ListMembersAsync(classId, ct)).Select(m => m.UserId)];

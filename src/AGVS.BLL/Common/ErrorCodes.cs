@@ -36,6 +36,10 @@ public static class ErrorCodes
     public const string ExerciseNotReady = "EXERCISE_NOT_READY";
     public const string ClassEmpty = "CLASS_EMPTY";
     public const string SessionRejected = "SESSION_REJECTED";
+    /// <summary>Bài giao đã dùng hết số lượt cho phép (Duy 28/11).</summary>
+    public const string AttemptsExhausted = "ATTEMPTS_EXHAUSTED";
+    /// <summary>Bài giao quá hạn và không cho làm trễ (Duy 28/11).</summary>
+    public const string AssignmentOverdue = "ASSIGNMENT_OVERDUE";
     public const string ExerciseIncomplete = "EXERCISE_INCOMPLETE";
     public const string OutOfRange = "OUT_OF_RANGE";
     public const string StagesVehicleMismatch = "STAGES_VEHICLE_MISMATCH";
