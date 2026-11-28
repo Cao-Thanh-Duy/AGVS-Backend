@@ -1628,6 +1628,25 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000021"),
+                            ApronTraffic = "[]",
+                            Code = "S11-F16D-ChuyenCanMocTruoc",
+                            Description = "Dừng trước vạch 7,5 m, N, phanh tay: người hỗ trợ tách cần khỏi móc đuôi, đưa ra trước xe, bơm nâng vòng kéo ngang chốt, lắp vào móc trước, khoá, lắc thử; xe đứng yên tới khi nhận OK.",
+                            ExerciseGroup = "TowbarConnection",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.4.2, 8.3.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Chuyển cần kéo sang móc trước",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_STAND20_WAIT75\",\"positionNote\":\"Trước vạch 7,5 m stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":294,\"z\":316,\"yaw\":180,\"positionTolerance\":4.5,\"yawTolerance\":15}},\"end\":{\"position\":\"F16D_STAND20_WAIT75\",\"positionNote\":\"Trước vạch 7,5 m stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":294,\"z\":316,\"yaw\":180,\"positionTolerance\":4.5,\"yawTolerance\":15}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
                         });
                 });
 
@@ -1834,6 +1853,14 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "REACH_ZONE",
                             Parameters = "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000020")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_TOWBAR",
+                            Parameters = "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000021")
                         });
                 });
 
@@ -3650,6 +3677,76 @@ namespace AGVS.DAL.Postgres.Migrations
                             ManualReference = "M-096 §8.2.2 b mục 1; SRS Table 27",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000201"),
                             StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002101"),
+                            CheckKey = "m01-hold",
+                            Instruction = "Xác nhận xe đã giữ trước khi chuyển cần",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 a; §8.2.2 b mục 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002102"),
+                            CheckKey = "m02-unhitch-rear",
+                            Instruction = "Mở khoá, rút chốt móc đuôi, tách vòng kéo",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 a – d",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002103"),
+                            CheckKey = "m03-carry",
+                            Instruction = "Đưa cần vòng ra phía trước xe",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002104"),
+                            CheckKey = "m04-pump",
+                            Instruction = "Mở chốt móc trước, bơm nâng vòng kéo ngang chốt",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 b – c",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002105"),
+                            CheckKey = "m05-insert",
+                            Instruction = "Đưa vòng kéo vào móc trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.2 d",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002106"),
+                            CheckKey = "m06-lock",
+                            Instruction = "Đóng chốt, cài khoá, lắc thử",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1, tr.12-8; §8.4.2 e",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002107"),
+                            CheckKey = "m07-ready",
+                            Instruction = "Nhận OK, sẵn sàng tiếp cận tàu bay",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 f; §8.3.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
+                            StepOrder = (short)7
                         });
                 });
 

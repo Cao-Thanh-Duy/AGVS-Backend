@@ -114,6 +114,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #21 S11-F16D-ChuyenCanMocTruoc (G-11)
+
+**Đã làm** (nhánh `feat/gd5-g11-chuyen-can-moc-truoc`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5 — Unity nhánh `/main/develop/GD5-G11-chuyen-can-moc-truoc`)
+- Kịch bản #21 `S11-F16D-ChuyenCanMocTruoc` "Chuyển cần kéo sang móc trước" (F16D, M-096 8.4.2, 8.3.2, nhóm TowbarConnection, sự cố OBSTACLE): mục tiêu HITCH_TOWBAR (TOWBAR-APPROACH, từ WAITING-POINT), 7 bước theo Unity (`m01-hold` … `m07-ready` — có bước bơm nâng vòng kéo ngang chốt của plan mục 5c), quy tắc bắt buộc COLLISION_CRITICAL / STEP_ORDER, tuỳ chọn COLLISION / PARKING_BRAKE; trích sổ tay 2 đoạn.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: G-11 đầu / cuối `F16D_STAND20_WAIT75`, cần móc sau → móc trước → 28 cặp ghép được (thêm S05 ĐI → S11, S11 → S06 TIẾN).
+- Migration `ScenarioS11ChuyenCanMocTruoc` (thêm scenario, objective, 7 step). Bài LEARN thứ 21 do `ContentSeedService` tự tạo lúc khởi động.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 21 kịch bản, 11 F16D).
+**Thay đổi hợp đồng API**: không (chỉ thêm dữ liệu).
+**Ảnh hưởng Agent-Rules**: 01 §8 (kịch bản nối); 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #20 S10-F16D-LapCanTaiBai (G-10)
 
 **Đã làm** (nhánh `feat/gd5-g10-lap-can-tai-bai`; Duy 28/11: plan bài tập liền mạch, giai đoạn 5 — Unity cs:551 nhánh `/main/develop/GD5-G10-lap-can-tai-bai`)
