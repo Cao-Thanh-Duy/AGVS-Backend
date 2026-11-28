@@ -264,6 +264,9 @@ public static partial class ReferenceData
         // GĐ5 kịch bản nối: S10-F4D VỀ (ô tập kết làn về, dolly rỗng) → S14 → S04-F4D (khung trắng cách ô 3 GSE-A 20 m, móc trống)
         Sc(26, "S14-F4D-TraDollyVeBai", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Trả dolly về bãi, tới điểm đỗ", "3.2, 5.1, 5.2.4",
             "Từ ô tập kết bãi GSE kéo dolly rỗng vào ô để dolly; N, phanh tay, tắt máy, chèn bánh, cài phanh tay và chèn bánh dolly, tháo vòng càng; lên xe tiến tách, chạy về khung trắng trước ô 3 GSE-A, N, phanh tay.", [Obstacle, BrakeFailure]),
+        // GĐ5 kịch bản nối: S08-F16D (cuối TW-01, đã nối A320 qua cần ở móc sau) → S13 → S05 VỀ từ TW-01 (điểm tổ bay nhìn thấy, cần ở móc sau)
+        Sc(27, "S13-F16D-ThaoCanSauKeoTien", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Tháo cần sau kéo tiến", "8.4.1, 8.5.3",
+            "Kéo tiến xong ở cuối TW-01: chờ đủ ba hiệu lệnh, người hỗ trợ bơm hạ bánh cần rồi tách cần khỏi móc sau; tiến xe ra điểm tổ bay nhìn thấy, dừng, N, phanh tay; rút cần khỏi càng mũi, đưa về móc đuôi xe, khoá, lắc thử, bàn giao.", [Obstacle]),
     ];
 
     private static Scenario Sc(int n, string code, Guid vehicle, Guid syllabus, ExerciseGroup group, string name, string section,
