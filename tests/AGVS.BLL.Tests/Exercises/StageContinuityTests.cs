@@ -52,12 +52,10 @@ public class StageContinuityTests
         Assert.True(push.Matches);
         Assert.Equal("TIẾN vào (để đẩy lùi)", push.FromBranch);
 
-        // S08 ở stand 30: nhánh LÙI khớp móc sau, chỉ còn lệch chỗ đỗ
+        // GĐ5 (Unity cs:563): nhánh LÙI làm ở stand 30 như S08 — khớp cả chỗ đỗ lẫn móc sau
         var tow = Assert.Single(StageContinuity.Check([S(1, "S06-F16D-TiepCanNoiCan"), S(2, "S08-F16D-KeoTienA320")]));
-        Assert.False(tow.Matches);
+        Assert.True(tow.Matches);
         Assert.Equal("LÙI vào (để kéo tiến)", tow.FromBranch);
-        Assert.Single(tow.Differences);
-        Assert.StartsWith("Vị trí", tow.Differences[0], StringComparison.Ordinal);
     }
 
     [Fact]

@@ -30,6 +30,14 @@
 
 ## Đang mở
 
+### 2026-11-28 · GĐ5 · G-06 LÙI ở stand 30, nối liền G-08
+
+**Đã làm** (nhánh `feat/gd5-g06-lui-stand30` tách từ `feat/gd5-5c-bom-vong-moc` — merge sau #186; Unity nhánh `/main/develop/GD5-G06-lui-stand30` cs:563; Duy 28/11: stand 20 mũi quay vào nhà ga nên không kéo tiến được — giữ G-08 ở stand 30, dời G-06 LÙI ra stand 30): `scenario_states.json` xuất lại, state variants S06-F16D nhánh LÙI: đầu `F16D_STAND30_WAIT22`, cuối `F16D_STAND30_NOSE` (= đầu S08-F16D). Migration `ScenarioS06F16DLuiStand30` (UpdateData `state_variants`). `StageContinuityTests`: S06 (trống nhánh) → S08 nay khớp hẳn.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372.
+**Còn lại**: mục tiêu S06 vẫn ghi `targetCode` STAND-20-NOSE (một mục tiêu chung hai nhánh) — chưa tách theo nhánh.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ5 5c · S06-F16D thêm bước bơm nâng vòng móc (pump-eye)
 
 **Đã làm** (nhánh `feat/gd5-5c-bom-vong-moc` từ develop, độc lập với #183 – #185; Unity nhánh `/main/develop/GD5-5c-bom-vong-moc-banh-can` cs:562): S06-F16D nhánh TIẾN có thêm bước `pump-eye` "Chờ người hỗ trợ bơm nâng vòng móc ngang chốt móc trước" (M-096 §8.3.2 a – b). Thêm ở thứ tự 8 (cuối) để giữ `RequiredStepOrders` của bài đã soạn; Unity chạy bước theo checkKey của lớp bài học. `scenario_states.json` xuất lại (chỉ đổi số bước nhánh TIẾN 7 → 8). Migration `ScenarioS06F16DBomVongMoc` (một InsertData).
