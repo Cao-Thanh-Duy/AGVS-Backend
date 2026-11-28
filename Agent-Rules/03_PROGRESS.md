@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.36 — GĐ4:** `SessionStageRecord.entry` (CONTINUED / AUTO_TRANSITION), có cả trong `SessionDetail.stages[]`. Chỉ thêm field. Unity GĐ4 đã gửi; Web W-13 nhãn chuyển cảnh.
+
 - [ ] **contract.35 — GĐ2 bài liền mạch:** `Scenario.stateVariants` (`ScenarioStateVariant`, `ScenarioState`), `ExerciseStageInput.branch` (sai → 400 `stages[i].branch`), `ExerciseVersion.continuity`, `ExerciseValidationResult.continuity` (`StageContinuity`, chỉ cảnh báo). Chỉ thêm field. Web (GĐ3): cảnh báo + chọn nhánh ở W-08; Unity (GĐ4): đọc `branch` của stage.
 
 - [ ] **contract.31 — BE-CLIENT:** `ClientContentPackage.equipment` (thiết bị kéo đẩy, dạng VehicleDetail); `vehicles[].components` / `equipment[].components` có cả bộ phận RETIRED kèm `status` (trước: bỏ hẳn). `PUT /vehicles/{id}/components/{componentId}` chỉ đổi phần chữ, giữ `code`, `zone`, `highlightKey`, `displayOrder`. Unity phủ chữ bộ phận / thông số lên màn tìm hiểu; Web khoá 4 trường đó.
@@ -111,6 +113,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-28 · GĐ4 · Lưu cách vào giai đoạn, bài định sẵn ghi rõ nhánh
+
+**Đã làm** (nhánh `feature/GD4-entry-nhanh-dinh-san`, tách từ GĐ2 #176 — merge sau #176; Duy 28/11: phần Backend của giai đoạn 4)
+- `session_stages.entry` (enum `StageEntry`: Continued / AutoTransition, migration `SessionStageEntry` — thêm cột cho phép trống): `SessionStageRecord.Entry` (Unity gửi), lưu khi nộp phiên, trả ở `SessionDetailStageDto.Entry`.
+- 6 bài luyện tập định sẵn ghi rõ nhánh theo đúng ý cũ của Unity: EX02-F4D (S10 ĐI · có ULD, S05 TIẾN · có ULD, S10 VỀ, S08 ô thẳng), EX05-F4D (S10 ĐI · có ULD, S05 LÙI · có ULD — theo plan), EX02-F16D (S09 LẮP, S05 ĐI, S06 TIẾN), EX03-F16D (S06 TIẾN, S09 THÁO, S05 VỀ), EX04-F16D (S06 TIẾN), EX05-F16D (S06 LÙI). Đồng bộ lúc khởi động so cả nhánh → bài lên phiên bản mới (BR-20, phiên bản cũ giữ cho lượt đã làm). `ContentSeedService.PracticeChains` cho test.
+**Kiểm tra**: build 0 warning; test 372/372 (mới: lưu entry từng giai đoạn; nhánh bài định sẵn hợp lệ; EX03-F16D liền mạch 3 cặp đầu, cặp S05 VỀ → S04 còn hở tới G-12); format sạch. Postgres dev (không reset): migration chạy, khởi động "6 bài định sẵn có phiên bản mới"; EX03-F16D v2 nhánh TIẾN | – | THÁO | VỀ | –, liền mạch khớp / khớp / khớp / lệch; học viên nộp phiên EX04-F16D 2 giai đoạn (entry null, CONTINUED) → 200 PASSED, chi tiết phiên trả đúng entry.
+**Thay đổi hợp đồng API**: contract.36.
+**Ảnh hưởng Agent-Rules**: 01 §8 (bài liền mạch); 03.
 
 ### 2026-11-28 · GĐ2 · Trạng thái đầu / cuối kịch bản, nhánh của giai đoạn, cảnh báo liền mạch
 

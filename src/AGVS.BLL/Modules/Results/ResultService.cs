@@ -465,7 +465,7 @@ public sealed class ResultService(
                 .Select(p => new StepProgressRecord(p.Step.StepOrder, ToState(p.State), p.PerformedAtSec)).ToList();
             var violations = st.Violations.OrderBy(v => v.AtSec).Select(ToViolation).ToList();
             return new SessionDetailStageDto(st.StageNumber, st.ScenarioId, definition?.Scenario?.Code, st.FaultInjected, st.FaultTriggeredAtSec,
-                st.WeatherPresetId, st.WeatherChangedAtSec, [], null, steps, violations, st.Score ?? 0, st.Outcome ?? StageOutcome.Failed);
+                st.WeatherPresetId, st.WeatherChangedAtSec, [], null, steps, violations, st.Score ?? 0, st.Outcome ?? StageOutcome.Failed, st.Entry);
         }).ToList();
         return new SessionDetailDto(summary.SessionId, summary.Mode, summary.TraineeUsername, summary.ExerciseName, summary.ScenarioCode,
             summary.StartedAt, summary.EndedAt, summary.Outcome, summary.Score, summary.Late, summary.InstructorComment, s.TimeOfDay,

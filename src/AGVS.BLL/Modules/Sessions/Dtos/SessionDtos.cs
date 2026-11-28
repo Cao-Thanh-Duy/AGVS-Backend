@@ -45,7 +45,8 @@ public sealed record ViolationRecord(
 
 public sealed record SessionStageRecord(
     int StageNumber, Guid? ScenarioId, string? FaultInjected, decimal? FaultTriggeredAtSec, Guid? WeatherPresetId, decimal? WeatherChangedAtSec,
-    IReadOnlyList<int> CompletionMet, int? ProvisionalScore, IReadOnlyList<StepProgressRecord> Steps, IReadOnlyList<ViolationRecord> Violations);
+    IReadOnlyList<int> CompletionMet, int? ProvisionalScore, IReadOnlyList<StepProgressRecord> Steps, IReadOnlyList<ViolationRecord> Violations,
+    StageEntry? Entry = null);
 
 public sealed record SessionRecord(
     Guid SessionId, EnrollmentType Mode, Guid ExerciseVersionId, Guid? AssignmentId, DateTimeOffset StartedAt, DateTimeOffset EndedAt,

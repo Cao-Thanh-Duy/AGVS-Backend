@@ -145,6 +145,20 @@ public class SessionServiceTests
     private ExerciseEnrollment EnrollmentOf(User user, ExerciseVersion v, EnrollmentType type) =>
         _store.Enrollments.Single(e => e.UserId == user.Id && e.VersionId == v.Id && e.EnrollmentType == type);
 
+    // ───────────────────────────── GĐ4: cách vào giai đoạn
+
+    [Fact]
+    public async Task Luu_cach_vao_tung_giai_doan_Unity_gui()
+    {
+        var v = Version(stages: 3);
+        var id = Guid.NewGuid();
+        await _sut.SubmitAsync(_t1.Id, Rec(id, EnrollmentType.Practice, v,
+            [Stage(1), Stage(2) with { Entry = StageEntry.Continued }, Stage(3) with { Entry = StageEntry.AutoTransition }]));
+
+        var stored = _store.Sessions.Single(s => s.Id == id).Stages.OrderBy(s => s.StageNumber).Select(s => s.Entry).ToList();
+        Assert.Equal([null, StageEntry.Continued, StageEntry.AutoTransition], stored);
+    }
+
     // ───────────────────────────── chấm điểm (SES-01, BR-17, TC-F06-01, TC-F06-02)
 
     [Fact]
