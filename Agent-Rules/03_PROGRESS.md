@@ -114,6 +114,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #20 S10-F16D-LapCanTaiBai (G-10)
+
+**Đã làm** (nhánh `feat/gd5-g10-lap-can-tai-bai`; Duy 28/11: plan bài tập liền mạch, giai đoạn 5 — Unity cs:551 nhánh `/main/develop/GD5-G10-lap-can-tai-bai`)
+- Kịch bản #20 `S10-F16D-LapCanTaiBai` "Lắp cần kéo tại bãi, chạy ra cổng" (F16D, M-096 8.4.2, 8.2.2, nhóm TowbarConnection, sự cố BRAKE_FAILURE / OBSTACLE): mục tiêu REACH_ZONE (dung sai 3 m, 25 km/h), 8 bước theo Unity (`l01-check` … `l06-ready`, `y07-depart`, `y08-gate`), quy tắc bắt buộc COLLISION_CRITICAL / STEP_ORDER / STEP_MISSING / STOP_POSITION / TOW_ANGLE, tuỳ chọn COLLISION / OVERSPEED / PARKING_BRAKE / LIGHTS; trích sổ tay 3 đoạn.
+- `scenario_states.json` xuất lại từ Unity, sinh lại `ReferenceData.ScenarioStates.cs`: G-10 đầu `F16D_GSE1_SP02` (= cuối S02-F16D), cuối `F16D_GSE1_GATE` cần ở móc sau (= đầu S05-F16D ĐI) → 26 cặp ghép được (thêm S02 → S10, S10 → S05 ĐI).
+- Migration `ScenarioS10LapCanTaiBai` (thêm scenario, objective, 8 step). Bài LEARN thứ 20 do `ContentSeedService` tự tạo lúc khởi động.
+**Kiểm tra**: build 0 lỗi; test 372/372 (đếm 20 kịch bản, 10 F16D).
+**Thay đổi hợp đồng API**: không (chỉ thêm dữ liệu).
+**Ảnh hưởng Agent-Rules**: 01 §8 (kịch bản nối); 03.
+
 ### 2026-11-28 · GĐ4 · Lưu cách vào giai đoạn, bài định sẵn ghi rõ nhánh
 
 **Đã làm** (nhánh `feature/GD4-entry-nhanh-dinh-san`, tách từ GĐ2 #176 — merge sau #176; Duy 28/11: phần Backend của giai đoạn 4)
