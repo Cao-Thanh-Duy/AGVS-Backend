@@ -33,6 +33,9 @@ public static partial class ReferenceData
         Obj(21, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}"), // S11-F16D-ChuyenCanMocTruoc
         Obj(22, 1, "REACH_ZONE", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S12-F16D-CatCanVeBai
         Obj(23, 1, "COMPLETE_STEPS", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}"), // S11-F4D-KhoiDongTaiBai
+        Obj(24, 1, "HITCH_DOLLY", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S12-F4D-NoiDollyRaTapKet
+        Obj(25, 1, "REACH_ZONE", "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"ULD-LOADER-A320\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S13-F4D-RoiXeNangVeDiemCho
+        Obj(26, 1, "COMPLETE_STEPS", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S14-F4D-TraDollyVeBai
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -235,6 +238,28 @@ public static partial class ReferenceData
         Step(23, 4, "Xoay chìa khoá sang ON, chờ đèn xông tắt", "M-095 §3.1, tr. 3-1", null, "key-on"),
         Step(23, 5, "Giữ chìa ở START đến khi máy nổ (không quá 30 giây), thả về ON", "M-095 §3.1, tr. 3-1 – 3-2", null, "start"),
         Step(23, 6, "Kiểm tra đèn báo và đồng hồ: đèn nhớt, sạc đã tắt", "M-095 §2.4 (tr. 2-8 – 2-10); §3.1", null, "check"),
+        // S12-F4D (GĐ5): như phần NỐI của S09-F4D rồi kéo tới ô tập kết; nhánh dolly rỗng không có bước "uld"
+        Step(24, 1, "NỐI · Quan sát gương, về R, nhả phanh tay", "M-095 §3.3; ch.7 mục 5", null, "reverse"),
+        Step(24, 2, "Lùi chậm tới càng, dừng khi móc sát vòng càng", "M-095 §5.1 b); §8.2.1", null, "approach"),
+        Step(24, 3, "N, phanh tay, tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 m); ch.7 mục 3; §5.2.2", null, "leave-cab"),
+        Step(24, 4, "Rút chốt, đặt vòng càng vào móc, cắm chốt", "M-095 §3.5; Phụ lục 3 §3.5", null, "hitch"),
+        Step(24, 5, "Kiểm tra chốt khoá ULD trên dolly", "M-095 §5.2.2; Phụ lục 3 §3.3", null, "uld"),
+        Step(24, 6, "Nhả phanh tay dolly", "M-095 Phụ lục 1 §1.3.5; Phụ lục 3 §3.6", null, "dolly-brake-off"),
+        Step(24, 7, "Cất chèn bánh, lên xe, nổ máy, N + phanh tay", "M-095 §3.1", null, "board"),
+        Step(24, 8, "Kéo dolly tới ô tập kết bãi GSE (vòng cam), dừng, N + phanh tay", "M-095 §3.2; §5.2.2", null, "tow"),
+        // S13-F4D (GĐ5): rời xe nâng ULD về điểm chờ; nhánh dolly rỗng không có bước "unload"
+        Step(25, 1, "Giữ N + phanh tay, chờ xe nâng lấy ULD khỏi dolly", "M-095 §5.2.2 b mục 4", null, "unload"),
+        Step(25, 2, "Chờ nhân viên xi-nhan ra hiệu rời đi", "M-095 §5.2.2 b mục 3; §5.1 n)", null, "wait"),
+        Step(25, 3, "Về R, lùi thẳng chậm qua hết đuôi xe nâng (vòng cam phía sau), dừng", "M-095 §8.2.1; ch.7 mục 5", null, "back-out"),
+        Step(25, 4, "Vào D, quay đầu phải theo vòng cam, ra ngoài vạch đỏ ≤ 5 km/h", "M-095 §5.2.2 (5 km/h); ch.7 Nghiêm cấm 2", null, "leave"),
+        Step(25, 5, "Dừng ở điểm chờ ngoài vạch đỏ, đầu xe hướng ra đường công vụ, N + phanh tay", "M-095 §5.2.2; §3.4", null, "park"),
+        // S14-F4D (GĐ5): kéo vào ô để dolly, phần THÁO như S09-F4D, chạy về khung trắng
+        Step(26, 1, "Kéo dolly vào ô để dolly (vòng cam), dừng, N + phanh tay", "M-095 §3.2; §8.2.1", null, "tow"),
+        Step(26, 2, "THÁO · N, phanh tay, tắt máy; xuống xe, chèn bánh", "M-095 §5.1 j), m); ch.7 mục 3", null, "secure"),
+        Step(26, 3, "Cài phanh tay dolly, chèn bánh dolly", "M-095 §5.2.4; Phụ lục 1 §1.3.5", null, "dolly-secure"),
+        Step(26, 4, "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại", "M-095 §3.5; Phụ lục 3 §3.5", null, "unhitch"),
+        Step(26, 5, "Cất chèn bánh, lên xe, tiến tách ~2 m, N + phanh tay", "M-095 §3.2; §3.4", null, "pull-away"),
+        Step(26, 6, "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay", "M-095 §3.2; §3.4", null, "finish"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

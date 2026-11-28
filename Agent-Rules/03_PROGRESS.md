@@ -129,6 +129,36 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #26 S14-F4D-TraDollyVeBai (T-14)
+
+**Đã làm** (nhánh `feat/gd5-t14-tra-dolly-ve-bai` tách từ nhánh T-13 — merge sau #183, #184; Unity nhánh `/main/develop/GD5-T14-tra-dolly-ve-bai` cs:561)
+- Kịch bản #26 `S14-F4D-TraDollyVeBai` "Trả dolly về bãi, tới điểm đỗ" (F4D, M-095 3.2, 5.1, 5.2.4, nhóm TrailerTransport, sự cố OBSTACLE, BRAKE_FAILURE): mục tiêu COMPLETE_STEPS (đích PARKING-AREA ≤ 2 m, ≤ 5 km/h), 6 bước theo Unity (`tow`, `secure`, `dolly-secure`, `unhitch`, `pull-away`, `finish`), quy tắc như S12-F4D.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: đầu `F4D_GSE_MARSHAL_IN` dolly rỗng (= cuối S10-F4D VỀ), cuối `F4D_GSEA_ROW_20M` móc trống (= đầu S04-F4D).
+- Migration `ScenarioS14F4DTraDollyVeBai` (chỉ InsertData). Bài LEARN thứ 26 tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 26 kịch bản, 14 F4D); 46 cặp ghép được (thêm S10-F4D VỀ → S14, S14 → S04-F4D); chuỗi F4D của plan T-01 → T-11 → T-12 → T-10 ĐI → T-05 → T-13 → T-10 VỀ → T-14 → T-04 khớp mọi cặp.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-28 · GĐ5 · Kịch bản nối #25 S13-F4D-RoiXeNangVeDiemCho (T-13)
+
+**Đã làm** (nhánh `feat/gd5-t13-roi-xe-nang-ve-diem-cho` tách từ nhánh T-12 — merge sau #183; Unity nhánh `/main/develop/GD5-T13-roi-xe-nang-ve-diem-cho` cs:560)
+- Kịch bản #25 `S13-F4D-RoiXeNangVeDiemCho` "Rời xe nâng ULD về điểm chờ" (F4D, M-095 5.1, 5.2.2, nhóm TrailerTransport, sự cố OBSTACLE, BRAKE_FAILURE): mục tiêu REACH_ZONE (từ ULD-LOADER-A320 tới RED-LINE ≤ 2 m, ≤ 5 km/h), 5 bước theo Unity (`unload`, `wait`, `back-out`, `leave`, `park`; nhánh dolly rỗng không có `unload`), quy tắc như S05-F4D.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: đầu `F4D_STAND20_ULD_LOADER` (= cuối S05-F4D, 4 nhánh), cuối `F4D_STAND20_ERA_WAIT_OUT` dolly rỗng (= đầu S10-F4D VỀ).
+- Migration `ScenarioS13F4DRoiXeNangVeDiemCho` (chỉ InsertData). Bài LEARN thứ 25 tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 25 kịch bản, 13 F4D); 44 cặp ghép được (thêm S05-F4D ×4 → S13, S13 ×2 → S10-F4D VỀ).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-11-28 · GĐ5 · Kịch bản nối #24 S12-F4D-NoiDollyRaTapKet (T-12)
+
+**Đã làm** (nhánh `feat/gd5-t12-noi-dolly-ra-tap-ket`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5, chuỗi F4D — Unity nhánh `/main/develop/GD5-T12-noi-dolly-ra-tap-ket` cs:559)
+- Kịch bản #24 `S12-F4D-NoiDollyRaTapKet` "Nối dolly, kéo ra điểm tập kết" (F4D, M-095 3.2, 5.1, 5.2.2, nhóm TrailerTransport, sự cố OBSTACLE): mục tiêu HITCH_DOLLY (đích PARKING-AREA ≤ 2 m, ≤ 5 km/h), 8 bước theo Unity (`reverse`, `approach`, `leave-cab`, `hitch`, `uld`, `dolly-brake-off`, `board`, `tow`; nhánh dolly rỗng không có `uld`), quy tắc bắt buộc COLLISION_CRITICAL / STEP_ORDER / STEP_MISSING / STOP_POSITION, tuỳ chọn COLLISION / PARKING_BRAKE / CHAIN_UNSTABLE.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: đầu `F4D_GSEA_BAY3` cabin, máy nổ, móc trống (= cuối S11-F4D), cuối `F4D_GSE_MARSHAL` đã nối dolly rỗng / có ULD (= đầu S10-F4D ĐI cùng nhánh).
+- Migration `ScenarioS12F4DNoiDollyRaTapKet` (chỉ InsertData). Bài LEARN thứ 24 do `ContentSeedService` tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 24 kịch bản, 12 F4D); 38 cặp ghép được (thêm S11-F4D → S12 ×2, S12 → S10-F4D ĐI ×2).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #23 S11-F4D-KhoiDongTaiBai (T-11)
 
 **Đã làm** (nhánh `feat/gd5-t11-khoi-dong-tai-bai`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5, chuỗi F4D — Unity nhánh `/main/develop/GD5-T11-khoi-dong-tai-bai`)
