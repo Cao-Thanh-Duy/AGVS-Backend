@@ -33,6 +33,7 @@ public static partial class ReferenceData
         Obj(21, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}"), // S11-F16D-ChuyenCanMocTruoc
         Obj(22, 1, "REACH_ZONE", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S12-F16D-CatCanVeBai
         Obj(23, 1, "COMPLETE_STEPS", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}"), // S11-F4D-KhoiDongTaiBai
+        Obj(24, 1, "HITCH_DOLLY", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S12-F4D-NoiDollyRaTapKet
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -232,6 +233,15 @@ public static partial class ReferenceData
         Step(23, 4, "Xoay chìa khoá sang ON, chờ đèn xông tắt", "M-095 §3.1, tr. 3-1", null, "key-on"),
         Step(23, 5, "Giữ chìa ở START đến khi máy nổ (không quá 30 giây), thả về ON", "M-095 §3.1, tr. 3-1 – 3-2", null, "start"),
         Step(23, 6, "Kiểm tra đèn báo và đồng hồ: đèn nhớt, sạc đã tắt", "M-095 §2.4 (tr. 2-8 – 2-10); §3.1", null, "check"),
+        // S12-F4D (GĐ5): như phần NỐI của S09-F4D rồi kéo tới ô tập kết; nhánh dolly rỗng không có bước "uld"
+        Step(24, 1, "NỐI · Quan sát gương, về R, nhả phanh tay", "M-095 §3.3; ch.7 mục 5", null, "reverse"),
+        Step(24, 2, "Lùi chậm tới càng, dừng khi móc sát vòng càng", "M-095 §5.1 b); §8.2.1", null, "approach"),
+        Step(24, 3, "N, phanh tay, tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 m); ch.7 mục 3; §5.2.2", null, "leave-cab"),
+        Step(24, 4, "Rút chốt, đặt vòng càng vào móc, cắm chốt", "M-095 §3.5; Phụ lục 3 §3.5", null, "hitch"),
+        Step(24, 5, "Kiểm tra chốt khoá ULD trên dolly", "M-095 §5.2.2; Phụ lục 3 §3.3", null, "uld"),
+        Step(24, 6, "Nhả phanh tay dolly", "M-095 Phụ lục 1 §1.3.5; Phụ lục 3 §3.6", null, "dolly-brake-off"),
+        Step(24, 7, "Cất chèn bánh, lên xe, nổ máy, N + phanh tay", "M-095 §3.1", null, "board"),
+        Step(24, 8, "Kéo dolly tới ô tập kết bãi GSE (vòng cam), dừng, N + phanh tay", "M-095 §3.2; §5.2.2", null, "tow"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

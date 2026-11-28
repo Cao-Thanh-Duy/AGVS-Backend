@@ -120,7 +120,7 @@ public class ClientContentServiceTests
         Assert.Equal(["DOLLY_5FT", "TOWBAR_AERO", "TOWBAR_HYDRO"], p.Equipment.Select(v => v.Code).Order());
         Assert.Single(p.Maps);
         Assert.Equal(2, p.Syllabi.Count);
-        Assert.Equal(23, p.Scenarios.Count);
+        Assert.Equal(24, p.Scenarios.Count);
         Assert.Equal("Bật đèn xoay", p.Scenarios.Single(s => s.Code == "S07-F16D-PushbackA320").Steps.Single().Instruction);
         Assert.Equal(5, p.WeatherPresets.Count);
         Assert.Equal(15, p.Scoring.Rules.Count);
