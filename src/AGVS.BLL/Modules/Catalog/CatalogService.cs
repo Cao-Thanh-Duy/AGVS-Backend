@@ -407,7 +407,8 @@ public sealed class CatalogService(
             apron.ValueKind is JsonValueKind.Object ? apron.Clone() : null,
             ReadFaults(s.FaultOptions),
             ReadRuleOptions(s.RuleOptions),
-            RowVersionOf(s.RowVersion), Edition(s.Syllabus));
+            RowVersionOf(s.RowVersion), Edition(s.Syllabus),
+            AGVS.BLL.Modules.Exercises.StageContinuity.Read(s.StateVariants));
     }
 
     // ───────────────────────────── jsonb

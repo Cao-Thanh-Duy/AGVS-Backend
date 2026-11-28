@@ -71,6 +71,8 @@ public class ExerciseStage : Entity
     public string? FaultTrigger { get; set; }
     public string? WeatherChangeTrigger { get; set; }
     public string CompletionConditions { get; set; } = "[]";
+    /// <summary>Nhánh của kịch bản (vd. "TIẾN · có ULD", "THÁO"); null = Unity chọn theo giai đoạn trước (lệch ERD có chủ ý).</summary>
+    public string? Branch { get; set; }
 
     public ICollection<EvaluationRule> Rules { get; set; } = [];
 }

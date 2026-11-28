@@ -103,7 +103,7 @@ public sealed record ScenarioDto(
     IReadOnlyList<ScenarioObjectiveDto> Objectives, IReadOnlyList<ScenarioStepDto> Steps,
     IReadOnlyList<SpeedZoneDto> SpeedZones, CompletionTolerancesDto CompletionTolerances,
     JsonElement? ApronTraffic, IReadOnlyList<ScenarioFaultOptionDto> FaultOptions, IReadOnlyList<ScenarioRuleOptionDto> RuleOptions,
-    string RowVersion, string? SyllabusEdition = null);
+    string RowVersion, string? SyllabusEdition = null, IReadOnlyList<ScenarioStateVariantDto>? StateVariants = null);
 
 /// <summary>Điểm trừ riêng của một loại lỗi trong kịch bản; null = về điểm trừ mặc định của score_rules.</summary>
 public sealed record RulePenaltyEdit(string RuleKey, int? Penalty);

@@ -259,6 +259,7 @@ public static partial class ReferenceData
             ManualSection = section,
             FaultOptions = Faults(faults),
             RuleOptions = RuleOptions(code, faults.Length > 0),
+            StateVariants = ScenarioStateVariants.GetValueOrDefault(code, "[]"),
             UpdatedAt = Seeded,
         };
 }

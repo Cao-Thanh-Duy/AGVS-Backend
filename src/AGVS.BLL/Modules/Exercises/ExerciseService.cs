@@ -280,6 +280,7 @@ public sealed class ExerciseService(
                 FaultTrigger = s.FaultTrigger,
                 WeatherChangeTrigger = s.WeatherChangeTrigger,
                 CompletionConditions = s.CompletionConditions,
+                Branch = s.Branch,
             };
             foreach (var r in s.Rules.OrderBy(r => r.RuleOrder))
                 stage.Rules.Add(new EvaluationRule
@@ -315,7 +316,7 @@ public sealed class ExerciseService(
         var version = await LoadVersion(versionId, ct);
         EnsureCanViewVersion(actor, version);
         var problems = Completeness(version);
-        return new ExerciseValidationResultDto(problems.Count == 0, problems);
+        return new ExerciseValidationResultDto(problems.Count == 0, problems, Continuity(version));
     }
 
     public async Task<ExerciseVersionSummaryDto> SubmitAsync(Guid actorId, Guid versionId, SubmitRequest request, CancellationToken ct = default)
@@ -511,6 +512,12 @@ public sealed class ExerciseService(
             var starts = Codes(objectiveParams, "startPointCode");
             if (starts.Count > 0 && Blank(s.StartPointCode) is { } startPoint && !starts.Contains(startPoint))
                 errors.Add(new($"stages[{i}].startPointCode", $"Kịch bản {scenario.Code} không có điểm xuất phát {startPoint} (có: {string.Join(", ", starts)})"));
+            // GĐ2: nhánh (TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…) phải là nhánh của kịch bản; để trống = Unity chọn theo giai đoạn trước
+            var branches = StageContinuity.Branches(StageContinuity.Read(scenario.StateVariants));
+            if (Blank(s.Branch) is { } branch && !branches.Contains(branch))
+                errors.Add(new($"stages[{i}].branch", branches.Count == 0
+                    ? $"Kịch bản {scenario.Code} chỉ có một cách làm, không chọn nhánh"
+                    : $"Kịch bản {scenario.Code} không có nhánh {branch} (có: {string.Join(", ", branches)})"));
             var steps = scenario.Objectives.SelectMany(o => o.Steps).Select(x => (int)x.StepOrder).ToHashSet();
             foreach (var order in s.RequiredStepOrders.Where(o => !steps.Contains(o)))
                 errors.Add(new($"stages[{i}].requiredStepOrders", $"Kịch bản {scenario.Code} không có bước {order}"));
@@ -591,6 +598,7 @@ public sealed class ExerciseService(
                 FaultTrigger = s.Fault is null ? null : JsonSerializer.Serialize(s.Fault.Trigger, Json),
                 WeatherChangeTrigger = s.WeatherChange is null ? null : JsonSerializer.Serialize(s.WeatherChange.Trigger, Json),
                 CompletionConditions = JsonSerializer.Serialize(s.CompletionConditions, Json),
+                Branch = Blank(s.Branch),
             };
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)))
             {
@@ -763,8 +771,13 @@ public sealed class ExerciseService(
         var e = v.Exercise;
         return new ExerciseVersionDto(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username,
             v.ReviewedAt, v.ReturnReason, v.RetiredAt, e.Name, v.LearningObjective, v.ReferenceProcedure, v.TimeOfDay, v.TimeLimitMin,
-            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v));
+            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v), Continuity(v));
     }
+
+    /// <summary>Cảnh báo liền mạch giữa các giai đoạn (GĐ2) — kịch bản chưa nạp hoặc chưa có bảng trạng thái thì bỏ qua cặp đó.</summary>
+    public static IReadOnlyList<StageContinuityDto> Continuity(ExerciseVersion v) =>
+        StageContinuity.Check([.. v.Stages.Select(s => new StageContinuity.Stage(s.StageNumber, s.Branch,
+            StageContinuity.Read(s.Scenario?.StateVariants)))]);
 
     private static ExerciseStageDto ToDto(ExerciseStage s)
     {
@@ -777,7 +790,7 @@ public sealed class ExerciseService(
             s.StartWeatherPresetId,
             s.ChangeWeatherPresetId is { } p ? new WeatherChangeDto(p, Read<TriggerDto>(s.WeatherChangeTrigger) ?? new TriggerDto(TriggerKind.TimeSinceStageStart)) : null,
             [.. s.Rules.OrderBy(r => r.RuleOrder).Select(ToDto)],
-            Read<List<CompletionConditionDto>>(s.CompletionConditions) ?? []);
+            Read<List<CompletionConditionDto>>(s.CompletionConditions) ?? [], s.Branch);
     }
 
     private static EvaluationRuleDto ToDto(EvaluationRule r)

@@ -453,6 +453,11 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("stage_id");
 
+                    b.Property<string>("Branch")
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("branch");
+
                     b.Property<Guid?>("ChangeWeatherPresetId")
                         .HasColumnType("uuid")
                         .HasColumnName("change_weather_preset_id");
@@ -1202,6 +1207,11 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("rule_options");
 
+                    b.Property<string>("StateVariants")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("state_variants");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -1252,6 +1262,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Kiểm tra xe trước khi vận hành",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"DEFECT_NOT_REPORTED\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1270,6 +1281,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Khởi động động cơ",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_WORKSHOP\",\"positionNote\":\"Cabin F4D trong nhà xưởng\",\"player\":\"IN_CAB\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":null},\"end\":{\"position\":\"F4D_WORKSHOP\",\"positionNote\":\"Cabin F4D trong nhà xưởng\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":null}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1288,6 +1300,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Chạy tiến, lùi và đánh lái",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSEA_ROW_20M\",\"positionNote\":\"Khung trắng cách mép ô 3 GSE-A 20 m, đầu xe hướng vào ô\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":126,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1306,6 +1319,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Dừng, đỗ xe và tắt máy",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_ROW_20M\",\"positionNote\":\"Cách mép ô 3 GSE-A 20 m\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":126,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1324,6 +1338,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Đưa dolly đến xe nâng ULD",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"SIGNAL_IGNORED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"TIẾN · dolly rỗng\",\"start\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"TIẾN · có ULD\",\"start\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"LÙI · dolly rỗng\",\"start\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"LÙI · có ULD\",\"start\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1342,6 +1357,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Đưa xe hàng đến băng chuyền",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"SIGNAL_IGNORED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_STAND20_BELT_WAIT\",\"positionNote\":\"Ngoài vạch đỏ phía mũi stand 20, bên phải\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"CARGO_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":303.5,\"z\":310,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_EXIT_BAY\",\"positionNote\":\"Ô chờ khung trắng ngoài vạch đỏ phía đông\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"CARGO_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":321,\"z\":288,\"yaw\":90,\"positionTolerance\":1,\"yawTolerance\":10}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1360,6 +1376,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Đưa rơ-moóc GPU đến tàu bay",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"SIGNAL_IGNORED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_STAND20_GPU_APPROACH\",\"positionNote\":\"Ngoài đầu cánh phải, sau tàu bay stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"GPU_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":317.5,\"z\":250.03,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_GPU_BAY\",\"positionNote\":\"GPU trong ô cạnh mũi A320\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"GPU_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"TRAILER\",\"x\":298.5,\"z\":298.03,\"yaw\":null,\"positionTolerance\":0.5,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1378,6 +1395,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Lùi dolly vào ô đỗ",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"ô thẳng\",\"start\":{\"position\":\"F4D_EAST_PRACTICE\",\"positionNote\":\"Bãi tập phía đông GSE-B\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":100,\"z\":136,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_EAST_BAY_STRAIGHT\",\"positionNote\":\"Dolly nằm trọn trong ô thẳng\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"TRAILER\",\"x\":100,\"z\":119.47,\"yaw\":0,\"positionTolerance\":1,\"yawTolerance\":10}}},{\"branch\":\"ô 90°\",\"start\":{\"position\":\"F4D_EAST_PRACTICE\",\"positionNote\":\"Bãi tập phía đông GSE-B\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":100,\"z\":136,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_EAST_BAY_90\",\"positionNote\":\"Dolly nằm trọn trong ô 90°\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"TRAILER\",\"x\":103.6,\"z\":125.67,\"yaw\":270,\"positionTolerance\":1,\"yawTolerance\":10}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1396,6 +1414,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Nối và tháo rơ-moóc",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_EAST_COUPLE\",\"positionNote\":\"Bãi tập phía đông, trước dolly ULD đang đỗ\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":100,\"z\":140,\"yaw\":0,\"positionTolerance\":3.5,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_EAST_COUPLE\",\"positionNote\":\"Tách khỏi dolly 2 m, dolly đỗ lại\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":100,\"z\":140,\"yaw\":0,\"positionTolerance\":3.5,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1414,6 +1433,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Kéo rơ-moóc trên đường công vụ",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"ĐI · dolly rỗng\",\"start\":{\"position\":\"F4D_GSE_MARSHAL\",\"positionNote\":\"Ô tập kết bãi GSE\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":47.5,\"z\":118,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"ĐI · có ULD\",\"start\":{\"position\":\"F4D_GSE_MARSHAL\",\"positionNote\":\"Ô tập kết bãi GSE\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":47.5,\"z\":118,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ERA_WAIT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":256,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"VỀ\",\"start\":{\"position\":\"F4D_STAND20_ERA_WAIT_OUT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20, hướng ra đường công vụ\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":304.8,\"z\":254,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSE_MARSHAL_IN\",\"positionNote\":\"Ô tập kết bãi GSE (kéo về)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":42.5,\"z\":118,\"yaw\":180,\"positionTolerance\":1,\"yawTolerance\":10}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1432,6 +1452,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Kiểm tra xe và cần kéo",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"DEFECT_NOT_REPORTED\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"OPTIONAL\",\"condition\":null}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_GSE1_SP02\",\"positionNote\":\"Ô xuất phát SP-GSE-02, bãi GSE-1\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":7.75,\"z\":101,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_GSE1_SP02\",\"positionNote\":\"Ô xuất phát SP-GSE-02, bãi GSE-1\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":7.75,\"z\":101,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1450,6 +1471,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Khởi động động cơ",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_GSE1_SP02\",\"positionNote\":\"Ô xuất phát SP-GSE-02, bãi GSE-1\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":7.75,\"z\":101,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_GSE1_SP02\",\"positionNote\":\"Ô xuất phát SP-GSE-02, bãi GSE-1\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":7.75,\"z\":101,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1468,6 +1490,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Chạy tiến, lùi và chọn chế độ lái",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_GSE1_SP02\",\"positionNote\":\"Ô xuất phát SP-GSE-02, bãi GSE-1\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":7.75,\"z\":101,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_GSE1_LANE_FINISH\",\"positionNote\":\"Đích làn tập, cách dãy ô GSE-B 20 m (điểm bàn giao S04)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":97,\"z\":130,\"yaw\":180,\"positionTolerance\":5,\"yawTolerance\":20}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1486,6 +1509,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Dừng, đỗ xe và tắt máy",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_GSE1_LANE_FINISH\",\"positionNote\":\"Điểm bàn giao S03\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":97,\"z\":130,\"yaw\":180,\"positionTolerance\":5,\"yawTolerance\":20}},\"end\":{\"position\":\"F16D_GSEB_BAY\",\"positionNote\":\"Ô đỗ cạnh ô 16 dãy GSE-B\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":95,\"z\":106,\"yaw\":180,\"positionTolerance\":2.5,\"yawTolerance\":8}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1504,6 +1528,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Chạy kèm cần kéo đến và rời tàu bay",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"TOW_ANGLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"SIGNAL_IGNORED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"ĐI\",\"start\":{\"position\":\"F16D_GSE1_GATE\",\"positionNote\":\"Cổng bãi GSE-1\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":47,\"z\":145,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_STAND20_WAIT75\",\"positionNote\":\"Chỗ chờ trước vạch 7,5 m stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":294,\"z\":316,\"yaw\":180,\"positionTolerance\":4.5,\"yawTolerance\":15}}},{\"branch\":\"VỀ\",\"start\":{\"position\":\"F16D_PB01_VISIBLE\",\"positionNote\":\"Điểm tổ bay nhìn thấy (cuối PB-01)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":368.03,\"z\":188,\"yaw\":270,\"positionTolerance\":4,\"yawTolerance\":15}},\"end\":{\"position\":\"F16D_GSE1_GATE_IN\",\"positionNote\":\"Cổng bãi GSE-1, làn vào\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":43,\"z\":146,\"yaw\":180,\"positionTolerance\":3,\"yawTolerance\":15}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1522,6 +1547,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Tiếp cận và nối cần với tàu bay",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"TIẾN vào (để đẩy lùi)\",\"start\":{\"position\":\"F16D_STAND20_WAIT75\",\"positionNote\":\"Trước vạch 7,5 m stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":294,\"z\":316,\"yaw\":180,\"positionTolerance\":4.5,\"yawTolerance\":15}},\"end\":{\"position\":\"F16D_STAND20_NOSE\",\"positionNote\":\"Đã nối càng mũi A320 stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":294,\"z\":300,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"LÙI vào (để kéo tiến)\",\"start\":{\"position\":\"F16D_STAND20_WAIT75\",\"positionNote\":\"Trước vạch 7,5 m stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":294,\"z\":316,\"yaw\":180,\"positionTolerance\":4.5,\"yawTolerance\":15}},\"end\":{\"position\":\"F16D_STAND20_NOSE\",\"positionNote\":\"Đã nối càng mũi A320 stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":294,\"z\":300,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1540,6 +1566,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Đẩy lùi tàu bay A320 theo tuyến",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"TOW_ANGLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_STAND20_NOSE\",\"positionNote\":\"Đã nối càng mũi A320 stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":294,\"z\":300,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_PB01_END\",\"positionNote\":\"Bánh mũi trong vòng mốc dừng cuối PB-01\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":385,\"z\":180,\"yaw\":270,\"positionTolerance\":1,\"yawTolerance\":10}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1558,6 +1585,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Kéo tiến tàu bay A320 đến vị trí mới",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"TOW_ANGLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_STAND30_NOSE\",\"positionNote\":\"Đã nối càng mũi A320 stand 30 (móc sau)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":222,\"z\":100,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_TW01_END\",\"positionNote\":\"Bánh mũi trong vòng mốc dừng cuối TW-01\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":277,\"z\":40,\"yaw\":90,\"positionTolerance\":1,\"yawTolerance\":10}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -1576,6 +1604,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Lắp và tháo cần kéo",
                             RowVersion = 0u,
                             RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"}]",
+                            StateVariants = "[{\"branch\":\"LẮP\",\"start\":{\"position\":\"F16D_PB01_FITSPOT\",\"positionNote\":\"Nền trống cạnh cuối PB-01 (cách vạch 25 m), cần trên bánh đỡ\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_ON_GROUND\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":385,\"z\":205,\"yaw\":270,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F16D_PB01_FITSPOT\",\"positionNote\":\"Nền trống cạnh cuối PB-01\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":385,\"z\":205,\"yaw\":270,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"THÁO\",\"start\":{\"position\":\"F16D_PB01_END\",\"positionNote\":\"Cuối PB-01, đã nối A320\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"AIRCRAFT_FRONT_HITCH\",\"chocked\":false,\"towbarWheelsUp\":true,\"spot\":{\"reference\":\"AIRCRAFT\",\"x\":385,\"z\":180,\"yaw\":270,\"positionTolerance\":1,\"yawTolerance\":10}},\"end\":{\"position\":\"F16D_PB01_VISIBLE\",\"positionNote\":\"Điểm tổ bay nhìn thấy\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":368.03,\"z\":188,\"yaw\":270,\"positionTolerance\":4,\"yawTolerance\":15}}}]",
                             Status = "Active",
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
@@ -2018,28 +2047,28 @@ namespace AGVS.DAL.Postgres.Migrations
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000302"),
-                            CheckKey = "start",
-                            Instruction = "Đạp phanh, vào D, nhả phanh tay, từ từ tăng ga",
+                            CheckKey = "reverse",
+                            Instruction = "Vào R, nhả phanh tay, lùi thẳng ra khỏi ô giữa hai hàng cọc tới khung trắng, ≤ 5 km/h",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.2",
+                            ManualReference = "M-095 §3.3",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
                             StepOrder = (short)2
                         },
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000303"),
-                            CheckKey = "brake-test",
-                            Instruction = "Chạy thẳng 30 m, thử phanh: dừng êm đúng vạch",
+                            CheckKey = "park",
+                            Instruction = "Phanh dừng hẳn, về N, cài phanh tay",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.4; SRS Table 26",
+                            ManualReference = "M-095 §3.4",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
                             StepOrder = (short)3
                         },
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000304"),
-                            CheckKey = "low-gear",
-                            Instruction = "Xe đứng yên, giữ phanh: thử số L rồi về D",
+                            CheckKey = "start",
+                            Instruction = "Đạp phanh, vào D, nhả phanh tay, từ từ tăng ga",
                             Mandatory = true,
                             ManualReference = "M-095 §3.2",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
@@ -2049,7 +2078,7 @@ namespace AGVS.DAL.Postgres.Migrations
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000305"),
                             CheckKey = "curve",
-                            Instruction = "Qua khúc cua phải: giảm ga, đánh lái đều, ≤ 5 km/h",
+                            Instruction = "Quay đầu sang trái theo làn cua: giảm ga, đánh lái đều, ≤ 5 km/h",
                             Mandatory = true,
                             ManualReference = "M-095 ch.7 lưu ý khi di chuyển 3",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
@@ -2058,30 +2087,30 @@ namespace AGVS.DAL.Postgres.Migrations
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000306"),
-                            CheckKey = "to-reverse",
-                            Instruction = "Chạy hết làn cọc, dừng hẳn rồi mới vào số R",
+                            CheckKey = "brake-test",
+                            Instruction = "Chạy thẳng, thử phanh: dừng êm đúng vạch",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.3; ch.7 lưu ý khi di chuyển 5",
+                            ManualReference = "M-095 §3.4; SRS Table 26",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
                             StepOrder = (short)6
                         },
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000307"),
-                            CheckKey = "reverse",
-                            Instruction = "Lùi thẳng giữa hai hàng cọc, ≤ 5 km/h",
+                            CheckKey = "low-gear",
+                            Instruction = "Xe đứng yên, giữ phanh: thử số L rồi về D",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.3",
+                            ManualReference = "M-095 §3.2",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
                             StepOrder = (short)7
                         },
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000308"),
-                            CheckKey = "park",
-                            Instruction = "Phanh dừng hẳn, về N, cài phanh tay",
+                            CheckKey = "curve-2",
+                            Instruction = "Quay đầu lần nữa theo làn cua, về làn trước ô 3, ≤ 5 km/h",
                             Mandatory = true,
-                            ManualReference = "M-095 §3.4",
+                            ManualReference = "M-095 ch.7 lưu ý khi di chuyển 3",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),
                             StepOrder = (short)8
                         },
@@ -2089,7 +2118,7 @@ namespace AGVS.DAL.Postgres.Migrations
                         {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000000309"),
                             CheckKey = "return",
-                            Instruction = "Chạy về đích, đầu xe hướng vào bãi; về N, cài phanh tay",
+                            Instruction = "Chạy về khung trắng trước ô 3, đầu xe hướng vào ô; về N, cài phanh tay",
                             Mandatory = true,
                             ManualReference = "M-095 §3.2, §3.4",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000031"),

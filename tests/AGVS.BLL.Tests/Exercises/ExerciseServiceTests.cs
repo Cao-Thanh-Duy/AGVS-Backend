@@ -687,4 +687,56 @@ public class ExerciseServiceTests
         var d = await Draft(_instructor);
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.DuplicateAsync(_instructor.Id, d.Id, new DuplicateExerciseRequest("Bản sao")))).Code);
     }
+
+    // ───────────────────────────── GĐ2: nhánh + liền mạch giữa các giai đoạn (Duy 28/11)
+
+    [Fact]
+    public async Task Nhanh_khong_thuoc_kich_ban_thi_400()
+    {
+        var couple = WithSteps("S06-F16D-TiepCanNoiCan");
+        var ex = await Fails(() => Draft(_instructor, Input("Nhánh sai", Stage(couple) with { Branch = "XOAY" })));
+        Assert.Equal(ErrorCodes.ValidationFailed, ex.Code);
+        Assert.Contains(ex.Details, d => d.Field == "stages[0].branch" && d.Message.Contains("TIẾN vào (để đẩy lùi)"));
+
+        // kịch bản một cách làm thì không chọn nhánh
+        ex = await Fails(() => Draft(_instructor, Input("Nhánh thừa", Stage(_pushback) with { Branch = "TIẾN" })));
+        Assert.Contains(ex.Details, d => d.Field == "stages[0].branch" && d.Message.Contains("một cách làm"));
+    }
+
+    [Fact]
+    public async Task Luu_nhanh_va_tra_canh_bao_lien_mach_khong_chan_nop()
+    {
+        var couple = WithSteps("S06-F16D-TiepCanNoiCan");
+        var d = await Draft(_instructor, Input("Nối lùi rồi đẩy",
+            Stage(couple, 1) with { Branch = "LÙI vào (để kéo tiến)" }, Stage(_pushback, 2)));
+
+        Assert.Equal("LÙI vào (để kéo tiến)", d.LatestVersion.Stages[0].Branch);
+        Assert.Null(d.LatestVersion.Stages[1].Branch);
+        var warn = Assert.Single(d.LatestVersion.Continuity!);
+        Assert.False(warn.Matches);
+        Assert.Contains(warn.Differences, x => x.StartsWith("Móc kéo", StringComparison.Ordinal));
+
+        var check = await _sut.ValidateAsync(_instructor.Id, d.LatestVersion.Id);
+        Assert.True(check.Valid);
+        Assert.False(Assert.Single(check.Continuity!).Matches);
+        // chỉ cảnh báo: vẫn nộp được
+        await _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null));
+
+        var ok = await Draft(_instructor, Input("Nối tiến rồi đẩy", Stage(couple, 1), Stage(_pushback, 2)));
+        var match = Assert.Single(ok.LatestVersion.Continuity!);
+        Assert.True(match.Matches);
+        Assert.Equal("TIẾN vào (để đẩy lùi)", match.FromBranch);
+    }
+
+    [Fact]
+    public async Task Nhan_ban_giu_nhanh_cua_giai_doan()
+    {
+        var couple = WithSteps("S06-F16D-TiepCanNoiCan");
+        var d = await Draft(_instructor, Input("Nối lùi", Stage(couple) with { Branch = "LÙI vào (để kéo tiến)" }));
+        await _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null));
+        await _sut.ReviewAsync(_manager.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null));
+
+        var copy = await _sut.DuplicateAsync(_instructor.Id, d.Id, new DuplicateExerciseRequest("Nối lùi — bản sao"));
+        Assert.Equal("LÙI vào (để kéo tiến)", copy.LatestVersion.Stages[0].Branch);
+    }
 }

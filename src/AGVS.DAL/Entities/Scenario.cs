@@ -47,6 +47,8 @@ public class Scenario : Entity
     public string FaultOptions { get; set; } = "[]";
     /// <summary>jsonb: loại lỗi chấm được trong kịch bản — bắt buộc / tuỳ chọn / theo điều kiện (BE-RULES, lệch ERD có chủ ý).</summary>
     public string RuleOptions { get; set; } = "[]";
+    /// <summary>jsonb: trạng thái đầu / cuối theo nhánh (vị trí, máy, móc, chèn…) — sinh từ Unity, dùng kiểm tra bài nhiều giai đoạn có liền mạch không (GĐ2, lệch ERD có chủ ý).</summary>
+    public string StateVariants { get; set; } = "[]";
     public string? CompletionTolerances { get; set; }
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;

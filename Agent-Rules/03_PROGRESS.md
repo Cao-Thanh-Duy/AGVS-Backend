@@ -32,6 +32,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.35 — GĐ2 bài liền mạch:** `Scenario.stateVariants` (`ScenarioStateVariant`, `ScenarioState`), `ExerciseStageInput.branch` (sai → 400 `stages[i].branch`), `ExerciseVersion.continuity`, `ExerciseValidationResult.continuity` (`StageContinuity`, chỉ cảnh báo). Chỉ thêm field. Web (GĐ3): cảnh báo + chọn nhánh ở W-08; Unity (GĐ4): đọc `branch` của stage.
+
 - [ ] **contract.31 — BE-CLIENT:** `ClientContentPackage.equipment` (thiết bị kéo đẩy, dạng VehicleDetail); `vehicles[].components` / `equipment[].components` có cả bộ phận RETIRED kèm `status` (trước: bỏ hẳn). `PUT /vehicles/{id}/components/{componentId}` chỉ đổi phần chữ, giữ `code`, `zone`, `highlightKey`, `displayOrder`. Unity phủ chữ bộ phận / thông số lên màn tìm hiểu; Web khoá 4 trường đó.
 
 - [ ] **contract.30 — BE-EXERCISES:** `ExerciseSummary.ownerName` (họ tên người soạn). Giảng viên chỉ thấy bài của mình và bài người khác đã đăng (PUBLISHED); xem phiên bản chưa đăng của người khác → 403.
@@ -109,6 +111,18 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-11-28 · GĐ2 · Trạng thái đầu / cuối kịch bản, nhánh của giai đoạn, cảnh báo liền mạch
+
+**Đã làm** (nhánh `feature/GD2-lien-mach-giai-doan`; Duy 28/11: plan bài tập nhiều giai đoạn liền mạch, giai đoạn 2 — sau GĐ1 Unity cs:545 / cs:547)
+- `tools/scenario-states/gen.cjs`: đọc `scenario_states.json` (xuất từ Unity, AGVS ▸ Học quy trình ▸ Xuất trạng thái đầu - cuối kịch bản) → `ReferenceData.ScenarioStates.cs` (19 kịch bản, 28 nhánh; biến thể "Có hư hỏng" trùng trạng thái nên gộp, khác thì công cụ báo lỗi). Bảng nằm trong lớp lồng để không phụ thuộc thứ tự khởi tạo giữa file partial.
+- Cột `scenarios.state_variants` (jsonb), `exercise_stages.branch` (varchar(48)) — migration `ScenarioStateVariants` (thêm cột + UpdateData, không xoá dữ liệu). Bước S03-F4D đổi theo T-03 làm lại ở Unity (lùi ra khỏi ô 3 → quay đầu → thử phanh → số L → quay đầu → về khung trắng trước ô 3; mã `curve-2` thay `to-reverse`, vẫn 9 bước, cùng Id). Đường chạy demo S03-F4D theo đường mới.
+- `StageContinuity` (thuần): so từng cặp giai đoạn liền nhau (chỗ đỗ + khoảng cách / lệch hướng khi cùng vật đo, người học, máy / điện, phanh tay, số, móc, bánh đỡ cần, chèn), chọn nhánh cho cả chuỗi (nhánh giai đoạn giữa dùng chung cho hai cặp), gợi ý nhánh khi để trống; kịch bản chưa có bảng thì bỏ qua cặp đó. `ExerciseVersionDto.Continuity`, `ExerciseValidationResultDto.Continuity`, `ExerciseStageDto.Branch` (lưu, nhân bản giữ), `ScenarioDto.StateVariants`.
+**Quyết định**: chỉ cảnh báo, không chặn (plan đã chốt); cùng mã chỗ đỗ mới là cùng chỗ (luật Unity "Chỗ đỗ dùng chung"). Cảnh báo cho thấy 5 bài định sẵn cần sửa ở GĐ6 (vd. EX01-F4D S01 → S02: bãi ↔ nhà xưởng; S05-F16D ĐI → S06: cần ở móc sau ↔ móc trước).
+**Kiểm tra**: build 0 warning; test 369/369 (9 `StageContinuityTests`, 3 test ExerciseService: nhánh sai / nhánh thừa 400, lưu nhánh + cảnh báo không chặn nộp, nhân bản giữ nhánh); format sạch; redocly lint không thêm lỗi so với develop. Postgres dev (CSDL đang có dữ liệu, không reset): migration chạy; `GET /scenarios/{S06-F16D}` có 2 nhánh; bước S03 mới; tạo bài S06 (LÙI) → S07: 201 + cảnh báo móc kéo; để trống nhánh: khớp, gợi ý TIẾN; nhánh "XOAY" → 400 `stages[0].branch`; không token 401; đã xoá bài thử. `/openapi/v1.json` có field mới.
+**Thay đổi hợp đồng API**: contract.35.
+**Ảnh hưởng Agent-Rules**: 01 §8 (bài liền mạch); 03.
+**Gợi ý cho người làm tiếp**: thứ tự phát hành — merge PR này → cập nhật VPS (migration, không reset) → mới phát hành bản Unity GĐ1 (bước S03 mới). GĐ3 Web: hiện `continuity`, chọn `branch` theo `stateVariants`.
 
 ### 2026-11-28 · BE-ASSIGN · Giao bài có chọn số lần làm, cách lấy điểm, cho làm trễ
 

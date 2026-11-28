@@ -90,6 +90,7 @@ internal sealed class ScenarioConfiguration : IEntityTypeConfiguration<Scenario>
         b.Property(x => x.ApronTraffic).HasColumnType("jsonb");
         b.Property(x => x.FaultOptions).HasColumnType("jsonb");
         b.Property(x => x.RuleOptions).HasColumnType("jsonb");
+        b.Property(x => x.StateVariants).HasColumnType("jsonb");
         b.Property(x => x.CompletionTolerances).HasColumnType("jsonb");
         b.Property(x => x.Status).HasMaxLength(16);
         b.HasOne(x => x.Vehicle).WithMany(v => v.Scenarios).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
@@ -215,6 +216,7 @@ internal sealed class ExerciseStageConfiguration : IEntityTypeConfiguration<Exer
         b.Property(x => x.FaultTrigger).HasColumnType("jsonb");
         b.Property(x => x.WeatherChangeTrigger).HasColumnType("jsonb");
         b.Property(x => x.CompletionConditions).HasColumnType("jsonb");
+        b.Property(x => x.Branch).HasMaxLength(48);
         b.HasOne(x => x.Version).WithMany(v => v.Stages).HasForeignKey(x => x.VersionId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Scenario).WithMany().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.StartWeatherPreset).WithMany().HasForeignKey(x => x.StartWeatherPresetId).OnDelete(DeleteBehavior.Restrict);
