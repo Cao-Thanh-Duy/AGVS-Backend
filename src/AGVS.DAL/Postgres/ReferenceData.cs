@@ -267,6 +267,15 @@ public static partial class ReferenceData
         // GĐ5 kịch bản nối: S08-F16D (cuối TW-01, đã nối A320 qua cần ở móc sau) → S13 → S05 VỀ từ TW-01 (điểm tổ bay nhìn thấy, cần ở móc sau)
         Sc(27, "S13-F16D-ThaoCanSauKeoTien", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Tháo cần sau kéo tiến", "8.4.1, 8.5.3",
             "Kéo tiến xong ở cuối TW-01: chờ đủ ba hiệu lệnh, người hỗ trợ bơm hạ bánh cần rồi tách cần khỏi móc sau; tiến xe ra điểm tổ bay nhìn thấy, dừng, N, phanh tay; rút cần khỏi càng mũi, đưa về móc đuôi xe, khoá, lắc thử, bàn giao.", [Obstacle]),
+        // GĐ7 moóc hàng / moóc GPU (đợt 2): S11-F4D → S15 → S06-F4D → S16 → S04-F4D; S11-F4D → S17 → S07-F4D → S18 → S04-F4D
+        Sc(28, "S15-F4D-NoiMoocHangRaBangChuyen", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Nối moóc hàng, kéo tới điểm chờ băng chuyền", "3.2, 5.1, 5.2.2",
+            "Từ ô 3 GSE-A lùi ra nối moóc hàng đỗ sau ô: tắt máy, chèn bánh, cắm chốt móc, nhả phanh tay moóc; lên xe nổ máy, kéo ra đường nối, dừng ở vạch X1 nhường tàu bay lăn, chạy SVC-1 ≤ 20 km/h, vòng ngoài đầu cánh phải tới điểm chờ băng chuyền phía mũi stand 20, N, phanh tay.", [Obstacle, BrakeFailure]),
+        Sc(29, "S16-F4D-TraMoocHangVeBai", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Trả moóc hàng về bãi, tới điểm đỗ", "3.2, 5.1, 5.2.2",
+            "Từ ô chờ phía đông stand 20 kéo moóc hàng vòng ngoài đầu cánh ra SVC-1, dừng ở vạch X1 nhường tàu bay lăn, vào bãi GSE, kéo moóc vào ô để moóc; tắt máy, chèn bánh, cài phanh tay và chèn bánh moóc, tháo vòng càng; lên xe tiến tách, chạy về khung trắng trước ô 3 GSE-A, N, phanh tay.", [Obstacle, BrakeFailure]),
+        Sc(30, "S17-F4D-NoiGpuRaTauBay", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Nối moóc GPU, kéo tới sau tàu bay", "3.2, 5.1, 5.2.4",
+            "Từ ô 3 GSE-A lùi ra nối moóc GPU đỗ sau ô: tắt máy, chèn bánh, cắm chốt móc, kiểm tra cáp đã cuốn gọn, nhả phanh tay moóc; lên xe nổ máy, kéo qua X1 nhường tàu bay lăn, chạy SVC-1, rẽ trái tới điểm chờ ngoài đầu cánh phải, sau tàu bay stand 20, N, phanh tay.", [Obstacle, BrakeFailure]),
+        Sc(31, "S18-F4D-ThaoGpuVeBai", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Tháo GPU tại tàu bay, chạy về điểm đỗ", "3.2, 5.1, 5.2.4",
+            "GPU trong ô cạnh mũi A320: tắt máy, chèn bánh, cài phanh tay và chèn bánh moóc GPU, tháo vòng càng; lên xe tiến tách ~2 m, rẽ phải không cắt qua trước mũi tàu bay, vòng ngoài đầu cánh ra SVC-1, dừng ở vạch X1 nhường tàu bay lăn, về khung trắng trước ô 3 GSE-A, N, phanh tay.", [Obstacle, BrakeFailure]),
     ];
 
     private static Scenario Sc(int n, string code, Guid vehicle, Guid syllabus, ExerciseGroup group, string name, string section,

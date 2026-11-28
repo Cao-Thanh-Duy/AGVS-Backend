@@ -1761,6 +1761,82 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000028"),
+                            ApronTraffic = "[]",
+                            Code = "S15-F4D-NoiMoocHangRaBangChuyen",
+                            Description = "Từ ô 3 GSE-A lùi ra nối moóc hàng đỗ sau ô: tắt máy, chèn bánh, cắm chốt móc, nhả phanh tay moóc; lên xe nổ máy, kéo ra đường nối, dừng ở vạch X1 nhường tàu bay lăn, chạy SVC-1 ≤ 20 km/h, vòng ngoài đầu cánh phải tới điểm chờ băng chuyền phía mũi stand 20, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.2, 5.1, 5.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Nối moóc hàng, kéo tới điểm chờ băng chuyền",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_BELT_WAIT\",\"positionNote\":\"Ngoài vạch đỏ phía mũi stand 20, bên phải\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"CARGO_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":303.5,\"z\":310,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000029"),
+                            ApronTraffic = "[]",
+                            Code = "S16-F4D-TraMoocHangVeBai",
+                            Description = "Từ ô chờ phía đông stand 20 kéo moóc hàng vòng ngoài đầu cánh ra SVC-1, dừng ở vạch X1 nhường tàu bay lăn, vào bãi GSE, kéo moóc vào ô để moóc; tắt máy, chèn bánh, cài phanh tay và chèn bánh moóc, tháo vòng càng; lên xe tiến tách, chạy về khung trắng trước ô 3 GSE-A, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.2, 5.1, 5.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Trả moóc hàng về bãi, tới điểm đỗ",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_STAND20_EXIT_BAY\",\"positionNote\":\"Ô chờ khung trắng ngoài vạch đỏ phía đông\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"CARGO_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":321,\"z\":288,\"yaw\":90,\"positionTolerance\":1,\"yawTolerance\":10}},\"end\":{\"position\":\"F4D_GSEA_ROW_20M\",\"positionNote\":\"Cách mép ô 3 GSE-A 20 m\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":126,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000030"),
+                            ApronTraffic = "[]",
+                            Code = "S17-F4D-NoiGpuRaTauBay",
+                            Description = "Từ ô 3 GSE-A lùi ra nối moóc GPU đỗ sau ô: tắt máy, chèn bánh, cắm chốt móc, kiểm tra cáp đã cuốn gọn, nhả phanh tay moóc; lên xe nổ máy, kéo qua X1 nhường tàu bay lăn, chạy SVC-1, rẽ trái tới điểm chờ ngoài đầu cánh phải, sau tàu bay stand 20, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.2, 5.1, 5.2.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Nối moóc GPU, kéo tới sau tàu bay",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_GPU_APPROACH\",\"positionNote\":\"Ngoài đầu cánh phải, sau tàu bay stand 20\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"GPU_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":317.5,\"z\":250.03,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000031"),
+                            ApronTraffic = "[]",
+                            Code = "S18-F4D-ThaoGpuVeBai",
+                            Description = "GPU trong ô cạnh mũi A320: tắt máy, chèn bánh, cài phanh tay và chèn bánh moóc GPU, tháo vòng càng; lên xe tiến tách ~2 m, rẽ phải không cắt qua trước mũi tàu bay, vòng ngoài đầu cánh ra SVC-1, dừng ở vạch X1 nhường tàu bay lăn, về khung trắng trước ô 3 GSE-A, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.2, 5.1, 5.2.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Tháo GPU tại tàu bay, chạy về điểm đỗ",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_STAND20_GPU_BAY\",\"positionNote\":\"GPU trong ô cạnh mũi A320\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"GPU_TRAILER\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"TRAILER\",\"x\":298.5,\"z\":298.03,\"yaw\":null,\"positionTolerance\":0.5,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSEA_ROW_20M\",\"positionNote\":\"Cách mép ô 3 GSE-A 20 m\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":126,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
                         });
                 });
 
@@ -2023,6 +2099,38 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "COMPLETE_STEPS",
                             Parameters = "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"TOW-FWD-01\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":4,\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000027")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_DOLLY",
+                            Parameters = "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000028")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000029")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "HITCH_DOLLY",
+                            Parameters = "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000030")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "FOLLOW_PATH",
+                            Parameters = "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":20}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000031")
                         });
                 });
 
@@ -4298,6 +4406,376 @@ namespace AGVS.DAL.Postgres.Migrations
                             Mandatory = true,
                             ManualReference = "M-096 §8.5.3 bước 29–31",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000271"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002801"),
+                            CheckKey = "reverse",
+                            Instruction = "NỐI · Quan sát gương, về R, nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002802"),
+                            CheckKey = "approach",
+                            Instruction = "Lùi chậm tới càng moóc hàng, dừng khi móc sát vòng càng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 b); §8.2.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002803"),
+                            CheckKey = "leave-cab",
+                            Instruction = "N, phanh tay, tắt máy; xuống xe, chèn bánh xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 m); ch.7 mục 3; §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002804"),
+                            CheckKey = "hitch",
+                            Instruction = "Rút chốt, đặt vòng càng vào móc, cắm chốt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002805"),
+                            CheckKey = "trailer-brake-off",
+                            Instruction = "Kiểm tra hàng trên moóc, nhả phanh tay moóc",
+                            Mandatory = true,
+                            ManualReference = "M-095 Phụ lục 1 §1.3.5; §5.2.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002806"),
+                            CheckKey = "board",
+                            Instruction = "Cất chèn bánh, lên xe, nổ máy, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002807"),
+                            CheckKey = "depart",
+                            Instruction = "Vào D, nhả phanh tay, kéo moóc hàng ra khỏi bãi GSE ≤ 10 km/h, vào đường nối",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §5.1 f), j); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002808"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002809"),
+                            CheckKey = "road",
+                            Instruction = "Qua chỗ cắt không dừng, chạy trên SVC-1 ≤ 20 km/h trong làn tới stand 20",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), g); §5.2.2; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002810"),
+                            CheckKey = "arrive",
+                            Instruction = "Vòng ngoài đầu cánh phải, tới điểm chờ ngoài vạch đỏ phía mũi stand 20; dừng, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §5.1 h), i)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000281"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003001"),
+                            CheckKey = "reverse",
+                            Instruction = "NỐI · Quan sát gương, về R, nhả phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.3; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003002"),
+                            CheckKey = "approach",
+                            Instruction = "Lùi chậm tới càng moóc GPU, dừng khi móc sát vòng càng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 b); §8.2.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003003"),
+                            CheckKey = "leave-cab",
+                            Instruction = "N, phanh tay, tắt máy; xuống xe, chèn bánh xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 m); ch.7 mục 3; §5.2.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003004"),
+                            CheckKey = "hitch",
+                            Instruction = "Rút chốt, đặt vòng càng vào móc, cắm chốt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003005"),
+                            CheckKey = "trailer-brake-off",
+                            Instruction = "Kiểm tra cáp điện GPU đã cuốn gọn, nhả phanh tay moóc GPU",
+                            Mandatory = true,
+                            ManualReference = "M-095 Phụ lục 1 §1.3.5; §5.2.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003006"),
+                            CheckKey = "board",
+                            Instruction = "Cất chèn bánh, lên xe, nổ máy, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003007"),
+                            CheckKey = "depart",
+                            Instruction = "Vào D, nhả phanh tay, kéo moóc GPU ra khỏi bãi GSE ≤ 10 km/h, vào đường nối",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §5.1 f), j); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003008"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003009"),
+                            CheckKey = "road",
+                            Instruction = "Qua chỗ cắt không dừng, chạy trên SVC-1 ≤ 20 km/h trong làn tới stand 20",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), g); §5.2.2; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003010"),
+                            CheckKey = "arrive",
+                            Instruction = "Rẽ trái tới điểm chờ ngoài đầu cánh phải, sau tàu bay; dừng, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; §5.1 h), i)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000301"),
+                            StepOrder = (short)10
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002901"),
+                            CheckKey = "depart",
+                            Instruction = "Vào D, nhả phanh tay, rời ô chờ, vòng ngoài đầu cánh ra đường công vụ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §5.1 f), j); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002902"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002903"),
+                            CheckKey = "road",
+                            Instruction = "Qua chỗ cắt không dừng, vào đường nối về bãi GSE ≤ 10 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), g); §5.2.2; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002904"),
+                            CheckKey = "drop-tow",
+                            Instruction = "Kéo moóc vào ô để moóc ở bãi GSE (vòng cam), dừng, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §8.2.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002905"),
+                            CheckKey = "secure",
+                            Instruction = "THÁO · N, phanh tay, tắt máy; xuống xe, chèn bánh xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 j), m); ch.7 mục 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002906"),
+                            CheckKey = "trailer-secure",
+                            Instruction = "Cài phanh tay moóc hàng, chèn bánh moóc hàng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; Phụ lục 1 §1.3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002907"),
+                            CheckKey = "unhitch",
+                            Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002908"),
+                            CheckKey = "pull-away",
+                            Instruction = "Cất chèn bánh, lên xe, nổ máy, tiến tách ~2 m, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002909"),
+                            CheckKey = "finish",
+                            Instruction = "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000291"),
+                            StepOrder = (short)9
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003101"),
+                            CheckKey = "secure",
+                            Instruction = "THÁO · Tắt máy; xuống xe, chèn bánh xe",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 j), m); ch.7 mục 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003102"),
+                            CheckKey = "trailer-secure",
+                            Instruction = "Cài phanh tay moóc GPU, chèn bánh moóc GPU",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; Phụ lục 1 §1.3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003103"),
+                            CheckKey = "unhitch",
+                            Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003104"),
+                            CheckKey = "pull-away",
+                            Instruction = "Cất chèn bánh, lên xe, nổ máy, tiến tách ~2 m, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003105"),
+                            CheckKey = "depart",
+                            Instruction = "Vào D, rẽ phải ra phía đông (không cắt qua trước mũi tàu bay), vòng ngoài đầu cánh ra đường công vụ",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §5.1 f), j); SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003106"),
+                            CheckKey = "crossing",
+                            Instruction = "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), f)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)6
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003107"),
+                            CheckKey = "road",
+                            Instruction = "Qua chỗ cắt không dừng, vào đường nối về bãi GSE ≤ 10 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 e), g); §5.2.2; SRS BR-14",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
+                            StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000003108"),
+                            CheckKey = "finish",
+                            Instruction = "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000311"),
                             StepOrder = (short)8
                         });
                 });
