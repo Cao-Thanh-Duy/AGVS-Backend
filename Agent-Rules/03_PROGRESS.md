@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · S05-F16D nhánh "Từ TW-01" (sau G-13, về cổng bãi GSE-1)
+
+**Đã làm** (nhánh `feat/gd5-g05-tu-tw01` tách từ #188 — merge sau #188; Unity nhánh `/main/develop/GD5-G05-ve-tu-tw01` cs:566): `scenario_states.json` xuất lại, state variants S05-F16D thêm nhánh `Từ TW-01`: đầu `F16D_TW01_VISIBLE` cần ở móc sau (= cuối S13-F16D), cuối `F16D_GSE1_GATE_IN` (= đầu S12-F16D). Bước, quy tắc giữ như nhánh VỀ (cùng lớp bài học Unity). Migration `ScenarioS05F16DTuTW01` (UpdateData `state_variants`). `StageContinuityTests`: S08 → S13 → S05 (trống nhánh) → S12 khớp cả 3 cặp, S05 tự chọn `Từ TW-01`.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 373/373; 49 cặp ghép được (thêm S13 → S05 Từ TW-01, S05 Từ TW-01 → S12).
+**Thay đổi hợp đồng API**: không (thêm một nhánh trong dữ liệu `stateVariants`).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #27 S13-F16D-ThaoCanSauKeoTien (G-13)
 
 **Đã làm** (nhánh `feat/gd5-g13-thao-can-sau-keo-tien` tách từ nhánh T-14 và merge nhánh G-06 LÙI stand 30 — merge sau #185 và #187; Unity nhánh `/main/develop/GD5-G13-thao-can-sau-keo-tien` cs:565)

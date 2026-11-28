@@ -87,6 +87,17 @@ public class StageContinuityTests
     }
 
     [Fact]
+    public void Keo_tien_thao_can_roi_chay_tu_TW01_ve_cat_can_lien_mach()
+    {
+        // GĐ5: S08 → S13 → S05 (để trống nhánh) → S12 — S05 chọn nhánh "Từ TW-01" cho cả hai cặp
+        var rs = StageContinuity.Check([S(1, "S08-F16D-KeoTienA320"), S(2, "S13-F16D-ThaoCanSauKeoTien"), S(3, "S05-F16D-ChayKemCan"), S(4, "S12-F16D-CatCanVeBai")]);
+        Assert.Equal(3, rs.Count);
+        Assert.All(rs, r => Assert.True(r.Matches));
+        Assert.Equal("Từ TW-01", rs[1].ToBranch);
+        Assert.Equal("Từ TW-01", rs[2].FromBranch);
+    }
+
+    [Fact]
     public void Lech_cho_cung_vat_do_ghi_khoang_cach()
     {
         var spot = new SpotDto(SpotReference.Vehicle, 12.25m, 101, 180, 0.6m, 5);
