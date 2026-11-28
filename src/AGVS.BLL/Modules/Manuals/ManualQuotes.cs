@@ -127,5 +127,8 @@ public static class ManualQuotes
         new("VJC-VJAA-M-096", "S12-F16D-CatCanVeBai", "8.1.2", "Nguyên tắc điều khiển, vận hành:"),
         new("VJC-VJAA-M-095", "S11-F4D-KhoiDongTaiBai", "8.2.1", "Thực tập khởi động động cơ xe đầu kéo BLISS-FOX F1-40"),
         new("VJC-VJAA-M-095", "S11-F4D-KhoiDongTaiBai", "5.1", "v) Khi đang đỗ trong sân đỗ hoặc đang dừng, đỗ để phục vụ tàu bay, phương"),
+        new("VJC-VJAA-M-095", "S12-F4D-NoiDollyRaTapKet", "3.5", "Móc kéo"),
+        new("VJC-VJAA-M-095", "S12-F4D-NoiDollyRaTapKet", "5.1", "m) Người điều khiển phương tiện không được rời khỏi vị trí điều khiển khi động"),
+        new("VJC-VJAA-M-095", "S12-F4D-NoiDollyRaTapKet", "5.2.2", "Phục vụ tại bãi đỗ tàu bay"),
     ];
 }
