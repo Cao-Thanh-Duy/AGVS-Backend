@@ -263,6 +263,18 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public void RemoveStages(ExerciseVersion version) => version.Stages.Clear();
 
+    public Task RemoveAsync(Exercise exercise, CancellationToken ct = default)
+    {
+        var versionIds = exercise.Versions.Select(v => v.Id).ToHashSet();
+        var enrollmentIds = Enrollments.Where(e => versionIds.Contains(e.VersionId)).Select(e => e.Id).ToHashSet();
+        Sessions.RemoveAll(s => enrollmentIds.Contains(s.EnrollmentId));
+        Enrollments.RemoveAll(e => enrollmentIds.Contains(e.Id));
+        Stages.RemoveAll(s => versionIds.Contains(s.VersionId));
+        Versions.RemoveAll(v => versionIds.Contains(v.Id));
+        Exercises.Remove(exercise);
+        return Task.CompletedTask;
+    }
+
     public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
     {
         var list = Versions.Where(v => v.Status == VersionStatus.Pending).OrderBy(v => v.SubmittedAt).ToList();

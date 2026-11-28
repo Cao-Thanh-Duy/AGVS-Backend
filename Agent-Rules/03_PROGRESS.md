@@ -110,6 +110,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · BE-EXERCISE · Xoá bài nháp của chính mình
+
+**Đã làm** (nhánh `feature/BE-EXERCISE-xoa-ban-nhap`; Duy 28/11: thêm nút xoá bài tập dạng nháp mà chính mình tạo): `DELETE /exercises/{id}` (`ExerciseService.DeleteAsync`) — chỉ tác giả (Training Manager cũng không xoá bài người khác), bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp, chưa có kết quả học viên); còn lại 403 `FORBIDDEN` / 422 `INVALID_STATE` (bài đã nộp / duyệt dùng Ngừng dùng). Lượt chạy thử (TEST_RUN) trên các phiên bản xoá theo (`IExerciseRepository.RemoveAsync`: phiên + enrollment bằng ExecuteDelete, telemetry / giai đoạn / vi phạm theo FK cascade; bài, phiên bản, stage, quy tắc theo cascade khi SaveChanges). Audit `EXERCISE_DELETED`.
+**Kiểm tra**: build 0 warning, test 346/346 (4 test mới: xoá kèm lượt chạy thử, xoá bài bị trả lại, không xoá bài người khác kể cả Training Manager, không xoá bài chờ duyệt / đã duyệt).
+**Thay đổi hợp đồng API**: contract.32 — `DELETE /exercises/{exerciseId}`, audit action `EXERCISE_DELETED`.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · BE-CLIENT · Gói nội dung cho Unity có thiết bị kéo đẩy và bộ phận ngừng dùng; khoá trường gắn mô hình
 
 **Đã làm** (nhánh `feature/BE-CLIENT-xe-cho-unity`; Duy 28/11: thông tin xe / bộ phận sửa trên Portal thì Unity đổi theo; xác định trường nào đổi được): `ClientContentService` — gói có `equipment` (TOWBAR_AERO, TOWBAR_HYDRO, DOLLY_5FT, cùng dạng `VehicleDetailDto`, nằm trong hash `contentVersion`); bộ phận RETIRED không còn bị bỏ mà gửi kèm `status` để Unity ẩn (Unity cần biết bộ phận nào bị ngừng dùng; bộ phận vắng mặt có thể chỉ là Unity có mà CSDL chưa có). `CatalogService.UpdateComponentAsync` chỉ đổi phần chữ (`ApplyText`): mã, khu vực, highlight key (Unity khớp bộ phận theo khoá này = Id trong danh mục), thứ tự giữ nguyên, giá trị gửi lên bị bỏ qua. Thêm bộ phận (`CreateComponentAsync`, Web không dùng) giữ nguyên.

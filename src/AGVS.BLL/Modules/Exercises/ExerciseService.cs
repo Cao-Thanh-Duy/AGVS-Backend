@@ -28,6 +28,7 @@ public interface IExerciseService
     Task<ExerciseDetailDto> CreateAsync(Guid actorId, ExerciseVersionInput input, CancellationToken ct = default);
     Task<ExerciseVersionDto> SaveDraftAsync(Guid actorId, Guid exerciseId, ExerciseVersionInput input, CancellationToken ct = default);
     Task<ExerciseDetailDto> DuplicateAsync(Guid actorId, Guid exerciseId, DuplicateExerciseRequest request, CancellationToken ct = default);
+    Task DeleteAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default);
     Task<IReadOnlyList<ExerciseVersionSummaryDto>> ListVersionsAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default);
     Task<ExerciseVersionDto> GetVersionAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
     Task<ExerciseValidationResultDto> ValidateAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
@@ -209,6 +210,23 @@ public sealed class ExerciseService(
         audit.Record(actor, AuditActions.ExerciseSaved, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name, target.VersionNumber });
         await Save(ct);
         return ToVersionDto(target);
+    }
+
+    /// <summary>
+    /// Duy 28/11: tác giả xoá được bài nháp của chính mình — bài chưa từng duyệt (mọi phiên bản DRAFT hoặc RETURNED) nên chưa
+    /// giao lớp, chưa có kết quả học viên. Lượt chạy thử của bài xoá theo. Bài từng nộp / duyệt thì dùng Ngừng dùng (giữ lịch sử).
+    /// </summary>
+    public async Task DeleteAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var exercise = await LoadExercise(exerciseId, ct);
+        if (exercise.IsPredefined) throw Forbidden("Bài định sẵn không xoá được (BR-39)");
+        if (exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả xoá được bài nháp của mình");
+        if (exercise.Versions.Any(v => v.Status is not (VersionStatus.Draft or VersionStatus.Returned)))
+            throw InvalidState("Chỉ xoá được bài chưa nộp hoặc bị trả lại; bài đã nộp, đã duyệt hãy dùng Ngừng dùng");
+        audit.Record(actor, AuditActions.ExerciseDeleted, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name });
+        await exercises.RemoveAsync(exercise, ct);
+        await Save(ct);
     }
 
     public async Task<ExerciseDetailDto> DuplicateAsync(Guid actorId, Guid exerciseId, DuplicateExerciseRequest request, CancellationToken ct = default)

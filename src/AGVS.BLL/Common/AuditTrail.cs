@@ -75,6 +75,7 @@ public static class AuditActions
     public const string ScoringRuleChanged = "SCORING_RULE_CHANGED";
     public const string SpeedLimitChanged = "SPEED_LIMIT_CHANGED";
     public const string ExerciseSaved = "EXERCISE_SAVED";
+    public const string ExerciseDeleted = "EXERCISE_DELETED";
     public const string ExerciseSubmitted = "EXERCISE_SUBMITTED";
     public const string ExerciseReviewed = "EXERCISE_REVIEWED";
     public const string ExercisePublished = "EXERCISE_PUBLISHED";

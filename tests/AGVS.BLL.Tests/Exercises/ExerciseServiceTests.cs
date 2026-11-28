@@ -91,6 +91,59 @@ public class ExerciseServiceTests
 
     private ExerciseVersion Version(Guid id) => _store.Versions.Single(v => v.Id == id);
 
+    // ───────────────────────────── xoá bài nháp (Duy 28/11)
+
+    [Fact]
+    public async Task Xoa_bai_nhap_cua_minh_xoa_ca_phien_ban_va_luot_chay_thu()
+    {
+        var d = await Draft(_instructor);
+        var enrollment = new ExerciseEnrollment { UserId = _instructor.Id, VersionId = d.LatestVersion.Id, EnrollmentType = EnrollmentType.TestRun };
+        _store.Enrollments.Add(enrollment);
+        _store.Sessions.Add(new TrainingSession { Id = Guid.NewGuid(), EnrollmentId = enrollment.Id, Mode = EnrollmentType.TestRun, ClientVersion = "1.0.4" });
+
+        await _sut.DeleteAsync(_instructor.Id, d.Id);
+
+        Assert.Empty(_store.Exercises);
+        Assert.Empty(_store.Versions);
+        Assert.Empty(_store.Enrollments);
+        Assert.Empty(_store.Sessions);
+        Assert.Contains(_store.Audit, a => a.Action == "EXERCISE_DELETED");
+    }
+
+    [Fact]
+    public async Task Xoa_duoc_bai_bi_tra_lai()
+    {
+        var d = await Draft(_instructor);
+        await _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null));
+        await _sut.ReviewAsync(_manager.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Return, "Thiếu bước kiểm tra chốt cắt"));
+
+        await _sut.DeleteAsync(_instructor.Id, d.Id);
+
+        Assert.Empty(_store.Exercises);
+    }
+
+    [Fact]
+    public async Task Khong_xoa_bai_cua_nguoi_khac_ke_ca_Training_Manager()
+    {
+        var d = await Draft(_instructor);
+
+        Assert.Equal("FORBIDDEN", (await Fails(() => _sut.DeleteAsync(_other.Id, d.Id))).Code);
+        Assert.Equal("FORBIDDEN", (await Fails(() => _sut.DeleteAsync(_manager.Id, d.Id))).Code);
+        Assert.Single(_store.Exercises);
+    }
+
+    [Fact]
+    public async Task Khong_xoa_bai_dang_cho_duyet_hoac_tung_duyet()
+    {
+        var pending = await Draft(_instructor, Input("Bài chờ duyệt"));
+        await _sut.SubmitAsync(_instructor.Id, pending.LatestVersion.Id, new SubmitRequest(null));
+        var ready = Version(await Ready(_instructor, "Bài đã duyệt"));
+
+        Assert.Equal("INVALID_STATE", (await Fails(() => _sut.DeleteAsync(_instructor.Id, pending.Id))).Code);
+        Assert.Equal("INVALID_STATE", (await Fails(() => _sut.DeleteAsync(_instructor.Id, ready.ExerciseId))).Code);
+        Assert.Equal(2, _store.Exercises.Count);
+    }
+
     // ───────────────────────────── soạn bài (3.6.1, 3.6.2)
 
     [Fact]

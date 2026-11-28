@@ -267,6 +267,15 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
 
     public Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default) =>
         db.ClassExercises.Where(c => c.VersionId == versionId && c.Status == ClassExerciseStatus.Open).ToListAsync(ct);
+
+    public async Task RemoveAsync(Exercise exercise, CancellationToken ct = default)
+    {
+        var versionIds = exercise.Versions.Select(v => v.Id).ToList();
+        // phiên chạy thử: telemetry, giai đoạn, bước, vi phạm xoá theo FK cascade của CSDL
+        await db.TrainingSessions.Where(s => versionIds.Contains(s.Enrollment.VersionId)).ExecuteDeleteAsync(ct);
+        await db.ExerciseEnrollments.Where(e => versionIds.Contains(e.VersionId)).ExecuteDeleteAsync(ct);
+        db.Exercises.Remove(exercise);
+    }
 }
 
 internal sealed class SessionRepository(AgvsDbContext db) : ISessionRepository

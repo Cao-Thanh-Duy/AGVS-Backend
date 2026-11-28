@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.31
+  version: 1.0.0-contract.32
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1137,6 +1137,19 @@ paths:
               schema: { $ref: '#/components/schemas/ExerciseDetail' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Exercises]
+      operationId: deleteExercise
+      summary: Xoá bài nháp của tôi (contract.32)
+      description: |
+        Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp). Lượt chạy thử
+        (TEST_RUN) trên bài xoá theo. Bài có phiên bản PENDING / READY / PUBLISHED / RETIRED → 422 `INVALID_STATE` (dùng Ngừng dùng).
+      x-permission: EXERCISE_AUTHOR
+      responses:
+        '204': { description: Đã xoá }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
   /exercises/{exerciseId}/draft:
     parameters: [{ $ref: '#/components/parameters/ExerciseId' }]
     put:
@@ -2336,7 +2349,7 @@ components:
       type: string
       enum: [LOGIN, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET, USER_CREATED, USER_UPDATED, USER_DEACTIVATED, ROLE_ASSIGNED,
         USERS_IMPORTED, RELEASE_PUBLISHED, RELEASE_ROLLED_BACK, VEHICLE_SAVED, SCENARIO_SAVED, PRESET_SAVED,
-        SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_PUBLISHED, EXERCISE_WITHDRAWN, EXERCISE_RETIRED,
+        SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_DELETED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_PUBLISHED, EXERCISE_WITHDRAWN, EXERCISE_RETIRED,
         CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED, RESULTS_EXPORTED]
     AuditLogEntry:
       type: object
