@@ -32,6 +32,7 @@ public static partial class ReferenceData
         Obj(20, 1, "REACH_ZONE", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S10-F16D-LapCanTaiBai
         Obj(21, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}"), // S11-F16D-ChuyenCanMocTruoc
         Obj(22, 1, "REACH_ZONE", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S12-F16D-CatCanVeBai
+        Obj(23, 1, "COMPLETE_STEPS", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}"), // S11-F4D-KhoiDongTaiBai
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -225,6 +226,12 @@ public static partial class ReferenceData
         Step(22, 3, "Nhận OK, người hỗ trợ rời đường xe", "M-096 §8.4.2 f; SRS Table 27", null, "k03-ready"),
         Step(22, 4, "Vào số, nhả phanh tay, chạy không tải ≤ 25 km/h về đích làn tập", "M-096 §8.1.2 b; §2.5.2", null, "k04-depart"),
         Step(22, 5, "Tới đích làn tập: dừng hẳn, N, phanh tay ON", "M-096 §2.5.5; SRS Table 27", null, "k05-finish"),
+        Step(23, 1, "Thu 2 chèn bánh, cất vào giỏ chèn trên đèn sau trái", "M-095 §5.2.2; §5.1 v)", null, "chock-off"),
+        Step(23, 2, "Lên ghế lái, kiểm tra cần số ở N và phanh tay đã cài", "M-095 §3.1, tr. 3-1", null, "board"),
+        Step(23, 3, "Bật công tắc nguồn chính", "M-095 §3.1, tr. 3-1", null, "main-switch"),
+        Step(23, 4, "Xoay chìa khoá sang ON, chờ đèn xông tắt", "M-095 §3.1, tr. 3-1", null, "key-on"),
+        Step(23, 5, "Giữ chìa ở START đến khi máy nổ (không quá 30 giây), thả về ON", "M-095 §3.1, tr. 3-1 – 3-2", null, "start"),
+        Step(23, 6, "Kiểm tra đèn báo và đồng hồ: đèn nhớt, sạc đã tắt", "M-095 §2.4 (tr. 2-8 – 2-10); §3.1", null, "check"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

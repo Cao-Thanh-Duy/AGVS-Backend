@@ -1666,6 +1666,25 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000023"),
+                            ApronTraffic = "[]",
+                            Code = "S11-F4D-KhoiDongTaiBai",
+                            Description = "Sau kiểm tra xe ở ô 3 GSE-A: thu 2 chèn bánh cất vào giỏ, lên ghế lái, số N, phanh tay; bật nguồn, chìa ON chờ đèn xông tắt, START không quá 30 giây; kiểm tra đèn báo.",
+                            ExerciseGroup = "BasicDriving",
+                            FaultOptions = "[{\"code\":\"WARNING_LIGHT\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":15}]",
+                            ManualSection = "3.1, 5.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Thu chèn, lên xe, khởi động tại bãi",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"ON_FOOT\",\"engineRunning\":false,\"powered\":false,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":true,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_GSEA_BAY3\",\"positionNote\":\"Ô 3 dãy GSE-A\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":101,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
                         });
                 });
 
@@ -1888,6 +1907,14 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "REACH_ZONE",
                             Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000022")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000023")
                         });
                 });
 
@@ -3824,6 +3851,66 @@ namespace AGVS.DAL.Postgres.Migrations
                             ManualReference = "M-096 §2.5.5; SRS Table 27",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
                             StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002301"),
+                            CheckKey = "chock-off",
+                            Instruction = "Thu 2 chèn bánh, cất vào giỏ chèn trên đèn sau trái",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §5.1 v)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002302"),
+                            CheckKey = "board",
+                            Instruction = "Lên ghế lái, kiểm tra cần số ở N và phanh tay đã cài",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002303"),
+                            CheckKey = "main-switch",
+                            Instruction = "Bật công tắc nguồn chính",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002304"),
+                            CheckKey = "key-on",
+                            Instruction = "Xoay chìa khoá sang ON, chờ đèn xông tắt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002305"),
+                            CheckKey = "start",
+                            Instruction = "Giữ chìa ở START đến khi máy nổ (không quá 30 giây), thả về ON",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.1, tr. 3-1 – 3-2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002306"),
+                            CheckKey = "check",
+                            Instruction = "Kiểm tra đèn báo và đồng hồ: đèn nhớt, sạc đã tắt",
+                            Mandatory = true,
+                            ManualReference = "M-095 §2.4 (tr. 2-8 – 2-10); §3.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000231"),
+                            StepOrder = (short)6
                         });
                 });
 

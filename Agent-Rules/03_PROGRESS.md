@@ -114,6 +114,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #23 S11-F4D-KhoiDongTaiBai (T-11)
+
+**Đã làm** (nhánh `feat/gd5-t11-khoi-dong-tai-bai`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5, chuỗi F4D — Unity nhánh `/main/develop/GD5-T11-khoi-dong-tai-bai`)
+- Kịch bản #23 `S11-F4D-KhoiDongTaiBai` "Thu chèn, lên xe, khởi động tại bãi" (F4D, M-095 3.1, 5.2.2, nhóm BasicDriving, sự cố WARNING_LIGHT): mục tiêu COMPLETE_STEPS, 6 bước theo Unity (`chock-off`, `board`, `main-switch`, `key-on`, `start`, `check`), quy tắc bắt buộc COLLISION_CRITICAL / STEP_ORDER / STEP_MISSING, tuỳ chọn PARKING_BRAKE.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: T-11 đầu `F4D_GSEA_BAY3` dưới đất, máy tắt, chèn bánh (= cuối S01-F4D, S04-F4D), cuối `F4D_GSEA_BAY3` cabin, máy nổ (= đầu S03-F4D).
+- Migration `ScenarioS11F4DKhoiDongTaiBai`. Bài LEARN thứ 23 do `ContentSeedService` tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 23 kịch bản, 11 F4D); 34 cặp ghép được (thêm S01-F4D ×2 → S11, S04-F4D → S11, S11 → S03-F4D).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #22 S12-F16D-CatCanVeBai (G-12)
 
 **Đã làm** (nhánh `feat/gd5-g12-cat-can-ve-bai`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5 — Unity nhánh `/main/develop/GD5-G12-cat-can-ve-bai`)
