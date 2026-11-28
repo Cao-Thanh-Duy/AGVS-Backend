@@ -125,5 +125,7 @@ public static class ManualQuotes
         new("VJC-VJAA-M-096", "S11-F16D-ChuyenCanMocTruoc", "12.5.1", "Lắp /tháo khỏi xe kéo"),
         new("VJC-VJAA-M-096", "S12-F16D-CatCanVeBai", "12.5.1", "Lắp /tháo khỏi xe kéo"),
         new("VJC-VJAA-M-096", "S12-F16D-CatCanVeBai", "8.1.2", "Nguyên tắc điều khiển, vận hành:"),
+        new("VJC-VJAA-M-095", "S11-F4D-KhoiDongTaiBai", "8.2.1", "Thực tập khởi động động cơ xe đầu kéo BLISS-FOX F1-40"),
+        new("VJC-VJAA-M-095", "S11-F4D-KhoiDongTaiBai", "5.1", "v) Khi đang đỗ trong sân đỗ hoặc đang dừng, đỗ để phục vụ tàu bay, phương"),
     ];
 }

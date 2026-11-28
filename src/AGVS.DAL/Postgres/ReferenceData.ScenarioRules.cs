@@ -52,6 +52,8 @@ public static partial class ReferenceData
             ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake]),
             // S12 (GĐ5): tách cần rồi chạy không tải — quá tốc độ, dừng sai đích
             ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop], [Col, Over, Brake]),
+            // S11-F4D (GĐ5): thu chèn rồi khởi động như S02-F4D, xe đứng yên — thiếu bước thu chèn, sai thứ tự, nhả phanh tay
+            ["S11-F4D-KhoiDongTaiBai"] = new([Cc, Order, Missing], [Brake], LightsAtNight: false),
         };
     }
 
