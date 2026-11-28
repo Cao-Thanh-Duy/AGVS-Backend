@@ -37,6 +37,10 @@ public static partial class ReferenceData
         Obj(25, 1, "REACH_ZONE", "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"ULD-LOADER-A320\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S13-F4D-RoiXeNangVeDiemCho
         Obj(26, 1, "COMPLETE_STEPS", "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}"), // S14-F4D-TraDollyVeBai
         Obj(27, 1, "COMPLETE_STEPS", "{\"routeCode\":\"TOW-FWD-01\",\"startPointCode\":\"TOW-FWD-01\",\"targetCode\":\"TOW-FWD-01\",\"toleranceM\":4,\"maxSpeedKmh\":5}"), // S13-F16D-ThaoCanSauKeoTien
+        Obj(28, 1, "HITCH_DOLLY", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":20}"), // S15-F4D-NoiMoocHangRaBangChuyen
+        Obj(29, 1, "FOLLOW_PATH", "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":20}"), // S16-F4D-TraMoocHangVeBai
+        Obj(30, 1, "HITCH_DOLLY", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":20}"), // S17-F4D-NoiGpuRaTauBay
+        Obj(31, 1, "FOLLOW_PATH", "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":20}"), // S18-F4D-ThaoGpuVeBai
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -270,6 +274,46 @@ public static partial class ReferenceData
         Step(27, 6, "Đưa cần về móc đuôi xe", "M-096 §8.4.2 a–d; §8.5.3 bước 28", null, "t06-stow"),
         Step(27, 7, "Khoá móc đuôi và lắc thử", "M-096 §8.4.2 e–f; §12.5.1", null, "t07-lock"),
         Step(27, 8, "Xác nhận trả lái tàu bay và bàn giao", "M-096 §8.5.3 bước 29–31", null, "t08-handover"),
+        // GĐ7 S15 / S17-F4D: phần NỐI như S12-F4D rồi tuyến đường công vụ như S10-F4D ĐI (mã bước = Id bước Unity F4DTrailerRunLesson)
+        Step(28, 1, "NỐI · Quan sát gương, về R, nhả phanh tay", "M-095 §3.3; ch.7 mục 5", null, "reverse"),
+        Step(28, 2, "Lùi chậm tới càng moóc hàng, dừng khi móc sát vòng càng", "M-095 §5.1 b); §8.2.1", null, "approach"),
+        Step(28, 3, "N, phanh tay, tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 m); ch.7 mục 3; §5.2.2", null, "leave-cab"),
+        Step(28, 4, "Rút chốt, đặt vòng càng vào móc, cắm chốt", "M-095 §3.5; Phụ lục 3 §3.5", null, "hitch"),
+        Step(28, 5, "Kiểm tra hàng trên moóc, nhả phanh tay moóc", "M-095 Phụ lục 1 §1.3.5; §5.2.4", null, "trailer-brake-off"),
+        Step(28, 6, "Cất chèn bánh, lên xe, nổ máy, N + phanh tay", "M-095 §3.1", null, "board"),
+        Step(28, 7, "Vào D, nhả phanh tay, kéo moóc hàng ra khỏi bãi GSE ≤ 10 km/h, vào đường nối", "M-095 §3.2; §5.1 f), j); SRS BR-14", null, "depart"),
+        Step(28, 8, "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn", "M-095 §5.1 e), f)", null, "crossing"),
+        Step(28, 9, "Qua chỗ cắt không dừng, chạy trên SVC-1 ≤ 20 km/h trong làn tới stand 20", "M-095 §5.1 e), g); §5.2.2; SRS BR-14", null, "road"),
+        Step(28, 10, "Vòng ngoài đầu cánh phải, tới điểm chờ ngoài vạch đỏ phía mũi stand 20; dừng, N + phanh tay", "M-095 §5.2.2; §5.1 h), i)", null, "arrive"),
+        Step(30, 1, "NỐI · Quan sát gương, về R, nhả phanh tay", "M-095 §3.3; ch.7 mục 5", null, "reverse"),
+        Step(30, 2, "Lùi chậm tới càng moóc GPU, dừng khi móc sát vòng càng", "M-095 §5.1 b); §8.2.1", null, "approach"),
+        Step(30, 3, "N, phanh tay, tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 m); ch.7 mục 3; §5.2.2", null, "leave-cab"),
+        Step(30, 4, "Rút chốt, đặt vòng càng vào móc, cắm chốt", "M-095 §3.5; Phụ lục 3 §3.5", null, "hitch"),
+        Step(30, 5, "Kiểm tra cáp điện GPU đã cuốn gọn, nhả phanh tay moóc GPU", "M-095 Phụ lục 1 §1.3.5; §5.2.4", null, "trailer-brake-off"),
+        Step(30, 6, "Cất chèn bánh, lên xe, nổ máy, N + phanh tay", "M-095 §3.1", null, "board"),
+        Step(30, 7, "Vào D, nhả phanh tay, kéo moóc GPU ra khỏi bãi GSE ≤ 10 km/h, vào đường nối", "M-095 §3.2; §5.1 f), j); SRS BR-14", null, "depart"),
+        Step(30, 8, "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn", "M-095 §5.1 e), f)", null, "crossing"),
+        Step(30, 9, "Qua chỗ cắt không dừng, chạy trên SVC-1 ≤ 20 km/h trong làn tới stand 20", "M-095 §5.1 e), g); §5.2.2; SRS BR-14", null, "road"),
+        Step(30, 10, "Rẽ trái tới điểm chờ ngoài đầu cánh phải, sau tàu bay; dừng, N + phanh tay", "M-095 §5.2.4; §5.1 h), i)", null, "arrive"),
+        // GĐ7 S16-F4D: tuyến về như S10-F4D VỀ, kéo moóc vào ô để moóc, phần THÁO như S14-F4D, chạy về khung trắng
+        Step(29, 1, "Vào D, nhả phanh tay, rời ô chờ, vòng ngoài đầu cánh ra đường công vụ", "M-095 §3.2; §5.1 f), j); SRS BR-14", null, "depart"),
+        Step(29, 2, "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn", "M-095 §5.1 e), f)", null, "crossing"),
+        Step(29, 3, "Qua chỗ cắt không dừng, vào đường nối về bãi GSE ≤ 10 km/h", "M-095 §5.1 e), g); §5.2.2; SRS BR-14", null, "road"),
+        Step(29, 4, "Kéo moóc vào ô để moóc ở bãi GSE (vòng cam), dừng, N + phanh tay", "M-095 §3.2; §8.2.1", null, "drop-tow"),
+        Step(29, 5, "THÁO · N, phanh tay, tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 j), m); ch.7 mục 3", null, "secure"),
+        Step(29, 6, "Cài phanh tay moóc hàng, chèn bánh moóc hàng", "M-095 §5.2.4; Phụ lục 1 §1.3.5", null, "trailer-secure"),
+        Step(29, 7, "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại", "M-095 §3.5; Phụ lục 3 §3.5", null, "unhitch"),
+        Step(29, 8, "Cất chèn bánh, lên xe, nổ máy, tiến tách ~2 m, N + phanh tay", "M-095 §3.2; §3.4", null, "pull-away"),
+        Step(29, 9, "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay", "M-095 §3.2; §3.4", null, "finish"),
+        // GĐ7 S18-F4D: phần THÁO moóc GPU cạnh mũi A320, rồi xe chạy không theo tuyến về như S10-F4D VỀ tới khung trắng
+        Step(31, 1, "THÁO · Tắt máy; xuống xe, chèn bánh xe", "M-095 §5.1 j), m); ch.7 mục 3", null, "secure"),
+        Step(31, 2, "Cài phanh tay moóc GPU, chèn bánh moóc GPU", "M-095 §5.2.4; Phụ lục 1 §1.3.5", null, "trailer-secure"),
+        Step(31, 3, "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại", "M-095 §3.5; Phụ lục 3 §3.5", null, "unhitch"),
+        Step(31, 4, "Cất chèn bánh, lên xe, nổ máy, tiến tách ~2 m, N + phanh tay", "M-095 §3.2; §3.4", null, "pull-away"),
+        Step(31, 5, "Vào D, rẽ phải ra phía đông (không cắt qua trước mũi tàu bay), vòng ngoài đầu cánh ra đường công vụ", "M-095 §3.2; §5.1 f), j); SRS BR-14", null, "depart"),
+        Step(31, 6, "Tới X1: dừng đúng vạch dừng, chờ tàu bay lăn qua hẳn", "M-095 §5.1 e), f)", null, "crossing"),
+        Step(31, 7, "Qua chỗ cắt không dừng, vào đường nối về bãi GSE ≤ 10 km/h", "M-095 §5.1 e), g); §5.2.2; SRS BR-14", null, "road"),
+        Step(31, 8, "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay", "M-095 §3.2; §3.4", null, "finish"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

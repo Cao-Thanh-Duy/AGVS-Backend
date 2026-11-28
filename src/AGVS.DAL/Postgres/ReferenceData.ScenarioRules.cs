@@ -62,6 +62,12 @@ public static partial class ReferenceData
             ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
             // S13-F16D (GĐ5): phần THÁO như S09-F16D sau kéo tiến (cần ở móc sau), tiến ra điểm tổ bay nhìn thấy
             ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
+            // GĐ7 S15 – S18-F4D: nối / tháo moóc như S12 / S14-F4D + tuyến đường công vụ như S10-F4D (quá tốc độ vùng, ra khỏi làn, dưới cánh,
+            // không nhường tàu bay ở X1, dừng trên đường công vụ, gập đoàn) — F4DTrailerRunLesson
+            ["S15-F4D-NoiMoocHangRaBangChuyen"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
+            ["S16-F4D-TraMoocHangVeBai"] = new([Cc, Order, Chain], [Col, Over, Off, Stop, Brake]),
+            ["S17-F4D-NoiGpuRaTauBay"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
+            ["S18-F4D-ThaoGpuVeBai"] = new([Cc, Order], [Col, Over, Off, Stop, Brake, Chain]),
         };
     }
 
