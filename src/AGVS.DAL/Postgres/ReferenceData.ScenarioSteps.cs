@@ -176,6 +176,9 @@ public static partial class ReferenceData
         Step(16, 5, "Tiến rất chậm vào vòng móc (dưới 5 km/h)", "M-096 §8.3.2 b; §8.5.2; §8.6", null, "approach"),
         Step(16, 6, "Phanh tay ON, báo đã nối, cài chốt kéo", "M-096 §8.3.2 c; §8.3.1 f", null, "couple"),
         Step(16, 7, "Nâng hết bánh cần kéo", "M-096 ch.10; §8.3.1 f", null, "lift-wheels"),
+        // GĐ5 5c (Unity cs:562): nhánh TIẾN có thêm bước bơm nâng vòng móc trước khi tiếp cận — thêm ở cuối để giữ số thứ tự bước
+        // bắt buộc của bài đã soạn (RequiredStepOrders); Unity chạy bước theo checkKey của lớp bài học
+        Step(16, 8, "Chờ người hỗ trợ bơm nâng vòng móc ngang chốt móc trước", "M-096 §8.3.2 a – b", null, "pump-eye"),
         Step(17, 1, "Kiểm tra trước khi đẩy", "M-096 §8.5.2; §8.6 bước 1, 3, 4; §2.5.2", null, "check"),
         Step(17, 2, "Chờ tín hiệu, giữ xe đứng yên", "M-096 §8.5.3 bước 2 – 5; SRS BR-15", null, "signal"),
         Step(17, 3, "Nhả phanh tay, vào số tiến, đi chậm", "M-096 §8.5.3 bước 7, 8; SRS BR-14", null, "start"),

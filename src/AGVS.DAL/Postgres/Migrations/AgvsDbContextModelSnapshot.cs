@@ -3354,6 +3354,16 @@ namespace AGVS.DAL.Postgres.Migrations
                         },
                         new
                         {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000001608"),
+                            CheckKey = "pump-eye",
+                            Instruction = "Chờ người hỗ trợ bơm nâng vòng móc ngang chốt móc trước",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.3.2 a – b",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000161"),
+                            StepOrder = (short)8
+                        },
+                        new
+                        {
                             Id = new Guid("0199e5a0-0000-7000-8007-000000001701"),
                             CheckKey = "check",
                             Instruction = "Kiểm tra trước khi đẩy",
