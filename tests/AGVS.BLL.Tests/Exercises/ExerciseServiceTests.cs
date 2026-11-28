@@ -91,6 +91,25 @@ public class ExerciseServiceTests
 
     private ExerciseVersion Version(Guid id) => _store.Versions.Single(v => v.Id == id);
 
+    // ───────────────────────────── bài nháp đủ điều kiện chạy thử (Duy 28/11)
+
+    [Fact]
+    public async Task Danh_sach_dem_van_de_con_thieu_cua_ban_dang_soan()
+    {
+        var full = await Draft(_instructor, Input("Bài đủ"));
+        var stage = Stage(_pushback) with { Rules = [] };
+        var thieu = await Draft(_instructor, Input("Bài thiếu quy tắc", stage) with { LearningObjective = "" });
+        var ready = Version(await Ready(_instructor, "Bài đã duyệt"));
+
+        var items = (await _sut.ListAsync(_instructor.Id, new ListExercisesRequest())).Items;
+
+        Assert.Equal(0, items.Single(x => x.Id == full.Id).DraftIssueCount);
+        Assert.True(items.Single(x => x.Id == thieu.Id).DraftIssueCount >= 2);
+        Assert.Null(items.Single(x => x.Id == ready.ExerciseId).DraftIssueCount);
+        Assert.Contains("Giai đoạn 1: Cần ít nhất một quy tắc chấm",
+            ExerciseService.CompletenessMessages(_store.Versions.Single(v => v.ExerciseId == thieu.Id)));
+    }
+
     // ───────────────────────────── xoá bài nháp (Duy 28/11)
 
     [Fact]

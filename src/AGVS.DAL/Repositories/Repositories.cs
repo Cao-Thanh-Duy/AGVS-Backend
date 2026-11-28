@@ -218,6 +218,7 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
     public Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default) =>
         db.Exercises.AsNoTracking().Include(e => e.Owner)
             .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Scenario).ThenInclude(s => s.Vehicle)
+            .Include(e => e.Versions).ThenInclude(v => v.Stages).ThenInclude(s => s.Rules).ThenInclude(r => r.ScoreRule)
             .AsSplitQuery().ToListAsync(ct);
 
     public Task<List<Exercise>> ListForClientAsync(CancellationToken ct = default) =>

@@ -31,7 +31,11 @@ public sealed record ClientContentPackageDto(
 public sealed record ClientContentResult(string ContentVersion, ClientContentPackageDto? Package);
 
 public sealed record ClientExerciseDto(
-    Guid ExerciseId, string ExerciseName, Guid? AssignmentId, string? ClassName, DateTimeOffset? DueAt, ExerciseVersionDto Version, EnrollmentInfoDto Enrollment);
+    Guid ExerciseId, string ExerciseName, Guid? AssignmentId, string? ClassName, DateTimeOffset? DueAt, ExerciseVersionDto Version, EnrollmentInfoDto Enrollment)
+{
+    /// <summary>Chỉ bài chạy thử (contract.33): vấn đề BR-23 còn thiếu; rỗng = chạy thử được, có thì Unity làm mờ, không cho bắt đầu.</summary>
+    public IReadOnlyList<string>? TestRunIssues { get; init; }
+}
 
 public sealed record ClientExerciseDeliveryDto(
     IReadOnlyList<ClientExerciseDto> Learn, IReadOnlyList<ClientExerciseDto> Predefined, IReadOnlyList<ClientExerciseDto> Assigned,
@@ -159,7 +163,7 @@ public sealed class ClientContentService(
             testRun = Sorted(all.Where(e => e.OwnerId == userId && e.Purpose != ExercisePurpose.Learn)
                 .Select(e => (e, v: e.Versions.MaxBy(v => v.VersionNumber)!))
                 .Where(x => x.v.Status is VersionStatus.Draft or VersionStatus.Returned or VersionStatus.Ready && Visible(x.v))
-                .Select(x => Make(x.e, x.v, EnrollmentType.TestRun)));
+                .Select(x => Make(x.e, x.v, EnrollmentType.TestRun) with { TestRunIssues = ExerciseService.CompletenessMessages(x.v) }));
         }
         return new ClientExerciseDeliveryDto(learn, predefined, assigned, demo, testRun);
     }

@@ -399,6 +399,20 @@ public class ClientContentServiceTests
     }
 
     [Fact]
+    public async Task Bai_chay_thu_kem_van_de_con_thieu_bai_khac_khong_co()
+    {
+        Version("Nháp thiếu của tôi", VersionStatus.Draft, owner: _ins);
+        Version("Bài published của người khác");
+
+        var d = await _sut.GetExercisesAsync(_ins.Id);
+
+        var t = Assert.Single(d.TestRun);
+        Assert.NotEmpty(t.TestRunIssues!);
+        Assert.All(t.TestRunIssues!, m => Assert.StartsWith("Giai đoạn 1: ", m, StringComparison.Ordinal));
+        Assert.All(d.Demo, e => Assert.Null(e.TestRunIssues));
+    }
+
+    [Fact]
     public async Task Moi_phien_ban_moi_nhat_cua_bai_chi_xuat_hien_mot_lan_mot_danh_sach()
     {
         var v1 = Version("Bài hai phiên bản", VersionStatus.Published, owner: _ins);

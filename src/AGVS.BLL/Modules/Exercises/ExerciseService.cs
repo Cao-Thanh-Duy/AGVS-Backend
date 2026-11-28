@@ -439,7 +439,7 @@ public sealed class ExerciseService(
     }
 
     /// <summary>BR-23 (MSG-49): mục tiêu, quy trình, điều kiện bắt đầu, ≥ 1 bước bắt buộc, ≥ 1 quy tắc (có va chạm tàu bay — BR-16), ≥ 1 điều kiện hoàn thành.</summary>
-    private static List<ErrorDetail> Completeness(ExerciseVersion v)
+    public static List<ErrorDetail> Completeness(ExerciseVersion v)
     {
         var problems = new List<ErrorDetail>();
         if (string.IsNullOrWhiteSpace(v.LearningObjective)) problems.Add(new("learningObjective", "Thiếu mục tiêu học tập"));
@@ -462,6 +462,15 @@ public sealed class ExerciseService(
         }
         return problems;
     }
+
+    /// <summary>
+    /// Vấn đề của BR-23 dạng câu cho người soạn đọc (Unity Bài nháp, Duy 28/11): "stages[1].rules" → "Giai đoạn 2: …".
+    /// Rỗng = đủ điều kiện nộp và chạy thử.
+    /// </summary>
+    public static IReadOnlyList<string> CompletenessMessages(ExerciseVersion v) =>
+        [.. Completeness(v).Select(p => System.Text.RegularExpressions.Regex.Match(p.Field, @"^stages\[(\d+)\]") is { Success: true } m
+            ? $"Giai đoạn {int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) + 1}: {p.Message}"
+            : p.Message)];
 
     // ───────────────────────────── dựng phiên bản từ input
 
@@ -727,7 +736,11 @@ public sealed class ExerciseService(
     private static ExerciseSummaryDto ToExerciseSummary(Exercise e, ExerciseVersion v) =>
         new(e.Id, e.Code, e.Name, VehicleCode(v), e.Purpose, e.IsPredefined, e.Owner.Username, v.Status,
             CurrentApproved(e)?.Id, v.Stages.Count, e.UpdatedAt)
-        { OwnerName = e.Owner.FullName };
+        {
+            OwnerName = e.Owner.FullName,
+            // bản đang soạn: số vấn đề BR-23 còn thiếu (Web: Đang soạn / Sẵn sàng chạy thử)
+            DraftIssueCount = v.Status is VersionStatus.Draft or VersionStatus.Returned ? Completeness(v).Count : null,
+        };
 
     private ExerciseDetailDto ToDetail(User actor, Exercise e)
     {
