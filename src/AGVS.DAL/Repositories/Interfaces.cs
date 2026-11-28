@@ -88,7 +88,7 @@ public interface ISettingsRepository
 /// <summary>Bài tập, phiên bản, stage, quy tắc chấm (SRS 3.6.1 – 3.6.4).</summary>
 public interface IExerciseRepository
 {
-    /// <summary>Mọi bài kèm chủ bài và các phiên bản (stage → kịch bản → xe) — lọc, phân trang ở BLL (vài trăm bài).</summary>
+    /// <summary>Mọi bài kèm chủ bài và các phiên bản (stage → kịch bản → xe, quy tắc → score rule) — lọc, phân trang ở BLL (vài trăm bài).</summary>
     Task<List<Exercise>> ListWithVersionsAsync(CancellationToken ct = default);
     /// <summary>Mọi bài kèm chủ bài, người duyệt và các phiên bản đầy đủ (stage, quy tắc + score rule, kịch bản, xe) — để dựng gói bài cho Unity.</summary>
     Task<List<Exercise>> ListForClientAsync(CancellationToken ct = default);

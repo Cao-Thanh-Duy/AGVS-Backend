@@ -110,6 +110,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · BE-TESTRUN · Bài nháp chưa đủ điều kiện thì Unity không cho chạy thử
+
+**Đã làm** (nhánh `feature/BE-TESTRUN-du-dieu-kien`, tách từ BE-EXERCISE #173; Duy 28/11: bài nháp chưa đủ điều kiện vẫn lưu được nhưng Unity vẫn cho chạy thử — chọn đề xuất không thêm trạng thái mới): `ExerciseService.Completeness` (kiểm tra BR-23 của Nộp duyệt) dùng chung, `CompletenessMessages` đổi `stages[i].…` thành "Giai đoạn i+1: …". `/client/exercises` → mỗi bài ở `testRun` có `testRunIssues` (rỗng = chạy thử được). `ExerciseSummary.draftIssueCount` cho bản DRAFT / RETURNED (W-07 ghi Đang soạn / Sẵn sàng chạy thử); `ListWithVersionsAsync` nạp thêm quy tắc + score rule để đếm.
+**Kiểm tra**: build 0 warning, test 348/348 (2 test mới).
+**Thay đổi hợp đồng API**: contract.33 — `ClientExercise.testRunIssues`, `ExerciseSummary.draftIssueCount`.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · BE-EXERCISE · Xoá bài nháp của chính mình
 
 **Đã làm** (nhánh `feature/BE-EXERCISE-xoa-ban-nhap`; Duy 28/11: thêm nút xoá bài tập dạng nháp mà chính mình tạo): `DELETE /exercises/{id}` (`ExerciseService.DeleteAsync`) — chỉ tác giả (Training Manager cũng không xoá bài người khác), bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp, chưa có kết quả học viên); còn lại 403 `FORBIDDEN` / 422 `INVALID_STATE` (bài đã nộp / duyệt dùng Ngừng dùng). Lượt chạy thử (TEST_RUN) trên các phiên bản xoá theo (`IExerciseRepository.RemoveAsync`: phiên + enrollment bằng ExecuteDelete, telemetry / giai đoạn / vi phạm theo FK cascade; bài, phiên bản, stage, quy tắc theo cascade khi SaveChanges). Audit `EXERCISE_DELETED`.

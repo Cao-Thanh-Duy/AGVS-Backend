@@ -70,7 +70,7 @@ public sealed record ExerciseVersionDto(
 public sealed record ExerciseSummaryDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,
     VersionStatus Status, Guid? CurrentApprovedVersionId, int StageCount, DateTimeOffset UpdatedAt, bool OutdatedSyllabus = false,
-    string? OwnerName = null);
+    string? OwnerName = null, int? DraftIssueCount = null);
 
 public sealed record ExerciseDetailDto(
     Guid Id, string Code, string Name, string VehicleCode, ExercisePurpose Purpose, bool IsPredefined, string OwnerUsername,
