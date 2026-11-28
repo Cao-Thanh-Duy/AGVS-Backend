@@ -249,6 +249,9 @@ public static partial class ReferenceData
         // GĐ5 kịch bản nối: S05 ĐI (trước vạch 7,5 m, cần móc sau) → S11 → S06 TIẾN (cùng chỗ, cần móc trước); xe đứng yên
         Sc(21, "S11-F16D-ChuyenCanMocTruoc", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Chuyển cần kéo sang móc trước", "8.4.2, 8.3.2",
             "Dừng trước vạch 7,5 m, N, phanh tay: người hỗ trợ tách cần khỏi móc đuôi, đưa ra trước xe, bơm nâng vòng kéo ngang chốt, lắp vào móc trước, khoá, lắc thử; xe đứng yên tới khi nhận OK.", [Obstacle]),
+        // GĐ5 kịch bản nối: S05 VỀ (cổng bãi làn vào, cần móc sau) → S12 → S04 (đích làn tập, móc trống)
+        Sc(22, "S12-F16D-CatCanVeBai", F16dId, M096Id, ExerciseGroup.TowbarConnection, "Cất cần kéo, chạy về điểm đỗ", "8.4.1, 8.1.2",
+            "Về tới cổng bãi GSE-1 kèm cần: dừng, N, phanh tay; người hỗ trợ tách cần để lại chỗ cất; nhận OK rồi chạy không tải ≤ 25 km/h về đích làn tập, dừng, N, phanh tay.", [BrakeFailure, Obstacle]),
     ];
 
     private static Scenario Sc(int n, string code, Guid vehicle, Guid syllabus, ExerciseGroup group, string name, string section,

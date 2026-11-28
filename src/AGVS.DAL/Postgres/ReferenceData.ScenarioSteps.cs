@@ -31,6 +31,7 @@ public static partial class ReferenceData
         Obj(19, 1, "HITCH_TOWBAR", "{\"routeCode\":\"PB-01\",\"startPointCode\":\"STAND-20-NOSE\"}"), // S09-F16D-LapThaoCan
         Obj(20, 1, "REACH_ZONE", "{\"routeCode\":\"SVC-T1\",\"startPointCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S10-F16D-LapCanTaiBai
         Obj(21, 1, "HITCH_TOWBAR", "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}"), // S11-F16D-ChuyenCanMocTruoc
+        Obj(22, 1, "REACH_ZONE", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}"), // S12-F16D-CatCanVeBai
     ];
 
     /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
@@ -219,6 +220,11 @@ public static partial class ReferenceData
         Step(21, 5, "Đưa vòng kéo vào móc trước", "M-096 §12.5.1; §8.4.2 d", null, "m05-insert"),
         Step(21, 6, "Đóng chốt, cài khoá, lắc thử", "M-096 §12.5.1, tr.12-8; §8.4.2 e", null, "m06-lock"),
         Step(21, 7, "Nhận OK, sẵn sàng tiếp cận tàu bay", "M-096 §8.4.2 f; §8.3.2", null, "m07-ready"),
+        Step(22, 1, "Xác nhận xe đã giữ trước khi tháo cần", "M-096 §8.4.2 a", null, "k01-hold"),
+        Step(22, 2, "Rút chốt móc đuôi, tách cần, để cần ở chỗ cất", "M-096 §12.5.1; §8.4.1 a", null, "k02-unhitch"),
+        Step(22, 3, "Nhận OK, người hỗ trợ rời đường xe", "M-096 §8.4.2 f; SRS Table 27", null, "k03-ready"),
+        Step(22, 4, "Vào số, nhả phanh tay, chạy không tải ≤ 25 km/h về đích làn tập", "M-096 §8.1.2 b; §2.5.2", null, "k04-depart"),
+        Step(22, 5, "Tới đích làn tập: dừng hẳn, N, phanh tay ON", "M-096 §2.5.5; SRS Table 27", null, "k05-finish"),
     ];
 
     private static ScenarioObjective Obj(int scenario, int order, string type, string parameters) => new()

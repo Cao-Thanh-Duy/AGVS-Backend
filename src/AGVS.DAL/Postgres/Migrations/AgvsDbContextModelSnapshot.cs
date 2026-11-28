@@ -1647,6 +1647,25 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000022"),
+                            ApronTraffic = "[]",
+                            Code = "S12-F16D-CatCanVeBai",
+                            Description = "Về tới cổng bãi GSE-1 kèm cần: dừng, N, phanh tay; người hỗ trợ tách cần để lại chỗ cất; nhận OK rồi chạy không tải ≤ 25 km/h về đích làn tập, dừng, N, phanh tay.",
+                            ExerciseGroup = "TowbarConnection",
+                            FaultOptions = "[{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10},{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5}]",
+                            ManualSection = "8.4.1, 8.1.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Cất cần kéo, chạy về điểm đỗ",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F16D_GSE1_GATE_IN\",\"positionNote\":\"Cổng bãi GSE-1, làn vào\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"TOWBAR_REAR_HITCH\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":43,\"z\":146,\"yaw\":180,\"positionTolerance\":3,\"yawTolerance\":15}},\"end\":{\"position\":\"F16D_GSE1_LANE_FINISH\",\"positionNote\":\"Đích làn tập (điểm bàn giao S04)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":97,\"z\":130,\"yaw\":180,\"positionTolerance\":5,\"yawTolerance\":20}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000096"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000016")
                         });
                 });
 
@@ -1861,6 +1880,14 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "HITCH_TOWBAR",
                             Parameters = "{\"routeCode\":\"TOWBAR-APPROACH\",\"startPointCode\":\"WAITING-POINT\"}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000021")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "REACH_ZONE",
+                            Parameters = "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":3,\"maxSpeedKmh\":25}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000022")
                         });
                 });
 
@@ -3747,6 +3774,56 @@ namespace AGVS.DAL.Postgres.Migrations
                             ManualReference = "M-096 §8.4.2 f; §8.3.2",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000211"),
                             StepOrder = (short)7
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002201"),
+                            CheckKey = "k01-hold",
+                            Instruction = "Xác nhận xe đã giữ trước khi tháo cần",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 a",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002202"),
+                            CheckKey = "k02-unhitch",
+                            Instruction = "Rút chốt móc đuôi, tách cần, để cần ở chỗ cất",
+                            Mandatory = true,
+                            ManualReference = "M-096 §12.5.1; §8.4.1 a",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002203"),
+                            CheckKey = "k03-ready",
+                            Instruction = "Nhận OK, người hỗ trợ rời đường xe",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.4.2 f; SRS Table 27",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002204"),
+                            CheckKey = "k04-depart",
+                            Instruction = "Vào số, nhả phanh tay, chạy không tải ≤ 25 km/h về đích làn tập",
+                            Mandatory = true,
+                            ManualReference = "M-096 §8.1.2 b; §2.5.2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002205"),
+                            CheckKey = "k05-finish",
+                            Instruction = "Tới đích làn tập: dừng hẳn, N, phanh tay ON",
+                            Mandatory = true,
+                            ManualReference = "M-096 §2.5.5; SRS Table 27",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000221"),
+                            StepOrder = (short)5
                         });
                 });
 
