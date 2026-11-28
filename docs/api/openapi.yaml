@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.34
+  version: 1.0.0-contract.35
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2760,6 +2760,54 @@ components:
             faultOptions: { type: array, items: { $ref: '#/components/schemas/ScenarioFaultOption' } }
             ruleOptions: { type: array, readOnly: true, items: { $ref: '#/components/schemas/ScenarioRuleOption' } }
             rowVersion: { type: string }
+            stateVariants:
+              type: array
+              readOnly: true
+              description: 'contract.35 — trạng thái đầu / cuối theo nhánh, sinh từ bảng ScenarioStates của Unity (bản chốt). Một phần tử với branch rỗng = kịch bản một cách làm.'
+              items: { $ref: '#/components/schemas/ScenarioStateVariant' }
+    ScenarioStateVariant:
+      type: object
+      required: [branch, start, end]
+      properties:
+        branch: { type: string, example: 'TIẾN vào (để đẩy lùi)', description: 'Nhánh của kịch bản (TIẾN / LÙI, ĐI / VỀ, LẮP / THÁO…); rỗng khi chỉ một cách làm' }
+        start: { $ref: '#/components/schemas/ScenarioState' }
+        end: { $ref: '#/components/schemas/ScenarioState' }
+    ScenarioState:
+      type: object
+      required: [position, player, engineRunning, powered, parkingBrake, gear, hitch, chocked, towbarWheelsUp]
+      properties:
+        position: { type: string, example: F16D_STAND20_NOSE, description: 'Mã chỗ đỗ dùng chung (ApronSpots của Unity) — cùng mã = cùng chỗ, cùng hướng' }
+        positionNote: { type: string, nullable: true }
+        player: { type: string, enum: [ON_FOOT, IN_CAB] }
+        engineRunning: { type: boolean }
+        powered: { type: boolean }
+        parkingBrake: { type: boolean }
+        gear: { type: string, example: N }
+        hitch: { type: string, enum: [NONE, DOLLY_EMPTY, DOLLY_ULD, CARGO_TRAILER, GPU_TRAILER, TOWBAR_REAR_HITCH, TOWBAR_FRONT_HITCH, AIRCRAFT_FRONT_HITCH, AIRCRAFT_REAR_HITCH, TOWBAR_ON_GROUND] }
+        chocked: { type: boolean }
+        towbarWheelsUp: { type: boolean, description: 'Cần kéo đã nối cả xe và càng mũi, bánh đỡ đã thu (M-096 §8.3.1 f)' }
+        spot:
+          type: object
+          nullable: true
+          required: [reference, x, z, positionTolerance, yawTolerance]
+          properties:
+            reference: { type: string, enum: [VEHICLE, TRAILER, AIRCRAFT], description: 'Đo theo tâm xe, moóc hay bánh mũi tàu bay' }
+            x: { type: number }
+            z: { type: number }
+            yaw: { type: number, nullable: true }
+            positionTolerance: { type: number }
+            yawTolerance: { type: number }
+    StageContinuity:
+      type: object
+      required: [fromStage, toStage, matches, differences]
+      description: 'contract.35 — cuối giai đoạn fromStage có khớp đầu giai đoạn toStage không. Chỉ cảnh báo, không chặn lưu / nộp (Unity tự chuyển cảnh khi không khớp).'
+      properties:
+        fromStage: { type: integer }
+        toStage: { type: integer }
+        matches: { type: boolean }
+        differences: { type: array, items: { type: string }, example: ['Móc kéo: giai đoạn 1 kết thúc đã nối tàu bay (móc sau), giai đoạn 2 bắt đầu đã nối tàu bay (móc trước)'] }
+        fromBranch: { type: string, nullable: true, description: 'Nhánh đã dùng để so; tác giả để trống thì là nhánh gợi ý (khớp nhất)' }
+        toBranch: { type: string, nullable: true }
     UpdateRulePenaltiesRequest:
       type: object
       required: [penalties, rowVersion]
@@ -2984,6 +3032,7 @@ components:
             trigger: { $ref: '#/components/schemas/Trigger' }
         rules: { type: array, items: { $ref: '#/components/schemas/EvaluationRule' } }
         completionConditions: { type: array, items: { $ref: '#/components/schemas/CompletionCondition' } }
+        branch: { type: string, nullable: true, maxLength: 48, description: 'contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch' }
     ExerciseVersionInput:
       type: object
       description: 'Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH).'
@@ -3017,6 +3066,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/ExerciseVersionSummary'
         - $ref: '#/components/schemas/ExerciseVersionInput'
+        - type: object
+          properties:
+            continuity: { type: array, items: { $ref: '#/components/schemas/StageContinuity' }, description: 'contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau' }
     ExerciseVersionPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3062,6 +3114,7 @@ components:
       properties:
         valid: { type: boolean }
         problems: { type: array, items: { $ref: '#/components/schemas/ErrorDetail' } }
+        continuity: { type: array, items: { $ref: '#/components/schemas/StageContinuity' }, description: 'contract.35 — cảnh báo, không làm valid = false' }
     ReviewDecisionRequest:
       type: object
       required: [decision]

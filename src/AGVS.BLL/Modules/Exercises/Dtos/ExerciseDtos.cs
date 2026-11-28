@@ -50,7 +50,13 @@ public sealed record ExerciseStageDto(
     int StageNumber, Guid ScenarioId, string? StartPointCode, bool? EngineRunningAtStart, AttachedAtStart? AttachedAtStart,
     string RouteCode, string? EndPointCode, IReadOnlyList<int> RequiredStepOrders, StageFaultDto? Fault,
     Guid StartWeatherPresetId, WeatherChangeDto? WeatherChange,
-    IReadOnlyList<EvaluationRuleDto> Rules, IReadOnlyList<CompletionConditionDto> CompletionConditions);
+    IReadOnlyList<EvaluationRuleDto> Rules, IReadOnlyList<CompletionConditionDto> CompletionConditions, string? Branch = null);
+
+/// <summary>
+/// Cuối giai đoạn FromStage có khớp đầu giai đoạn ToStage không (GĐ2, chỉ cảnh báo). FromBranch / ToBranch: nhánh đã dùng để so —
+/// tác giả để trống nhánh thì là nhánh gợi ý (khớp nhất).
+/// </summary>
+public sealed record StageContinuityDto(int FromStage, int ToStage, bool Matches, IReadOnlyList<string> Differences, string? FromBranch, string? ToBranch);
 
 public sealed record ExerciseVersionInput(
     string Name, string LearningObjective, string? ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
@@ -64,7 +70,7 @@ public sealed record ExerciseVersionDto(
     Guid Id, Guid ExerciseId, string ExerciseName, int VersionNumber, VersionStatus Status, string AuthorUsername,
     DateTimeOffset? SubmittedAt, string? ReviewedBy, DateTimeOffset? ReviewedAt, string? ReturnReason, DateTimeOffset? RetiredAt,
     string Name, string LearningObjective, string ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
-    int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string RowVersion);
+    int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string RowVersion, IReadOnlyList<StageContinuityDto>? Continuity = null);
 
 /// <summary>OutdatedSyllabus: kịch bản của bài theo bản giáo trình đã có bản mới hơn (Duy 27/11) — Web gắn nhãn "Theo giáo trình cũ".</summary>
 public sealed record ExerciseSummaryDto(
@@ -85,7 +91,8 @@ public sealed record ListExercisesRequest(
     int Page = 1, int PageSize = 20, string? Sort = null, string? Q = null, Guid? VehicleId = null, VersionStatus? Status = null,
     bool? Mine = null, bool? Predefined = null, ExercisePurpose? Purpose = null);
 
-public sealed record ExerciseValidationResultDto(bool Valid, IReadOnlyList<ErrorDetail> Problems);
+/// <summary>Continuity: cảnh báo liền mạch giữa các giai đoạn — không làm Valid = false.</summary>
+public sealed record ExerciseValidationResultDto(bool Valid, IReadOnlyList<ErrorDetail> Problems, IReadOnlyList<StageContinuityDto>? Continuity = null);
 
 public sealed record SubmitRequest(string? Note);
 
