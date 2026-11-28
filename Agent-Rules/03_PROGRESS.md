@@ -129,6 +129,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ6 · State variants theo Unity: hướng xe cuối PB-01, số bước G-05, chỗ cạnh xe nâng ULD
+
+**Đã làm** (nhánh `feat/gd6-pb01-huong-xe` từ develop; Unity develop cs:573 (An cs:568 – 570) + nhánh `/main/develop/GD6-PB01-huong-xe` cs:574): `scenario_states.json` xuất lại, sinh lại state variants.
+- `F16D_PB01_VISIBLE` hướng 90° (xe quay mặt về tàu bay) ở cuối S09-F16D THÁO và đầu S05-F16D VỀ — trước ghi 270°.
+- S05-F16D số bước ĐI 8, VỀ 7, Từ TW-01 7 (trước 5).
+- `F4D_STAND20_ULD_LOADER` (cuối S05-F4D, đầu S13-F4D) đo bằng tâm sàn dolly.
+- Migration `ScenarioPb01HuongXe` (UpdateData `state_variants` 4 kịch bản).
+**Kiểm tra**: `dotnet format` sạch; test 378/378.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ6 · 10 bài luyện tập định sẵn liền mạch mọi cặp giai đoạn
 
 **Đã làm** (nhánh `feat/gd6-sua-bai-dinh-san` tách từ #189 — merge sau #189; plan bài tập liền mạch mục 4b): 5 bài chèn kịch bản nối.
