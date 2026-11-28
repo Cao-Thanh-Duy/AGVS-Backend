@@ -1723,6 +1723,25 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000026"),
+                            ApronTraffic = "[]",
+                            Code = "S14-F4D-TraDollyVeBai",
+                            Description = "Từ ô tập kết bãi GSE kéo dolly rỗng vào ô để dolly; N, phanh tay, tắt máy, chèn bánh, cài phanh tay và chèn bánh dolly, tháo vòng càng; lên xe tiến tách, chạy về khung trắng trước ô 3 GSE-A, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "3.2, 5.1, 5.2.4",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Trả dolly về bãi, tới điểm đỗ",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_MISSING\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"\",\"start\":{\"position\":\"F4D_GSE_MARSHAL_IN\",\"positionNote\":\"Ô tập kết bãi GSE (kéo về)\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":42.5,\"z\":118,\"yaw\":180,\"positionTolerance\":1,\"yawTolerance\":10}},\"end\":{\"position\":\"F4D_GSEA_ROW_20M\",\"positionNote\":\"Cách mép ô 3 GSE-A 20 m\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"NONE\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":12.25,\"z\":126,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
                         });
                 });
 
@@ -1969,6 +1988,14 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "REACH_ZONE",
                             Parameters = "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"ULD-LOADER-A320\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000025")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "COMPLETE_STEPS",
+                            Parameters = "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000026")
                         });
                 });
 
@@ -4095,6 +4122,66 @@ namespace AGVS.DAL.Postgres.Migrations
                             ManualReference = "M-095 §5.2.2; §3.4",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
                             StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002601"),
+                            CheckKey = "tow",
+                            Instruction = "Kéo dolly vào ô để dolly (vòng cam), dừng, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §8.2.1",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002602"),
+                            CheckKey = "secure",
+                            Instruction = "THÁO · N, phanh tay, tắt máy; xuống xe, chèn bánh",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.1 j), m); ch.7 mục 3",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002603"),
+                            CheckKey = "dolly-secure",
+                            Instruction = "Cài phanh tay dolly, chèn bánh dolly",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.4; Phụ lục 1 §1.3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002604"),
+                            CheckKey = "unhitch",
+                            Instruction = "Rút chốt, nhấc vòng càng khỏi móc, cắm chốt lại",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.5; Phụ lục 3 §3.5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002605"),
+                            CheckKey = "pull-away",
+                            Instruction = "Cất chèn bánh, lên xe, tiến tách ~2 m, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)5
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002606"),
+                            CheckKey = "finish",
+                            Instruction = "Chạy về khung trắng cách ô 3 GSE-A 20 m, đầu xe hướng vào ô, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §3.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000261"),
+                            StepOrder = (short)6
                         });
                 });
 

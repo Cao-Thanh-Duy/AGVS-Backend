@@ -58,6 +58,8 @@ public static partial class ReferenceData
             ["S12-F4D-NoiDollyRaTapKet"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
             // S13-F4D (GĐ5): rời xe nâng như S05-F4D — quá 5 km/h, dưới cánh, chạy trước tín hiệu, dừng sai điểm chờ
             ["S13-F4D-RoiXeNangVeDiemCho"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake, Signal]),
+            // S14-F4D (GĐ5): kéo vào ô rồi tháo như S09-F4D, chạy về khung trắng — thêm dừng sai chỗ
+            ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
         };
     }
 
