@@ -133,5 +133,9 @@ public static class ManualQuotes
         new("VJC-VJAA-M-095", "S13-F4D-RoiXeNangVeDiemCho", "5.1", "i) Người điều khiển phương tiện không điều khiển phương tiện di chuyển dưới"),
         new("VJC-VJAA-M-095", "S13-F4D-RoiXeNangVeDiemCho", "5.1", "n) Khi tiếp cận tàu bay, người điều khiển phương tiện phải tuân theo các quy tắc"),
         new("VJC-VJAA-M-095", "S13-F4D-RoiXeNangVeDiemCho", "5.2.2", "Phục vụ tại bãi đỗ tàu bay"),
+        new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "3.5", "Móc kéo"),
+        new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "3.6", "Hệ thống phanh tay"),
+        new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "5.1", "m) Người điều khiển phương tiện không được rời khỏi vị trí điều khiển khi động"),
+        new("VJC-VJAA-M-095", "S14-F4D-TraDollyVeBai", "5.2.4", "Phục vụ kéo thiết bị cấp điện"),
     ];
 }

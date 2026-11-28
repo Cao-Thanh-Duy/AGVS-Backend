@@ -261,6 +261,9 @@ public static partial class ReferenceData
         // GĐ5 kịch bản nối: S05-F4D (cạnh xe nâng ULD, dolly rỗng / có ULD) → S13 → S10-F4D VỀ (điểm chờ ngoài vạch đỏ, hướng ra đường công vụ)
         Sc(25, "S13-F4D-RoiXeNangVeDiemCho", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Rời xe nâng ULD về điểm chờ", "5.1, 5.2.2",
             "Cạnh xe nâng ULD ở stand 20: chờ xe nâng lấy ULD, có tín hiệu thì lùi thẳng qua hết đuôi xe nâng, quay đầu phải không đi dưới cánh, không quá 5 km/h, dừng ở điểm chờ ngoài vạch đỏ, N, phanh tay.", [Obstacle, BrakeFailure]),
+        // GĐ5 kịch bản nối: S10-F4D VỀ (ô tập kết làn về, dolly rỗng) → S14 → S04-F4D (khung trắng cách ô 3 GSE-A 20 m, móc trống)
+        Sc(26, "S14-F4D-TraDollyVeBai", F4dId, M095Id, ExerciseGroup.TrailerTransport, "Trả dolly về bãi, tới điểm đỗ", "3.2, 5.1, 5.2.4",
+            "Từ ô tập kết bãi GSE kéo dolly rỗng vào ô để dolly; N, phanh tay, tắt máy, chèn bánh, cài phanh tay và chèn bánh dolly, tháo vòng càng; lên xe tiến tách, chạy về khung trắng trước ô 3 GSE-A, N, phanh tay.", [Obstacle, BrakeFailure]),
     ];
 
     private static Scenario Sc(int n, string code, Guid vehicle, Guid syllabus, ExerciseGroup group, string name, string section,
