@@ -1704,6 +1704,25 @@ namespace AGVS.DAL.Postgres.Migrations
                             SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8005-000000000025"),
+                            ApronTraffic = "[]",
+                            Code = "S13-F4D-RoiXeNangVeDiemCho",
+                            Description = "Cạnh xe nâng ULD ở stand 20: chờ xe nâng lấy ULD, có tín hiệu thì lùi thẳng qua hết đuôi xe nâng, quay đầu phải không đi dưới cánh, không quá 5 km/h, dừng ở điểm chờ ngoài vạch đỏ, N, phanh tay.",
+                            ExerciseGroup = "TrailerTransport",
+                            FaultOptions = "[{\"code\":\"OBSTACLE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":5},{\"code\":\"BRAKE_FAILURE\",\"trigger\":{\"type\":\"TIME\",\"value\":60},\"maxReactionSec\":10}]",
+                            ManualSection = "5.1, 5.2.2",
+                            MapId = new Guid("0199e5a0-0000-7000-8002-000000000001"),
+                            Name = "Rời xe nâng ULD về điểm chờ",
+                            RowVersion = 0u,
+                            RuleOptions = "[{\"ruleKey\":\"COLLISION_CRITICAL\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STEP_ORDER\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"STOP_POSITION\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"CHAIN_UNSTABLE\",\"requirement\":\"REQUIRED\",\"condition\":null},{\"ruleKey\":\"COLLISION\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OVERSPEED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"OFF_ROUTE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"PARKING_BRAKE\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"SIGNAL_IGNORED\",\"requirement\":\"OPTIONAL\",\"condition\":null},{\"ruleKey\":\"LIGHTS\",\"requirement\":\"CONDITIONAL\",\"condition\":\"NIGHT_OR_WEATHER\"},{\"ruleKey\":\"EMERGENCY_TIMEOUT\",\"requirement\":\"CONDITIONAL\",\"condition\":\"FAULT\"}]",
+                            StateVariants = "[{\"branch\":\"dolly rỗng\",\"start\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ERA_WAIT_OUT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20, hướng ra đường công vụ\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":304.8,\"z\":254,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}},{\"branch\":\"có ULD\",\"start\":{\"position\":\"F4D_STAND20_ULD_LOADER\",\"positionNote\":\"Cạnh sàn sau xe nâng ULD, hầm hàng sau\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_ULD\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":305.02,\"z\":271.5,\"yaw\":0,\"positionTolerance\":0.6,\"yawTolerance\":5}},\"end\":{\"position\":\"F4D_STAND20_ERA_WAIT_OUT\",\"positionNote\":\"Điểm chờ ngoài vạch đỏ stand 20, hướng ra đường công vụ\",\"player\":\"IN_CAB\",\"engineRunning\":true,\"powered\":true,\"parkingBrake\":true,\"gear\":\"N\",\"hitch\":\"DOLLY_EMPTY\",\"chocked\":false,\"towbarWheelsUp\":false,\"spot\":{\"reference\":\"VEHICLE\",\"x\":304.8,\"z\":254,\"yaw\":180,\"positionTolerance\":0.6,\"yawTolerance\":5}}}]",
+                            Status = "Active",
+                            SyllabusId = new Guid("0199e5a0-0000-7000-8001-000000000095"),
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            VehicleId = new Guid("0199e5a0-0000-7000-8000-000000000004")
                         });
                 });
 
@@ -1942,6 +1961,14 @@ namespace AGVS.DAL.Postgres.Migrations
                             ObjectiveType = "HITCH_DOLLY",
                             Parameters = "{\"routeCode\":\"DOLLY-BAY\",\"startPointCode\":\"PARKING-AREA\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":5}",
                             ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000024")
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            ObjectiveOrder = (short)1,
+                            ObjectiveType = "REACH_ZONE",
+                            Parameters = "{\"routeCode\":\"ULD-LOADER-A320\",\"startPointCode\":\"ULD-LOADER-A320\",\"targetCode\":\"RED-LINE\",\"toleranceM\":2,\"maxSpeedKmh\":5}",
+                            ScenarioId = new Guid("0199e5a0-0000-7000-8005-000000000025")
                         });
                 });
 
@@ -4018,6 +4045,56 @@ namespace AGVS.DAL.Postgres.Migrations
                             ManualReference = "M-095 §3.2; §5.2.2",
                             ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000241"),
                             StepOrder = (short)8
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002501"),
+                            CheckKey = "unload",
+                            Instruction = "Giữ N + phanh tay, chờ xe nâng lấy ULD khỏi dolly",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 b mục 4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            StepOrder = (short)1
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002502"),
+                            CheckKey = "wait",
+                            Instruction = "Chờ nhân viên xi-nhan ra hiệu rời đi",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 b mục 3; §5.1 n)",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            StepOrder = (short)2
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002503"),
+                            CheckKey = "back-out",
+                            Instruction = "Về R, lùi thẳng chậm qua hết đuôi xe nâng (vòng cam phía sau), dừng",
+                            Mandatory = true,
+                            ManualReference = "M-095 §8.2.1; ch.7 mục 5",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            StepOrder = (short)3
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002504"),
+                            CheckKey = "leave",
+                            Instruction = "Vào D, quay đầu phải theo vòng cam, ra ngoài vạch đỏ ≤ 5 km/h",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2 (5 km/h); ch.7 Nghiêm cấm 2",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            StepOrder = (short)4
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8007-000000002505"),
+                            CheckKey = "park",
+                            Instruction = "Dừng ở điểm chờ ngoài vạch đỏ, đầu xe hướng ra đường công vụ, N + phanh tay",
+                            Mandatory = true,
+                            ManualReference = "M-095 §5.2.2; §3.4",
+                            ObjectiveId = new Guid("0199e5a0-0000-7000-8006-000000000251"),
+                            StepOrder = (short)5
                         });
                 });
 
