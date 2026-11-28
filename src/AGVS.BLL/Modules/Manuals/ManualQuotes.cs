@@ -118,5 +118,8 @@ public static class ManualQuotes
         new("VJC-VJAA-M-096", "S09-F16D-LapThaoCan", "8.5.3", "Thực hiện đẩy lùi tàu bay"),
         new("VJC-VJAA-M-096", "S09-F16D-LapThaoCan", "8.5.3", "29. Bỏ thiết lập chế độ ngắt lái X"),
         new("VJC-VJAA-M-096", "S09-F16D-LapThaoCan", "12.5.1", "Lắp /tháo khỏi xe kéo"),
+        new("VJC-VJAA-M-096", "S10-F16D-LapCanTaiBai", "8.2.2", "b) Thực hiện phục vụ chuyến bay"),
+        new("VJC-VJAA-M-096", "S10-F16D-LapCanTaiBai", "8.4.2", "Lắp cần kéo vào móc kéo ở đuôi xe kéo đẩy tàu bay"),
+        new("VJC-VJAA-M-096", "S10-F16D-LapCanTaiBai", "12.5.1", "Lắp /tháo khỏi xe kéo"),
     ];
 }

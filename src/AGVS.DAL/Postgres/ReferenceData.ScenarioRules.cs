@@ -46,6 +46,8 @@ public static partial class ReferenceData
             ["S07-F16D-PushbackA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
             ["S08-F16D-KeoTienA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
             ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
+            // S10 (GĐ5): lắp như S09 LẮP rồi chạy kèm cần như S05 — đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường
+            ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Brake, Lights], LightsAtNight: false),
         };
     }
 
