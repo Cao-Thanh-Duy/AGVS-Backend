@@ -114,6 +114,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-28 · GĐ5 · Kịch bản nối #22 S12-F16D-CatCanVeBai (G-12)
+
+**Đã làm** (nhánh `feat/gd5-g12-cat-can-ve-bai`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5 — Unity nhánh `/main/develop/GD5-G12-cat-can-ve-bai`)
+- Kịch bản #22 `S12-F16D-CatCanVeBai` "Cất cần kéo, chạy về điểm đỗ" (F16D, M-096 8.4.1, 8.1.2, nhóm TowbarConnection, sự cố BRAKE_FAILURE / OBSTACLE): mục tiêu REACH_ZONE (dung sai 3 m, 25 km/h), 5 bước theo Unity (`k01-hold` … `k05-finish`), quy tắc bắt buộc COLLISION_CRITICAL / STEP_ORDER / STOP_POSITION, tuỳ chọn COLLISION / OVERSPEED / PARKING_BRAKE; trích sổ tay 2 đoạn.
+- `scenario_states.json` xuất lại từ Unity, sinh lại state variants: G-12 đầu `F16D_GSE1_GATE_IN` cần móc sau (= cuối S05 VỀ), cuối `F16D_GSE1_LANE_FINISH` móc trống (= đầu S04).
+- Migration `ScenarioS12CatCanVeBai`. Bài LEARN thứ 22 do `ContentSeedService` tự tạo.
+**Kiểm tra**: build 0 lỗi; `dotnet format` sạch; test 372/372 (đếm 22 kịch bản, 12 F16D); 30 cặp ghép được (thêm S05 VỀ → S12, S12 → S04).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-11-28 · GĐ5 · Kịch bản nối #21 S11-F16D-ChuyenCanMocTruoc (G-11)
 
 **Đã làm** (nhánh `feat/gd5-g11-chuyen-can-moc-truoc`; Duy 28/11: tiếp plan bài tập liền mạch GĐ5 — Unity nhánh `/main/develop/GD5-G11-chuyen-can-moc-truoc`)

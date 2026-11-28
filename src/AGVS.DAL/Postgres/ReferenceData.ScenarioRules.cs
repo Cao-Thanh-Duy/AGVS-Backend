@@ -50,6 +50,8 @@ public static partial class ReferenceData
             ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Brake, Lights], LightsAtNight: false),
             // S11 (GĐ5): xe đứng yên, người hỗ trợ chuyển cần — lỗi thứ tự / thao tác khi chưa giữ xe / va chạm
             ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake]),
+            // S12 (GĐ5): tách cần rồi chạy không tải — quá tốc độ, dừng sai đích
+            ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop], [Col, Over, Brake]),
         };
     }
 

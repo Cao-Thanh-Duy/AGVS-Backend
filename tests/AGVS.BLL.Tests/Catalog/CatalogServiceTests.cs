@@ -237,7 +237,7 @@ public class CatalogServiceTests
     [Fact]
     public async Task Danh_sach_kich_ban_loc_theo_xe_va_nhom()
     {
-        Assert.Equal(21, (await _sut.ListScenariosAsync(new ListScenariosRequest())).Count);
+        Assert.Equal(22, (await _sut.ListScenariosAsync(new ListScenariosRequest())).Count);
         var f16dPushback = await _sut.ListScenariosAsync(new ListScenariosRequest(ReferenceData.F16dId, ExerciseGroup.Pushback));
         Assert.All(f16dPushback, s => Assert.Equal("F16D", s.VehicleCode));
         Assert.Contains(f16dPushback, s => s.Code == "S07-F16D-PushbackA320");

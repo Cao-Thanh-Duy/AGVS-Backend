@@ -123,5 +123,7 @@ public static class ManualQuotes
         new("VJC-VJAA-M-096", "S10-F16D-LapCanTaiBai", "12.5.1", "Lắp /tháo khỏi xe kéo"),
         new("VJC-VJAA-M-096", "S11-F16D-ChuyenCanMocTruoc", "8.4.2", "Lắp cần kéo vào móc kéo ở đuôi xe kéo đẩy tàu bay"),
         new("VJC-VJAA-M-096", "S11-F16D-ChuyenCanMocTruoc", "12.5.1", "Lắp /tháo khỏi xe kéo"),
+        new("VJC-VJAA-M-096", "S12-F16D-CatCanVeBai", "12.5.1", "Lắp /tháo khỏi xe kéo"),
+        new("VJC-VJAA-M-096", "S12-F16D-CatCanVeBai", "8.1.2", "Nguyên tắc điều khiển, vận hành:"),
     ];
 }

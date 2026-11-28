@@ -13,12 +13,12 @@ public class ReferenceDataTests
         ["BRAKE_FAILURE", "OBSTACLE", "WARNING_LIGHT", "GROUND_CONTROL_STOP", "TOWBAR_DISCONNECTED", "SHEAR_PIN_SHEARED", "HEADSET_LOST"];
 
     [Fact]
-    public void Co_21_kich_ban_10_F4D_11_F16D_ma_duy_nhat_dung_mau()
+    public void Co_22_kich_ban_10_F4D_12_F16D_ma_duy_nhat_dung_mau()
     {
         var sc = ReferenceData.Scenarios;
-        Assert.Equal(21, sc.Length);
+        Assert.Equal(22, sc.Length);
         Assert.Equal(10, sc.Count(s => s.VehicleId == ReferenceData.F4dId));
-        Assert.Equal(11, sc.Count(s => s.VehicleId == ReferenceData.F16dId));
+        Assert.Equal(12, sc.Count(s => s.VehicleId == ReferenceData.F16dId));
         Assert.Equal(sc.Length, sc.Select(s => s.Code).Distinct().Count());
         Assert.Equal(sc.Length, sc.Select(s => s.Id).Distinct().Count());
         Assert.All(sc, s => Assert.Matches(new Regex(@"^S\d{2}-F(4|16)D-[A-Za-z0-9]+$"), s.Code));
