@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-01 · FIX-thu-tu-ma-bai · Sắp danh sách bài theo mã như Unity
+
+**Đã làm** (nhánh `feature/FIX-thu-tu-ma-bai`; Duy 01/12: Unity S-09 xếp theo số kịch bản, đồng bộ Web, cả mã bài): `GET /exercises?sort=code` trước so chuỗi thường nên S01-F16D xen S01-F4D, F16D đứng trước. `Exercises/ExerciseCodeOrder`: bài học `S0n-…` trước, rồi bài định sẵn `EXnn-…`, rồi bài tự soạn `EX-nnnn`; trong nhóm F4D trước F16D, theo số. `-code` đảo ngược đúng thứ tự đó.
+**Kiểm tra**: build 0 lỗi; test 380/380 (thêm `ExerciseCodeOrderTests`); `dotnet format` sạch.
+**Thay đổi hợp đồng API**: không (chỉ thứ tự của `sort=code`).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-30 · GĐ7 · T-02 khởi động F4D chuyển ra ô 3 GSE-A
 
 **Đã làm** (nhánh `feat/t02-o3-gse-a` từ develop; Unity 29/11 làm lại bài học T-02: từ cabin nhà xưởng ra ô 3 dãy GSE-A, cùng chỗ T-01 / T-11 / T-03; mã kịch bản và 8 mã bước giữ nguyên): `scenario_states.json` xuất lại, sinh lại state variants S02-F4D — đầu `F4D_GSEA_BAY3` cabin, máy tắt, số D, phanh tay nhả (trước `F4D_WORKSHOP`, N, phanh tay); cuối `F4D_GSEA_BAY3` cabin, máy nổ, N, phanh tay (= đầu S03-F4D). 62 cặp ghép được (thêm S02 → S03-F4D, S12-F4D dolly rỗng / có ULD, S15-F4D, S17-F4D). Migration `ScenarioT02O3GseA` (UpdateData `state_variants` 1 kịch bản). `StageContinuityTests`: S01 → S02 nay cùng ô (lệch người học, chèn, phanh tay, số); thêm S02 → S03 khớp hẳn.

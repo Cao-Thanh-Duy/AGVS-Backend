@@ -95,13 +95,23 @@ public sealed class ExerciseService(
         if (request.Purpose is { } purpose) q = q.Where(e => e.Purpose == purpose);
 
         var desc = request.Sort?.StartsWith('-') ?? true;
-        Func<ExerciseSummaryDto, object> key = (request.Sort ?? "-updatedAt").TrimStart('-').ToLowerInvariant() switch
+        var field = (request.Sort ?? "-updatedAt").TrimStart('-').ToLowerInvariant();
+        List<ExerciseSummaryDto> list;
+        if (field == "code")
         {
-            "name" => e => e.Name,
-            "code" => e => e.Code,
-            _ => e => e.UpdatedAt,
-        };
-        var list = (desc ? q.OrderByDescending(key) : q.OrderBy(key)).ThenBy(e => e.Id).ToList();
+            // mã bài theo thứ tự Unity (bài học S0n → định sẵn EXnn → tự soạn EX-nnnn, F4D trước F16D, theo số) — Duy 01/12
+            var ordered = desc ? q.OrderByDescending(e => e.Code, ExerciseCodeOrder.Comparer) : q.OrderBy(e => e.Code, ExerciseCodeOrder.Comparer);
+            list = ordered.ThenBy(e => e.Id).ToList();
+        }
+        else
+        {
+            Func<ExerciseSummaryDto, object> key = field switch
+            {
+                "name" => e => e.Name,
+                _ => e => e.UpdatedAt,
+            };
+            list = (desc ? q.OrderByDescending(key) : q.OrderBy(key)).ThenBy(e => e.Id).ToList();
+        }
         var page = Math.Max(1, request.Page);
         var size = Math.Clamp(request.PageSize, 1, 100);
         return new ExercisePageDto([.. list.Skip((page - 1) * size).Take(size)], list.Count, page, size);
