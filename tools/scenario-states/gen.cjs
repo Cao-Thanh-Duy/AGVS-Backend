@@ -46,7 +46,7 @@ const lines = [...byCode.entries()].map(([code, variants]) =>
 
 const cs = `namespace AGVS.DAL.Postgres;
 
-// Trạng thái đầu / cuối theo nhánh của 19 kịch bản — sinh từ bảng ScenarioStates của Unity bằng tools/scenario-states/gen.cjs.
+// Trạng thái đầu / cuối theo nhánh của 31 kịch bản — sinh từ bảng ScenarioStates của Unity bằng tools/scenario-states/gen.cjs.
 // Đừng sửa tay: sửa ở Unity, xuất lại JSON rồi chạy lại công cụ. JSON dạng hợp đồng ScenarioStateVariant (enum UPPER_SNAKE).
 public static partial class ReferenceData
 {
