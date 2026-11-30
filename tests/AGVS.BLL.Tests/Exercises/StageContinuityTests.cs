@@ -35,14 +35,25 @@ public class StageContinuityTests
     }
 
     [Fact]
-    public void Kiem_tra_xe_roi_khoi_dong_F4D_lech_vi_tri_nguoi_hoc_va_chen()
+    public void Kiem_tra_xe_roi_khoi_dong_F4D_cung_o_lech_nguoi_hoc_chen_phanh_so()
     {
+        // T-02 làm lại 29/11: cùng ô 3 GSE-A với T-01; đầu T-02 ngồi cabin, máy tắt, số D, phanh tay nhả
         var r = Assert.Single(StageContinuity.Check([S(1, "S01-F4D-KiemTraXe"), S(2, "S02-F4D-KhoiDong")]));
         Assert.False(r.Matches);
-        Assert.Contains(r.Differences, d => d.StartsWith("Vị trí: giai đoạn 1 kết thúc ở", StringComparison.Ordinal));
+        Assert.DoesNotContain(r.Differences, d => d.StartsWith("Vị trí", StringComparison.Ordinal));
         Assert.Contains(r.Differences, d => d.StartsWith("Người học", StringComparison.Ordinal));
         Assert.Contains(r.Differences, d => d.StartsWith("Chèn bánh", StringComparison.Ordinal));
+        Assert.Contains(r.Differences, d => d.StartsWith("Phanh tay", StringComparison.Ordinal));
+        Assert.Contains(r.Differences, d => d.StartsWith("Số", StringComparison.Ordinal));
         Assert.DoesNotContain(r.Differences, d => d.StartsWith("Động cơ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void T02_xong_vao_T03_khop_lien_mach()
+    {
+        var r = Assert.Single(StageContinuity.Check([S(1, "S02-F4D-KhoiDong"), S(2, "S03-F4D-TienLuiLai")]));
+        Assert.True(r.Matches);
+        Assert.Empty(r.Differences);
     }
 
     [Fact]

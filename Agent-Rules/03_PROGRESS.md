@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-11-30 · GĐ7 · T-02 khởi động F4D chuyển ra ô 3 GSE-A
+
+**Đã làm** (nhánh `feat/t02-o3-gse-a` từ develop; Unity 29/11 làm lại bài học T-02: từ cabin nhà xưởng ra ô 3 dãy GSE-A, cùng chỗ T-01 / T-11 / T-03; mã kịch bản và 8 mã bước giữ nguyên): `scenario_states.json` xuất lại, sinh lại state variants S02-F4D — đầu `F4D_GSEA_BAY3` cabin, máy tắt, số D, phanh tay nhả (trước `F4D_WORKSHOP`, N, phanh tay); cuối `F4D_GSEA_BAY3` cabin, máy nổ, N, phanh tay (= đầu S03-F4D). 62 cặp ghép được (thêm S02 → S03-F4D, S12-F4D dolly rỗng / có ULD, S15-F4D, S17-F4D). Migration `ScenarioT02O3GseA` (UpdateData `state_variants` 1 kịch bản). `StageContinuityTests`: S01 → S02 nay cùng ô (lệch người học, chèn, phanh tay, số); thêm S02 → S03 khớp hẳn.
+**Kiểm tra**: `dotnet format` sạch; test 379/379.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-11-28 · GĐ6 · State variants theo Unity: hướng xe cuối PB-01, số bước G-05, chỗ cạnh xe nâng ULD
 
 **Đã làm** (nhánh `feat/gd6-pb01-huong-xe` từ develop; Unity develop cs:573 (An cs:568 – 570) + nhánh `/main/develop/GD6-PB01-huong-xe` cs:574): `scenario_states.json` xuất lại, sinh lại state variants.
