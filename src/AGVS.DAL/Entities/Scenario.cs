@@ -23,7 +23,7 @@ public class ApronMap : Entity
 }
 
 /// <summary>
-/// Kịch bản định sẵn (scenarios): 19 kịch bản S01-F4D-… / S01-F16D-… do đội phát triển seed (BR-09).
+/// Kịch bản định sẵn (scenarios): 31 kịch bản S01-F4D-… / S01-F16D-… do đội phát triển seed (BR-09).
 /// Thực thể tham gia đặt sẵn, không cấu hình được (BR-35).
 /// </summary>
 public class Scenario : Entity

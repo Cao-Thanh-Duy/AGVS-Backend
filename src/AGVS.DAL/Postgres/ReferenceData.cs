@@ -202,7 +202,7 @@ public static partial class ReferenceData
     private static readonly (string, string, int) ShearPinSheared = ("SHEAR_PIN_SHEARED", AtStep2, 5);
     private static readonly (string, string, int) HeadsetLost = ("HEADSET_LOST", AtStep2, 5);
 
-    /// <summary>19 kịch bản (SRS Table 26), mã mới chốt 09/11/2026; tên và mô tả tiếng Việt cho giao diện (NFR-01).</summary>
+    /// <summary>31 kịch bản: 19 kịch bản chính (SRS Table 26, mã chốt 09/11/2026) và 12 kịch bản nối (G-10 – G-13, T-11 – T-18); tên và mô tả tiếng Việt cho giao diện (NFR-01).</summary>
     public static readonly Scenario[] Scenarios =
     [
         Sc(1, "S01-F4D-KiemTraXe", F4dId, M095Id, ExerciseGroup.VehicleCheck, "Kiểm tra xe trước khi vận hành", "4.1, 4.3, 4.4",

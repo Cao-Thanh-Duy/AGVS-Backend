@@ -6,7 +6,7 @@ namespace AGVS.DAL.Postgres;
 // mục tiêu / tuyến tham khảo docs/exercises/AGVS_Scenarios_19.drawio. Đổi bước ở Unity thì xuất lại và sinh lại file này, đừng sửa tay.
 public static partial class ReferenceData
 {
-    /// <summary>Mục tiêu của 19 kịch bản: tuyến, điểm xuất phát, đích (tham số jsonb theo ScenarioObjective của hợp đồng).</summary>
+    /// <summary>Mục tiêu của 31 kịch bản: tuyến, điểm xuất phát, đích (tham số jsonb theo ScenarioObjective của hợp đồng).</summary>
     public static readonly ScenarioObjective[] ScenarioObjectives =
     [
         Obj(1, 1, "COMPLETE_STEPS", "{\"routeCode\":\"CHECK-COURSE\",\"startPointCode\":\"PARKING-AREA\"}"), // S01-F4D-KiemTraXe
@@ -43,7 +43,7 @@ public static partial class ReferenceData
         Obj(31, 1, "FOLLOW_PATH", "{\"routeCode\":\"SVC-T1-RETURN\",\"startPointCode\":\"RED-LINE\",\"targetCode\":\"PARKING-AREA\",\"toleranceM\":2,\"maxSpeedKmh\":20}"), // S18-F4D-ThaoGpuVeBai
     ];
 
-    /// <summary>Các bước của 19 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
+    /// <summary>Các bước của 31 kịch bản theo bài học Unity (bài có nhánh — tiến / lùi, đi / về, lắp / tháo — gộp các nhánh), gắn mục tiêu 1. check_key = mã bước Unity.</summary>
     public static readonly ScenarioStep[] ScenarioSteps =
     [
         Step(1, 1, "Đi quanh xe: xem gầm xe và khoang động cơ tìm rò rỉ", "M-095 §4.1; §4.3 gạch 1", null, "walk"),
