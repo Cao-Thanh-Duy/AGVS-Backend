@@ -752,7 +752,7 @@ public class ClassServiceTests
     }
 
     [Fact]
-    public async Task BR12_Instructor_khong_giao_doi_han_huy_bai_o_lop_nguoi_khac_Training_Manager_duoc()
+    public async Task BR12_Instructor_khong_giao_doi_han_huy_bai_o_lop_nguoi_khac()
     {
         var theirs = await ClassWith(_other, _t1);
         var (ex, _) = Exercise("Bài A");
@@ -763,8 +763,27 @@ public class ClassServiceTests
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.UpdateAsync(_instructor.Id, a.Id, new UpdateAssignmentRequest(null)))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.CancelAsync(_instructor.Id, a.Id))).Code);
 
-        Assert.Equal(ClassExerciseStatus.Cancelled, (await _assign.CancelAsync(_manager.Id, a.Id)).Status);
         Assert.Equal(ErrorCodes.NotFound, (await Fails(() => _assign.CancelAsync(_manager.Id, Guid.NewGuid()))).Code);
+    }
+
+    [Fact]
+    public async Task Training_Manager_xem_duoc_bai_giao_moi_lop_nhung_chi_giao_doi_han_huy_o_lop_minh_tao()
+    {
+        var theirs = await ClassWith(_other, _t1);
+        var mine = await ClassWith(_manager, _t2);
+        var (ex, _) = Exercise("Bài A");
+        var a = await _assign.AssignAsync(_other.Id, theirs.Id, new AssignExerciseRequest(ex.Id, null));
+
+        // Hoàng 03/12: lớp người khác tạo → xem được, không giao / đổi hạn / huỷ
+        Assert.Single(await _assign.ListAsync(_manager.Id, theirs.Id));
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.AssignAsync(_manager.Id, theirs.Id, new AssignExerciseRequest(ex.Id, null)))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.UpdateAsync(_manager.Id, a.Id, new UpdateAssignmentRequest(null)))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.CancelAsync(_manager.Id, a.Id))).Code);
+        Assert.Equal(ClassExerciseStatus.Open, Row(a.Id).Status);
+
+        // lớp của chính mình thì giao bình thường
+        var own = await _assign.AssignAsync(_manager.Id, mine.Id, new AssignExerciseRequest(ex.Id, null));
+        Assert.Equal(ClassExerciseStatus.Cancelled, (await _assign.CancelAsync(_manager.Id, own.Id)).Status);
     }
 
     /// <summary>Bộ sinh mã có kịch bản: nạp trước các mã để thử trùng; hết kịch bản thì sinh ngẫu nhiên thật.</summary>

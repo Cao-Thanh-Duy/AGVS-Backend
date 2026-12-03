@@ -15,6 +15,15 @@ internal static class ClassSupport
     }
 
     /// <summary>
+    /// Hoàng 03/12: giao bài, đổi hạn, huỷ giao chỉ ở lớp do chính mình tạo — kể cả Training Manager (vẫn xem được mọi lớp theo BR-12).
+    /// </summary>
+    public static void EnsureCanAssign(User actor, TrainingClass trainingClass)
+    {
+        if (trainingClass.InstructorId != actor.Id)
+            throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ giao bài được cho lớp do mình tạo", AppErrorKind.Forbidden);
+    }
+
+    /// <summary>
     /// Tạo enrollment ASSIGNED cho mỗi người của mỗi bài giao đang mở. Khoá duy nhất (người, phiên bản, loại): người đã có enrollment
     /// của phiên bản đó (ví dụ qua lớp khác) thì dùng lại, không tạo thêm.
     /// </summary>
