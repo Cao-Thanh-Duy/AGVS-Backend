@@ -90,6 +90,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         return Task.CompletedTask;
     }
 
+    public Task<bool> IsSessionActiveAsync(Guid userId, Guid sessionId, DateTimeOffset now, CancellationToken ct = default) =>
+        Task.FromResult(Tokens.Any(t => t.UserId == userId && t.SessionId == sessionId && t.RevokedAt is null && t.ExpiresAt > now));
+
     public void Add(RefreshToken token) => Tokens.Add(token);
 
     Task<LaunchTicket?> ILaunchTicketRepository.GetByHashAsync(string ticketHash, CancellationToken ct)

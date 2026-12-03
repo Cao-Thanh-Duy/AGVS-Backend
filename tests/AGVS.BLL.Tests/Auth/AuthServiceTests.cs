@@ -227,15 +227,53 @@ public class AuthServiceTests
     [Fact]
     public async Task Access_token_cua_phien_Launcher_cu_bi_tu_choi_moi_request()
     {
-        await Login("trainee");
-        var user = UserOf("trainee");
+        await Login("instructor", AuthClients.Portal);
+        await Login("instructor");
+        var user = UserOf("instructor");
         var oldSid = user.LauncherSessionId!.Value;
-        await Login("trainee");
+        var portalSid = _store.Tokens.Single(t => t.Client == AuthClients.Portal).SessionId;
+        await Login("instructor");
 
         var code = (await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, oldSid), _clock.GetUtcNow())).RejectCode;
         Assert.Equal(ErrorCodes.AuthSessionReplaced, code);
         Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Launcher, user.LauncherSessionId!.Value), _clock.GetUtcNow())).RejectCode);
-        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, oldSid), _clock.GetUtcNow())).RejectCode);
+        // Phiên Portal không bị ảnh hưởng khi phiên Launcher bị thay
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, portalSid), _clock.GetUtcNow())).RejectCode);
+    }
+
+    [Fact]
+    public async Task SR29_Dang_xuat_Portal_thi_access_token_cung_phien_bi_tu_choi_ngay()
+    {
+        var first = await Login("instructor", AuthClients.Portal);
+        var second = await Login("instructor", AuthClients.Portal);
+        var user = UserOf("instructor");
+        var sid1 = _store.Tokens[0].SessionId; // phiên của lần đăng nhập đầu
+        var sid2 = _store.Tokens[1].SessionId;
+        Assert.NotEqual(sid1, sid2);
+
+        // Xoay vòng refresh vẫn giữ phiên dùng được
+        var rotated = await _sut.RefreshAsync(new RefreshRequest(first.Tokens.RefreshToken!));
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, sid1), _clock.GetUtcNow())).RejectCode);
+
+        await _sut.LogoutAsync(new LogoutRequest(rotated.Tokens.RefreshToken!));
+
+        Assert.Equal(ErrorCodes.AuthRequired,
+            (await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, sid1), _clock.GetUtcNow())).RejectCode);
+        // Phiên Portal khác (trình duyệt khác) vẫn dùng được
+        Assert.Null((await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, sid2), _clock.GetUtcNow())).RejectCode);
+        Assert.NotNull(second);
+    }
+
+    [Fact]
+    public async Task SR29_Phien_Portal_qua_8_gio_thi_access_token_bi_tu_choi()
+    {
+        await Login("instructor", AuthClients.Portal);
+        var user = UserOf("instructor");
+        var sid = _store.Tokens.Single(t => t.Client == AuthClients.Portal).SessionId;
+
+        _clock.Advance(TimeSpan.FromHours(8) + TimeSpan.FromMinutes(1));
+        Assert.Equal(ErrorCodes.AuthRequired,
+            (await _sut.ValidateAccessAsync(Caller(user, AuthClients.Portal, sid), _clock.GetUtcNow())).RejectCode);
     }
 
     // ───────────────────────────── vé mở Unity
