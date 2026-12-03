@@ -55,14 +55,14 @@ public sealed class UpdateScenarioRequestValidator : AbstractValidator<UpdateSce
     public UpdateScenarioRequestValidator()
     {
         RuleFor(x => x.Description).NotEmpty().WithMessage("Nhập mô tả").MaximumLength(5_000);
-        RuleFor(x => x.Steps).NotNull()
+        RuleFor(x => x.Steps).Cascade(CascadeMode.Stop).NotNull()
             .Must(s => s.Select(x => x.Order).Distinct().Count() == s.Count).WithMessage("Thứ tự bước bị lặp");
         RuleForEach(x => x.Steps).ChildRules(step =>
         {
             step.RuleFor(s => s.Instruction).NotEmpty().WithMessage("Nhập hướng dẫn của bước").MaximumLength(1_000);
             step.RuleFor(s => s.ManualReference).MaximumLength(64);
         });
-        RuleFor(x => x.SpeedZones).NotNull()
+        RuleFor(x => x.SpeedZones).Cascade(CascadeMode.Stop).NotNull()
             .Must(z => z.Select(x => x.ZoneCode).Distinct().Count() == z.Count).WithMessage("Vùng tốc độ bị lặp");
         // MSG-07: giới hạn 1 – 40 km/h (SRS 3.5.4); so với giới hạn hệ thống của vùng ở service
         RuleForEach(x => x.SpeedZones).ChildRules(zone =>
