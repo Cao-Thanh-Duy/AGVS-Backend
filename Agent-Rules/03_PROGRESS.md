@@ -129,6 +129,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · SR-29 · Đăng xuất Portal chặn access token ngay
+
+**Đã làm** (nhánh `fix/SR-29-dang-xuat-portal`; lỗi SR-29 trong Project Tracking: đăng xuất Portal nhưng access token vẫn gọi được API thêm tối đa 15 phút): `ValidateAccessAsync` với client `portal` kiểm tra phiên (`sid`) còn ít nhất một refresh token chưa thu hồi, chưa hết hạn (`IRefreshTokenRepository.IsSessionActiveAsync`); không còn → 401 `AUTH_REQUIRED`. Xoay vòng refresh vẫn giữ phiên (token mới cùng `session_id`); đăng xuất, đổi mật khẩu, phát hiện refresh dùng lại, quá 8 giờ đều làm access token của phiên hết dùng ngay. Phiên Portal khác (trình duyệt khác) không bị ảnh hưởng. Launcher / Unity giữ kiểm tra `launcher_session_id` như cũ.
+**Quyết định**: chỉ áp cho Portal (Launcher đăng xuất đã xoá `launcher_session_id`). Thêm một truy vấn mỗi request Portal; số refresh token của một người ít nên không thêm index (đã có `(user_id, client)`), không đổi schema.
+**Kiểm tra**: build Release 0 warning; test 382/382 (2 mới: đăng xuất chặn ngay mà phiên khác vẫn dùng được, quá 8 giờ bị chặn; sửa test cũ dùng nhầm `sid` Launcher cho Portal); `dotnet format` sạch. Chưa gọi thử với Postgres thật (Docker máy làm task không chạy).
+**Thay đổi hợp đồng API**: không (thêm trường hợp 401 `AUTH_REQUIRED` đã có trong hợp đồng; Web vốn làm mới token rồi về trang đăng nhập).
+**Ảnh hưởng Agent-Rules**: 01 §7; 03.
+
 ### 2026-12-01 · FIX-thu-tu-ma-bai · Sắp danh sách bài theo mã như Unity
 
 **Đã làm** (nhánh `feature/FIX-thu-tu-ma-bai`; Duy 01/12: Unity S-09 xếp theo số kịch bản, đồng bộ Web, cả mã bài): `GET /exercises?sort=code` trước so chuỗi thường nên S01-F16D xen S01-F4D, F16D đứng trước. `Exercises/ExerciseCodeOrder`: bài học `S0n-…` trước, rồi bài định sẵn `EXnn-…`, rồi bài tự soạn `EX-nnnn`; trong nhóm F4D trước F16D, theo số. `-code` đảo ngược đúng thứ tự đó.

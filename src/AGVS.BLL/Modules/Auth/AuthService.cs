@@ -264,6 +264,11 @@ public sealed class AuthService(
         if (user.TokenValidAfter > issuedAt) return AccessCheck.Reject(ErrorCodes.AuthRequired);
         if (IsLauncherSession(caller.Client) && user.LauncherSessionId != caller.SessionId)
             return AccessCheck.Reject(ErrorCodes.AuthSessionReplaced);
+        // SR-29: Portal đăng xuất (refresh token của phiên bị thu hồi) thì access token cùng phiên hết dùng ngay,
+        // không chờ hết 15 phút. Launcher / Unity đã có kiểm tra launcher_session_id ở trên.
+        if (caller.Client == AuthClients.Portal
+            && !await refreshTokens.IsSessionActiveAsync(user.Id, caller.SessionId, clock.GetUtcNow(), ct))
+            return AccessCheck.Reject(ErrorCodes.AuthRequired);
         return new AccessCheck(null, user.MustChangePassword);
     }
 

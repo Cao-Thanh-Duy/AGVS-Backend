@@ -442,6 +442,9 @@ internal sealed class RefreshTokenRepository(AgvsDbContext db) : IRefreshTokenRe
             .Where(t => t.UserId == userId && t.RevokedAt == null && clients.Contains(t.Client))
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
 
+    public Task<bool> IsSessionActiveAsync(Guid userId, Guid sessionId, DateTimeOffset now, CancellationToken ct = default) =>
+        db.RefreshTokens.AnyAsync(t => t.UserId == userId && t.SessionId == sessionId && t.RevokedAt == null && t.ExpiresAt > now, ct);
+
     public void Add(RefreshToken token) => db.RefreshTokens.Add(token);
 }
 

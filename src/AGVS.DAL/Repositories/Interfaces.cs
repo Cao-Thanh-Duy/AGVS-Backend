@@ -253,6 +253,8 @@ public interface IRefreshTokenRepository
     Task RevokeAllForUserAsync(Guid userId, DateTimeOffset now, CancellationToken ct = default);
     /// <summary>Thu hồi các phiên còn hiệu lực của người dùng thuộc các client cho trước (vd. launcher + simulator).</summary>
     Task RevokeForClientsAsync(Guid userId, IReadOnlyCollection<string> clients, DateTimeOffset now, CancellationToken ct = default);
+    /// <summary>Phiên còn ít nhất một refresh token chưa thu hồi, chưa hết hạn (đăng xuất / thu hồi → false).</summary>
+    Task<bool> IsSessionActiveAsync(Guid userId, Guid sessionId, DateTimeOffset now, CancellationToken ct = default);
     void Add(RefreshToken token);
 }
 

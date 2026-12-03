@@ -176,7 +176,8 @@ Thêm một module mới (vd. `Exercises`):
   Không có tự khôi phục mật khẩu — Admin cấp mật khẩu tạm (72 giờ, quá hạn → `AUTH_INVALID`). Trước khi đổi mật khẩu tạm, middleware `PasswordChangeGate` (sau `UseAuthentication`, cờ do `ValidateAccessAsync` trả trong `AccessCheck`) chặn mọi API khác bằng 403 `PASSWORD_CHANGE_REQUIRED`, kể cả xin vé mở Unity.
 - Access token JWT 15 phút, claim: `sub`, `unique_name`, `name`, `role`, `client`, `sid` (phiên đăng nhập). Mỗi request
   `OnTokenValidated` gọi `IAuthService.ValidateAccessAsync`: tài khoản còn ACTIVE, `iat` ≥ `users.token_valid_after`,
-  client launcher/simulator thì `sid` = `users.launcher_session_id` (lệch → 401 `AUTH_SESSION_REPLACED`).
+  client launcher/simulator thì `sid` = `users.launcher_session_id` (lệch → 401 `AUTH_SESSION_REPLACED`); client portal thì phiên `sid`
+  còn refresh token chưa thu hồi, chưa hết hạn (đăng xuất → access token hết dùng ngay, SR-29; lệch → 401 `AUTH_REQUIRED`).
   Refresh token mang `session_id` + `session_started_at`, không gia hạn quá 8 giờ (`Jwt:SessionHours`). Phân quyền bằng `Policies`.
 - Refresh token: chuỗi ngẫu nhiên 64 byte, CSDL chỉ lưu SHA-256. Mỗi lần refresh → token mới, token cũ thu hồi.
   **Gửi lại token đã bị thay → thu hồi mọi phiên của người dùng** (dấu hiệu bị đánh cắp).
