@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · Chỉ người tạo lớp mới giao bài (kể cả Training Manager)
+
+**Đã làm** (nhánh `claude/project-thread-aq4mlv`; Hoàng 03/12: manager giao bài được cho mọi lớp, kể cả lớp không phải mình tạo): `ClassSupport.EnsureCanAssign` — giao bài, đổi hạn & tuỳ chọn, huỷ giao chỉ ở lớp có `InstructorId` = người gọi; lớp người khác → 403 `FORBIDDEN` "Bạn chỉ giao bài được cho lớp do mình tạo". Training Manager vẫn xem mọi lớp, bài đã giao, học viên, kết quả (BR-12 giữ nguyên phần xem / quản lý lớp).
+**Kiểm tra**: build 0 warning; test 388/388 (thêm `Training_Manager_xem_duoc_bai_giao_moi_lop_nhung_chi_giao_doi_han_huy_o_lop_minh_tao`, sửa test BR-12 cũ). Postgres Docker + dữ liệu demo: `AGVS.CT-Duy` giao / đổi hạn / huỷ ở lớp K18-B của `AGVS.TM-Hoang` → 403; xem bài giao lớp đó 200; tự tạo lớp, thêm học viên, giao bài → 201; giảng viên đổi hạn ở lớp mình 200.
+**Thay đổi hợp đồng API**: không thêm field; `POST /classes/{id}/assignments`, `PUT /assignments/{id}`, `POST /assignments/{id}/cancel` trả 403 khi người gọi không phải người tạo lớp.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · QA-0312 · `GET /client/version` chỉ CLIENT_ACCESS
 
 **Đã làm** (nhánh `fix/QA-0312-client-version-policy`; chạy NF-22 của Report 5 — 91 thao tác API × 4 vai trò): `/client/version` chỉ có `RequireAuthorization()` nên Admin cũng đọc được, lệch `x-permission: CLIENT_ACCESS` của hợp đồng / SRS Table 7. Đổi sang `Policies.Client`.
