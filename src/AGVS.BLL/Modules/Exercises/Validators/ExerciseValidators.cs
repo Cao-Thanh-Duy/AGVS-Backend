@@ -22,7 +22,7 @@ public sealed class ExerciseVersionInputValidator : AbstractValidator<ExerciseVe
         RuleFor(x => x.ReferenceProcedure).MaximumLength(200);
         RuleFor(x => x.TimeOfDay).IsInEnum();
         RuleFor(x => x.SpeedLimitKmh).InclusiveBetween(1, 40).WithMessage("Giới hạn tốc độ phải từ 1 đến 40 km/h");
-        RuleFor(x => x.Stages).NotEmpty().WithMessage("Bài cần ít nhất một stage")
+        RuleFor(x => x.Stages).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Bài cần ít nhất một stage")
             .Must(s => s.Select(x => x.StageNumber).Order().SequenceEqual(Enumerable.Range(1, s.Count))).WithMessage("Số stage phải liên tục từ 1");
         RuleForEach(x => x.Stages).ChildRules(stage =>
         {
@@ -31,7 +31,7 @@ public sealed class ExerciseVersionInputValidator : AbstractValidator<ExerciseVe
             stage.RuleFor(s => s.StartPointCode).MaximumLength(32);
             stage.RuleFor(s => s.EndPointCode).MaximumLength(32);
             stage.RuleFor(s => s.StartWeatherPresetId).NotEmpty().WithMessage("Chọn thời tiết lúc bắt đầu (BR-21)");
-            stage.RuleFor(s => s.RequiredStepOrders).NotNull()
+            stage.RuleFor(s => s.RequiredStepOrders).Cascade(CascadeMode.Stop).NotNull()
                 .Must(o => o.Distinct().Count() == o.Count).WithMessage("Bước bắt buộc bị lặp");
             stage.RuleFor(s => s.Fault!.FaultCode).NotEmpty().When(s => s.Fault is not null);
             stage.RuleFor(s => s.Fault!.Trigger).Must(ValidTrigger).When(s => s.Fault is not null).WithMessage("Trigger của sự cố không hợp lệ");

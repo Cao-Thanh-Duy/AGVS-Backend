@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · Body thiếu danh sách trả 400 thay vì 500
+
+**Đã làm** (nhánh `fix/QA-0312-null-list-500`; chạy lại test hệ thống Report 5 ngày 03/12 thấy `POST /exercises`, `PUT /exercises/{id}/draft` với body thiếu `stages` trả 500 `INTERNAL_ERROR`): rule danh sách chạy tiếp `.Must(s => s.Select(...))` sau khi `NotEmpty` / `NotNull` đã báo lỗi nên gặp null thì ném `ArgumentNullException`. Thêm `Cascade(CascadeMode.Stop)` cho 6 rule cùng kiểu: `Stages`, `Stages[i].RequiredStepOrders` (bài tập), `Steps`, `SpeedZones` (kịch bản), `Rules` (quy tắc chấm), `Limits` (giới hạn tốc độ).
+**Kiểm tra**: build Release 0 warning; test 387/387 (5 mới `ValidatorNullListTests`, hỏng 5/5 khi bỏ phần sửa); `dotnet format` sạch. API local trước sửa: `{"name":"x"}` → 500.
+**Thay đổi hợp đồng API**: không (trường hợp lỗi dữ liệu trả đúng 400 `VALIDATION_FAILED` như hợp đồng).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · SR-29 · Đăng xuất Portal chặn access token ngay
 
 **Đã làm** (nhánh `fix/SR-29-dang-xuat-portal`; lỗi SR-29 trong Project Tracking: đăng xuất Portal nhưng access token vẫn gọi được API thêm tối đa 15 phút): `ValidateAccessAsync` với client `portal` kiểm tra phiên (`sid`) còn ít nhất một refresh token chưa thu hồi, chưa hết hạn (`IRefreshTokenRepository.IsSessionActiveAsync`); không còn → 401 `AUTH_REQUIRED`. Xoay vòng refresh vẫn giữ phiên (token mới cùng `session_id`); đăng xuất, đổi mật khẩu, phát hiện refresh dùng lại, quá 8 giờ đều làm access token của phiên hết dùng ngay. Phiên Portal khác (trình duyệt khác) không bị ảnh hưởng. Launcher / Unity giữ kiểm tra `launcher_session_id` như cũ.

@@ -26,7 +26,7 @@ public sealed class ScoringSettingsValidator : AbstractValidator<ScoringSettings
 {
     public ScoringSettingsValidator()
     {
-        RuleFor(x => x.Rules).NotNull()
+        RuleFor(x => x.Rules).Cascade(CascadeMode.Stop).NotNull()
             .Must(r => r.Select(x => x.MistakeType).Distinct().Count() == r.Count).WithMessage("Loại lỗi bị lặp");
         // MSG-07: 0 ≤ min ≤ mặc định ≤ max ≤ 100
         RuleForEach(x => x.Rules).ChildRules(r =>
@@ -59,7 +59,7 @@ public sealed class SpeedLimitSettingsValidator : AbstractValidator<SpeedLimitSe
 
     public SpeedLimitSettingsValidator()
     {
-        RuleFor(x => x.Limits).NotEmpty().WithMessage("Cần ít nhất một giới hạn tốc độ")
+        RuleFor(x => x.Limits).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Cần ít nhất một giới hạn tốc độ")
             .Must(l => l.Select(x => (x.VehicleCode, x.ZoneOrState)).Distinct().Count() == l.Count).WithMessage("Một xe và vùng chỉ có một giới hạn");
         RuleForEach(x => x.Limits).ChildRules(l =>
         {
