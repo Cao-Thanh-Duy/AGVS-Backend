@@ -65,7 +65,8 @@ public static class SystemEndpoints
             .WithSummary("Bản Simulation Client đang phát hành (Launcher kiểm tra cập nhật)")
             .Produces<ClientVersionDto>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-            .RequireAuthorization();
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .RequireAuthorization(Policies.Client); // CLIENT_ACCESS như hợp đồng (QA 03/12: trước đây Admin cũng đọc được)
 
         // W-15 (RELEASE_MANAGE = Admin, BR-12)
         var releases = api.MapGroup("/client-releases").WithTags("Releases").RequireAuthorization(Policies.Admin);
