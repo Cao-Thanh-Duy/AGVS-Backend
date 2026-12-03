@@ -41,6 +41,7 @@ public sealed class AssignmentService(
     public async Task<AssignmentDto> AssignAsync(Guid actorId, Guid classId, AssignExerciseRequest request, CancellationToken ct = default)
     {
         var (actor, cls) = await LoadManagedClass(actorId, classId, ct);
+        ClassSupport.EnsureCanAssign(actor, cls);
         if (cls.Status != ClassStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Lớp đã lưu trữ, không giao bài được", AppErrorKind.BusinessRule);
         var now = clock.GetUtcNow();
         EnsureDueInFuture(request.DueAt, now);
@@ -105,6 +106,7 @@ public sealed class AssignmentService(
     public async Task<AssignmentDto> UpdateAsync(Guid actorId, Guid assignmentId, UpdateAssignmentRequest request, CancellationToken ct = default)
     {
         var (actor, assignment) = await LoadManagedAssignment(actorId, assignmentId, ct);
+        ClassSupport.EnsureCanAssign(actor, assignment.Class);
         if (assignment.Status != ClassExerciseStatus.Open)
             throw new AppException(ErrorCodes.InvalidState, "Chỉ đổi hạn được bài giao đang mở", AppErrorKind.BusinessRule);
         // hạn cũ đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác
@@ -129,6 +131,7 @@ public sealed class AssignmentService(
     public async Task<AssignmentDto> CancelAsync(Guid actorId, Guid assignmentId, CancellationToken ct = default)
     {
         var (actor, assignment) = await LoadManagedAssignment(actorId, assignmentId, ct);
+        ClassSupport.EnsureCanAssign(actor, assignment.Class);
         if (assignment.Status != ClassExerciseStatus.Open)
             throw new AppException(ErrorCodes.InvalidState, "Chỉ huỷ được bài giao đang mở", AppErrorKind.BusinessRule);
 
