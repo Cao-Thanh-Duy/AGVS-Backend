@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-03 · QA-0312 · `GET /client/version` chỉ CLIENT_ACCESS
+
+**Đã làm** (nhánh `fix/QA-0312-client-version-policy`; chạy NF-22 của Report 5 — 91 thao tác API × 4 vai trò): `/client/version` chỉ có `RequireAuthorization()` nên Admin cũng đọc được, lệch `x-permission: CLIENT_ACCESS` của hợp đồng / SRS Table 7. Đổi sang `Policies.Client`.
+**Kiểm tra**: build 0 warning; API local: Admin → 403 `FORBIDDEN`, Trainee / Instructor (client launcher) → 200. Ma trận 364 cặp vai trò × thao tác còn lại khớp Table 7.
+**Thay đổi hợp đồng API**: không (code theo đúng hợp đồng).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · QA-0312 · Body thiếu danh sách trả 400 thay vì 500
 
 **Đã làm** (nhánh `fix/QA-0312-null-list-500`; chạy lại test hệ thống Report 5 ngày 03/12 thấy `POST /exercises`, `PUT /exercises/{id}/draft` với body thiếu `stages` trả 500 `INTERNAL_ERROR`): rule danh sách chạy tiếp `.Must(s => s.Select(...))` sau khi `NotEmpty` / `NotNull` đã báo lỗi nên gặp null thì ném `ArgumentNullException`. Thêm `Cascade(CascadeMode.Stop)` cho 6 rule cùng kiểu: `Stages`, `Stages[i].RequiredStepOrders` (bài tập), `Steps`, `SpeedZones` (kịch bản), `Rules` (quy tắc chấm), `Limits` (giới hạn tốc độ).
