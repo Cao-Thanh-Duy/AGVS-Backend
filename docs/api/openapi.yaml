@@ -1678,7 +1678,7 @@ paths:
       description: |
         Mọi vai trò: `learn` (19 bài học, mỗi kịch bản một bài). TRAINEE: `predefined` (10 bài luyện tập định sẵn + các bài PUBLISHED của thư viện luyện tập, không cần vào lớp — UC-49; kèm kết quả tốt nhất) + `assigned` (bài giao đang mở của các lớp, kèm
         trạng thái). INSTRUCTOR / TRAINING_MANAGER: `demo` (mọi bài READY hoặc PUBLISHED để trình diễn) + `testRun` (phiên bản DRAFT,
-        RETURNED, READY của chính mình để chạy thử) — BR-30.
+        RETURNED, READY của chính mình để chạy thử) — BR-30. TRAINING_MANAGER thêm `review`: bài đang chờ duyệt (PENDING) của mọi tác giả để chạy thử trước khi duyệt (Duy 04/12).
       x-permission: CLIENT_ACCESS
       responses:
         '200':
@@ -3278,6 +3278,7 @@ components:
         assigned: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: 'TRAINEE. Mỗi bài giao một dòng (Duy 28/11): học viên ở nhiều lớp cùng được giao một phiên bản thấy nhiều dòng, kết quả mỗi dòng chỉ tính phiên nộp với assignmentId của dòng đó' }
         demo: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
         testRun: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: INSTRUCTOR / TRAINING_MANAGER }
+        review: { type: array, items: { $ref: '#/components/schemas/ClientExercise' }, description: 'TRAINING_MANAGER (Duy 04/12) — phiên bản mới nhất đang PENDING của mọi tác giả, chạy thử mode TEST_RUN trước khi duyệt; kèm testRunIssues như testRun. Vai trò khác: mảng rỗng' }
 
     # ------------------------------------------------------------------ sessions (Unity)
     SessionMode: { type: string, enum: [LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO] }

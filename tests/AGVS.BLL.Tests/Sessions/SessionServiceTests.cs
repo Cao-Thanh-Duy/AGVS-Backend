@@ -572,6 +572,18 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Training_Manager_chay_thu_bai_cho_duyet_cua_giang_vien_giang_vien_khac_khong_duoc()
+    {
+        var pending = Version("Bài chờ duyệt", VersionStatus.Pending, owner: _ins);
+
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.StartAsync(_ins2.Id, Start(Guid.NewGuid(), EnrollmentType.TestRun, pending)))).Code);
+        await _sut.StartAsync(_mgr.Id, Start(Guid.NewGuid(), EnrollmentType.TestRun, pending));
+
+        var e = Assert.Single(_store.Enrollments);
+        Assert.Equal((_mgr.Id, EnrollmentType.TestRun), (e.UserId, e.EnrollmentType));
+    }
+
+    [Fact]
     public async Task Bai_giao_can_assignmentId_dung_lop_dung_phien_ban_va_con_mo()
     {
         var v = Version();
