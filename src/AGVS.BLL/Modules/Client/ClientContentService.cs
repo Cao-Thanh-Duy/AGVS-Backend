@@ -48,7 +48,11 @@ public sealed record ClientExerciseDto(
 
 public sealed record ClientExerciseDeliveryDto(
     IReadOnlyList<ClientExerciseDto> Learn, IReadOnlyList<ClientExerciseDto> Predefined, IReadOnlyList<ClientExerciseDto> Assigned,
-    IReadOnlyList<ClientExerciseDto> Demo, IReadOnlyList<ClientExerciseDto> TestRun);
+    IReadOnlyList<ClientExerciseDto> Demo, IReadOnlyList<ClientExerciseDto> TestRun)
+{
+    /// <summary>Chỉ Training Manager (Duy 04/12): bài đang chờ duyệt (PENDING) của mọi tác giả, chạy thử TEST_RUN trước khi duyệt.</summary>
+    public IReadOnlyList<ClientExerciseDto> Review { get; init; } = [];
+}
 
 /// <summary>Gói nội dung đồng bộ cho Simulation Client khi khởi động (SRS 3.12.1, 3.1.3; BR-11, BR-30).</summary>
 public interface IClientContentService
@@ -151,7 +155,7 @@ public sealed class ClientContentService(
         var learn = Sorted(all.Where(e => e.Purpose == ExercisePurpose.Learn).Select(e => (e, v: LatestPublished(e)))
             .Where(x => x.v is not null && Visible(x.v)).Select(x => Make(x.e, x.v!, EnrollmentType.Learn)));
 
-        IReadOnlyList<ClientExerciseDto> predefined = [], assigned = [], demo = [], testRun = [];
+        IReadOnlyList<ClientExerciseDto> predefined = [], assigned = [], demo = [], testRun = [], review = [];
         if (user.Role == UserRole.Trainee)
         {
             // Thư viện luyện tập: bài định sẵn + bài PUBLISHED của giảng viên, không cần vào lớp (UC-49)
@@ -175,7 +179,13 @@ public sealed class ClientContentService(
                 .Select(e => (e, v: e.Versions.MaxBy(v => v.VersionNumber)!))
                 .Where(x => x.v.Status is VersionStatus.Draft or VersionStatus.Returned or VersionStatus.Ready && Visible(x.v))
                 .Select(x => Make(x.e, x.v, EnrollmentType.TestRun) with { TestRunIssues = ExerciseService.CompletenessMessages(x.v) }));
+            // Duy 04/12: Training Manager chạy thử bài đang chờ duyệt của mọi tác giả trước khi quyết định (BR-30 cho phép mọi trạng thái trừ RETIRED)
+            if (user.Role == UserRole.TrainingManager)
+                review = Sorted(all.Where(e => e.Purpose != ExercisePurpose.Learn)
+                    .Select(e => (e, v: e.Versions.MaxBy(v => v.VersionNumber)!))
+                    .Where(x => x.v.Status == VersionStatus.Pending && Visible(x.v))
+                    .Select(x => Make(x.e, x.v, EnrollmentType.TestRun) with { TestRunIssues = ExerciseService.CompletenessMessages(x.v) }));
         }
-        return new ClientExerciseDeliveryDto(learn, predefined, assigned, demo, testRun);
+        return new ClientExerciseDeliveryDto(learn, predefined, assigned, demo, testRun) { Review = review };
     }
 }

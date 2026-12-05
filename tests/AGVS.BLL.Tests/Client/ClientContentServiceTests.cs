@@ -399,6 +399,28 @@ public class ClientContentServiceTests
     }
 
     [Fact]
+    public async Task Training_Manager_thay_bai_cho_duyet_cua_moi_tac_gia_de_chay_thu_giang_vien_khong_thay()
+    {
+        Version("Chờ duyệt của giảng viên", VersionStatus.Pending, owner: _ins);
+        Version("Chờ duyệt của giảng viên khác", VersionStatus.Pending, owner: _ins2);
+        Version("Nháp của giảng viên", VersionStatus.Draft, owner: _ins);
+        Version("Bài học chờ duyệt", VersionStatus.Pending, purpose: ExercisePurpose.Learn);
+        var v1 = Version("Bài đã duyệt có bản mới", VersionStatus.Ready, owner: _ins);
+        Version("Bài đã duyệt có bản mới", VersionStatus.Pending, number: 2, exercise: v1.Exercise, owner: _ins);
+
+        var mgr = await _sut.GetExercisesAsync(_mgr.Id);
+        var ins = await _sut.GetExercisesAsync(_ins.Id);
+        var trainee = await _sut.GetExercisesAsync(_t1.Id);
+
+        Assert.Equal(["Bài đã duyệt có bản mới", "Chờ duyệt của giảng viên", "Chờ duyệt của giảng viên khác"], Names(mgr.Review).Order(StringComparer.Ordinal));
+        Assert.All(mgr.Review, e => Assert.Equal((EnrollmentType.TestRun, VersionStatus.Pending), (e.Enrollment.Type, e.Version.Status)));
+        Assert.All(mgr.Review, e => Assert.NotNull(e.TestRunIssues));
+        Assert.Equal(2, mgr.Review.Single(e => e.ExerciseName == "Bài đã duyệt có bản mới").Version.VersionNumber);
+        Assert.Empty(ins.Review);
+        Assert.Empty(trainee.Review);
+    }
+
+    [Fact]
     public async Task Bai_chay_thu_kem_van_de_con_thieu_bai_khac_khong_co()
     {
         Version("Nháp thiếu của tôi", VersionStatus.Draft, owner: _ins);
