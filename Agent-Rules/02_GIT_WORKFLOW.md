@@ -47,7 +47,7 @@ fix/<TASK-ID>-…      ─┼─ PR (squash) ─▶ develop ─── PR "releas
 
 ## 4. PR vào `develop`
 
-- Push xong → mở PR **base = `develop`** (không phải `main`). Tiêu đề = dòng commit chính. Mô tả: đã làm gì, cách
+- Push xong → mở PR **base = `develop`** (không phải `main`; nhánh mặc định là `main` nên GitHub chọn sẵn `main` — đổi base sang `develop`, `gh pr create --base develop`). Tiêu đề = dòng commit chính. Mô tả: đã làm gì, cách
   kiểm tra, lệnh curl / ảnh Scalar, mục "Thay đổi hợp đồng API", "Ảnh hưởng Agent-Rules".
 - `develop` thay đổi khi nhánh mình chưa merge → `git pull --rebase origin develop` (hoặc merge `develop` vào nhánh),
   xử lý xung đột ở nhánh mình.
@@ -64,11 +64,12 @@ fix/<TASK-ID>-…      ─┼─ PR (squash) ─▶ develop ─── PR "releas
 4. Mở PR `develop` → `main`, tiêu đề `release: vX.Y.Z — <tóm tắt>`. Merge kiểu **"Create a merge commit"**
    (không squash — để `develop` và `main` không lệch lịch sử).
 5. Gắn tag trên `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+6. VPS chạy `main` và tự cập nhật (`deploy/auto-update.sh`, cron 3 phút): khoảng 3 phút sau khi merge, API và Web trên VPS chạy bản mới — xem `deploy/backups/auto-update.log` trên VPS (`deploy/README.md` §9).
 
 Hotfix: `hotfix/<TASK-ID>-…` từ `main` → PR vào `main` (Duy merge) → merge `main` vào lại `develop` ngay.
 
 ## 6. Bảo vệ nhánh trên GitHub
 
 Settings → Branches → thêm rule cho `main` và `develop`: bắt buộc PR, không cho push thẳng, không cho force-push /
-xoá; `main` chỉ Cao Thành Duy merge. Default branch của repo nên là `develop` (PR mới tự nhắm vào `develop`).
+xoá; `main` chỉ Cao Thành Duy merge. Default branch của repo là **`main`** (bản demo, Duy 06/12) — trang repo và người clone thấy bản ổn định.
 Hook ở máy chỉ là lớp chặn thứ nhất.

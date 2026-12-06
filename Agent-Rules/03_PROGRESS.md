@@ -129,6 +129,17 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · DOC · Nhánh mặc định GitHub là main
+
+**Đã làm** (Duy 06/12): nhánh mặc định của repo trên GitHub đổi từ `develop` sang `main` (bản demo). 02 §4: PR task vẫn base `develop` — GitHub chọn sẵn `main` nên phải đổi base (`gh pr create --base develop`); 02 §6: nhánh mặc định là `main`. Đã xoá trên GitHub các nhánh task đã merge.
+**Ảnh hưởng Agent-Rules**: 02, 03.
+
+### 2026-12-06 · DEPLOY · VPS chạy `main`, tự cập nhật khi merge vào main
+
+**Đã làm** (nhánh `chore/DEPLOY-tu-cap-nhat-main`; Duy 06/12: đẩy develop lên main, VPS nhận main và tự cập nhật khi có merge): `deploy/auto-update.sh` — cron 3 phút hỏi GitHub, `main` của Backend / Web có commit mới thì `backup.sh` → reset về `origin/main` → `docker compose up -d --build` / `build-web.sh main`; khoá `flock` chống chạy chồng; so với commit đã chạy thành công (`backups/.deployed-*`) nên build lỗi thì lần sau thử lại; cả thân script trong `main()` để `git reset` thay file giữa chừng không làm hỏng. README §1, §4, §9: clone / build theo `main`, cách cài cron.
+**Kiểm tra**: `bash -n` sạch. **Chưa chạy** trên VPS.
+**Ảnh hưởng Agent-Rules**: 03 (cách triển khai ở `deploy/README.md`).
+
 ### 2026-12-06 · QA-0612 · `/client/exercises` trả họ tên người soạn bài
 
 **Đã làm** (nhánh `fix/QA-0612-ten-nguoi-soan-cho-unity`; Duy 06/12: Bài chờ duyệt trong Unity nên hiện tên giảng viên tạo bài): `ClientExerciseDto.OwnerName` = họ tên chủ bài (`Exercise.Owner`, đã nạp sẵn trong `ListForClientAsync`), có ở mọi danh sách; openapi contract.38 (`ClientExercise.ownerName`).
