@@ -9,7 +9,7 @@ namespace AGVS.BLL.Modules.Classes.Dtos;
 public sealed record ClassInput(string Name, string? Description, bool JoiningOpen, string? RowVersion);
 
 public sealed record TrainingClassDto(
-    Guid Id, string Name, string? Description, string ClassCode, bool JoiningOpen, ClassStatus Status, string InstructorUsername,
+    Guid Id, string Name, string? Description, string ClassCode, bool JoiningOpen, ClassStatus Status, string InstructorUsername, string InstructorName,
     int MemberCount, int OpenAssignmentCount, DateTimeOffset CreatedAt, string RowVersion);
 
 public sealed record ClassPageDto(IReadOnlyList<TrainingClassDto> Items, int Total, int Page, int PageSize);

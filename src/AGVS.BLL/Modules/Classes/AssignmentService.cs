@@ -200,7 +200,7 @@ public sealed class AssignmentService(
     {
         var actor = await LoadActor(actorId, ct);
         var cls = await classes.GetClassAsync(classId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy lớp", AppErrorKind.NotFound);
-        ClassSupport.EnsureCanManage(actor, cls);
+        ClassSupport.EnsureCanView(actor, cls);
         return (actor, cls);
     }
 
@@ -208,7 +208,7 @@ public sealed class AssignmentService(
     {
         var actor = await LoadActor(actorId, ct);
         var assignment = await classes.GetAssignmentAsync(assignmentId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bài giao", AppErrorKind.NotFound);
-        ClassSupport.EnsureCanManage(actor, assignment.Class);
+        ClassSupport.EnsureCanView(actor, assignment.Class);
         return (actor, assignment);
     }
 

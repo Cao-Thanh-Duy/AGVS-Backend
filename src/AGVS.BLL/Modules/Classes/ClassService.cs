@@ -57,7 +57,7 @@ public sealed class ClassService(
 
     public async Task<TrainingClassDto> GetAsync(Guid actorId, Guid classId, CancellationToken ct = default)
     {
-        var (_, cls) = await LoadManaged(actorId, classId, ct);
+        var (_, cls) = await LoadViewable(actorId, classId, ct);
         return await ToDtoAsync(cls, ct);
     }
 
@@ -129,7 +129,7 @@ public sealed class ClassService(
 
     public async Task<IReadOnlyList<ClassMemberDto>> ListMembersAsync(Guid actorId, Guid classId, CancellationToken ct = default)
     {
-        await LoadManaged(actorId, classId, ct);
+        await LoadViewable(actorId, classId, ct);
         return [.. (await classes.ListMembersAsync(classId, ct)).Select(m =>
             new ClassMemberDto(m.UserId, m.User.Username, m.User.FullName, m.JoinedAt, m.AddedBy.Username))];
     }
@@ -250,7 +250,7 @@ public sealed class ClassService(
     }
 
     private static TrainingClassDto ToDto(TrainingClass c, ClassCounts counts) =>
-        new(c.Id, c.Name, c.Description, c.Code, c.JoiningOpen, c.Status, c.Instructor.Username, counts.Members, counts.OpenAssignments, c.CreatedAt, RowVersionOf(c));
+        new(c.Id, c.Name, c.Description, c.Code, c.JoiningOpen, c.Status, c.Instructor.Username, c.Instructor.FullName, counts.Members, counts.OpenAssignments, c.CreatedAt, RowVersionOf(c));
 
     private static string RowVersionOf(TrainingClass c) => c.RowVersion.ToString(CultureInfo.InvariantCulture);
 
@@ -261,11 +261,21 @@ public sealed class ClassService(
         if (cls.Status != ClassStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Lớp đã lưu trữ", AppErrorKind.BusinessRule);
     }
 
+    // thao tác sửa: chỉ người tạo lớp (Duy 06/12)
     private async Task<(User Actor, TrainingClass Class)> LoadManaged(Guid actorId, Guid classId, CancellationToken ct)
     {
         var actor = await LoadActor(actorId, ct);
         var cls = await classes.GetClassAsync(classId, ct) ?? throw NotFound("Không tìm thấy lớp");
-        ClassSupport.EnsureCanManage(actor, cls);
+        ClassSupport.EnsureOwner(actor, cls);
+        return (actor, cls);
+    }
+
+    // xem: người tạo lớp hoặc Training Manager (BR-12)
+    private async Task<(User Actor, TrainingClass Class)> LoadViewable(Guid actorId, Guid classId, CancellationToken ct)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var cls = await classes.GetClassAsync(classId, ct) ?? throw NotFound("Không tìm thấy lớp");
+        ClassSupport.EnsureCanView(actor, cls);
         return (actor, cls);
     }
 
