@@ -1,6 +1,6 @@
 // Rà loại lỗi mà bài học Unity thật sự ghi, theo kịch bản — đối chiếu với src/AGVS.DAL/Postgres/ReferenceData.ScenarioRules.cs.
 // Cách dùng (từ thư mục AGVS-Backend, repo Unity đặt cạnh):
-//   node tools/scenario-rules/scan.cjs ../AGVS-Simulation/AGVS-Simuation-Unity/Assets/_AGVS/Scripts/Runtime
+//   node tools/scenario-rules/scan.cjs ../AGVS-Simulation/AGVS-Simulation-Unity/Assets/_AGVS/Scripts/Runtime
 // In mỗi kịch bản một dòng: loại lỗi Unity ghi. COLLISION ghi ở mức Nghiêm trọng được chấm thành COLLISION_CRITICAL (LessonPractice),
 // nên COLLISION chỉ vào bảng khi bài học có va chạm mức thường. Chia bắt buộc / tuỳ chọn / theo điều kiện do người duyệt (bảng C#).
 const fs = require('fs');

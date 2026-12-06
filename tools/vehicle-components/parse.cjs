@@ -1,5 +1,5 @@
 // Cách dùng (từ thư mục AGVS-Backend, repo Unity đặt cạnh):
-//   node tools/vehicle-components/parse.cjs ../AGVS-Simulation/AGVS-Simuation-Unity/Assets/_AGVS/Scripts/Editor parts.json
+//   node tools/vehicle-components/parse.cjs ../AGVS-Simulation/AGVS-Simulation-Unity/Assets/_AGVS/Scripts/Editor parts.json
 //   node tools/vehicle-components/gen.cjs parts.json src/AGVS.DAL/Postgres/ReferenceData.VehicleComponents.cs
 //   dotnet format AGVS.slnx
 // Đọc danh mục "Tìm hiểu xe" của Unity (Editor/*ExploreCatalog*.cs) → JSON bộ phận + thông số cho Backend.
