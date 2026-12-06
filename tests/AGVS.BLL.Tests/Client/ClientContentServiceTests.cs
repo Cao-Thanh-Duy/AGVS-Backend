@@ -416,6 +416,9 @@ public class ClientContentServiceTests
         Assert.All(mgr.Review, e => Assert.Equal((EnrollmentType.TestRun, VersionStatus.Pending), (e.Enrollment.Type, e.Version.Status)));
         Assert.All(mgr.Review, e => Assert.NotNull(e.TestRunIssues));
         Assert.Equal(2, mgr.Review.Single(e => e.ExerciseName == "Bài đã duyệt có bản mới").Version.VersionNumber);
+        // Duy 06/12: Unity ghi tên người soạn ở Bài chờ duyệt
+        Assert.Equal(_ins.FullName, mgr.Review.Single(e => e.ExerciseName == "Chờ duyệt của giảng viên").OwnerName);
+        Assert.Equal(_ins2.FullName, mgr.Review.Single(e => e.ExerciseName == "Chờ duyệt của giảng viên khác").OwnerName);
         Assert.Empty(ins.Review);
         Assert.Empty(trainee.Review);
     }

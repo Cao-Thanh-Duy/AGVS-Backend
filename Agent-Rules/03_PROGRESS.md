@@ -129,6 +129,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · QA-0612 · `/client/exercises` trả họ tên người soạn bài
+
+**Đã làm** (nhánh `fix/QA-0612-ten-nguoi-soan-cho-unity`; Duy 06/12: Bài chờ duyệt trong Unity nên hiện tên giảng viên tạo bài): `ClientExerciseDto.OwnerName` = họ tên chủ bài (`Exercise.Owner`, đã nạp sẵn trong `ListForClientAsync`), có ở mọi danh sách; openapi contract.38 (`ClientExercise.ownerName`).
+**Kiểm tra**: `dotnet test` 390/390 (test bài chờ duyệt kiểm thêm `OwnerName` của hai giảng viên).
+**Thay đổi hợp đồng API**: contract.38, thêm field không bắt buộc — client cũ không ảnh hưởng.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-06 · QA-0612 · Chỉ người tạo lớp sửa lớp; Training Manager vẫn xem mọi lớp
 
 **Đã làm** (nhánh `fix/QA-0612-lop-chi-chu-lop-sua`; Duy 06/12: Manager vẫn sửa được lớp của người khác): `ClassSupport.EnsureCanView` (TM hoặc người tạo) cho Get, ListMembers, danh sách bài giao; `EnsureOwner` (chỉ người tạo, 403 "Bạn chỉ sửa được lớp do mình tạo") cho Update, Archive, RegenerateCode, AddMembers, RemoveMember. `TrainingClassDto` thêm `InstructorName`; openapi contract.37 (`TrainingClass.instructorName` bắt buộc).
