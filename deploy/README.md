@@ -56,6 +56,7 @@ làm (`PROXY_ONLY`).
 | `.env.example` | mẫu biến môi trường → chép thành `.env` |
 | `backup.sh` | sao lưu CSDL hằng ngày, giữ 14 bản |
 | `build-web.sh` | lấy code AGVS-Web, build trong container node:22, thay `deploy/web` (§4) |
+| `auto-update.sh` | cron 3 phút: `main` của Backend / Web có commit mới thì sao lưu, build lại, chạy bản mới (§9) |
 
 Không commit: `deploy/.env`, `deploy/web/`, `deploy/backups/` (đã có trong `.gitignore`).
 
@@ -114,7 +115,7 @@ Host github-agvs
 EOF
 
 sudo mkdir -p /opt/agvs && sudo chown $USER /opt/agvs && cd /opt/agvs
-git clone -b develop git@github-agvs:Cao-Thanh-Duy/AGVS-Backend.git
+git clone -b main git@github-agvs:Cao-Thanh-Duy/AGVS-Backend.git
 cd AGVS-Backend/deploy && mkdir -p web
 ```
 
@@ -153,14 +154,14 @@ printf 'Host github-agvs-web\n  HostName github.com\n  User git\n  IdentityFile 
 ssh -T github-agvs-web            # "Hi Cao-Thanh-Duy/AGVS-Web! You've successfully authenticated…"
 
 # 2. Clone cạnh repo Backend
-cd /opt/agvs && git clone -b develop github-agvs-web:Cao-Thanh-Duy/AGVS-Web.git
+cd /opt/agvs && git clone -b main github-agvs-web:Cao-Thanh-Duy/AGVS-Web.git
 ```
 
 Build và đưa lên (lần đầu và mỗi lần Web có bản mới):
 
 ```bash
 cd /opt/agvs/AGVS-Backend/deploy
-./build-web.sh            # nhánh develop; ./build-web.sh main khi phát hành
+./build-web.sh main       # VPS chạy bản main (bản demo); ./build-web.sh develop để thử bản tích hợp
 ```
 
 Script đưa `/opt/agvs/AGVS-Web` về đúng bản trên GitHub (bản trên VPS không ai sửa tay), `npm ci && npm run build` trong
@@ -232,13 +233,32 @@ Mở trình duyệt `http://localhost:8080` (vẫn là Portal, đăng nhập nh�
 
 ## 9. Cập nhật bản mới
 
+VPS chạy nhánh **`main`** (bản demo, Duy 06/12). Merge vào `main` của Backend hoặc Web là VPS tự cập nhật trong khoảng 3 phút,
+nhờ `auto-update.sh` chạy theo cron: hỏi GitHub, có commit mới thì sao lưu CSDL → `git reset` về `origin/main` → build lại API
+(`docker compose up -d --build`) và / hoặc Web (`build-web.sh main`). Không cần mở cổng cho GitHub. Build lỗi thì bản cũ vẫn chạy
+và lần sau thử lại (so với commit đã chạy thành công, lưu ở `backups/.deployed-api`, `backups/.deployed-web`).
+
+Cài một lần:
+
+```bash
+cd /opt/agvs/AGVS-Backend && git fetch origin main && git checkout -B main origin/main   # VPS đang ở develop thì chuyển sang main
+cd deploy && chmod +x auto-update.sh && ./auto-update.sh                                  # lần đầu: build cả API và Web theo main
+crontab -e   # thêm dòng:
+# */3 * * * * cd /opt/agvs/AGVS-Backend/deploy && ./auto-update.sh >> backups/auto-update.log 2>&1
+```
+
+Xem đã cập nhật chưa: `tail -f backups/auto-update.log`. Cập nhật tay ngay (không chờ cron): `./auto-update.sh`.
+
+Cách tay cũ (khi cần chạy nhánh khác, vd. thử `develop`):
+
 ```bash
 cd /opt/agvs/AGVS-Backend && git pull
 cd deploy && ./backup.sh                                          # sao lưu trước khi migrate
 docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+./build-web.sh develop
 ```
 
-Web: `./build-web.sh` (§4).
+Lưu ý: đang bật cron mà chuyển tay sang nhánh khác thì lần chạy sau cron đưa về lại `main` — tắt dòng cron trước.
 
 ### Làm lại dữ liệu demo (xoá sạch CSDL)
 
