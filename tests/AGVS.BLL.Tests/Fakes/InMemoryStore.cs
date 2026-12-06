@@ -278,9 +278,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         return Task.CompletedTask;
     }
 
-    public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, CancellationToken ct = default)
     {
-        var list = Versions.Where(v => v.Status == VersionStatus.Pending).OrderBy(v => v.SubmittedAt).ToList();
+        var list = Versions.Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || Exercises.First(e => e.Id == v.ExerciseId).OwnerId != excludeOwnerId)).OrderBy(v => v.SubmittedAt).ToList();
         foreach (var v in list) LinkExercise(Exercises.First(e => e.Id == v.ExerciseId));
         IReadOnlyList<ExerciseVersion> items = [.. list.Skip((page - 1) * pageSize).Take(pageSize)];
         return Task.FromResult((items, list.Count));
@@ -570,8 +570,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<int> CountActiveUsersAsync(CancellationToken ct = default) => Task.FromResult(Users.Count(u => u.Status == UserStatus.Active));
 
-    public Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default) =>
-        Task.FromResult(Exercises.Count(e => (ownerId == null || e.OwnerId == ownerId)
+    public Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default, Guid? excludeOwnerId = null) =>
+        Task.FromResult(Exercises.Count(e => (ownerId == null || e.OwnerId == ownerId) && (excludeOwnerId == null || e.OwnerId != excludeOwnerId)
             && Versions.Where(v => v.ExerciseId == e.Id).OrderByDescending(v => v.VersionNumber).Select(v => (VersionStatus?)v.Status).FirstOrDefault() == status));
 
     public Task<int> CountActiveClassesAsync(Guid? instructorId, CancellationToken ct = default) =>

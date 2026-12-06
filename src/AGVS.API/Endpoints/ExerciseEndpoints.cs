@@ -145,10 +145,10 @@ public static class ExerciseEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
-        api.MapGet("/exercise-reviews", ([FromQuery] int? page, [FromQuery] int? pageSize, IExerciseService service, CancellationToken ct) =>
-                service.ListPendingAsync(page ?? 1, pageSize ?? 20, ct))
+        api.MapGet("/exercise-reviews", ([FromQuery] int? page, [FromQuery] int? pageSize, HttpContext http, IExerciseService service, CancellationToken ct) =>
+                service.ListPendingAsync(http.User.GetUserId(), page ?? 1, pageSize ?? 20, ct))
             .WithTags("Exercises").RequireAuthorization(Policies.Manager)
-            .WithSummary("Hàng chờ duyệt (W-09) — các phiên bản PENDING, cũ nhất trước")
+            .WithSummary("Hàng chờ duyệt (W-09) — các phiên bản PENDING của tác giả khác, cũ nhất trước")
             .Produces<ExerciseVersionPageDto>();
 
         return api;

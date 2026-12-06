@@ -353,7 +353,7 @@ public class ClientContentServiceTests
     // ───────────────────────────── giảng viên và Training Manager: demo, chạy thử (BR-30)
 
     [Fact]
-    public async Task BR30_Giang_vien_thay_demo_moi_bai_READY_PUBLISHED_va_chay_thu_ban_nhap_RETURNED_READY_cua_minh()
+    public async Task BR30_Giang_vien_thay_demo_bai_cua_minh_va_bai_PUBLISHED_chay_thu_ban_nhap_RETURNED_READY_cua_minh()
     {
         Version("Bài published của người khác");
         Version("Bài ready của người khác", VersionStatus.Ready, owner: _ins2);
@@ -367,7 +367,8 @@ public class ClientContentServiceTests
 
         var d = await _sut.GetExercisesAsync(_ins.Id);
 
-        Assert.Equal(["Bài published của người khác", "Bài ready của người khác", "Ready của tôi"], Names(d.Demo).Order(StringComparer.Ordinal));
+        // Duy 06/12: bài READY của người khác không hiện với giảng viên
+        Assert.Equal(["Bài published của người khác", "Ready của tôi"], Names(d.Demo).Order(StringComparer.Ordinal));
         Assert.Equal(["Nháp của tôi", "Ready của tôi", "Trả lại của tôi"], Names(d.TestRun).Order(StringComparer.Ordinal));
         Assert.All(d.Demo, e => Assert.Equal(EnrollmentType.Demo, e.Enrollment.Type));
         Assert.All(d.TestRun, e => Assert.Equal(EnrollmentType.TestRun, e.Enrollment.Type));

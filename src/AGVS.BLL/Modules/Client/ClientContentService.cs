@@ -176,16 +176,19 @@ public sealed class ClientContentService(
         }
         else if (user.Role is UserRole.Instructor or UserRole.TrainingManager)
         {
-            // Giảng viên / Training Manager: trình diễn mọi bài READY hoặc PUBLISHED, chạy thử bản của chính mình (BR-30)
+            // Trình diễn bài READY hoặc PUBLISHED, chạy thử bản của chính mình (BR-30).
+            // Duy 06/12: giảng viên chỉ thấy bài của mình và bài đã đăng; Training Manager thấy mọi bài đã duyệt
             demo = Sorted(all.Where(e => e.Purpose != ExercisePurpose.Learn).Select(e => (e, v: ExerciseService.CurrentApproved(e)))
-                .Where(x => x.v is not null && Visible(x.v)).Select(x => Make(x.e, x.v!, EnrollmentType.Demo)));
+                .Where(x => x.v is not null && Visible(x.v)
+                    && (user.Role == UserRole.TrainingManager || x.e.OwnerId == userId || x.v.Status == VersionStatus.Published)).Select(x => Make(x.e, x.v!, EnrollmentType.Demo)));
             testRun = Sorted(all.Where(e => e.OwnerId == userId && e.Purpose != ExercisePurpose.Learn)
                 .Select(e => (e, v: e.Versions.MaxBy(v => v.VersionNumber)!))
                 .Where(x => x.v.Status is VersionStatus.Draft or VersionStatus.Returned or VersionStatus.Ready && Visible(x.v))
                 .Select(x => Make(x.e, x.v, EnrollmentType.TestRun) with { TestRunIssues = ExerciseService.CompletenessMessages(x.v) }));
-            // Duy 04/12: Training Manager chạy thử bài đang chờ duyệt của mọi tác giả trước khi quyết định (BR-30 cho phép mọi trạng thái trừ RETIRED)
+            // Duy 04/12: Training Manager chạy thử bài đang chờ duyệt trước khi quyết định (BR-30 cho phép mọi trạng thái trừ RETIRED);
+            // Duy 06/12: trừ bài của chính mình — bài mình soạn phải chờ Training Manager khác duyệt
             if (user.Role == UserRole.TrainingManager)
-                review = Sorted(all.Where(e => e.Purpose != ExercisePurpose.Learn)
+                review = Sorted(all.Where(e => e.Purpose != ExercisePurpose.Learn && e.OwnerId != userId)
                     .Select(e => (e, v: e.Versions.MaxBy(v => v.VersionNumber)!))
                     .Where(x => x.v.Status == VersionStatus.Pending && Visible(x.v))
                     .Select(x => Make(x.e, x.v, EnrollmentType.TestRun) with { TestRunIssues = ExerciseService.CompletenessMessages(x.v) }));

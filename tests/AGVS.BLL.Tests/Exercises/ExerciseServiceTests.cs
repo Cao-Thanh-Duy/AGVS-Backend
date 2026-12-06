@@ -19,13 +19,14 @@ public class ExerciseServiceTests
     private readonly User _instructor = new() { Username = "instructor", FullName = "Trần Thị Bình", Role = UserRole.Instructor, PasswordHash = "x" };
     private readonly User _other = new() { Username = "instructor2", FullName = "Phạm Văn Cường", Role = UserRole.Instructor, PasswordHash = "x" };
     private readonly User _manager = new() { Username = "manager", FullName = "Lê Văn Quản", Role = UserRole.TrainingManager, PasswordHash = "x" };
+    private readonly User _manager2 = new() { Username = "manager2", FullName = "Đỗ Thị Duyệt", Role = UserRole.TrainingManager, PasswordHash = "x" };
     private readonly Scenario _pushback;   // S07-F16D
     private readonly Scenario _towbar;     // S06-F16D (cùng xe F16D)
     private readonly Scenario _f4d;        // S01-F4D (xe khác)
 
     public ExerciseServiceTests()
     {
-        _store.Users.AddRange([_instructor, _other, _manager]);
+        _store.Users.AddRange([_instructor, _other, _manager, _manager2]);
         _pushback = WithSteps("S07-F16D-PushbackA320");
         _towbar = WithSteps(ReferenceData.Scenarios.First(s => s.VehicleId == ReferenceData.F16dId && s.Code != "S07-F16D-PushbackA320").Code);
         _f4d = WithSteps(ReferenceData.Scenarios.First(s => s.VehicleId == ReferenceData.F4dId).Code);
@@ -84,8 +85,9 @@ public class ExerciseServiceTests
     {
         var d = await Draft(author, Input(name));
         await _sut.SubmitAsync(author.Id, d.LatestVersion.Id, new SubmitRequest(null));
-        if (author.Role != UserRole.TrainingManager)
-            await _sut.ReviewAsync(_manager.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null));
+        // Training Manager cũng phải chờ một Training Manager khác duyệt (Duy 06/12).
+        var reviewer = author.Id == _manager.Id ? _manager2 : _manager;
+        await _sut.ReviewAsync(reviewer.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null));
         return d.LatestVersion.Id;
     }
 
@@ -389,13 +391,28 @@ public class ExerciseServiceTests
     }
 
     [Fact]
-    public async Task EXV01_Training_Manager_nop_thi_READY_ngay_BR19()
+    public async Task EXV01_Training_Manager_nop_cung_cho_Training_Manager_khac_duyet()
     {
         var d = await Draft(_manager);
         var s = await _sut.SubmitAsync(_manager.Id, d.LatestVersion.Id, new SubmitRequest(null));
+        Assert.Equal(VersionStatus.Pending, s.Status);
 
-        Assert.Equal(VersionStatus.Ready, s.Status);
+        // Duy 06/12: không tự duyệt bài của mình; Training Manager khác duyệt mới READY
+        var self = await Fails(() => _sut.ReviewAsync(_manager.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null)));
+        Assert.Equal(ErrorCodes.Forbidden, self.Code);
+        Assert.Empty((await _sut.ListPendingAsync(_manager.Id, 1, 20)).Items);
+        Assert.Single((await _sut.ListPendingAsync(_manager2.Id, 1, 20)).Items);
+
+        var ok = await _sut.ReviewAsync(_manager2.Id, d.LatestVersion.Id, new ReviewDecisionRequest(ReviewDecision.Approve, null));
+        Assert.Equal(VersionStatus.Ready, ok.Status);
         Assert.Equal(d.LatestVersion.Id, _store.Exercises.Single().CurrentVersionId);
+    }
+
+    [Fact]
+    public async Task Chi_tac_gia_nop_bai()
+    {
+        var d = await Draft(_instructor);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.SubmitAsync(_manager.Id, d.LatestVersion.Id, new SubmitRequest(null)))).Code);
     }
 
     [Fact]
@@ -517,7 +534,7 @@ public class ExerciseServiceTests
         await _sut.SubmitAsync(_instructor.Id, a.LatestVersion.Id, new SubmitRequest(null));
         await _sut.SubmitAsync(_other.Id, b.LatestVersion.Id, new SubmitRequest(null));
 
-        var queue = await _sut.ListPendingAsync(1, 20);
+        var queue = await _sut.ListPendingAsync(_manager.Id, 1, 20);
         Assert.Equal(2, queue.Total);
         Assert.Equal(["Bài A", "Bài B"], queue.Items.Select(i => i.ExerciseName));
     }
@@ -527,7 +544,7 @@ public class ExerciseServiceTests
     [Fact]
     public async Task EXV03_Publish_READY_thanh_PUBLISHED_withdraw_ve_READY_TC_ST_04_05()
     {
-        var id = await Ready(_instructor);
+        var id = await Ready(_manager);
         Assert.Equal(VersionStatus.Published, (await _sut.PublishAsync(_manager.Id, id)).Status);
         Assert.Equal(VersionStatus.Ready, (await _sut.WithdrawAsync(_manager.Id, id)).Status);
         Assert.Contains(_store.Audit, a => a.Action == "EXERCISE_PUBLISHED");
@@ -535,13 +552,26 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Chi_tac_gia_dang_rut_ngung_dung_bai()
+    {
+        var id = await Ready(_manager);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.PublishAsync(_manager2.Id, id))).Code);
+        await _sut.PublishAsync(_manager.Id, id);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.WithdrawAsync(_manager2.Id, id))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.RetireAsync(_manager2.Id, id, new RetireRequest(null)))).Code);
+
+        var ofInstructor = await Ready(_instructor, "Bài giảng viên");   // bài của giảng viên: chỉ giao lớp, không đăng thư viện
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.PublishAsync(_manager.Id, ofInstructor))).Code);
+    }
+
+    [Fact]
     public async Task EXV03_Publish_ban_PENDING_withdraw_ban_READY_Instructor_publish_bi_tu_choi()
     {
-        var d = await Draft(_instructor);
-        await _sut.SubmitAsync(_instructor.Id, d.LatestVersion.Id, new SubmitRequest(null));
+        var d = await Draft(_manager);
+        await _sut.SubmitAsync(_manager.Id, d.LatestVersion.Id, new SubmitRequest(null));
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.PublishAsync(_manager.Id, d.LatestVersion.Id))).Code);
 
-        var id = await Ready(_other, "Bài READY khác");
+        var id = await Ready(_manager, "Bài READY khác");
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.WithdrawAsync(_manager.Id, id))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.PublishAsync(_instructor.Id, id))).Code);
     }
@@ -549,7 +579,7 @@ public class ExerciseServiceTests
     [Fact]
     public async Task EXV03_Retire_dong_bai_giao_dang_mo_TC_ST_06()
     {
-        var id = await Ready(_instructor);
+        var id = await Ready(_manager);
         await _sut.PublishAsync(_manager.Id, id);
         var open = new ClassExercise { ClassId = Guid.CreateVersion7(), VersionId = id, AssignedById = _instructor.Id };
         var cancelled = new ClassExercise { ClassId = Guid.CreateVersion7(), VersionId = id, AssignedById = _instructor.Id, Status = ClassExerciseStatus.Cancelled };
@@ -567,7 +597,7 @@ public class ExerciseServiceTests
     [Fact]
     public async Task Retire_ban_DRAFT_bi_tu_choi()
     {
-        var d = await Draft(_instructor);
+        var d = await Draft(_manager);
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.RetireAsync(_manager.Id, d.LatestVersion.Id, new RetireRequest(null)))).Code);
     }
 
@@ -578,7 +608,8 @@ public class ExerciseServiceTests
         await _sut.PublishAsync(_manager.Id, v1);
         var exerciseId = Version(v1).ExerciseId;
         var v2 = (await _sut.SaveDraftAsync(_manager.Id, exerciseId, Input() with { TimeLimitMin = 20 })).Id;
-        await _sut.SubmitAsync(_manager.Id, v2, new SubmitRequest(null)); // Training Manager → READY ngay, thành bản hiện hành
+        await _sut.SubmitAsync(_manager.Id, v2, new SubmitRequest(null));
+        await _sut.ReviewAsync(_manager2.Id, v2, new ReviewDecisionRequest(ReviewDecision.Approve, null)); // READY, thành bản hiện hành
 
         await _sut.PublishAsync(_manager.Id, v2);
 
@@ -625,14 +656,21 @@ public class ExerciseServiceTests
     // ───────────────────────────── quyền (BR-12, BR-39)
 
     [Fact]
-    public async Task Instructor_chi_sua_va_xem_ban_nhap_cua_minh_Training_Manager_sua_moi_bai_BR12()
+    public async Task Chi_tac_gia_sua_bai_Training_Manager_khong_thay_ban_nhap_nguoi_khac_BR12()
     {
         var d = await Draft(_other);
 
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.SaveDraftAsync(_instructor.Id, d.Id, Input()))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.GetAsync(_instructor.Id, d.Id))).Code);
-        var byManager = await _sut.SaveDraftAsync(_manager.Id, d.Id, Input() with { RowVersion = d.LatestVersion.RowVersion });
-        Assert.Equal(VersionStatus.Draft, byManager.Status);
+        // Duy 06/12: Training Manager không sửa và không thấy bản nháp của người khác
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.SaveDraftAsync(_manager.Id, d.Id, Input() with { RowVersion = d.LatestVersion.RowVersion }))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.GetAsync(_manager.Id, d.Id))).Code);
+
+        var readyId = await Ready(_other, "Bài đã duyệt");
+        var exerciseId = Version(readyId).ExerciseId;
+        var seen = await _sut.GetAsync(_manager.Id, exerciseId);   // READY của người khác: xem được, kèm tên tác giả
+        Assert.Equal(_other.FullName, seen.LatestVersion.AuthorName);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _sut.SaveDraftAsync(_manager.Id, exerciseId, Input()))).Code);
     }
 
     [Fact]
@@ -640,26 +678,29 @@ public class ExerciseServiceTests
     {
         await Draft(_instructor, Input("Bài nháp của tôi"));
         await Draft(_other, Input("Bài nháp người khác"));
-        var readyId = await Ready(_other);   // "Đẩy lùi A320 ban đêm" READY của người khác
+        await Ready(_other, "Bài READY giảng viên khác");
+        var readyId = await Ready(_manager);   // "Đẩy lùi A320 ban đêm" READY của Training Manager
 
-        // Duy 28/11: bài READY của người khác chưa hiện với giảng viên, đăng (PUBLISHED) rồi mới hiện
+        // Duy 06/12: giảng viên chỉ thấy bài của mình và bài đã đăng (kèm tên người đăng)
         var mine = await _sut.ListAsync(_instructor.Id, new ListExercisesRequest());
         Assert.Equal(["Bài nháp của tôi"], mine.Items.Select(i => i.Name));
         Assert.Equal(_instructor.FullName, Assert.Single(mine.Items).OwnerName);
         await _sut.PublishAsync(_manager.Id, readyId);
         mine = await _sut.ListAsync(_instructor.Id, new ListExercisesRequest());
         Assert.Equal(["Bài nháp của tôi", "Đẩy lùi A320 ban đêm"], mine.Items.Select(i => i.Name).Order());
+        Assert.Equal(_manager.FullName, mine.Items.Single(i => i.Name == "Đẩy lùi A320 ban đêm").OwnerName);
         await _sut.WithdrawAsync(_manager.Id, readyId);
 
-        var all = await _sut.ListAsync(_manager.Id, new ListExercisesRequest());
-        Assert.Equal(3, all.Total);
-        var ready = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Status: VersionStatus.Ready));
-        Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(ready.Items).Name);
+        // Training Manager khác thấy mọi bài trừ bản nháp của người khác
+        var all = await _sut.ListAsync(_manager2.Id, new ListExercisesRequest());
+        Assert.Equal(["Bài READY giảng viên khác", "Đẩy lùi A320 ban đêm"], all.Items.Select(i => i.Name).Order());
+        var ready = await _sut.ListAsync(_manager2.Id, new ListExercisesRequest(Status: VersionStatus.Ready));
+        Assert.Equal(2, ready.Total);
 
         _store.Exercises.Single(e => e.Name == "Đẩy lùi A320 ban đêm").Purpose = ExercisePurpose.Learn;
-        var learn = await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Learn));
+        var learn = await _sut.ListAsync(_manager2.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Learn));
         Assert.Equal("Đẩy lùi A320 ban đêm", Assert.Single(learn.Items).Name);
-        Assert.Equal(2, (await _sut.ListAsync(_manager.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Custom))).Total);
+        Assert.Equal(1, (await _sut.ListAsync(_manager2.Id, new ListExercisesRequest(Purpose: ExercisePurpose.Custom))).Total);
     }
 
     [Fact]
