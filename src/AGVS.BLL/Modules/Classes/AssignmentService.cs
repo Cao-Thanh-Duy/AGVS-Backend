@@ -55,6 +55,9 @@ public sealed class AssignmentService(
         // BR-26 (MSG-55): chỉ giao phiên bản READY hoặc PUBLISHED hiện hành; bản nháp mới hơn (BR-20) không được giao
         var version = ExerciseService.CurrentApproved(exercise)
             ?? throw new AppException(ErrorCodes.ExerciseNotReady, "Chỉ giao được bài đã duyệt (READY hoặc PUBLISHED)", AppErrorKind.BusinessRule);
+        // Duy 06/12: giảng viên giao bài của mình hoặc bài đã đăng; bài READY của người khác không hiện với giảng viên
+        if (actor.Role == UserRole.Instructor && exercise.OwnerId != actor.Id && version.Status != VersionStatus.Published)
+            throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ giao được bài của mình hoặc bài đã đăng", AppErrorKind.Forbidden);
         var memberIds = await MemberIds(cls.Id, ct);
         if (memberIds.Count == 0)
             throw new AppException(ErrorCodes.ClassEmpty, "Lớp chưa có học viên", AppErrorKind.BusinessRule); // MSG-18

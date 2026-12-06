@@ -245,8 +245,11 @@ public sealed class DemoDataService(
             else if (p.Review == "approve")
                 await exercises.ReviewAsync(manager, versionId, new ReviewDecisionRequest(ReviewDecision.Approve, null), ct);
             else
-                // Training Manager tự soạn: nộp là READY ngay (BR-19), rồi đăng vào thư viện luyện tập
-                await exercises.PublishAsync(staff[DemoTeam.Manager], versionId, ct);
+            {
+                // Training Manager tự soạn: Training Manager khác (Tuấn) duyệt, rồi chính tác giả đăng vào thư viện luyện tập (Duy 06/12)
+                await exercises.ReviewAsync(manager, versionId, new ReviewDecisionRequest(ReviewDecision.Approve, null), ct);
+                await exercises.PublishAsync(author, versionId, ct);
+            }
         }
         return result;
     }

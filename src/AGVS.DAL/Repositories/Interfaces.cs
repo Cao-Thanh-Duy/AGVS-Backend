@@ -104,7 +104,8 @@ public interface IExerciseRepository
     /// <summary>Xoá stage + quy tắc của bản nháp trước khi ghi lại.</summary>
     void RemoveStages(ExerciseVersion version);
     /// <summary>Hàng chờ duyệt: phiên bản PENDING, nộp sớm nhất trước.</summary>
-    Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default);
+    /// <summary>Hàng chờ duyệt; <paramref name="excludeOwnerId"/> bỏ bài của chính người duyệt (không tự duyệt bài mình — Duy 06/12).</summary>
+    Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, CancellationToken ct = default);
     Task<List<ClassExercise>> ListOpenClassExercisesAsync(Guid versionId, CancellationToken ct = default);
     /// <summary>
     /// Xoá hẳn bài (chưa từng duyệt) cùng phiên bản, stage, quy tắc và lượt chạy thử (TEST_RUN) trên các phiên bản đó.
@@ -198,7 +199,7 @@ public interface IResultRepository
 
     Task<int> CountActiveUsersAsync(CancellationToken ct = default);
     /// <summary>Số bài có phiên bản mới nhất ở trạng thái <paramref name="status"/>; <paramref name="ownerId"/> null = mọi tác giả.</summary>
-    Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default);
+    Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default, Guid? excludeOwnerId = null);
     /// <summary>Lớp ACTIVE; <paramref name="instructorId"/> null = mọi lớp.</summary>
     Task<int> CountActiveClassesAsync(Guid? instructorId, CancellationToken ct = default);
     /// <summary>Bài giao OPEN; <paramref name="instructorId"/> null = mọi lớp.</summary>

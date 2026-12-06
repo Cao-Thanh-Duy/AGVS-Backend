@@ -129,6 +129,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · QA-0612 · Quyền bài tập theo người tạo, Training Manager cũng chờ duyệt (contract.39)
+
+**Đã làm** (nhánh `fix/QA-0612-quyen-bai-tap`; Duy 06/12): chỉ người tạo sửa / nộp / đăng / rút / ngừng dùng bài (Training Manager không sửa bài người khác; bài của giảng viên không đăng thư viện). Training Manager nộp cũng PENDING, không tự duyệt bài mình — hàng chờ `/exercise-reviews`, đếm W-02, danh sách Bài chờ duyệt của Unity bỏ bài của chính mình. Xem: Training Manager thấy mọi bài trừ bản nháp của người khác; giảng viên thấy bài của mình + bài PUBLISHED (danh sách, demo Unity, giao lớp). `ExerciseVersion.authorName` (họ tên người soạn). Seed: bài định sẵn duyệt qua `ApproveSeedAsync` (không có endpoint); dữ liệu demo do Tuấn duyệt bài của Training Manager.
+**Kiểm tra**: `dotnet test` 393/393.
+**Ảnh hưởng Agent-Rules**: 03; openapi contract.39.
+
 ### 2026-12-06 · DOC · Nhánh mặc định GitHub là main
 
 **Đã làm** (Duy 06/12): nhánh mặc định của repo trên GitHub đổi từ `develop` sang `main` (bản demo). 02 §4: PR task vẫn base `develop` — GitHub chọn sẵn `main` nên phải đổi base (`gh pr create --base develop`); 02 §6: nhánh mặc định là `main`. Đã xoá trên GitHub các nhánh task đã merge.

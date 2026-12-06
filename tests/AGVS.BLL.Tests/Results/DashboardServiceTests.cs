@@ -163,7 +163,7 @@ public class DashboardServiceTests
         var d = await _sut.GetAsync(_mgr.Id);
 
         Assert.Equal(UserRole.TrainingManager, d.Role);
-        Assert.Equal(2, d.PendingReviewCount);
+        Assert.Equal(1, d.PendingReviewCount); // bài chờ duyệt của chính mình không tính (Duy 06/12)
         Assert.Equal(0, d.MyDraftCount);
         Assert.Equal(2, d.MyClassCount);
         Assert.Equal(2, d.OpenAssignmentCount);

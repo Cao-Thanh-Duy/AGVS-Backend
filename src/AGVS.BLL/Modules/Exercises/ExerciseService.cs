@@ -37,7 +37,13 @@ public interface IExerciseService
     Task<ExerciseVersionSummaryDto> PublishAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
     Task<ExerciseVersionSummaryDto> WithdrawAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
     Task<ExerciseVersionSummaryDto> RetireAsync(Guid actorId, Guid versionId, RetireRequest request, CancellationToken ct = default);
-    Task<ExerciseVersionPageDto> ListPendingAsync(int page, int pageSize, CancellationToken ct = default);
+    Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, CancellationToken ct = default);
+
+    /// <summary>
+    /// Chỉ seed nội dung định sẵn gọi (không có endpoint): duyệt phiên bản PENDING của bài định sẵn do tài khoản hệ thống soạn,
+    /// vì không có Training Manager thứ hai lúc khởi tạo CSDL. Bài soạn trên Portal vẫn cần Training Manager khác duyệt.
+    /// </summary>
+    Task<ExerciseVersionSummaryDto> ApproveSeedAsync(Guid ownerId, Guid versionId, CancellationToken ct = default);
 }
 
 public sealed class ExerciseService(
@@ -130,8 +136,7 @@ public sealed class ExerciseService(
         var actor = await LoadActor(actorId, ct);
         var exercise = await LoadExercise(exerciseId, ct);
         if (!CanView(actor, exercise)) throw Forbidden("Bạn chỉ xem được bài của mình và bài đã duyệt");
-        var all = CanEditAll(actor, exercise);
-        return [.. exercise.Versions.Where(v => all || IsApproved(v.Status) || v.Status == VersionStatus.Retired)
+        return [.. exercise.Versions.Where(v => CanViewVersion(actor, v))
             .OrderByDescending(v => v.VersionNumber).Select(v => ToSummary(exercise, v))];
     }
 
@@ -143,11 +148,12 @@ public sealed class ExerciseService(
         return ToVersionDto(version);
     }
 
-    public async Task<ExerciseVersionPageDto> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    public async Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, CancellationToken ct = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
-        var (items, total) = await exercises.ListPendingAsync(page, pageSize, ct);
+        // Duy 06/12: không tự duyệt bài mình — hàng chờ chỉ có bài của tác giả khác
+        var (items, total) = await exercises.ListPendingAsync(page, pageSize, actorId, ct);
         return new ExerciseVersionPageDto([.. items.Select(v => ToSummary(v.Exercise, v))], total, page, pageSize);
     }
 
@@ -334,8 +340,8 @@ public sealed class ExerciseService(
         var actor = await LoadActor(actorId, ct);
         var version = await LoadVersion(versionId, ct);
         var exercise = version.Exercise;
-        // BR-19: chỉ tác giả hoặc Training Manager nộp
-        if (actor.Role != UserRole.TrainingManager && exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả hoặc Training Manager nộp được bài");
+        // BR-19: chỉ tác giả nộp (Duy 06/12: Training Manager không nộp hộ bài người khác)
+        if (exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả nộp được bài");
         if (version.Status != VersionStatus.Draft) throw InvalidState("Chỉ nộp được phiên bản DRAFT");
 
         var problems = Completeness(version);
@@ -344,10 +350,8 @@ public sealed class ExerciseService(
 
         var now = clock.GetUtcNow();
         version.SubmittedAt = now;
-        if (actor.Role == UserRole.TrainingManager)
-            Approve(version, actor, now); // BR-19: Training Manager nộp → READY ngay
-        else
-            version.Status = VersionStatus.Pending;
+        // Duy 06/12: bài của Training Manager cũng chờ một Training Manager khác duyệt (trước: nộp là READY ngay)
+        version.Status = VersionStatus.Pending;
         exercise.UpdatedAt = now;
         audit.Record(actor, AuditActions.ExerciseSubmitted, "EXERCISE_VERSION", version.Id.ToString(),
             new { exercise.Code, version.VersionNumber, Status = version.Status.ToString(), Note = request.Note?.Trim() });
@@ -359,6 +363,7 @@ public sealed class ExerciseService(
     {
         var (actor, version) = await LoadForReview(actorId, versionId, ct);
         if (version.Status != VersionStatus.Pending) throw InvalidState("Chỉ duyệt được phiên bản đang chờ duyệt"); // mỗi phiên bản quyết định một lần
+        if (version.Exercise.OwnerId == actor.Id) throw Forbidden("Bạn không duyệt được bài do mình soạn — cần một Training Manager khác duyệt");
         var reason = request.Reason?.Trim();
         if (request.Decision == ReviewDecision.Return && (reason is null || reason.Length < 10))
             throw new AppException(ErrorCodes.ValidationFailed, "Lý do trả lại tối thiểu 10 ký tự")
@@ -385,6 +390,20 @@ public sealed class ExerciseService(
         return ToSummary(version.Exercise, version);
     }
 
+    public async Task<ExerciseVersionSummaryDto> ApproveSeedAsync(Guid ownerId, Guid versionId, CancellationToken ct = default)
+    {
+        var (owner, version) = await LoadForReview(ownerId, versionId, ct);
+        if (version.Status != VersionStatus.Pending) throw InvalidState("Chỉ duyệt được phiên bản đang chờ duyệt");
+        EnsureOwner(owner, version.Exercise);
+        var now = clock.GetUtcNow();
+        Approve(version, owner, now);
+        version.Exercise.UpdatedAt = now;
+        audit.Record(owner, AuditActions.ExerciseReviewed, "EXERCISE_VERSION", version.Id.ToString(),
+            new { version.Exercise.Code, version.VersionNumber, Decision = "Approve", Reason = "Bài định sẵn (seed)" });
+        await Save(ct);
+        return ToSummary(version.Exercise, version);
+    }
+
     public async Task<ExerciseVersionSummaryDto> PublishAsync(Guid actorId, Guid versionId, CancellationToken ct = default) =>
         await Transition(actorId, versionId, VersionStatus.Ready, VersionStatus.Published, AuditActions.ExercisePublished, "Chỉ publish được bài READY", ct);
 
@@ -394,6 +413,7 @@ public sealed class ExerciseService(
     public async Task<ExerciseVersionSummaryDto> RetireAsync(Guid actorId, Guid versionId, RetireRequest request, CancellationToken ct = default)
     {
         var (actor, version) = await LoadForReview(actorId, versionId, ct);
+        EnsureOwner(actor, version.Exercise);
         if (!IsApproved(version.Status)) throw InvalidState("Chỉ ngừng dùng được bài READY hoặc PUBLISHED");
         var now = clock.GetUtcNow();
         version.Status = VersionStatus.Retired;
@@ -416,6 +436,7 @@ public sealed class ExerciseService(
     private async Task<ExerciseVersionSummaryDto> Transition(Guid actorId, Guid versionId, VersionStatus from, VersionStatus to, string action, string message, CancellationToken ct)
     {
         var (actor, version) = await LoadForReview(actorId, versionId, ct);
+        EnsureOwner(actor, version.Exercise); // Duy 06/12: chỉ người tạo bài đăng / rút bài
         if (version.Status != from) throw InvalidState(message);
         var exercise = version.Exercise;
         var withdrawn = new List<short>();
@@ -714,24 +735,35 @@ public sealed class ExerciseService(
 
     public static bool IsApproved(VersionStatus s) => s is VersionStatus.Ready or VersionStatus.Published;
 
-    private static bool CanEditAll(User actor, Exercise e) => actor.Role == UserRole.TrainingManager || e.OwnerId == actor.Id;
+    private static bool IsOwner(User actor, Exercise e) => e.OwnerId == actor.Id;
 
     /// <summary>
-    /// Training Manager thấy tất cả; Instructor thấy bài của mình và bài người khác đã đăng (PUBLISHED, gồm bài định sẵn) — Duy 28/11:
-    /// bài chỉ duyệt xong (READY) của người khác không hiện với giảng viên.
+    /// Duy 06/12 — người tạo thấy mọi phiên bản bài của mình. Training Manager thấy phiên bản đã nộp của mọi người (chờ duyệt, sẵn sàng
+    /// giao, đã đăng, bị trả lại, ngừng dùng), không thấy bản nháp của người khác. Instructor thấy bài người khác đã đăng (PUBLISHED,
+    /// gồm bài định sẵn) — Duy 28/11. Chỉ người tạo đăng bài nên người đăng chính là người soạn.
     /// </summary>
-    private static bool CanView(User actor, Exercise e) => CanEditAll(actor, e) || e.Versions.Any(v => v.Status == VersionStatus.Published);
+    private static bool CanViewVersion(User actor, ExerciseVersion v) =>
+        IsOwner(actor, v.Exercise)
+        || (actor.Role == UserRole.TrainingManager ? v.Status != VersionStatus.Draft : v.Status is VersionStatus.Published or VersionStatus.Retired);
+
+    private static bool CanView(User actor, Exercise e) =>
+        IsOwner(actor, e) || e.Versions.Any(v => actor.Role == UserRole.TrainingManager ? v.Status != VersionStatus.Draft : v.Status == VersionStatus.Published);
+
+    /// <summary>Chỉ người tạo sửa, nộp, đăng, rút, ngừng dùng bài (Duy 06/12: Training Manager không sửa bài người khác).</summary>
+    private static void EnsureOwner(User actor, Exercise e)
+    {
+        if (!IsOwner(actor, e)) throw Forbidden("Bạn chỉ sửa được bài do mình soạn (BR-12)");
+    }
 
     private static void EnsureCanEdit(User actor, Exercise e)
     {
         if (e.IsPredefined) throw Forbidden("Bài định sẵn chỉ đọc — hãy nhân bản (BR-39)");
-        if (!CanEditAll(actor, e)) throw Forbidden("Instructor chỉ sửa bài của mình (BR-12)");
+        EnsureOwner(actor, e);
     }
 
     private static void EnsureCanViewVersion(User actor, ExerciseVersion v)
     {
-        if (!CanEditAll(actor, v.Exercise) && v.Status is not (VersionStatus.Published or VersionStatus.Retired))
-            throw Forbidden("Bạn chỉ xem được bài của mình và bài đã đăng");
+        if (!CanViewVersion(actor, v)) throw Forbidden("Bạn chỉ xem được bài của mình và bài đã nộp / đã đăng");
     }
 
     private static ExerciseVersion Latest(Exercise e) => e.Versions.OrderByDescending(v => v.VersionNumber).First();
@@ -746,7 +778,8 @@ public sealed class ExerciseService(
     /// <summary>Người không sửa được bài chỉ thấy phiên bản đã duyệt, không thấy bản nháp mới hơn.</summary>
     private static ExerciseVersion? VisibleLatest(User actor, Exercise e) =>
         e.Versions.Count == 0 ? null
-        : CanEditAll(actor, e) ? Latest(e)
+        : IsOwner(actor, e) ? Latest(e)
+        : actor.Role == UserRole.TrainingManager ? e.Versions.Where(v => v.Status != VersionStatus.Draft).MaxBy(v => v.VersionNumber)
         : e.Versions.Where(v => v.Status == VersionStatus.Published).MaxBy(v => v.VersionNumber);
 
     // ───────────────────────────── ánh xạ
@@ -781,7 +814,8 @@ public sealed class ExerciseService(
         var e = v.Exercise;
         return new ExerciseVersionDto(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username,
             v.ReviewedAt, v.ReturnReason, v.RetiredAt, e.Name, v.LearningObjective, v.ReferenceProcedure, v.TimeOfDay, v.TimeLimitMin,
-            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v), Continuity(v));
+            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v), Continuity(v))
+        { AuthorName = e.Owner?.FullName };
     }
 
     /// <summary>Cảnh báo liền mạch giữa các giai đoạn (GĐ2) — kịch bản chưa nạp hoặc chưa có bảng trạng thái thì bỏ qua cặp đó.</summary>
