@@ -129,6 +129,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-06 · QA-0612 · Chỉ người tạo lớp sửa lớp; Training Manager vẫn xem mọi lớp
+
+**Đã làm** (nhánh `fix/QA-0612-lop-chi-chu-lop-sua`; Duy 06/12: Manager vẫn sửa được lớp của người khác): `ClassSupport.EnsureCanView` (TM hoặc người tạo) cho Get, ListMembers, danh sách bài giao; `EnsureOwner` (chỉ người tạo, 403 "Bạn chỉ sửa được lớp do mình tạo") cho Update, Archive, RegenerateCode, AddMembers, RemoveMember. `TrainingClassDto` thêm `InstructorName`; openapi contract.37 (`TrainingClass.instructorName` bắt buộc).
+**Kiểm tra**: `dotnet test` 390/390 (test BR-12 mới: TM xem được, bị 403 khi sửa / thêm / xoá học viên / tạo mã / kết thúc lớp người khác, sửa được lớp của mình).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-03 · QA-0312 · Chỉ người tạo lớp mới giao bài (kể cả Training Manager)
 
 **Đã làm** (nhánh `claude/project-thread-aq4mlv`; Hoàng 03/12: manager giao bài được cho mọi lớp, kể cả lớp không phải mình tạo): `ClassSupport.EnsureCanAssign` — giao bài, đổi hạn & tuỳ chọn, huỷ giao chỉ ở lớp có `InstructorId` = người gọi; lớp người khác → 403 `FORBIDDEN` "Bạn chỉ giao bài được cho lớp do mình tạo". Training Manager vẫn xem mọi lớp, bài đã giao, học viên, kết quả (BR-12 giữ nguyên phần xem / quản lý lớp).

@@ -181,7 +181,7 @@ public class ClassServiceTests
     }
 
     [Fact]
-    public async Task BR12_Instructor_khong_them_bo_thanh_vien_sinh_ma_archive_lop_nguoi_khac()
+    public async Task BR12_Instructor_va_Manager_khong_sua_lop_nguoi_khac_Manager_van_xem_duoc()
     {
         var theirs = await ClassWith(_other, _t1);
 
@@ -190,9 +190,18 @@ public class ClassServiceTests
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.RegenerateCodeAsync(_instructor.Id, theirs.Id))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.ArchiveAsync(_instructor.Id, theirs.Id))).Code);
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.ListMembersAsync(_instructor.Id, theirs.Id))).Code);
-        // Training Manager quản lý được mọi lớp
-        await _classes.AddMembersAsync(_manager.Id, theirs.Id, new AddMembersRequest([_t2.Username]));
-        Assert.Equal(2, (await _classes.ListMembersAsync(_manager.Id, theirs.Id)).Count);
+        // Duy 06/12: Training Manager xem được lớp người khác (thông tin, học viên) nhưng không sửa
+        Assert.Single(await _classes.ListMembersAsync(_manager.Id, theirs.Id));
+        Assert.Equal(_other.FullName, (await _classes.GetAsync(_manager.Id, theirs.Id)).InstructorName);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.AddMembersAsync(_manager.Id, theirs.Id, new AddMembersRequest([_t2.Username])))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.RemoveMemberAsync(_manager.Id, theirs.Id, _t1.Id))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.RegenerateCodeAsync(_manager.Id, theirs.Id))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.ArchiveAsync(_manager.Id, theirs.Id))).Code);
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _classes.UpdateAsync(_manager.Id, theirs.Id, Input("Đổi tên")))).Code);
+        // lớp do chính Training Manager tạo thì sửa được
+        var own = await ClassWith(_manager, _t1);
+        await _classes.AddMembersAsync(_manager.Id, own.Id, new AddMembersRequest([_t2.Username]));
+        Assert.Equal(2, (await _classes.ListMembersAsync(_manager.Id, own.Id)).Count);
     }
 
     [Fact]

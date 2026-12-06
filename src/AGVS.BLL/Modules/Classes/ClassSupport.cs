@@ -7,11 +7,21 @@ namespace AGVS.BLL.Modules.Classes;
 /// <summary>Quy tắc chung của lớp và bài giao: quyền quản lý (BR-12), enrollment ASSIGNED (BR-25, BR-26).</summary>
 internal static class ClassSupport
 {
-    /// <summary>BR-12: Instructor chỉ quản lý lớp của mình; Training Manager quản lý mọi lớp.</summary>
-    public static void EnsureCanManage(User actor, TrainingClass trainingClass)
+    /// <summary>BR-12: Instructor chỉ xem lớp của mình; Training Manager xem được mọi lớp (thông tin, học viên, bài giao).</summary>
+    public static void EnsureCanView(User actor, TrainingClass trainingClass)
     {
         if (actor.Role != UserRole.TrainingManager && trainingClass.InstructorId != actor.Id)
             throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ quản lý được lớp của mình (BR-12)", AppErrorKind.Forbidden);
+    }
+
+    /// <summary>
+    /// Duy 06/12: sửa lớp, đóng / kết thúc lớp, đổi mã, thêm / xoá học viên chỉ người tạo lớp — kể cả Training Manager
+    /// (xem được lớp của người khác nhưng không sửa).
+    /// </summary>
+    public static void EnsureOwner(User actor, TrainingClass trainingClass)
+    {
+        if (trainingClass.InstructorId != actor.Id)
+            throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ sửa được lớp do mình tạo", AppErrorKind.Forbidden);
     }
 
     /// <summary>
