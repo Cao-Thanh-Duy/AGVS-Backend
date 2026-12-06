@@ -1,12 +1,12 @@
 # AGVS-Backend
 
 API dùng chung cho Web Portal, Launcher và Unity của hệ thống mô phỏng AGVS. .NET 10, kiến trúc 3 lớp
-(API → BLL → DAL), PostgreSQL + MongoDB.
+(API → BLL → DAL), PostgreSQL (telemetry và audit log lưu jsonb, không dùng MongoDB).
 
 ## Chạy nhanh
 
 ```bash
-docker compose up -d postgres mongo
+docker compose up -d postgres
 dotnet tool restore
 git config core.hooksPath .githooks
 dotnet run --project src/AGVS.API
@@ -27,5 +27,5 @@ Postgres của AGVS chạy cổng **5433** (tránh trùng Postgres khác trên m
 
 ## Trước khi code
 
-Đọc [`AGENTS.md`](./AGENTS.md) (kiến trúc 3 lớp, quy ước, mã lỗi, Git) và [`PROGRESS.md`](./PROGRESS.md) (tiến
-độ). Xong task thì cập nhật `PROGRESS.md`.
+Đọc hết thư mục [`Agent-Rules/`](./Agent-Rules/00_READ_FIRST.md) (kiến trúc 3 lớp, quy ước, mã lỗi, Git, Git, tiến độ). Nhánh làm việc tách từ
+`develop`; `main` là bản demo. Xong task thì cập nhật `Agent-Rules/03_PROGRESS.md`.

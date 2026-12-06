@@ -1,3 +1,4 @@
+using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Auth;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
@@ -10,20 +11,39 @@ namespace AGVS.BLL.Modules.Seed;
 public sealed class SeedOptions
 {
     public const string Section = "Seed";
-    /// <summary>Bật tạo dữ liệu demo khi CSDL trống. CHỈ bật ở Development.</summary>
+    /// <summary>Bật tạo tài khoản nhóm + dữ liệu demo khi CSDL trống (máy dev, VPS demo).</summary>
     public bool Enabled { get; set; }
-    /// <summary>Mật khẩu chung của 4 tài khoản demo (đặt trong appsettings.Development.json).</summary>
+    /// <summary>Mật khẩu chung của mọi tài khoản demo (máy dev: appsettings.Development.json; VPS: SEED_DEMO_PASSWORD).</summary>
     public string DemoPassword { get; set; } = "";
+    /// <summary>Tắt riêng phần dữ liệu demo (lớp, bài giao, phiên tập…), chỉ giữ tài khoản nhóm.</summary>
+    public bool DemoData { get; set; } = true;
+}
+
+/// <summary>Tài khoản của nhóm phát triển (Duy 27/11) — tên đăng nhập theo dạng AGVS.&lt;viết tắt họ đệm&gt;-&lt;Tên&gt;.</summary>
+public static class DemoTeam
+{
+    public sealed record Account(string Username, string FullName, string? Email, UserRole Role);
+
+    public static readonly Account[] Accounts =
+    [
+        new("AGVS.Admin", "Quản trị hệ thống", null, UserRole.Admin),
+        new("AGVS.CT-Duy", "Cao Thành Duy", "caothanhduy295@gmail.com", UserRole.TrainingManager),
+        new("AGVS.TM-Hoang", "Thái Minh Hoàng", "thaiminhhhoang48@gmail.com", UserRole.Instructor),
+        new("AGVS.NQ-Lanh", "Nguyễn Quang Lanh", "quavipso1@gmail.com", UserRole.Trainee),
+        new("AGVS.HNT-An", "Hoàng Nguyễn Thái An", "anhntse180663@fpt.edu.vn", UserRole.Trainee),
+    ];
+
+    public const string Admin = "AGVS.Admin";
+    public const string Manager = "AGVS.CT-Duy";
+    public const string Instructor = "AGVS.TM-Hoang";
 }
 
 /// <summary>
-/// Dữ liệu demo cho máy dev: 4 tài khoản theo 4 vai trò, 1 lớp, 1 bản Launcher (để trang tải của Web chạy thật).
-/// Chỉ chạy khi chưa có người dùng nào → chạy lại an toàn. Xe + kịch bản đi theo migration (DAL ReferenceData).
+/// Tài khoản nhóm (5 tài khoản, mật khẩu Seed:DemoPassword, không bắt đổi mật khẩu). Chỉ chạy khi chưa có người dùng nào → chạy
+/// lại an toàn. Dữ liệu demo (học viên, lớp, phiên tập…) do <see cref="DemoDataService"/> tạo sau khi có bài định sẵn.
 /// </summary>
 public sealed class DevSeedService(
     IUserRepository users,
-    IClassRepository classes,
-    IReleaseRepository releases,
     IUnitOfWork uow,
     IPasswordHasher hasher,
     IOptions<SeedOptions> options,
@@ -35,43 +55,23 @@ public sealed class DevSeedService(
         var opt = options.Value;
         if (!opt.Enabled) return;
         if (string.IsNullOrWhiteSpace(opt.DemoPassword))
-            throw new InvalidOperationException("Seed:DemoPassword trống — đặt trong appsettings.Development.json");
+            throw new InvalidOperationException("Seed:DemoPassword trống — đặt trong appsettings.Development.json hoặc SEED_DEMO_PASSWORD");
+        if (await users.AnyAsync(ct)) return;
 
-        if (!await users.AnyAsync(ct))
-        {
-            var hash = hasher.Hash(opt.DemoPassword);
-            var instructor = NewUser("instructor", "Trần Thị Bình", UserRole.Instructor, hash);
-            var k18 = new TrainingClass { Code = "K18-01", Name = "Lớp vận hành xe mặt đất K18-01", Instructor = instructor };
-            classes.Add(k18);
-
-            users.Add(NewUser("admin", "Quản trị hệ thống", UserRole.Admin, hash));
-            users.Add(NewUser("manager", "Lê Văn Cường", UserRole.TrainingManager, hash));
-            users.Add(instructor);
-            var trainee = NewUser("trainee", "Nguyễn Văn An", UserRole.Trainee, hash);
-            trainee.Class = k18;
-            users.Add(trainee);
-            logger.LogInformation("Seed: đã tạo 4 tài khoản demo (admin, manager, instructor, trainee) và lớp K18-01");
-        }
-
-        if (!await releases.AnyAsync(ct))
-        {
-            releases.Add(new Release
+        var hash = hasher.Hash(opt.DemoPassword);
+        // tài khoản nhóm tạo trước dữ liệu demo 8 tuần cho "ngày tạo" trên W-03 hợp lý
+        var createdAt = clock.GetUtcNow().AddDays(-DemoDataService.SpanDays - 14);
+        foreach (var a in DemoTeam.Accounts)
+            users.Add(new User
             {
-                App = ReleaseApp.Launcher,
-                Version = "0.1.0",
-                FileName = "AGVS-Launcher_0.1.0_x64-setup.exe",
-                DownloadUrl = "https://example.com/downloads/AGVS-Launcher_0.1.0_x64-setup.exe",
-                SizeBytes = 8_912_345,
-                Sha256 = "3f2a9c4e1b7d8a06c5e4f3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a2918f7e6d",
-                ReleasedAt = clock.GetUtcNow(),
-                Notes = ["Đăng nhập bằng tài khoản do Instructor cấp", "Tự kiểm tra và tải bản mô phỏng mới nhất"],
+                Username = a.Username,
+                FullName = a.FullName,
+                Email = a.Email is null ? null : AccountRules.NormalizeEmail(a.Email),
+                Role = a.Role,
+                PasswordHash = hash,
+                CreatedAt = createdAt,
             });
-            logger.LogInformation("Seed: đã tạo bản Launcher mẫu 0.1.0");
-        }
-
         await uow.SaveChangesAsync(ct);
+        logger.LogInformation("Seed: đã tạo {Count} tài khoản nhóm ({Names})", DemoTeam.Accounts.Length, string.Join(", ", DemoTeam.Accounts.Select(a => a.Username)));
     }
-
-    private static User NewUser(string username, string fullName, UserRole role, string hash) =>
-        new() { Username = username, FullName = fullName, Role = role, PasswordHash = hash };
 }

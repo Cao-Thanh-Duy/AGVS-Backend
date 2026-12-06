@@ -1,0 +1,80 @@
+# AGVS trên VPS — chạy từ thư mục deploy/:  docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+# Hisoft giữ tên miền + HTTPS, chuyển request về cổng 80 của VPS. Chỉ nginx mở cổng 80 ra Internet; cửa quản trị 8088 và Seq
+# chỉ mở ở 127.0.0.1 (vào bằng SSH tunnel). Postgres và API chỉ nằm trong mạng docker.
+# Lưu ý: cổng docker mở KHÔNG đi qua ufw — giới hạn ai gọi được cổng 80 nằm ở nginx (PROXY_ONLY).
+name: agvs-prod
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agvs
+      POSTGRES_USER: agvs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agvs -d agvs']
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: .., dockerfile: Dockerfile }
+    image: agvs-api:latest
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=agvs;Username=agvs;Password=${POSTGRES_PASSWORD}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Đặt JWT_SIGNING_KEY trong .env}
+      Cors__Origins__0: https://${PORTAL_DOMAIN:?Đặt PORTAL_DOMAIN trong .env}
+      # Launcher (Tauri) gọi API từ các origin này
+      Cors__Origins__1: http://tauri.localhost
+      Cors__Origins__2: tauri://localhost
+      Database__MigrateOnStartup: 'true'
+      Seed__Enabled: ${SEED_DEMO:-false}
+      Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
+      # true: thêm dữ liệu demo (học viên, lớp, bài giao, phiên tập 6 tuần) sau 5 tài khoản nhóm
+      Seed__DemoData: ${SEED_DEMO_DATA:-true}
+      Bootstrap__AdminUsername: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      Releases__PublicBaseUrl: https://${API_DOMAIN:?Đặt API_DOMAIN trong .env}
+      # Tin X-Forwarded-For từ nginx trong mạng docker (rate limit đăng nhập theo IP thật)
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+      ReverseProxy__KnownNetworks__1: 10.0.0.0/8
+      Serilog__WriteTo__1__Name: Seq
+      Serilog__WriteTo__1__Args__serverUrl: http://seq:5341
+    volumes: [releases-data:/data/releases, manuals-data:/data/manuals]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ['80:80', '127.0.0.1:8088:8088']
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Đặt API_DOMAIN trong .env}
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:?Đặt PORTAL_DOMAIN trong .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:?Đặt SITE_DOMAIN trong .env}
+      LAUNCHER_DOMAIN: ${LAUNCHER_DOMAIN:?Đặt LAUNCHER_DOMAIN trong .env}
+      # on: cắt mọi request không đi qua proxy Hisoft (gọi thẳng IP VPS)
+      PROXY_ONLY: ${PROXY_ONLY:-on}
+    volumes:
+      - ./nginx/agvs.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/agvs:/etc/nginx/agvs:ro
+      # Bản build Web Portal (AGVS_Web: npm run build → chép dist/ vào deploy/web/)
+      - ./web:/srv/web:ro
+
+  seq:
+    image: datalust/seq:2025.2
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: 'Y'
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD:?Đặt SEQ_ADMIN_PASSWORD trong .env}
+    ports: ['127.0.0.1:8081:80']
+    volumes: [seq-data:/data]
+
+volumes:
+  postgres-data:
+  releases-data:
+  manuals-data:
+  seq-data:

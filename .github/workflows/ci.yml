@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore AGVS.slnx
+      - run: dotnet build AGVS.slnx --no-restore -c Release -warnaserror
+      - run: dotnet format AGVS.slnx --verify-no-changes --no-restore
+      - run: dotnet test AGVS.slnx --no-build -c Release --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: tests/**/TestResults/**
+
+  deploy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose config
+        working-directory: deploy
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.prod.yml --env-file .env config -q
+      - name: nginx (4 tên miền, chặn gọi thẳng IP, IP thật, cửa quản trị)
+        run: bash deploy/nginx/test-nginx.sh
+      - name: build-web.sh (repo Web giả, build trong container node:22)
+        run: bash deploy/test-build-web.sh

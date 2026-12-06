@@ -1,0 +1,44 @@
+---
+title: WF-01 Prepare and Approve an Exercise
+---
+flowchart LR
+  subgraph INS["Instructor"]
+    s((start))
+    cre["Create the exercise from scenarios"]
+    tr{"Test-run?"}
+    run["Test-run the exercise"]
+    sub["Submit for approval"]
+    fix["Complete the missing items"]
+    edit["Edit using the return reason"]
+  end
+  subgraph TM["Training Manager"]
+    tr2{"Test-run?"}
+    run2["Test-run the exercise"]
+    app{"Approve? (BR-34)"}
+    pub{"Publish? (BR-19)"}
+  end
+  subgraph SYS["System"]
+    comp{"Complete? (BR-23)"}
+    ready["Version READY to assign"]
+    lib["Version PUBLISHED in the library"]
+    e(((end)))
+  end
+  s --> cre
+  cre --> tr
+  tr -->|Yes| run
+  run --> sub
+  tr -->|No| sub
+  sub --> comp
+  comp -->|No: MSG-49, stays DRAFT| fix
+  fix --> sub
+  comp -->|Yes: PENDING| tr2
+  tr2 -->|Yes| run2
+  run2 --> app
+  tr2 -->|No| app
+  app -->|No: RETURNED, reason ≥ 10 chars| edit
+  edit --> tr
+  app -->|Yes: READY| ready
+  ready --> pub
+  pub -->|Yes| lib
+  lib --> e
+  pub -->|No| e

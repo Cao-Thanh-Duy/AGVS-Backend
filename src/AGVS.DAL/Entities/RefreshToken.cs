@@ -15,5 +15,11 @@ public class RefreshToken : BaseEntity
     /// <summary>"launcher" | "portal" | "simulator" — để biết phiên nào thuộc ứng dụng nào.</summary>
     public required string Client { get; set; }
 
+    /// <summary>Phiên đăng nhập (sid trong JWT); token Unity dùng chung sid với phiên Launcher đã xin vé.</summary>
+    public Guid SessionId { get; set; }
+
+    /// <summary>Lúc đăng nhập — giữ nguyên qua mọi lần xoay vòng; quá 8 giờ thì không refresh được (BR-02).</summary>
+    public DateTimeOffset SessionStartedAt { get; set; }
+
     public bool IsActive(DateTimeOffset now) => RevokedAt is null && ExpiresAt > now;
 }

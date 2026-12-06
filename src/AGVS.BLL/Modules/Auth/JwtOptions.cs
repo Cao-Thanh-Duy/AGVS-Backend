@@ -10,5 +10,7 @@ public sealed class JwtOptions
     /// <summary>Khoá HMAC-SHA256, tối thiểu 32 ký tự.</summary>
     public string SigningKey { get; set; } = "";
     public int AccessTokenMinutes { get; set; } = 15;
-    public int RefreshTokenDays { get; set; } = 14;
+    /// <summary>BR-02: phiên đăng nhập dài tối đa (giờ) — refresh token không gia hạn quá mốc này.</summary>
+    public int SessionHours { get; set; } = 8;
+    public int LaunchTicketSeconds { get; set; } = 60;
 }

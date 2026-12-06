@@ -1,0 +1,10 @@
+---
+title: State machine of an Exercise Enrollment
+---
+stateDiagram-v2
+    [*] --> NOT_STARTED : enrol / assign (class member)
+    NOT_STARTED --> PASSED : session PASSED
+    NOT_STARTED --> NOT_PASSED : session FAILED
+    NOT_PASSED --> NOT_PASSED : session FAILED (attempt + 1)
+    NOT_PASSED --> PASSED : session PASSED
+    PASSED --> PASSED : later run (best score kept)

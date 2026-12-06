@@ -1,0 +1,178 @@
+# Reverse proxy AGVS trên VPS Hisoft. Hisoft giữ tên miền + HTTPS và chuyển request về cổng 80 của VPS (HTTP thường);
+# nginx tách theo tên miền (Host). nginx tự thay ${API_DOMAIN}, ${PORTAL_DOMAIN}, ${SITE_DOMAIN}, ${LAUNCHER_DOMAIN},
+# ${PROXY_ONLY} khi khởi động (thư mục templates). File phụ trong deploy/nginx/agvs/.
+#
+#   agvs-api      → Backend (Launcher, Unity)
+#   agvs          → Landing page (W-00), /api → Backend (tên miền chính); /portal, /login chuyển sang agvs-portal
+#   agvs-portal   → cùng bản Web, "/" vào thẳng /portal (cookie agvs_rt SameSite=Strict cần Web và API cùng tên miền)
+#   agvs-launcher → chuyển tới phần tải Launcher trên landing
+#   cổng 8088     → chỉ 127.0.0.1 của VPS (SSH tunnel): Portal không giới hạn kích thước tải lên (proxy Hisoft chặn > 100 MB)
+
+server_tokens off;
+# chuyển hướng giữ đường dẫn tương đối: nginx chỉ thấy HTTP sau proxy Hisoft, ghi tuyệt đối sẽ đẩy người dùng xuống http://
+absolute_redirect off;
+
+# Nén file tĩnh của Web (Duy 26/11): sau mỗi lần build Web, Cloudflare lấy file mới từ VPS — file JS chính 472 KB chưa nén
+# có lần mất 43 s khi VPS đang bận, Portal trắng tới lúc đó. gzip_static trả bản .gz build-web.sh nén sẵn (không tốn CPU),
+# thiếu thì nén lúc gửi. KHÔNG nén JSON của API: phản hồi đăng nhập / làm mới phiên có token, nén trên HTTPS mở đường cho
+# kiểu dò BREACH — gzip_types chỉ gồm loại file tĩnh (text/html luôn được nén, API không trả html).
+gzip on;
+gzip_static on;
+gzip_vary on;
+gzip_proxied any;
+gzip_comp_level 6;
+gzip_min_length 1024;
+gzip_types text/css application/javascript text/javascript image/svg+xml application/manifest+json;
+
+# log ghi cả IP người dùng và IP đã kết nối tới VPS (proxy) — dùng khi kiểm tra danh sách proxy tin cậy
+log_format agvs '$remote_addr via $realip_remote_addr [$time_local] "$host" "$request" $status $body_bytes_sent $request_time';
+# access_log đặt trong từng server (cấp http của nginx gốc đã có một dòng — đặt thêm ở đây là ghi đôi)
+
+# IP người dùng thật lấy từ header của proxy Hisoft, CHỈ khi request đến từ dải proxy tin cậy —
+# ai gọi thẳng IP VPS kèm header giả thì vẫn là IP của họ (không lách được giới hạn đăng nhập theo IP)
+include /etc/nginx/agvs/trusted-proxies.conf;
+real_ip_header CF-Connecting-IP;
+
+# PROXY_ONLY=on: request không đi qua proxy Hisoft (gọi thẳng IP VPS) bị cắt kết nối
+geo $realip_remote_addr $from_proxy {
+    default 0;
+    include /etc/nginx/agvs/trusted-proxies.geo;
+}
+map "${PROXY_ONLY}:$from_proxy" $reject_direct {
+    default 0;
+    "on:0"  1;
+}
+
+# chống dội request theo IP người dùng (lớp học chung một IP vẫn dư: 50 request/giây, dồn được 200)
+limit_req_zone $binary_remote_addr zone=agvs_api:10m rate=50r/s;
+limit_req_status 429;
+
+# agvs-portal mở "/" thì vào thẳng Portal; agvs (tên miền chính) giữ landing page
+map $host $root_redirect {
+    default "";
+    ${PORTAL_DOMAIN} /portal;
+}
+
+# Portal tách khỏi landing page (Duy 26/11): nội bộ vào qua agvs-portal; tên miền chính mở /portal, /login thì chuyển sang đó
+map $host $site_only {
+    default 0;
+    ${SITE_DOMAIN} 1;
+}
+
+upstream agvs_api {
+    server api:8080;
+    keepalive 16;
+}
+
+# tên miền lạ / gọi bằng IP: cắt kết nối, không lộ trang nào
+server {
+    listen 80 default_server;
+    access_log /var/log/nginx/access.log agvs;
+    server_name _;
+    return 444;
+}
+
+server {
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${API_DOMAIN};
+    if ($reject_direct) { return 444; }
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 100m;
+
+    location /api/ {
+        limit_req zone=agvs_api burst=200 nodelay;
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+
+    # không lộ /openapi và mọi đường khác ra Internet
+    location / { return 404; }
+}
+
+server {
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${SITE_DOMAIN} ${PORTAL_DOMAIN};
+    if ($reject_direct) { return 444; }
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 100m;
+    root /srv/web;
+
+    location /api/ {
+        limit_req zone=agvs_api burst=200 nodelay;
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+
+    location /assets/ {
+        include /etc/nginx/agvs/security-headers.conf;
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location = / {
+        if ($root_redirect) { return 302 $root_redirect; }
+        try_files /index.html =404;
+    }
+
+    # trang Portal chỉ ở agvs-portal: tên miền chính chuyển hẳn sang (giữ đường dẫn), agvs-portal trả Web như thường
+    location ~ ^/(portal|login)(/|$) {
+        if ($site_only) { return 301 https://${PORTAL_DOMAIN}$request_uri; }
+        try_files $uri /index.html;
+    }
+
+    # index.html không cache: triển khai bản Web mới là người dùng thấy ngay (file trong /assets có hash nên cache lâu)
+    location = /index.html {
+        include /etc/nginx/agvs/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+server {
+    listen 80;
+    access_log /var/log/nginx/access.log agvs;
+    server_name ${LAUNCHER_DOMAIN};
+    if ($reject_direct) { return 444; }
+    # sau này có thể thành trang tải riêng; giờ chuyển tới phần tải Launcher của landing
+    return 302 https://${SITE_DOMAIN}/#tai-launcher;
+}
+
+# Cửa quản trị: docker chỉ mở 127.0.0.1:8088 của VPS → vào bằng SSH tunnel (README §8). Dùng để tải gói Simulator
+# > 100 MB ở W-15 và xem /openapi. Không có ở Internet.
+server {
+    listen 8088;
+    access_log /var/log/nginx/access.log agvs;
+    server_name _;
+    include /etc/nginx/agvs/security-headers.conf;
+    client_max_body_size 0;
+    root /srv/web;
+
+    location /api/ {
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto http;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
+
+    location = /openapi/v1.json {
+        include /etc/nginx/agvs/proxy-api.conf;
+        proxy_set_header X-Forwarded-Proto http;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
+
+    location /assets/ {
+        include /etc/nginx/agvs/security-headers.conf;
+        add_header Cache-Control "public, max-age=2592000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

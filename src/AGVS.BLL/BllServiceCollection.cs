@@ -1,6 +1,17 @@
+using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Audit;
 using AGVS.BLL.Modules.Auth;
+using AGVS.BLL.Modules.Catalog;
+using AGVS.BLL.Modules.Classes;
+using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Exercises;
+using AGVS.BLL.Modules.Manuals;
 using AGVS.BLL.Modules.Releases;
+using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Seed;
+using AGVS.BLL.Modules.Sessions;
+using AGVS.BLL.Modules.Settings;
+using AGVS.BLL.Modules.Users;
 using AGVS.DAL;
 
 using FluentValidation;
@@ -22,6 +33,11 @@ public static class BllServiceCollection
             .Validate(o => o.SigningKey.Length >= 32, "Jwt:SigningKey phải dài ít nhất 32 ký tự")
             .ValidateOnStart();
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
+        services.Configure<BootstrapOptions>(configuration.GetSection(BootstrapOptions.Section));
+        services.Configure<ReleaseStorageOptions>(configuration.GetSection(ReleaseStorageOptions.Section));
+        services.AddSingleton<IReleaseStorage, LocalReleaseStorage>();
+        services.Configure<ManualStorageOptions>(configuration.GetSection(ManualStorageOptions.Section));
+        services.AddSingleton<IManualStorage, LocalManualStorage>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddValidatorsFromAssembly(typeof(BllServiceCollection).Assembly, includeInternalTypes: true);
@@ -30,7 +46,28 @@ public static class BllServiceCollection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IReleaseService, ReleaseService>();
+        services.AddMemoryCache();
+        services.AddScoped<IAuditTrail, AuditTrail>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IUserImportService, UserImportService>();
+        services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IExerciseService, ExerciseService>();
+        services.AddSingleton<IClassCodeGenerator, RandomClassCodeGenerator>();
+        services.AddScoped<IClassService, ClassService>();
+        services.AddScoped<IAssignmentService, AssignmentService>();
+        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IClientContentService, ClientContentService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IResultService, ResultService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IManualService, ManualService>();
         services.AddScoped<DevSeedService>();
+        services.AddScoped<DemoDataService>();
+        services.AddScoped<BootstrapAdminService>();
+        services.AddScoped<ContentSeedService>();
+        services.AddScoped<IScenarioPenaltyService, ScenarioPenaltyService>();
+        services.AddScoped<VehicleComponentSeedService>();
         return services;
     }
 }
