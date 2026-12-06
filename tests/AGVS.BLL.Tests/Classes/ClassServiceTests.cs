@@ -51,9 +51,9 @@ public class ClassServiceTests
         return cls;
     }
 
-    private (Exercise Exercise, ExerciseVersion Version) Exercise(string name, VersionStatus status = VersionStatus.Ready, short number = 1)
+    private (Exercise Exercise, ExerciseVersion Version) Exercise(string name, VersionStatus status = VersionStatus.Ready, short number = 1, User? owner = null)
     {
-        var ex = new Exercise { OwnerId = _manager.Id, Owner = _manager, Code = $"EX-{_store.Exercises.Count + 1:D4}", Name = name };
+        var ex = new Exercise { OwnerId = (owner ?? _instructor).Id, Owner = owner ?? _instructor, Code = $"EX-{_store.Exercises.Count + 1:D4}", Name = name };
         var v = new ExerciseVersion
         {
             ExerciseId = ex.Id,
@@ -505,6 +505,18 @@ public class ClassServiceTests
         Assert.Equal(ClassExerciseStatus.Open, (await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null))).Status);
     }
 
+    [Fact]
+    public async Task Giang_vien_chi_giao_bai_cua_minh_hoac_bai_da_dang_Duy_0612()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ready, _) = Exercise("Bài READY của người khác", VersionStatus.Ready, owner: _manager);
+        var (published, _) = Exercise("Bài đã đăng của người khác", VersionStatus.Published, owner: _manager);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ready.Id, null)));
+        Assert.Equal(ErrorCodes.Forbidden, ex.Code);
+        Assert.Equal(ClassExerciseStatus.Open, (await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(published.Id, null))).Status);
+    }
+
     [Theory]
     [InlineData(VersionStatus.Draft)]
     [InlineData(VersionStatus.Pending)]
@@ -746,7 +758,7 @@ public class ClassServiceTests
     {
         var cls = await ClassWith(_instructor, _t1);
         var (a, _) = Exercise("Bài A");
-        var (b, _) = Exercise("Bài B");
+        var (b, _) = Exercise("Bài B", owner: _other);
         await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(a.Id, Now.AddDays(1)));
         var other = await ClassWith(_other, _t2);
         await _assign.AssignAsync(_other.Id, other.Id, new AssignExerciseRequest(b.Id, null));
@@ -764,7 +776,7 @@ public class ClassServiceTests
     public async Task BR12_Instructor_khong_giao_doi_han_huy_bai_o_lop_nguoi_khac()
     {
         var theirs = await ClassWith(_other, _t1);
-        var (ex, _) = Exercise("Bài A");
+        var (ex, _) = Exercise("Bài A", VersionStatus.Published);
         var a = await _assign.AssignAsync(_other.Id, theirs.Id, new AssignExerciseRequest(ex.Id, null));
 
         Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.AssignAsync(_instructor.Id, theirs.Id, new AssignExerciseRequest(ex.Id, null)))).Code);
@@ -780,7 +792,7 @@ public class ClassServiceTests
     {
         var theirs = await ClassWith(_other, _t1);
         var mine = await ClassWith(_manager, _t2);
-        var (ex, _) = Exercise("Bài A");
+        var (ex, _) = Exercise("Bài A", VersionStatus.Published);
         var a = await _assign.AssignAsync(_other.Id, theirs.Id, new AssignExerciseRequest(ex.Id, null));
 
         // Hoàng 03/12: lớp người khác tạo → xem được, không giao / đổi hạn / huỷ

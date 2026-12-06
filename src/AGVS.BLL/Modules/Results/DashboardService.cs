@@ -28,9 +28,9 @@ public sealed class DashboardService(IResultRepository results, IUserRepository 
                     await releases.CountDownloadsAsync(ReleaseApp.Launcher, ct));
 
             case UserRole.TrainingManager:
-                // Training Manager: hàng chờ duyệt của mọi tác giả, số liệu mọi lớp; bài nháp / bị trả lại là của chính mình
+                // Training Manager: hàng chờ duyệt của tác giả khác (không tự duyệt bài mình — Duy 06/12), số liệu mọi lớp; bài nháp / bị trả lại là của chính mình
                 return new DashboardDto(actor.Role, null, null,
-                    await results.CountLatestVersionsAsync(VersionStatus.Pending, null, ct),
+                    await results.CountLatestVersionsAsync(VersionStatus.Pending, null, ct, excludeOwnerId: actor.Id),
                     await results.CountLatestVersionsAsync(VersionStatus.Draft, actor.Id, ct),
                     await results.CountLatestVersionsAsync(VersionStatus.Returned, actor.Id, ct),
                     await results.CountActiveClassesAsync(null, ct),

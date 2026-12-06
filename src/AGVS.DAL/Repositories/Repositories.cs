@@ -258,9 +258,10 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
         version.Stages.Clear();
     }
 
-    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, CancellationToken ct = default)
     {
-        var q = db.ExerciseVersions.AsNoTracking().Include(v => v.Exercise).ThenInclude(e => e.Owner).Where(v => v.Status == VersionStatus.Pending);
+        var q = db.ExerciseVersions.AsNoTracking().Include(v => v.Exercise).ThenInclude(e => e.Owner)
+            .Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || v.Exercise.OwnerId != excludeOwnerId));
         var total = await q.CountAsync(ct);
         var items = await q.OrderBy(v => v.SubmittedAt).ThenBy(v => v.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
         return (items, total);
@@ -636,8 +637,8 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
 
     public Task<int> CountActiveUsersAsync(CancellationToken ct = default) => db.Users.CountAsync(u => u.Status == UserStatus.Active, ct);
 
-    public Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default) =>
-        db.Exercises.CountAsync(e => (ownerId == null || e.OwnerId == ownerId)
+    public Task<int> CountLatestVersionsAsync(VersionStatus status, Guid? ownerId, CancellationToken ct = default, Guid? excludeOwnerId = null) =>
+        db.Exercises.CountAsync(e => (ownerId == null || e.OwnerId == ownerId) && (excludeOwnerId == null || e.OwnerId != excludeOwnerId)
             && e.Versions.OrderByDescending(v => v.VersionNumber).Select(v => v.Status).FirstOrDefault() == status, ct);
 
     public Task<int> CountActiveClassesAsync(Guid? instructorId, CancellationToken ct = default) =>

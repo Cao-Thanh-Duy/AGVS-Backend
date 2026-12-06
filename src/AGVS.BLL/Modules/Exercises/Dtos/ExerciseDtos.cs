@@ -70,7 +70,11 @@ public sealed record ExerciseVersionDto(
     Guid Id, Guid ExerciseId, string ExerciseName, int VersionNumber, VersionStatus Status, string AuthorUsername,
     DateTimeOffset? SubmittedAt, string? ReviewedBy, DateTimeOffset? ReviewedAt, string? ReturnReason, DateTimeOffset? RetiredAt,
     string Name, string LearningObjective, string ReferenceProcedure, TimeOfDay TimeOfDay, int TimeLimitMin, decimal SpeedLimitKmh,
-    int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string RowVersion, IReadOnlyList<StageContinuityDto>? Continuity = null);
+    int PassThreshold, IReadOnlyList<ExerciseStageDto> Stages, string RowVersion, IReadOnlyList<StageContinuityDto>? Continuity = null)
+{
+    /// <summary>Họ tên người soạn (contract.39, Duy 06/12): Portal ghi dưới tên bài ở trình soạn / duyệt bài.</summary>
+    public string? AuthorName { get; init; }
+}
 
 /// <summary>OutdatedSyllabus: kịch bản của bài theo bản giáo trình đã có bản mới hơn (Duy 27/11) — Web gắn nhãn "Theo giáo trình cũ".</summary>
 public sealed record ExerciseSummaryDto(

@@ -147,6 +147,7 @@ public sealed class ContentSeedService(
         {
             var version = await exerciseService.SaveDraftAsync(owner.Id, tracked.Id, expected with { RowVersion = latest.RowVersion }, ct);
             await exerciseService.SubmitAsync(owner.Id, version.Id, new SubmitRequest("Quy tắc chấm, nhánh theo kịch bản (seed)"), ct);
+            await exerciseService.ApproveSeedAsync(owner.Id, version.Id, ct);
             await exerciseService.PublishAsync(owner.Id, version.Id, ct);
             return true;
         }
@@ -163,7 +164,7 @@ public sealed class ContentSeedService(
         }
     }
 
-    /// <summary>Tạo → nộp (Training Manager: READY ngay) → đăng, rồi gắn mã, mục đích, cờ định sẵn. false khi mã đã có.</summary>
+    /// <summary>Tạo → nộp → duyệt (seed) → đăng, rồi gắn mã, mục đích, cờ định sẵn. false khi mã đã có.</summary>
     private async Task<bool> CreateAsync(User owner, string code, ExercisePurpose purpose, ExerciseVersionInput input, CancellationToken ct)
     {
         if ((await exercises.CodesWithPrefixAsync(code, ct)).Contains(code, StringComparer.Ordinal))
@@ -176,6 +177,7 @@ public sealed class ContentSeedService(
             var detail = await exerciseService.CreateAsync(owner.Id, input, ct);
             var versionId = detail.LatestVersion.Id;
             await exerciseService.SubmitAsync(owner.Id, versionId, new SubmitRequest("Bài định sẵn (seed)"), ct);
+            await exerciseService.ApproveSeedAsync(owner.Id, versionId, ct);
             await exerciseService.PublishAsync(owner.Id, versionId, ct);
             var exercise = await exercises.GetAsync(detail.Id, ct) ?? throw new InvalidOperationException("Không đọc lại được bài vừa tạo");
             exercise.Code = code;
