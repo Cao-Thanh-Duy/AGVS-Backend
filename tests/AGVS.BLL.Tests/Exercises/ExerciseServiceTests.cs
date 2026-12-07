@@ -301,6 +301,21 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Thoi_gian_ca_bai_khong_nho_hon_tong_thoi_gian_uoc_tinh_cac_giai_doan()
+    {
+        // Duy 07/12: mỗi giai đoạn = thời gian ước tính của kịch bản; 2 giai đoạn × 9 phút = 18 > 15
+        _pushback.EstimatedMinutes = 9;
+        var stages = new[] { Stage(_pushback), Stage(_pushback, 2) };
+
+        var ex = await Fails(() => Draft(_instructor, Input("Hai giai đoạn", stages)));
+
+        Assert.Equal("OUT_OF_RANGE", ex.Code);
+        Assert.Contains(ex.Details, d => d.Field == "timeLimitMin" && d.Message.Contains("18 phút"));
+        var ok = await Draft(_instructor, Input("Hai giai đoạn đủ giờ", stages) with { TimeLimitMin = 18 });
+        Assert.Equal(18, ok.LatestVersion.TimeLimitMin);
+    }
+
+    [Fact]
     public async Task QA_M2_Tuyen_va_diem_xuat_phat_phai_cua_kich_ban()
     {
         _pushback.Objectives.First().Parameters = """{"routeCode":"PB-02","startPointCode":"STAND-21-NOSE"}""";

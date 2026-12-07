@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.40 — thời gian ước tính:** `ScenarioSummary.estimatedMinutes` / `Scenario.estimatedMinutes` (phút, gồm xử lý sự cố; = thời gian của giai đoạn); `MistakeType` thêm `STAGE_OVERTIME` (score_rules mặc định 10, khoảng 5 – 30, gắn được mọi giai đoạn như TIME_LIMIT); `timeLimitMin` < tổng `estimatedMinutes` các giai đoạn → 422 `OUT_OF_RANGE` field `timeLimitMin`. Web W-08: hiện thời gian từng giai đoạn + tổng, chặn tổng nhỏ hơn. Unity: đồng hồ đếm ngược giai đoạn / cả bài, quá giờ giai đoạn ghi STAGE_OVERTIME. **Phát hành Backend trước Unity** (máy chủ cũ từ chối loại lỗi lạ).
+
 - [ ] **contract.36 — GĐ4:** `SessionStageRecord.entry` (CONTINUED / AUTO_TRANSITION), có cả trong `SessionDetail.stages[]`. Chỉ thêm field. Unity GĐ4 đã gửi; Web W-13 nhãn chuyển cảnh.
 
 - [ ] **contract.35 — GĐ2 bài liền mạch:** `Scenario.stateVariants` (`ScenarioStateVariant`, `ScenarioState`), `ExerciseStageInput.branch` (sai → 400 `stages[i].branch`), `ExerciseVersion.continuity`, `ExerciseValidationResult.continuity` (`StageContinuity`, chỉ cảnh báo). Chỉ thêm field. Web (GĐ3): cảnh báo + chọn nhánh ở W-08; Unity (GĐ4): đọc `branch` của stage.
@@ -128,6 +130,32 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-07 · BE-T09 · T-09 tách nhánh NỐI / THÁO như G-09
+
+**Đã làm** (nhánh `feat/BE-T09-noi-thao-tach-nhanh`; Duy 07/12: "T-09 đang để Nối dính liền với Tháo, không giống F16D"; Unity nhánh `/main/develop/FIX-gop-y-0712-tractor`): `scenario_states.json` xuất lại từ Unity, sinh lại state variants — S09-F4D thành 2 nhánh: NỐI (đầu `F4D_EAST_COUPLE` móc trống → cuối `F4D_EAST_COUPLE_B` đã nối dolly ULD) và THÁO (đầu / cuối `F4D_EAST_COUPLE_B`, cuối móc trống). Bước giữ nguyên 12 bước (gộp hai nhánh như S09-F16D). Kèm đồng bộ điểm chờ băng chuyền `F4D_STAND20_BELT_WAIT` x 303,5 → 303,76 của S06 / S15-F4D (Unity đổi 30/11, chưa xuất). Migration `ScenarioS09F4DNoiThaoTachNhanh` (UpdateData `state_variants`). Test `T09_NOI_roi_THAO_khop_lien_mach_o_diem_B`.
+**Kiểm tra**: build 0 warning; test 397/397; format sạch; Postgres dev: migration chạy, S09-F4D có 2 nhánh.
+**Thay đổi hợp đồng API**: không (thêm nhánh trong dữ liệu `stateVariants`).
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-07 · BE-TIME · Thời gian ước tính mỗi kịch bản, lỗi quá giờ giai đoạn, bỏ số chú thích (contract.40)
+
+**Đã làm** (nhánh `feat/BE-thoi-gian-uoc-tinh`; Duy 07/12: thêm thời gian ước tính mỗi kịch bản, giai đoạn quá giờ trừ 10 lỗi Nặng, quá giờ cả bài thì dừng; tổng thời gian bài không nhỏ hơn tổng ước tính; xoá số (16) (19)…)
+- `scenarios.estimated_minutes` (smallint, mặc định 5, lệch ERD có chủ ý), seed theo `ReferenceData.ScenarioMinutes` (31 kịch bản, 4 – 12 phút). Cách ra số: lượt làm thật trên máy dev (người thạo: Tractor-03 117 s, Tractor-06 189 s, Tractor-09 177 s, Pushback-04 64 s, Pushback-07 ~3 phút) và lái mẫu PlayMode (Pushback-03 194 s, Pushback-05 426 s, Pushback-08 95 s, Tractor-10 159 s) × ~2 cho học viên lần đầu, +1 phút nếu kịch bản có sự cố. Số chỉ là ước tính, cần chơi thật để chỉnh.
+- score_rules `STAGE_OVERTIME` (10, 5 – 30): luôn được gắn vào giai đoạn (`AllowedRuleKeys`); không gắn thì Backend lấy mặc định 10 (Nặng). `RuleTemplates`.
+- `ExerciseService`: `timeLimitMin` < tổng thời gian ước tính các giai đoạn → 422 `OUT_OF_RANGE` `timeLimitMin`. EX02-F16D 40 → 45 phút (tổng 41); đồng bộ bài định sẵn so cả `timeLimitMin`.
+- `ScenarioSummaryDto` / `ScenarioDto.EstimatedMinutes` (vào `/client/content` nên Unity đọc được).
+- Bỏ số chú thích giáo trình: 5 bước (S01-F4D bước 7, S02-F16D bước 4 – 5, S04-F16D bước 7 – 8) theo chữ Unity; `ReferenceData.VehicleComponents.cs` sinh lại từ danh mục Unity (46 chữ đổi); migration sửa CSDL đang chạy bằng SQL chỉ khi chữ còn đúng bản seed cũ (giữ chữ Training Manager sửa).
+- Migration `ScenarioEstimatedMinutes`.
+**Kiểm tra**: build Release 0 warning; test 396/396 (3 mới: tổng giờ < tổng ước tính bị chặn, mọi kịch bản có thời gian ước tính, chữ bước / bộ phận không còn số chú thích); format sạch; redocly lint không thêm lỗi. Postgres dev: migration chạy, 0 bộ phận còn số, `STAGE_OVERTIME` có; khởi động: 1 bài định sẵn lên phiên bản mới (EX02-F16D); `GET /scenarios` có `estimatedMinutes`; tạo bài EX04-F16D 10 phút → 422 "(13 phút)", 13 phút → 201 (đã xoá).
+**Thay đổi hợp đồng API**: contract.40.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-12-07 · DOC · Bản sao SRS v7.0 khớp 31 kịch bản
+
+**Đã làm** (nhánh `fix/DOC-srs-31-kich-ban`; Duy 07/12: bản sao SRS trong repo còn ghi 19 kịch bản trong khi code và bản docx đã là 31): xuất lại `docs/reports/Report03_SRS_v7.0.pdf` từ `AGVS_Material/Report/Report_Main/Report03_SRS/Report03_SRS_AGVS_v7.0.docx` (bản sửa 06/12) bằng ONLYOFFICE `x2t` (132 trang), `text/Report03_SRS_v7.0.txt` bằng `pdftotext -layout`. SRS nay ghi 31 kịch bản (19 chính thức + 12 kịch bản nối, Table 26), khớp `ReferenceData.cs`.
+**Kiểm tra**: chỉ tài liệu; mở PDF xem trang bìa và Table 26 (S14 – S18-F4D) hiển thị đúng.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-06 · QA-0612 · Quyền bài tập theo người tạo, Training Manager cũng chờ duyệt (contract.39)
 

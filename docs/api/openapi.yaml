@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.39
+  version: 1.0.0-contract.40
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2672,6 +2672,7 @@ components:
         status: { $ref: '#/components/schemas/ActiveStatus' }
         updatedAt: { type: string, format: date-time }
         syllabusEdition: { type: string, nullable: true, example: "VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026", description: "contract.27 — bản giáo trình kịch bản được dựng theo" }
+        estimatedMinutes: { type: integer, minimum: 1, example: 7, description: "contract.40 — thời gian ước tính làm xong kịch bản (phút), gồm cả xử lý sự cố; = thời gian của giai đoạn dùng kịch bản này. Quá thì Unity ghi STAGE_OVERTIME (Nặng 10)" }
     ObjectiveType:
       type: string
       enum: [REACH_ZONE, STOP_AT_LINE, PARK_IN_BOX, HITCH_TOWBAR, HITCH_DOLLY, FOLLOW_PATH, COMPLETE_STEPS]
@@ -2900,9 +2901,9 @@ components:
             id: { type: string, format: uuid }
     MistakeType:
       type: string
-      description: Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16)
+      description: Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT
       enum: [COLLISION_CRITICAL, COLLISION, OVERSPEED, OFF_ROUTE, STEP_MISSING, STEP_ORDER, STOP_POSITION, LIGHTS, PARKING_BRAKE,
-        CHAIN_UNSTABLE, TOW_ANGLE, SIGNAL_IGNORED, DEFECT_NOT_REPORTED, EMERGENCY_TIMEOUT, TIME_LIMIT]
+        CHAIN_UNSTABLE, TOW_ANGLE, SIGNAL_IGNORED, DEFECT_NOT_REPORTED, EMERGENCY_TIMEOUT, TIME_LIMIT, STAGE_OVERTIME]
     Severity:
       type: string
       enum: [MINOR, MAJOR, SEVERE, SERIOUS, CRITICAL]
@@ -3043,7 +3044,7 @@ components:
         learningObjective: { type: string }
         referenceProcedure: { type: string, nullable: true, maxLength: 200, description: 'Ghi chú thêm, không bắt buộc (contract.27) — tham chiếu giáo trình của bài suy từ kịch bản các giai đoạn' }
         timeOfDay: { $ref: '#/components/schemas/TimeOfDay' }
-        timeLimitMin: { type: integer, minimum: 1, maximum: 120, example: 15 }
+        timeLimitMin: { type: integer, minimum: 1, maximum: 120, example: 15, description: "Thời gian cả bài (phút); contract.40 — không nhỏ hơn tổng estimatedMinutes của kịch bản các giai đoạn, nhỏ hơn → 422 OUT_OF_RANGE field timeLimitMin. Hết giờ cả bài: Unity dừng bài, ghi TIME_LIMIT" }
         speedLimitKmh: { type: number, minimum: 1, maximum: 40, example: 5 }
         passThreshold: { type: integer, minimum: 0, maximum: 100, example: 80 }
         stages: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ExerciseStageInput' } }

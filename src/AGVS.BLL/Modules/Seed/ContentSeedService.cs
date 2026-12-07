@@ -68,7 +68,7 @@ public sealed class ContentSeedService(
              new("S10-F4D-KeoDuongCongVu", Fault: "WARNING_LIGHT", Branch: "ĐI · có ULD"), new("S05-F4D-DollyXeNangULD", Branch: "LÙI · có ULD")]),
         new("EX01-F16D-LamQuenXe", "Làm quen xe F16D", "Kiểm tra xe và cần kéo, khởi động, chạy tiến lùi và đỗ xe tắt máy F16D.", TimeOfDay.Day, 30,
             [new("S01-F16D-KiemTraXeVaCan"), new("S02-F16D-KhoiDong"), new("S03-F16D-TienLuiCheDoLai"), new("S04-F16D-DungDoTatMay")]),
-        new("EX02-F16D-NoiCanTauBay", "Từ bãi đỗ đến khi nối cần với tàu bay", "Từ kiểm tra xe tới lắp cần, chạy kèm cần đến tàu bay trong sương nhẹ và nối cần.", TimeOfDay.Day, 40,
+        new("EX02-F16D-NoiCanTauBay", "Từ bãi đỗ đến khi nối cần với tàu bay", "Từ kiểm tra xe tới lắp cần, chạy kèm cần đến tàu bay trong sương nhẹ và nối cần.", TimeOfDay.Day, 45,
             // lắp cần ở bãi (G-10) thay G-09 LẮP; chuyển cần sang móc trước (G-11) trước khi tiếp cận TIẾN
             [new("S01-F16D-KiemTraXeVaCan"), new("S02-F16D-KhoiDong"), new("S10-F16D-LapCanTaiBai"),
              new("S05-F16D-ChayKemCan", FogLight, Branch: "ĐI"), new("S11-F16D-ChuyenCanMocTruoc", FogLight),
@@ -137,7 +137,8 @@ public sealed class ContentSeedService(
         // GĐ6: kịch bản và sự cố của stage cũng so — chèn kịch bản nối (vd. S02 → S11-F4D cùng bộ quy tắc) vẫn lên phiên bản mới
         static string Keys(ExerciseStageDto s) =>
             s.ScenarioId + "|" + s.Fault?.FaultCode + "|" + s.Branch + "|" + string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
-        if (latest.Stages.Count == expected.Stages.Count
+        // Duy 07/12: thời gian cả bài cũng so — phải đủ tổng thời gian ước tính của các giai đoạn
+        if (latest.TimeLimitMin == expected.TimeLimitMin && latest.Stages.Count == expected.Stages.Count
             && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
             return false;
 
