@@ -3371,8 +3371,8 @@ components:
         completionMet: { type: array, items: { type: integer }, description: Chỉ số các điều kiện hoàn thành đã đạt }
         provisionalScore: { type: integer, nullable: true }
         entry: { type: string, nullable: true, enum: [CONTINUED, AUTO_TRANSITION], description: 'contract.36 — cách vào giai đoạn: nối tiếp giai đoạn trước, hay bản mô phỏng đặt lại xe vì không khớp (không trừ điểm); null với giai đoạn 1 và phiên cũ' }
-        startedAtSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — giai đoạn bắt đầu ở giây thứ mấy của phiên (đồng hồ thật từ lúc bắt đầu, gồm cả lúc tạm dừng); null với phiên cũ" }
-        durationSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — thời gian làm giai đoạn (giây, đồng hồ thật); Web so với estimatedMinutes của kịch bản" }
+        startedAtSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — giai đoạn bắt đầu ở giây thứ mấy của bài (thời gian làm, không tính lúc tạm dừng); null với phiên cũ" }
+        durationSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — thời gian làm giai đoạn (giây, không tính lúc tạm dừng); Web so với estimatedMinutes của kịch bản" }
         steps: { type: array, items: { $ref: '#/components/schemas/StepProgressRecord' } }
         violations: { type: array, items: { $ref: '#/components/schemas/ViolationRecord' } }
     SessionRecord:
@@ -3489,7 +3489,7 @@ components:
         currentStage: { type: integer }
         startedAt: { type: string, format: date-time }
         lastHeartbeatAt: { type: string, format: date-time }
-        elapsedSec: { type: number, nullable: true, description: "contract.41 — giây đã làm theo heartbeat gần nhất (Unity gửi elapsedSec); null khi chưa có heartbeat" }
+        elapsedSec: { type: number, nullable: true, description: "contract.41 — giây từ lúc bắt đầu phiên theo heartbeat gần nhất (đồng hồ thật, gồm cả lúc tạm dừng — khớp endedAt − startedAt); null khi chưa có heartbeat" }
     SessionAttempt:
       type: object
       description: contract.28 — một lượt trong dải "Các lượt làm" của W-13
