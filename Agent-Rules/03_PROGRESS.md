@@ -131,6 +131,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-07 · BE-T09 · T-09 tách nhánh NỐI / THÁO như G-09
+
+**Đã làm** (nhánh `feat/BE-T09-noi-thao-tach-nhanh`; Duy 07/12: "T-09 đang để Nối dính liền với Tháo, không giống F16D"; Unity nhánh `/main/develop/FIX-gop-y-0712-tractor`): `scenario_states.json` xuất lại từ Unity, sinh lại state variants — S09-F4D thành 2 nhánh: NỐI (đầu `F4D_EAST_COUPLE` móc trống → cuối `F4D_EAST_COUPLE_B` đã nối dolly ULD) và THÁO (đầu / cuối `F4D_EAST_COUPLE_B`, cuối móc trống). Bước giữ nguyên 12 bước (gộp hai nhánh như S09-F16D). Kèm đồng bộ điểm chờ băng chuyền `F4D_STAND20_BELT_WAIT` x 303,5 → 303,76 của S06 / S15-F4D (Unity đổi 30/11, chưa xuất). Migration `ScenarioS09F4DNoiThaoTachNhanh` (UpdateData `state_variants`). Test `T09_NOI_roi_THAO_khop_lien_mach_o_diem_B`.
+**Kiểm tra**: build 0 warning; test 397/397; format sạch; Postgres dev: migration chạy, S09-F4D có 2 nhánh.
+**Thay đổi hợp đồng API**: không (thêm nhánh trong dữ liệu `stateVariants`).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-07 · BE-TIME · Thời gian ước tính mỗi kịch bản, lỗi quá giờ giai đoạn, bỏ số chú thích (contract.40)
 
 **Đã làm** (nhánh `feat/BE-thoi-gian-uoc-tinh`; Duy 07/12: thêm thời gian ước tính mỗi kịch bản, giai đoạn quá giờ trừ 10 lỗi Nặng, quá giờ cả bài thì dừng; tổng thời gian bài không nhỏ hơn tổng ước tính; xoá số (16) (19)…)
