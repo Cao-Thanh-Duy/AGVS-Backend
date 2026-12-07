@@ -179,6 +179,8 @@ public static partial class ReferenceData
         Rule(16, "PASS_THRESHOLD", 80, 50, 100),
         Rule(17, "TIME_LIMIT_MIN", 15, 1, 120),
         Rule(18, "OVERSPEED_TOLERANCE_SEC", 2, 1, 5),
+        // Duy 07/12: quá thời gian ước tính của giai đoạn (scenarios.estimated_minutes) — Nặng 10, bài vẫn làm tiếp
+        Rule(19, ScenarioOvertimeRule, 10, 5, 30),
     ];
 
     private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
@@ -293,6 +295,54 @@ public static partial class ReferenceData
             FaultOptions = Faults(faults),
             RuleOptions = RuleOptions(code, faults.Length > 0),
             StateVariants = ScenarioStateVariants.GetValueOrDefault(code, "[]"),
+            EstimatedMinutes = ScenarioMinutes.Of(code),
             UpdatedAt = Seeded,
         };
+
+    /// <summary>
+    /// Thời gian ước tính (phút) của từng kịch bản, gồm cả xử lý sự cố (Duy 07/12). Lấy từ lượt làm thật trên máy dev
+    /// (%LOCALAPPDATA%\AGVS\sessions: người làm thạo) và lượt lái mẫu của test PlayMode, nhân khoảng 2 cho học viên làm lần đầu
+    /// (đọc phiếu nhiệm vụ, đi bộ kiểm tra, chờ tín hiệu), cộng 1 phút cho kịch bản có sự cố; làm tròn lên phút.
+    /// Đo lại khi kịch bản Unity đổi đáng kể.
+    /// </summary>
+    // Lớp lồng: Scenarios (khởi tạo static) gọi tới, thứ tự khởi tạo giữa các file partial không xác định
+    public static class ScenarioMinutes
+    {
+        public static readonly IReadOnlyDictionary<string, short> ByCode = new Dictionary<string, short>
+        {
+            ["S01-F4D-KiemTraXe"] = 8,
+            ["S02-F4D-KhoiDong"] = 4,
+            ["S03-F4D-TienLuiLai"] = 6,
+            ["S04-F4D-DungDoTatMay"] = 4,
+            ["S05-F4D-DollyXeNangULD"] = 6,
+            ["S06-F4D-XeHangBangChuyen"] = 7,
+            ["S07-F4D-RoMoocGPU"] = 6,
+            ["S08-F4D-LuiDollyVaoO"] = 6,
+            ["S09-F4D-NoiThaoRoMooc"] = 7,
+            ["S10-F4D-KeoDuongCongVu"] = 7,
+            ["S01-F16D-KiemTraXeVaCan"] = 9,
+            ["S02-F16D-KhoiDong"] = 4,
+            ["S03-F16D-TienLuiCheDoLai"] = 8,
+            ["S04-F16D-DungDoTatMay"] = 4,
+            ["S05-F16D-ChayKemCan"] = 12,
+            ["S06-F16D-TiepCanNoiCan"] = 6,
+            ["S07-F16D-PushbackA320"] = 7,
+            ["S08-F16D-KeoTienA320"] = 6,
+            ["S09-F16D-LapThaoCan"] = 4,
+            ["S10-F16D-LapCanTaiBai"] = 6,
+            ["S11-F16D-ChuyenCanMocTruoc"] = 4,
+            ["S12-F16D-CatCanVeBai"] = 6,
+            ["S11-F4D-KhoiDongTaiBai"] = 4,
+            ["S12-F4D-NoiDollyRaTapKet"] = 6,
+            ["S13-F4D-RoiXeNangVeDiemCho"] = 4,
+            ["S14-F4D-TraDollyVeBai"] = 6,
+            ["S13-F16D-ThaoCanSauKeoTien"] = 6,
+            ["S15-F4D-NoiMoocHangRaBangChuyen"] = 8,
+            ["S16-F4D-TraMoocHangVeBai"] = 8,
+            ["S17-F4D-NoiGpuRaTauBay"] = 8,
+            ["S18-F4D-ThaoGpuVeBai"] = 7,
+        };
+
+        public static short Of(string code) => ByCode.TryGetValue(code, out var m) ? m : (short)5;
+    }
 }

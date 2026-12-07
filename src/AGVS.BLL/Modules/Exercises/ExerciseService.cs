@@ -590,6 +590,10 @@ public sealed class ExerciseService(
             if (value < r.MinValue || value > r.MaxValue) range.Add(new(field, $"Phải từ {r.MinValue} đến {r.MaxValue}"));
         }
         InRange("TIME_LIMIT_MIN", input.TimeLimitMin, "timeLimitMin");
+        // Duy 07/12: thời gian cả bài không nhỏ hơn tổng thời gian ước tính của các giai đoạn (mỗi giai đoạn = thời gian của kịch bản)
+        var estimated = EstimatedMinutes(scenarios!);
+        if (input.TimeLimitMin < estimated)
+            range.Add(new("timeLimitMin", $"Không nhỏ hơn tổng thời gian ước tính các giai đoạn ({estimated} phút)"));
         InRange("PASS_THRESHOLD", input.PassThreshold, "passThreshold");
         if (SpeedCap(scenarios!) is { } limit && input.SpeedLimitKmh > limit)
             range.Add(new("speedLimitKmh", $"Không vượt giới hạn của kịch bản ({limit.ToString("0.#", CultureInfo.InvariantCulture)} km/h)"));
@@ -664,10 +668,10 @@ public sealed class ExerciseService(
         return preset;
     }
 
-    /// <summary>Loại lỗi gắn được vào stage của kịch bản: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó; TIME_LIMIT của cả bài luôn được.</summary>
+    /// <summary>Loại lỗi gắn được vào stage của kịch bản: bắt buộc + tuỳ chọn, theo điều kiện khi stage có điều kiện đó; TIME_LIMIT của cả bài và STAGE_OVERTIME luôn được.</summary>
     public static HashSet<string> AllowedRuleKeys(Scenario scenario, bool darkOrWeather, bool hasFault)
     {
-        var keys = new HashSet<string>(StringComparer.Ordinal) { ReferenceData.TimeLimitRule };
+        var keys = new HashSet<string>(StringComparer.Ordinal) { ReferenceData.TimeLimitRule, ReferenceData.ScenarioOvertimeRule };
         foreach (var o in CatalogService.ReadRuleOptions(scenario.RuleOptions))
             if (o.Requirement != RuleRequirement.Conditional
                 || (o.Condition == RuleCondition.NightOrWeather && darkOrWeather)
@@ -692,6 +696,9 @@ public sealed class ExerciseService(
     /// nhanh nhất của xe; bài = stage nhanh nhất nhưng không vượt vùng nhanh nhất nhỏ nhất qua các stage. Cùng công thức
     /// với bài định sẵn (ContentSeedService.MaxSpeed) để đồng bộ bài định sẵn không bị từ chối.
     /// </summary>
+    /// <summary>Tổng thời gian ước tính (phút) của các giai đoạn: mỗi giai đoạn = thời gian ước tính của kịch bản (Duy 07/12).</summary>
+    public static int EstimatedMinutes(IEnumerable<Scenario> scenarios) => scenarios.Sum(s => (int)s.EstimatedMinutes);
+
     private static decimal? SpeedCap(IReadOnlyCollection<Scenario> scenarios)
     {
         var zones = scenarios.Select(MaxZoneLimit).OfType<decimal>().ToList();

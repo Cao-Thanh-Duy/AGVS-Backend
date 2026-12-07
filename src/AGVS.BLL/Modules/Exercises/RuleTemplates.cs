@@ -28,6 +28,7 @@ public static class RuleTemplates
         ["DEFECT_NOT_REPORTED"] = new("DEFECT_NOT_REPORTED", DetectionMethod.Step, Severity.Major, "Không báo hư hỏng phát hiện được."),
         ["EMERGENCY_TIMEOUT"] = new("EMERGENCY_TIMEOUT", DetectionMethod.ReactionTime, Severity.Major, "Xử lý sự cố quá chậm."),
         ["TIME_LIMIT"] = new("TIME_LIMIT_EXCEEDED", DetectionMethod.Duration, Severity.Critical, "Hết thời gian làm bài (MSG-41)."),
+        ["STAGE_OVERTIME"] = new("STAGE_TIME_EXCEEDED", DetectionMethod.Duration, Severity.Major, "Quá thời gian ước tính của giai đoạn."),
     };
 
     public static Template For(string ruleKey) =>

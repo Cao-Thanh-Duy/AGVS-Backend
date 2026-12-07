@@ -26,6 +26,32 @@ public class ReferenceDataTests
     }
 
     [Fact]
+    public void Moi_kich_ban_co_thoi_gian_uoc_tinh_rieng_tu_3_den_15_phut()
+    {
+        // Duy 07/12: thời gian giai đoạn = thời gian ước tính của kịch bản; thiếu mã trong bảng thì rơi về 5 phút mặc định
+        Assert.All(ReferenceData.Scenarios, s =>
+        {
+            Assert.True(ReferenceData.ScenarioMinutes.ByCode.ContainsKey(s.Code), s.Code);
+            Assert.InRange(s.EstimatedMinutes, (short)3, (short)15);
+        });
+        Assert.Equal(ReferenceData.Scenarios.Length, ReferenceData.ScenarioMinutes.ByCode.Count);
+    }
+
+    [Fact]
+    public void Chu_buoc_va_bo_phan_khong_con_so_chu_thich_giao_trinh()
+    {
+        // Duy 07/12 (ảnh Tractor-01 bước 7 "đèn nhận biết (16), gạt mưa (19)"): số vị trí trong hình giáo trình không có nghĩa với học viên
+        // "công tắc 3 vị trí" là số nấc thật của công tắc, không phải số chú thích
+        var numbered = new Regex(@"\(\d{1,2}\)|[Cc]ông tắc \d{1,2}\b(?! vị trí)|\([Đđ]èn \d|\(#\d");
+        Assert.All(ReferenceData.ScenarioSteps, s => Assert.DoesNotMatch(numbered, s.Instruction));
+        Assert.All(ReferenceData.UnityVehicleComponents(), c =>
+        {
+            foreach (var text in new[] { c.Name, c.Location, c.Function, c.Operation, c.Inspection, c.SafetyNote })
+                if (text is not null) Assert.DoesNotMatch(numbered, text);
+        });
+    }
+
+    [Fact]
     public void Kich_ban_dung_xe_dung_giao_trinh_va_su_co_trong_danh_muc()
     {
         foreach (var s in ReferenceData.Scenarios)

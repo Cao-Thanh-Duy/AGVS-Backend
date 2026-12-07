@@ -48,7 +48,11 @@ public sealed record ApronMapDto(
 /// <summary>SyllabusEdition: bản giáo trình kịch bản được dựng theo, vd. "VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026" (Duy 27/11).</summary>
 public sealed record ScenarioSummaryDto(
     Guid Id, string Code, string Name, ExerciseGroup ExerciseGroup, Guid VehicleId, string VehicleCode, string MapCode,
-    CatalogStatus Status, DateTimeOffset UpdatedAt, string? SyllabusEdition = null);
+    CatalogStatus Status, DateTimeOffset UpdatedAt, string? SyllabusEdition = null)
+{
+    /// <summary>Thời gian ước tính làm xong kịch bản (phút, Duy 07/12) — thời gian của giai đoạn dùng kịch bản này.</summary>
+    public int EstimatedMinutes { get; init; }
+}
 
 public sealed record ScenarioObjectiveDto(
     int Order, string Type, string? TargetCode, decimal? ToleranceM, decimal? MaxSpeedKmh, decimal? HeadingToleranceDeg);
@@ -103,7 +107,11 @@ public sealed record ScenarioDto(
     IReadOnlyList<ScenarioObjectiveDto> Objectives, IReadOnlyList<ScenarioStepDto> Steps,
     IReadOnlyList<SpeedZoneDto> SpeedZones, CompletionTolerancesDto CompletionTolerances,
     JsonElement? ApronTraffic, IReadOnlyList<ScenarioFaultOptionDto> FaultOptions, IReadOnlyList<ScenarioRuleOptionDto> RuleOptions,
-    string RowVersion, string? SyllabusEdition = null, IReadOnlyList<ScenarioStateVariantDto>? StateVariants = null);
+    string RowVersion, string? SyllabusEdition = null, IReadOnlyList<ScenarioStateVariantDto>? StateVariants = null)
+{
+    /// <summary>Thời gian ước tính làm xong kịch bản (phút, Duy 07/12), gồm cả xử lý sự cố — thời gian của giai đoạn.</summary>
+    public int EstimatedMinutes { get; init; }
+}
 
 /// <summary>Điểm trừ riêng của một loại lỗi trong kịch bản; null = về điểm trừ mặc định của score_rules.</summary>
 public sealed record RulePenaltyEdit(string RuleKey, int? Penalty);
