@@ -129,6 +129,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-07 · DOC · Bản sao SRS v7.0 khớp 31 kịch bản
+
+**Đã làm** (nhánh `fix/DOC-srs-31-kich-ban`; Duy 07/12: bản sao SRS trong repo còn ghi 19 kịch bản trong khi code và bản docx đã là 31): xuất lại `docs/reports/Report03_SRS_v7.0.pdf` từ `AGVS_Material/Report/Report_Main/Report03_SRS/Report03_SRS_AGVS_v7.0.docx` (bản sửa 06/12) bằng ONLYOFFICE `x2t` (132 trang), `text/Report03_SRS_v7.0.txt` bằng `pdftotext -layout`. SRS nay ghi 31 kịch bản (19 chính thức + 12 kịch bản nối, Table 26), khớp `ReferenceData.cs`.
+**Kiểm tra**: chỉ tài liệu; mở PDF xem trang bìa và Table 26 (S14 – S18-F4D) hiển thị đúng.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-06 · QA-0612 · Quyền bài tập theo người tạo, Training Manager cũng chờ duyệt (contract.39)
 
 **Đã làm** (nhánh `fix/QA-0612-quyen-bai-tap`; Duy 06/12): chỉ người tạo sửa / nộp / đăng / rút / ngừng dùng bài (Training Manager không sửa bài người khác; bài của giảng viên không đăng thư viện). Training Manager nộp cũng PENDING, không tự duyệt bài mình — hàng chờ `/exercise-reviews`, đếm W-02, danh sách Bài chờ duyệt của Unity bỏ bài của chính mình. Xem: Training Manager thấy mọi bài trừ bản nháp của người khác; giảng viên thấy bài của mình + bài PUBLISHED (danh sách, demo Unity, giao lớp). `ExerciseVersion.authorName` (họ tên người soạn). Seed: bài định sẵn duyệt qua `ApproveSeedAsync` (không có endpoint); dữ liệu demo do Tuấn duyệt bài của Training Manager.
