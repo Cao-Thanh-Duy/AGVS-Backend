@@ -36,6 +36,9 @@ public sealed class SessionRecordValidator : AbstractValidator<SessionRecord>
         RuleForEach(x => x.Stages).ChildRules(stage =>
         {
             stage.RuleFor(s => s.StageNumber).GreaterThanOrEqualTo(1);
+            // Duy 07/12: thời gian giai đoạn (giây từ lúc bắt đầu phiên, thời lượng) không âm; cột numeric(8,2)
+            stage.RuleFor(s => s.StartedAtSec).InclusiveBetween(0m, 999999m).When(s => s.StartedAtSec is not null);
+            stage.RuleFor(s => s.DurationSec).InclusiveBetween(0m, 999999m).When(s => s.DurationSec is not null);
             stage.RuleFor(s => s.CompletionMet).NotNull();
             stage.RuleFor(s => s.Steps).NotNull();
             stage.RuleFor(s => s.Violations).NotNull();

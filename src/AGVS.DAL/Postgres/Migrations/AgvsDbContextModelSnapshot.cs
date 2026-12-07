@@ -5060,6 +5060,11 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("session_stage_id");
 
+                    b.Property<decimal?>("DurationSec")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("duration_sec");
+
                     b.Property<string>("Entry")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
@@ -5095,6 +5100,11 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<short>("StageNumber")
                         .HasColumnType("smallint")
                         .HasColumnName("stage_number");
+
+                    b.Property<decimal?>("StartedAtSec")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("started_at_sec");
 
                     b.Property<decimal?>("WeatherChangedAtSec")
                         .HasPrecision(8, 2)
@@ -5347,6 +5357,11 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<short?>("CurrentStage")
                         .HasColumnType("smallint")
                         .HasColumnName("current_stage");
+
+                    b.Property<decimal?>("ElapsedSec")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("elapsed_sec");
 
                     b.Property<string>("EndReason")
                         .HasMaxLength(20)

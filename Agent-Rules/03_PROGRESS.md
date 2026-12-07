@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.41 — thời gian phiên:** `SessionStageRecord.startedAtSec`, `durationSec` (Unity gửi, giây đồng hồ thật); `SessionDetail.timeLimitMin`, `stages[].estimatedMinutes`; `InProgressSession.elapsedSec` (từ heartbeat). Chỉ thêm field. Web W-13 hiện thời gian từng giai đoạn so với ước tính, W-12 đang tập hiện đã làm.
+
 - [ ] **contract.40 — thời gian ước tính:** `ScenarioSummary.estimatedMinutes` / `Scenario.estimatedMinutes` (phút, gồm xử lý sự cố; = thời gian của giai đoạn); `MistakeType` thêm `STAGE_OVERTIME` (score_rules mặc định 10, khoảng 5 – 30, gắn được mọi giai đoạn như TIME_LIMIT); `timeLimitMin` < tổng `estimatedMinutes` các giai đoạn → 422 `OUT_OF_RANGE` field `timeLimitMin`. Web W-08: hiện thời gian từng giai đoạn + tổng, chặn tổng nhỏ hơn. Unity: đồng hồ đếm ngược giai đoạn / cả bài, quá giờ giai đoạn ghi STAGE_OVERTIME. **Phát hành Backend trước Unity** (máy chủ cũ từ chối loại lỗi lạ).
 
 - [ ] **contract.36 — GĐ4:** `SessionStageRecord.entry` (CONTINUED / AUTO_TRANSITION), có cả trong `SessionDetail.stages[]`. Chỉ thêm field. Unity GĐ4 đã gửi; Web W-13 nhãn chuyển cảnh.
@@ -130,6 +132,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-07 · BE-SESSION-TIME · Thời gian từng giai đoạn và giây đã làm của phiên đang tập (contract.41)
+
+**Đã làm** (nhánh `feature/BE-SESSION-TIME-thoi-gian-giai-doan`; Duy 07/12: dữ liệu thời gian đẩy lên Web hết, khớp với BE): `session_stages.started_at_sec`, `duration_sec` (Unity gửi trong `SessionStageRecord`, lưu khi nộp phiên), `training_sessions.elapsed_sec` (lưu từ `elapsedSec` của heartbeat) — migration `SessionStageTiming`, lệch ERD có chủ ý. Trả về: `SessionDetail.timeLimitMin`, `stages[].startedAtSec / durationSec / estimatedMinutes` (thời gian ước tính của kịch bản), `InProgressSession.elapsedSec`. Validator: thời gian không âm.
+**Kiểm tra**: build 0 warning; test 398/398 (mới: lưu thời gian từng giai đoạn; heartbeat lưu giây đã làm); format sạch. Postgres dev: migration chạy; học viên start → heartbeat 412,5 s → `/sessions/in-progress` có `elapsedSec` 412,5; nộp 2 giai đoạn → chi tiết có `startedAtSec`, `durationSec`, `estimatedMinutes` 6, `timeLimitMin` 20; `durationSec` âm → 400 `stages[0].durationSec`.
+**Thay đổi hợp đồng API**: contract.41 (chỉ thêm field; Unity cũ không gửi thì null).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-07 · BE-T09 · T-09 tách nhánh NỐI / THÁO như G-09
 

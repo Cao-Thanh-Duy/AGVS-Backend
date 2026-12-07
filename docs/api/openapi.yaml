@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.40
+  version: 1.0.0-contract.41
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -3371,6 +3371,8 @@ components:
         completionMet: { type: array, items: { type: integer }, description: Chỉ số các điều kiện hoàn thành đã đạt }
         provisionalScore: { type: integer, nullable: true }
         entry: { type: string, nullable: true, enum: [CONTINUED, AUTO_TRANSITION], description: 'contract.36 — cách vào giai đoạn: nối tiếp giai đoạn trước, hay bản mô phỏng đặt lại xe vì không khớp (không trừ điểm); null với giai đoạn 1 và phiên cũ' }
+        startedAtSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — giai đoạn bắt đầu ở giây thứ mấy của bài (thời gian làm, không tính lúc tạm dừng); null với phiên cũ" }
+        durationSec: { type: number, nullable: true, minimum: 0, description: "contract.41 — thời gian làm giai đoạn (giây, không tính lúc tạm dừng); Web so với estimatedMinutes của kịch bản" }
         steps: { type: array, items: { $ref: '#/components/schemas/StepProgressRecord' } }
         violations: { type: array, items: { $ref: '#/components/schemas/ViolationRecord' } }
     SessionRecord:
@@ -3450,6 +3452,7 @@ components:
             assignedBy: { type: string, nullable: true, description: 'contract.29 — họ tên người giao bài đó cho lớp' }
             commentedBy: { type: string, nullable: true, description: 'contract.29 — họ tên người viết nhận xét' }
             commentedAt: { type: string, format: date-time, nullable: true, description: 'contract.29 — lúc viết nhận xét' }
+            timeLimitMin: { type: integer, nullable: true, description: "contract.41 — thời gian tối đa cả bài của phiên bản (phút); tổng thời gian phiên = endedAt − startedAt" }
             stages:
               type: array
               items:
@@ -3460,6 +3463,7 @@ components:
                     description: Thêm ở contract.14 — mã kịch bản của stage, và mỗi vi phạm kèm điểm trừ Backend đã tính cùng lời nhắc của quy tắc.
                     properties:
                       scenarioCode: { type: string, nullable: true, example: S07-F16D-PushbackA320 }
+                      estimatedMinutes: { type: integer, nullable: true, description: "contract.41 — thời gian ước tính của kịch bản (phút); durationSec > estimatedMinutes × 60 là quá giờ" }
                       violations:
                         type: array
                         items: { $ref: '#/components/schemas/SessionViolation' }
@@ -3485,6 +3489,7 @@ components:
         currentStage: { type: integer }
         startedAt: { type: string, format: date-time }
         lastHeartbeatAt: { type: string, format: date-time }
+        elapsedSec: { type: number, nullable: true, description: "contract.41 — giây từ lúc bắt đầu phiên theo heartbeat gần nhất (đồng hồ thật, gồm cả lúc tạm dừng — khớp endedAt − startedAt); null khi chưa có heartbeat" }
     SessionAttempt:
       type: object
       description: contract.28 — một lượt trong dải "Các lượt làm" của W-13
