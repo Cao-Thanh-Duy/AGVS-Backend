@@ -83,6 +83,8 @@ public class TrainingSession
     /// để giảng viên biết học viên đang ở stage nào.
     /// </summary>
     public short? CurrentStage { get; set; }
+    /// <summary>Giây đã làm theo heartbeat gần nhất (đồng hồ thật từ lúc bắt đầu) — W-12 đang tập (Duy 07/12, lệch ERD có chủ ý).</summary>
+    public decimal? ElapsedSec { get; set; }
     public TimeOfDay TimeOfDay { get; set; }
     public SessionOutcome Outcome { get; set; } = SessionOutcome.InProgress;
     public string? EndReason { get; set; }
@@ -130,6 +132,9 @@ public class SessionStage : Entity
     public StageOutcome? Outcome { get; set; }
     /// <summary>Unity gửi (GĐ4): null với giai đoạn 1 và phiên cũ (lệch ERD có chủ ý).</summary>
     public StageEntry? Entry { get; set; }
+    /// <summary>Giai đoạn bắt đầu ở giây thứ mấy của phiên và làm bao lâu (Unity gửi, Duy 07/12, lệch ERD có chủ ý); null với phiên cũ.</summary>
+    public decimal? StartedAtSec { get; set; }
+    public decimal? DurationSec { get; set; }
 
     public ICollection<SessionStepProgress> Steps { get; set; } = [];
     public ICollection<ViolationEvent> Violations { get; set; } = [];

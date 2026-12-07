@@ -23,14 +23,15 @@ public sealed record SessionViolationDto(
 public sealed record SessionDetailStageDto(
     int StageNumber, Guid? ScenarioId, string? ScenarioCode, string? FaultInjected, decimal? FaultTriggeredAtSec, Guid? WeatherPresetId,
     decimal? WeatherChangedAtSec, IReadOnlyList<int> CompletionMet, int? ProvisionalScore, IReadOnlyList<StepProgressRecord> Steps,
-    IReadOnlyList<SessionViolationDto> Violations, int Score, StageOutcome Outcome, StageEntry? Entry = null);
+    IReadOnlyList<SessionViolationDto> Violations, int Score, StageOutcome Outcome, StageEntry? Entry = null,
+    decimal? StartedAtSec = null, decimal? DurationSec = null, int? EstimatedMinutes = null);
 
 public sealed record SessionDetailDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
     DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
     string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
     bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null,
-    string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null);
+    string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, int? TimeLimitMin = null);
 
 /// <summary>
 /// Một lượt của cùng học viên × cùng bài (cùng enrollment) — dải "Các lượt làm" ở W-13 (Duy 27/11: học viên làm nhiều lần, nhận xét
@@ -52,7 +53,7 @@ public sealed record PracticeHistoryDto(
 
 public sealed record InProgressSessionDto(
     Guid SessionId, string TraineeUsername, string TraineeName, EnrollmentType Mode, string? ExerciseName, string? ScenarioCode,
-    int CurrentStage, DateTimeOffset StartedAt, DateTimeOffset LastHeartbeatAt);
+    int CurrentStage, DateTimeOffset StartedAt, DateTimeOffset LastHeartbeatAt, decimal? ElapsedSec = null);
 
 /// <summary>
 /// Một dòng W-12: học viên × bài giao của lớp (<see cref="Kind"/> = ASSIGNED, có lớp + bài giao) hoặc học viên × bài tự luyện

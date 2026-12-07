@@ -304,6 +304,7 @@ internal sealed class TrainingSessionConfiguration : IEntityTypeConfiguration<Tr
         b.Property(x => x.Outcome).HasMaxLength(12);
         b.Property(x => x.EndReason).HasMaxLength(20);
         b.Property(x => x.ReactionTimeSec).HasPrecision(6, 2);
+        b.Property(x => x.ElapsedSec).HasPrecision(8, 2);
         b.Property(x => x.InstructorComment).HasMaxLength(1000);
         b.Property(x => x.ClientVersion).HasMaxLength(32);
         b.HasIndex(x => new { x.EnrollmentId, x.StartedAt });
@@ -338,6 +339,8 @@ internal sealed class SessionStageConfiguration : IEntityTypeConfiguration<Sessi
         b.HasIndex(x => new { x.SessionId, x.StageNumber }).IsUnique();
         b.Property(x => x.FaultInjected).HasMaxLength(32);
         b.Property(x => x.FaultTriggeredAtSec).HasPrecision(8, 2);
+        b.Property(x => x.StartedAtSec).HasPrecision(8, 2);
+        b.Property(x => x.DurationSec).HasPrecision(8, 2);
         b.Property(x => x.WeatherChangedAtSec).HasPrecision(8, 2);
         b.Property(x => x.Outcome).HasMaxLength(8);
         b.Property(x => x.Entry).HasMaxLength(16);

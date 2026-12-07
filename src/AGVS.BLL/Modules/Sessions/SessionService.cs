@@ -96,6 +96,7 @@ public sealed class SessionService(
 
         session.LastHeartbeatAt = clock.GetUtcNow();
         session.CurrentStage = (short)Math.Min(request.CurrentStage, short.MaxValue);
+        if (request.ElapsedSec is { } elapsed && elapsed >= 0) session.ElapsedSec = Math.Min(elapsed, 999999m);
         await uow.SaveChangesAsync(ct);
     }
 
@@ -359,6 +360,8 @@ public sealed class SessionService(
             Score = scored.Score,
             Outcome = scored.Outcome,
             Entry = r.Entry,
+            StartedAtSec = r.StartedAtSec,
+            DurationSec = r.DurationSec,
         };
         // Bước không có trong kịch bản (client dùng nội dung cũ) bị bỏ qua, không làm hỏng cả bản ghi
         foreach (var step in r.Steps.GroupBy(p => p.StepOrder).Select(g => g.Last()))
