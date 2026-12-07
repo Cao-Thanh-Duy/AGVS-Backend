@@ -167,7 +167,7 @@ public sealed class ResultService(
             var stage = s.CurrentStage ?? 1;
             var scenario = s.Enrollment.Version.Stages.FirstOrDefault(st => st.StageNumber == stage)?.Scenario ?? FirstStage(s.Enrollment.Version)?.Scenario;
             return new InProgressSessionDto(s.Id, s.Enrollment.User.Username, s.Enrollment.User.FullName, s.Mode, s.Enrollment.Version.Exercise.Name,
-                scenario?.Code, stage, s.StartedAt, s.LastHeartbeatAt ?? s.StartedAt);
+                scenario?.Code, stage, s.StartedAt, s.LastHeartbeatAt ?? s.StartedAt, s.ElapsedSec);
         })];
     }
 
@@ -465,11 +465,13 @@ public sealed class ResultService(
                 .Select(p => new StepProgressRecord(p.Step.StepOrder, ToState(p.State), p.PerformedAtSec)).ToList();
             var violations = st.Violations.OrderBy(v => v.AtSec).Select(ToViolation).ToList();
             return new SessionDetailStageDto(st.StageNumber, st.ScenarioId, definition?.Scenario?.Code, st.FaultInjected, st.FaultTriggeredAtSec,
-                st.WeatherPresetId, st.WeatherChangedAtSec, [], null, steps, violations, st.Score ?? 0, st.Outcome ?? StageOutcome.Failed, st.Entry);
+                st.WeatherPresetId, st.WeatherChangedAtSec, [], null, steps, violations, st.Score ?? 0, st.Outcome ?? StageOutcome.Failed, st.Entry,
+                st.StartedAtSec, st.DurationSec, definition?.Scenario?.EstimatedMinutes);
         }).ToList();
         return new SessionDetailDto(summary.SessionId, summary.Mode, summary.TraineeUsername, summary.ExerciseName, summary.ScenarioCode,
             summary.StartedAt, summary.EndedAt, summary.Outcome, summary.Score, summary.Late, summary.InstructorComment, s.TimeOfDay,
-            s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages, canComment);
+            s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages, canComment)
+        { TimeLimitMin = s.Enrollment.Version.TimeLimitMin };
     }
 
     private static StepProgressState ToState(StepState state) => state switch

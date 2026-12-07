@@ -159,6 +159,19 @@ public class SessionServiceTests
         Assert.Equal([null, StageEntry.Continued, StageEntry.AutoTransition], stored);
     }
 
+    [Fact]
+    public async Task Luu_thoi_gian_bat_dau_va_thoi_luong_tung_giai_doan()
+    {
+        // Duy 07/12: thời gian từng giai đoạn Unity gửi để Web so với thời gian ước tính
+        var v = Version(stages: 2);
+        var id = Guid.NewGuid();
+        await _sut.SubmitAsync(_t1.Id, Rec(id, EnrollmentType.Practice, v,
+            [Stage(1) with { StartedAtSec = 0m, DurationSec = 312.5m }, Stage(2) with { StartedAtSec = 320m, DurationSec = 95m }]));
+
+        var stored = _store.Sessions.Single(s => s.Id == id).Stages.OrderBy(s => s.StageNumber).Select(s => (s.StartedAtSec, s.DurationSec)).ToList();
+        Assert.Equal([(0m, 312.5m), (320m, 95m)], stored);
+    }
+
     // ───────────────────────────── chấm điểm (SES-01, BR-17, TC-F06-01, TC-F06-02)
 
     [Fact]
@@ -628,6 +641,7 @@ public class SessionServiceTests
         await _sut.HeartbeatAsync(_t1.Id, id, new SessionHeartbeat(Now, 1, 30));
 
         Assert.Equal(Now.AddSeconds(30), _store.Sessions.Single().LastHeartbeatAt);
+        Assert.Equal(30m, _store.Sessions.Single().ElapsedSec); // Duy 07/12: W-12 đang tập hiện "đã làm"
         Assert.Equal(ErrorCodes.NotFound, (await Fails(() => _sut.HeartbeatAsync(_t2.Id, id, new SessionHeartbeat(Now, 1, 30)))).Code);
         Assert.Equal(ErrorCodes.NotFound, (await Fails(() => _sut.HeartbeatAsync(_t1.Id, Guid.NewGuid(), new SessionHeartbeat(Now, 1, 30)))).Code);
         Assert.Equal(ErrorCodes.ValidationFailed, (await Fails(() => _sut.HeartbeatAsync(_t1.Id, id, new SessionHeartbeat(Now, 0, 30)))).Code);
