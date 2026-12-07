@@ -26,6 +26,16 @@ public class StageContinuityTests
     }
 
     [Fact]
+    public void T09_NOI_roi_THAO_khop_lien_mach_o_diem_B()
+    {
+        // Duy 07/12: T-09 tách NỐI / THÁO như G-09; NỐI xong ở điểm B (đã nối dolly ULD) = đầu THÁO
+        var r = Assert.Single(StageContinuity.Check([S(1, "S09-F4D-NoiThaoRoMooc", "NỐI"), S(2, "S09-F4D-NoiThaoRoMooc", "THÁO")]));
+        Assert.True(r.Matches, string.Join("; ", r.Differences));
+        var wrong = Assert.Single(StageContinuity.Check([S(1, "S09-F4D-NoiThaoRoMooc", "THÁO"), S(2, "S09-F4D-NoiThaoRoMooc", "THÁO")]));
+        Assert.False(wrong.Matches, "THÁO xong móc trống, không vào được THÁO lần nữa");
+    }
+
+    [Fact]
     public void T03_xong_vao_T04_khop_lien_mach()
     {
         var r = Assert.Single(StageContinuity.Check([S(1, "S03-F4D-TienLuiLai"), S(2, "S04-F4D-DungDoTatMay")]));
