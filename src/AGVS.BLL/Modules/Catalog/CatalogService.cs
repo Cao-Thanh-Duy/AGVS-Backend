@@ -373,7 +373,10 @@ public sealed class CatalogService(
             || (o.Condition == RuleCondition.Fault && hasFault));
 
     private static ScenarioSummaryDto ToSummary(Scenario s) =>
-        new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt, Edition(s.Syllabus));
+        new(s.Id, s.Code, s.Name, s.ExerciseGroup, s.VehicleId, s.Vehicle.Code, s.Map.Code, s.Status, s.UpdatedAt, Edition(s.Syllabus))
+        {
+            EstimatedMinutes = s.EstimatedMinutes,
+        };
 
     /// <summary>"VJC-VJAA-M-096 · Ban hành 03 / Sửa đổi 00 · 13/03/2026" — kịch bản theo bản giáo trình nào (null khi chưa nạp quan hệ).</summary>
     private static string? Edition(Syllabus? s) =>
@@ -408,7 +411,10 @@ public sealed class CatalogService(
             ReadFaults(s.FaultOptions),
             ReadRuleOptions(s.RuleOptions),
             RowVersionOf(s.RowVersion), Edition(s.Syllabus),
-            AGVS.BLL.Modules.Exercises.StageContinuity.Read(s.StateVariants));
+            AGVS.BLL.Modules.Exercises.StageContinuity.Read(s.StateVariants))
+        {
+            EstimatedMinutes = s.EstimatedMinutes,
+        };
     }
 
     // ───────────────────────────── jsonb

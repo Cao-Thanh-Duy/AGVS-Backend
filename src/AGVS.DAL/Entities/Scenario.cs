@@ -50,6 +50,12 @@ public class Scenario : Entity
     /// <summary>jsonb: trạng thái đầu / cuối theo nhánh (vị trí, máy, móc, chèn…) — sinh từ Unity, dùng kiểm tra bài nhiều giai đoạn có liền mạch không (GĐ2, lệch ERD có chủ ý).</summary>
     public string StateVariants { get; set; } = "[]";
     public string? CompletionTolerances { get; set; }
+    /// <summary>
+    /// Thời gian ước tính làm xong kịch bản (phút), gồm cả xử lý sự cố bất ngờ trong kịch bản (Duy 07/12, lệch ERD có chủ ý).
+    /// Giai đoạn của bài tập dùng số này làm thời gian của giai đoạn: quá thì Unity ghi lỗi STAGE_OVERTIME (Nặng 10); giới hạn
+    /// cả bài (exercise_versions.time_limit_min) không được nhỏ hơn tổng các giai đoạn.
+    /// </summary>
+    public short EstimatedMinutes { get; set; } = 5;
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
     public uint RowVersion { get; set; }

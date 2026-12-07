@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.40 — thời gian ước tính:** `ScenarioSummary.estimatedMinutes` / `Scenario.estimatedMinutes` (phút, gồm xử lý sự cố; = thời gian của giai đoạn); `MistakeType` thêm `STAGE_OVERTIME` (score_rules mặc định 10, khoảng 5 – 30, gắn được mọi giai đoạn như TIME_LIMIT); `timeLimitMin` < tổng `estimatedMinutes` các giai đoạn → 422 `OUT_OF_RANGE` field `timeLimitMin`. Web W-08: hiện thời gian từng giai đoạn + tổng, chặn tổng nhỏ hơn. Unity: đồng hồ đếm ngược giai đoạn / cả bài, quá giờ giai đoạn ghi STAGE_OVERTIME. **Phát hành Backend trước Unity** (máy chủ cũ từ chối loại lỗi lạ).
+
 - [ ] **contract.36 — GĐ4:** `SessionStageRecord.entry` (CONTINUED / AUTO_TRANSITION), có cả trong `SessionDetail.stages[]`. Chỉ thêm field. Unity GĐ4 đã gửi; Web W-13 nhãn chuyển cảnh.
 
 - [ ] **contract.35 — GĐ2 bài liền mạch:** `Scenario.stateVariants` (`ScenarioStateVariant`, `ScenarioState`), `ExerciseStageInput.branch` (sai → 400 `stages[i].branch`), `ExerciseVersion.continuity`, `ExerciseValidationResult.continuity` (`StageContinuity`, chỉ cảnh báo). Chỉ thêm field. Web (GĐ3): cảnh báo + chọn nhánh ở W-08; Unity (GĐ4): đọc `branch` của stage.
@@ -128,6 +130,19 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-07 · BE-TIME · Thời gian ước tính mỗi kịch bản, lỗi quá giờ giai đoạn, bỏ số chú thích (contract.40)
+
+**Đã làm** (nhánh `feat/BE-thoi-gian-uoc-tinh`; Duy 07/12: thêm thời gian ước tính mỗi kịch bản, giai đoạn quá giờ trừ 10 lỗi Nặng, quá giờ cả bài thì dừng; tổng thời gian bài không nhỏ hơn tổng ước tính; xoá số (16) (19)…)
+- `scenarios.estimated_minutes` (smallint, mặc định 5, lệch ERD có chủ ý), seed theo `ReferenceData.ScenarioMinutes` (31 kịch bản, 4 – 12 phút). Cách ra số: lượt làm thật trên máy dev (người thạo: Tractor-03 117 s, Tractor-06 189 s, Tractor-09 177 s, Pushback-04 64 s, Pushback-07 ~3 phút) và lái mẫu PlayMode (Pushback-03 194 s, Pushback-05 426 s, Pushback-08 95 s, Tractor-10 159 s) × ~2 cho học viên lần đầu, +1 phút nếu kịch bản có sự cố. Số chỉ là ước tính, cần chơi thật để chỉnh.
+- score_rules `STAGE_OVERTIME` (10, 5 – 30): luôn được gắn vào giai đoạn (`AllowedRuleKeys`); không gắn thì Backend lấy mặc định 10 (Nặng). `RuleTemplates`.
+- `ExerciseService`: `timeLimitMin` < tổng thời gian ước tính các giai đoạn → 422 `OUT_OF_RANGE` `timeLimitMin`. EX02-F16D 40 → 45 phút (tổng 41); đồng bộ bài định sẵn so cả `timeLimitMin`.
+- `ScenarioSummaryDto` / `ScenarioDto.EstimatedMinutes` (vào `/client/content` nên Unity đọc được).
+- Bỏ số chú thích giáo trình: 5 bước (S01-F4D bước 7, S02-F16D bước 4 – 5, S04-F16D bước 7 – 8) theo chữ Unity; `ReferenceData.VehicleComponents.cs` sinh lại từ danh mục Unity (46 chữ đổi); migration sửa CSDL đang chạy bằng SQL chỉ khi chữ còn đúng bản seed cũ (giữ chữ Training Manager sửa).
+- Migration `ScenarioEstimatedMinutes`.
+**Kiểm tra**: build Release 0 warning; test 396/396 (3 mới: tổng giờ < tổng ước tính bị chặn, mọi kịch bản có thời gian ước tính, chữ bước / bộ phận không còn số chú thích); format sạch; redocly lint không thêm lỗi. Postgres dev: migration chạy, 0 bộ phận còn số, `STAGE_OVERTIME` có; khởi động: 1 bài định sẵn lên phiên bản mới (EX02-F16D); `GET /scenarios` có `estimatedMinutes`; tạo bài EX04-F16D 10 phút → 422 "(13 phút)", 13 phút → 201 (đã xoá).
+**Thay đổi hợp đồng API**: contract.40.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-07 · DOC · Bản sao SRS v7.0 khớp 31 kịch bản
 

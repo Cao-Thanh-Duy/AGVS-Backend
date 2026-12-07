@@ -19,6 +19,9 @@ public static partial class ReferenceData
     /// <summary>Mã quy tắc của cả bài, không gắn theo kịch bản.</summary>
     public const string TimeLimitRule = "TIME_LIMIT";
 
+    /// <summary>Quá thời gian ước tính của giai đoạn (Duy 07/12): mọi giai đoạn đều chấm được, như TIME_LIMIT.</summary>
+    public const string ScenarioOvertimeRule = "STAGE_OVERTIME";
+
     private sealed record RuleSet(string[] Required, string[] Optional, bool LightsAtNight = true);
 
     // Lớp lồng: khởi tạo khi dùng lần đầu — Scenarios (file partial khác) gọi RuleOptions lúc khởi tạo static, thứ tự giữa các file partial không xác định
