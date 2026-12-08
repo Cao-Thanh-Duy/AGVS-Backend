@@ -232,14 +232,59 @@ public class SessionServiceTests
     }
 
     [Fact]
-    public async Task SES01_Loi_CRITICAL_o_bat_ky_stage_thi_FAILED_du_diem_cao_BR17()
+    public async Task SES01_Loi_CRITICAL_o_bat_ky_stage_thi_ca_bai_0_diem_FAILED_BR17()
     {
         var v = Version();
 
-        var result = await Submit(_t1, v, [Stage(1, violations: [V("COLLISION", 3)])]); // trừ 5 → 95 nhưng quy tắc là CRITICAL
+        var result = await Submit(_t1, v, [Stage(1, violations: [V("COLLISION", 3)])]); // trừ 5 → stage 95 nhưng quy tắc là CRITICAL
 
-        Assert.Equal(95, result.Score);
-        Assert.Equal(SessionOutcome.Failed, result.Outcome);
+        Assert.Equal(95, result.Stages[0].Score); // điểm giai đoạn vẫn giữ để xem lại
+        Assert.Equal((0, SessionOutcome.Failed), (result.Score, result.Outcome));
+    }
+
+    [Fact]
+    public async Task Diem_bai_Lanh_0812_loi_Nguy_hiem_0_ca_bai_giai_doan_chua_lam_tinh_0_giu_diem_cao_nhat_theo_phien()
+    {
+        // Lanh 08/12: lần 1 (80, 90, 80) = 83 · lần 2 (80, Nguy hiểm, chưa làm) = 0 · lần 3 (80, 90, 0 do sai nhiều) = 57 ·
+        // lần 4 (100, 70, 90) = 87 → điểm cao nhất 87 (của một phiên, không ghép giai đoạn tốt nhất của nhiều phiên)
+        var v = Version("Ba giai đoạn", stages: 3);
+        var minus20 = V("STOP_POSITION", 1);
+        var minus10 = V("OVERSPEED", 0);
+
+        var first = await Submit(_t1, v, [Stage(1, violations: [minus20]), Stage(2, violations: [minus10]), Stage(3, violations: [minus20])]);
+        var second = await Submit(_t1, v, [Stage(1, violations: [minus20]), Stage(2, violations: [V("COLLISION_CRITICAL", 2)])],
+            EndReason.CriticalMistake);
+        var third = await Submit(_t1, v, [
+            Stage(1, violations: [minus20]), Stage(2, violations: [minus10]),
+            Stage(3, violations: [.. Enumerable.Repeat(minus20, 6)])]);           // 100 − 120 → 0, không phải lỗi Nguy hiểm
+        var fourth = await Submit(_t1, v, [Stage(1), Stage(2, violations: [minus10, minus10, minus10]), Stage(3, violations: [minus10])]);
+
+        Assert.Equal((83, SessionOutcome.Passed), (first.Score, first.Outcome));
+        Assert.Equal((0, SessionOutcome.Failed), (second.Score, second.Outcome));
+        Assert.Equal((57, SessionOutcome.Failed), (third.Score, third.Outcome));
+        Assert.Equal((87, SessionOutcome.Passed), (fourth.Score, fourth.Outcome));
+        Assert.Equal((short?)87, EnrollmentOf(_t1, v, EnrollmentType.Practice).BestScore);
+    }
+
+    [Fact]
+    public async Task Giai_doan_chua_lam_tinh_0_diem_vao_trung_binh()
+    {
+        var v = Version("Hai giai đoạn", stages: 2);
+
+        var result = await Submit(_t1, v, [Stage(1)], EndReason.TimeLimit); // 100 ở giai đoạn 1, hết giờ trước giai đoạn 2
+
+        Assert.Equal((50, SessionOutcome.Failed), (result.Score, result.Outcome));
+    }
+
+    [Fact]
+    public async Task Luot_hoc_khong_doi_loi_chi_mang_van_tru_theo_diem()
+    {
+        var v = Version("Bài học", purpose: ExercisePurpose.Learn);
+
+        var result = await Submit(_t1, v, [Stage(1, violations: [V("OVERSPEED", 0, Severity.Critical)])], mode: EnrollmentType.Learn);
+
+        Assert.Equal(SessionOutcome.Completed, result.Outcome);
+        Assert.True(result.Score > 0);
     }
 
     [Fact]
@@ -298,8 +343,8 @@ public class SessionServiceTests
         var (result, _) = await _sut.SubmitAsync(_t1.Id, Rec(Guid.NewGuid(), EnrollmentType.Practice, v,
             [Stage(1, violations: [V("STOP_POSITION", 1, Severity.Critical, 20)], provisional: 80)], provisional: 80));
 
-        Assert.Equal(80, result.Score); // điểm trừ vẫn theo quy tắc
-        Assert.Equal(SessionOutcome.Failed, result.Outcome);
+        Assert.Equal(80, result.Stages[0].Score); // điểm trừ vẫn theo quy tắc
+        Assert.Equal((0, SessionOutcome.Failed), (result.Score, result.Outcome)); // mức Nguy hiểm → cả bài 0 điểm (Lanh 08/12)
     }
 
     [Fact]

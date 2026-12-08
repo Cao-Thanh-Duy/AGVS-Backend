@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.43 — điểm bài có lỗi Nguy hiểm:** không đổi field, đổi ý nghĩa `SessionResult.score` / `training_sessions.score` của phiên bài (không phải phiên học): có lỗi CRITICAL ở bất kỳ giai đoạn nào → 0 (trước: vẫn là trung bình, chỉ FAILED); giai đoạn chưa làm tính 0 vào trung bình (trước: chỉ trung bình giai đoạn đã nộp). Điểm từng giai đoạn không đổi. Unity (FIX-diem-bai-tap-loi-nguy-hiem cs:717) tính giống hệt nên S-06 không còn lệch điểm tạm / điểm máy chủ. Web không phải sửa.
+
 - [ ] **contract.41 — thời gian phiên:** `SessionStageRecord.startedAtSec`, `durationSec` (Unity gửi, giây đồng hồ thật); `SessionDetail.timeLimitMin`, `stages[].estimatedMinutes`; `InProgressSession.elapsedSec` (từ heartbeat). Chỉ thêm field. Web W-13 hiện thời gian từng giai đoạn so với ước tính, W-12 đang tập hiện đã làm.
 
 - [ ] **contract.40 — thời gian ước tính:** `ScenarioSummary.estimatedMinutes` / `Scenario.estimatedMinutes` (phút, gồm xử lý sự cố; = thời gian của giai đoạn); `MistakeType` thêm `STAGE_OVERTIME` (score_rules mặc định 10, khoảng 5 – 30, gắn được mọi giai đoạn như TIME_LIMIT); `timeLimitMin` < tổng `estimatedMinutes` các giai đoạn → 422 `OUT_OF_RANGE` field `timeLimitMin`. Web W-08: hiện thời gian từng giai đoạn + tổng, chặn tổng nhỏ hơn. Unity: đồng hồ đếm ngược giai đoạn / cả bài, quá giờ giai đoạn ghi STAGE_OVERTIME. **Phát hành Backend trước Unity** (máy chủ cũ từ chối loại lỗi lạ).
@@ -132,6 +134,14 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-08 · BE-SCORE · Lỗi Nguy hiểm → cả bài 0 điểm, giai đoạn chưa làm tính 0 (contract.43)
+
+**Đã làm** (nhánh `fix/BE-SCORE-loi-nguy-hiem-0-diem`; Lanh 08/12, Duy cho phép; Unity cs:717): `SessionScorer` — phiên bài (luyện tập, giao, demo, chạy thử) có vi phạm mức Critical ở bất kỳ giai đoạn nào thì điểm bài 0; không thì điểm bài = trung bình mọi giai đoạn của phiên bản bài, giai đoạn không có trong bản ghi tính 0. Điểm từng giai đoạn giữ nguyên (xem lại ở W-13). Giai đoạn 0 điểm do trừ nhiều (không phải lỗi Nguy hiểm) vẫn tính bình thường. Lượt học và phiên bỏ (ABORTED 0) không đổi. Điểm cao nhất của enrollment vẫn là điểm cao nhất của một phiên (BR-27).
+**Lý do**: trước đây có lỗi Nguy hiểm chỉ FAILED mà điểm vẫn cao, và giai đoạn chưa làm bị bỏ khỏi trung bình — máy chủ trả 70 trong khi Unity hiện 67.
+**Kiểm tra**: build Release 0 warning; test 403/403 — mới: ví dụ 4 lượt của Lanh (80,90,80)=83 · (80, Nguy hiểm, chưa làm)=0 · (80,90,0)=57 · (100,70,90)=87 → điểm cao nhất 87; giai đoạn chưa làm tính 0; lượt học không đổi. Sửa 2 test cũ ghi luật cũ (lỗi Critical vẫn 95 / 80 điểm). Format sạch.
+**Thay đổi hợp đồng API**: contract.43 (chỉ đổi ý nghĩa điểm).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-08 · BE-OUT-OF-BOUNDS · Lỗi ra ngoài khu vực hoạt động (contract.42)
 
