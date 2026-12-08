@@ -135,6 +135,17 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public async Task Tich_loi_nguy_hiem_thi_diem_tru_luon_100()
+    {
+        var s = await _sut.GetScoringAsync();
+        var saved = await _sut.UpdateScoringAsync(_manager.Id, s with { Rules = [new ScoreRuleDto("OVERSPEED", 15, 5, 30, true)] });
+
+        var rule = saved.Rules.Single(r => r.MistakeType == "OVERSPEED");
+        Assert.True(rule.Critical);
+        Assert.Equal((100, 100, 100), (rule.DefaultPenalty, rule.MinPenalty, rule.MaxPenalty));
+    }
+
+    [Fact]
     public async Task Luu_khong_doi_gi_thi_khong_ghi_audit()
     {
         await _sut.UpdateScoringAsync(_manager.Id, await _sut.GetScoringAsync());
