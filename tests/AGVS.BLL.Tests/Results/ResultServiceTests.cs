@@ -307,6 +307,9 @@ public class ResultServiceTests
         Assert.Equal(best.Id, detail.Attempts.Single(a => a.IsBest).SessionId);
         Assert.Equal(low.Id, detail.Attempts.Single(a => a.IsLatest).SessionId);
         Assert.True(detail.Attempts[0].HasComment);
+        // contract.44: mọi giai đoạn của phiên bản (W-13 hiện giai đoạn chưa làm)
+        var planned = Assert.Single(detail.PlannedStages!);
+        Assert.Equal((1, _pushback.Code), (planned.StageNumber, planned.ScenarioCode));
     }
 
     [Fact]
