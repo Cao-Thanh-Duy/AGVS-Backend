@@ -137,6 +137,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · BE-CRITICAL · Lỗi Nguy hiểm luôn trừ 100 / 100 / 100
+
+**Đã làm** (nhánh `feature/BE-CRITICAL-diem-tru-100`; Duy 09/12: trên Web tích lỗi là Nguy hiểm thì điểm trừ tự đổi thành 100 100 100): `SettingsService.UpdateScoringAsync` — quy tắc gửi lên có `critical = true` thì lưu mặc định / tối thiểu / tối đa = 100 (`CriticalPenalty`), bỏ qua số client gửi. Web W-06 tự điền 100 khi tích; máy chủ giữ luật cho mọi lời gọi API.
+**Kiểm tra**: `dotnet test tests/AGVS.BLL.Tests` 404/404 (mới `Tich_loi_nguy_hiem_thi_diem_tru_luon_100`); format sạch.
+**Thay đổi hợp đồng API**: không đổi field; `PUT /score-rules` quy tắc critical luôn lưu 100.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-08 · BE-SCORE-NOTE · Giai đoạn dự kiến trong chi tiết phiên (contract.44)
 
 **Đã làm** (Cao Thành Duy 08/12): `SessionDetailDto.PlannedStages` (`PlannedStageDto`: số giai đoạn, mã kịch bản) — mọi giai đoạn của phiên bản bài, để Web hiện giai đoạn chưa làm và giải thích điểm bài theo contract.43. openapi contract.44.
