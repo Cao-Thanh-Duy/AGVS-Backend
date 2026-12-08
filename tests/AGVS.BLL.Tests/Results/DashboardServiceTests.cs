@@ -111,12 +111,12 @@ public class DashboardServiceTests
         return e;
     }
 
-    private void Session(ExerciseEnrollment e, DateTimeOffset startedAt, SessionOutcome outcome) =>
+    private void Session(ExerciseEnrollment e, DateTimeOffset startedAt, SessionOutcome outcome, EnrollmentType mode = EnrollmentType.Assigned) =>
         _store.Sessions.Add(new TrainingSession
         {
             Id = Guid.CreateVersion7(),
             EnrollmentId = e.Id,
-            Mode = EnrollmentType.Assigned,
+            Mode = mode,
             StartedAt = startedAt,
             Outcome = outcome,
             Score = outcome == SessionOutcome.InProgress ? null : (short)80,
@@ -155,6 +155,25 @@ public class DashboardServiceTests
         var recent = Assert.Single(d.RecentSessions);
         Assert.Equal("trainee01", recent.TraineeUsername);
         Assert.Equal(SessionOutcome.Passed, recent.Outcome);
+    }
+
+    [Fact]
+    public async Task Giang_vien_khong_thay_luot_tu_luyen_cua_hoc_vien_lop_minh_Training_Manager_thay()
+    {
+        // t1 (lớp của ins) tự luyện bài đã publish: một lượt mới xong, một lượt đang tập
+        var practice = new ExerciseEnrollment { UserId = _t1.Id, VersionId = _store.Versions[3].Id, EnrollmentType = EnrollmentType.Practice };
+        _store.Enrollments.Add(practice);
+        Session(practice, Now.AddMinutes(-30), SessionOutcome.Passed, EnrollmentType.Practice);
+        Session(practice, Now.AddMinutes(-2), SessionOutcome.InProgress, EnrollmentType.Practice);
+
+        var ins = await _sut.GetAsync(_ins.Id);
+        var recent = Assert.Single(ins.RecentSessions);
+        Assert.Equal(EnrollmentType.Assigned, recent.Mode);
+        Assert.Equal(1, ins.InProgressSessionCount);
+
+        var mgr = await _sut.GetAsync(_mgr.Id);
+        Assert.Equal(3, mgr.RecentSessions.Count);
+        Assert.Equal(2, mgr.InProgressSessionCount);
     }
 
     [Fact]

@@ -550,13 +550,13 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Users.First(u => u.Id == Enrollments.First(e => e.Id == s.EnrollmentId).UserId).Role == UserRole.Trainee;
 
     public Task<List<TrainingSession>> ListSessionsAsync(
-        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, CancellationToken ct = default) =>
+        IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, EnrollmentType? mode = null, CancellationToken ct = default) =>
         Task.FromResult(SessionsOf(userIds).Where(s => (outcome == null || s.Outcome == outcome) && (!endedOnly || s.Outcome != SessionOutcome.InProgress)
-                && (!traineesOnly || IsTraineeSession(s)))
+                && (!traineesOnly || IsTraineeSession(s)) && (mode == null || s.Mode == mode))
             .OrderByDescending(s => s.StartedAt).ThenBy(s => s.Id).Take(limit).Select(LinkSessionFull).ToList());
 
-    public Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, CancellationToken ct = default) =>
-        Task.FromResult(SessionsOf(userIds).Count(s => s.Outcome == outcome && IsTraineeSession(s)));
+    public Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, EnrollmentType? mode = null, CancellationToken ct = default) =>
+        Task.FromResult(SessionsOf(userIds).Count(s => s.Outcome == outcome && IsTraineeSession(s) && (mode == null || s.Mode == mode)));
 
     public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
         Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefault());
