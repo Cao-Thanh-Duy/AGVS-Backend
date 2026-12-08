@@ -35,14 +35,15 @@ public sealed class DashboardService(IResultRepository results, IUserRepository 
                     await results.CountLatestVersionsAsync(VersionStatus.Returned, actor.Id, ct),
                     await results.CountActiveClassesAsync(null, ct),
                     await results.CountOpenAssignmentsAsync(null, ct),
-                    await results.CountTraineeSessionsAsync(null, SessionOutcome.InProgress, ct),
-                    [.. (await results.ListSessionsAsync(null, null, endedOnly: true, traineesOnly: true, RecentSessionCount, ct)).Select(ResultService.ToSummary)]);
+                    await results.CountTraineeSessionsAsync(null, SessionOutcome.InProgress, ct: ct),
+                    [.. (await results.ListSessionsAsync(null, null, endedOnly: true, traineesOnly: true, RecentSessionCount, ct: ct)).Select(ResultService.ToSummary)]);
 
             case UserRole.Instructor:
+                // Giảng viên chỉ thấy phiên bài giao của học viên lớp mình (lượt tự luyện ngoài lớp chỉ Training Manager xem — Duy 27/11, 08/12)
                 var trainees = await results.ListTraineeIdsAsync(actor.Id, null, ct);
-                var inProgress = trainees.Count == 0 ? 0 : await results.CountTraineeSessionsAsync(trainees, SessionOutcome.InProgress, ct);
+                var inProgress = trainees.Count == 0 ? 0 : await results.CountTraineeSessionsAsync(trainees, SessionOutcome.InProgress, EnrollmentType.Assigned, ct);
                 var recent = trainees.Count == 0 ? []
-                    : await results.ListSessionsAsync(trainees, null, endedOnly: true, traineesOnly: true, RecentSessionCount, ct);
+                    : await results.ListSessionsAsync(trainees, null, endedOnly: true, traineesOnly: true, RecentSessionCount, EnrollmentType.Assigned, ct);
                 return new DashboardDto(actor.Role, null, null, null,
                     await results.CountLatestVersionsAsync(VersionStatus.Draft, actor.Id, ct),
                     await results.CountLatestVersionsAsync(VersionStatus.Returned, actor.Id, ct),
