@@ -303,6 +303,20 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Ra_ngoai_khu_vuc_hoat_dong_khong_gan_vao_giai_doan_van_tru_het_diem_va_khong_dat()
+    {
+        var v = Version();
+        var id = Guid.NewGuid();
+        // Unity ghi OUT_OF_BOUNDS ở mọi bài lái, giai đoạn không có quy tắc này: dùng mặc định score_rules (100, chí mạng)
+        var (result, _) = await _sut.SubmitAsync(_t1.Id, Rec(id, EnrollmentType.Practice, v,
+            [Stage(1, violations: [V("OUT_OF_BOUNDS", -1, Severity.Critical, 100)], provisional: 0)], provisional: 0));
+
+        Assert.Equal((0, SessionOutcome.Failed), (result.Score, result.Outcome));
+        var stored = _store.Sessions.Single(s => s.Id == id).Stages.Single().Violations.Single();
+        Assert.Equal(("OUT_OF_BOUNDS", (short)100, Severity.Critical), (stored.MistakeType, stored.Penalty, stored.Severity));
+    }
+
+    [Fact]
     public async Task NFR26_Chi_so_quy_tac_sai_thi_dung_quy_tac_theo_loai_loi_loai_loi_la_bi_tu_choi_MSG47()
     {
         var v = Version();

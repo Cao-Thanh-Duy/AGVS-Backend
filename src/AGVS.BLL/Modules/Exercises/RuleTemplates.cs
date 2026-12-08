@@ -29,6 +29,7 @@ public static class RuleTemplates
         ["EMERGENCY_TIMEOUT"] = new("EMERGENCY_TIMEOUT", DetectionMethod.ReactionTime, Severity.Major, "Xử lý sự cố quá chậm."),
         ["TIME_LIMIT"] = new("TIME_LIMIT_EXCEEDED", DetectionMethod.Duration, Severity.Critical, "Hết thời gian làm bài (MSG-41)."),
         ["STAGE_OVERTIME"] = new("STAGE_TIME_EXCEEDED", DetectionMethod.Duration, Severity.Major, "Quá thời gian ước tính của giai đoạn."),
+        ["OUT_OF_BOUNDS"] = new("OUT_OF_OPERATING_AREA", DetectionMethod.Duration, Severity.Critical, "Ra ngoài khu vực hoạt động quá 10 giây — bài kết thúc."),
     };
 
     public static Template For(string ruleKey) =>

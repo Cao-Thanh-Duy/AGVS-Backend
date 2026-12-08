@@ -133,6 +133,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-08 · BE-OUT-OF-BOUNDS · Lỗi ra ngoài khu vực hoạt động (contract.42)
+
+**Đã làm** (nhánh `feature/BE-OUT-OF-BOUNDS-ranh-gioi`; Thái An 08/12, Unity FEAT-ranh-gioi-khu-vuc-hoat-dong cs:713): score_rules `OUT_OF_BOUNDS` (Rule 20: 100, min = max = 100, chí mạng) + migration `ScoreRuleOutOfBounds` (chỉ thêm một dòng); `ReferenceData.OutOfBoundsRule`; `RuleTemplates` có mẫu; openapi enum `MistakeType` thêm `OUT_OF_BOUNDS`. Không gắn vào giai đoạn: Unity ghi ở mọi bài lái, Backend chấm theo mặc định score_rules → giai đoạn 0 điểm, phiên FAILED.
+**Kiểm tra**: test 399/399 (mới `Ra_ngoai_khu_vuc_hoat_dong_khong_gan_vao_giai_doan…` — hỏng khi chưa có quy tắc: phiên bị từ chối; qua khi có); `ScoringRules.Count` 16 → 17.
+**Thay đổi hợp đồng API**: contract.42 (thêm giá trị enum). Web cần nhãn "Ra ngoài khu vực hoạt động" ở `simulation-settings/types` và sinh lại `api.ts`.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-12-07 · BE-SESSION-TIME · Thời gian từng giai đoạn và giây đã làm của phiên đang tập (contract.41)
 
 **Đã làm** (nhánh `feature/BE-SESSION-TIME-thoi-gian-giai-doan`; Duy 07/12: dữ liệu thời gian đẩy lên Web hết, khớp với BE): `session_stages.started_at_sec`, `duration_sec` (Unity gửi trong `SessionStageRecord`, lưu khi nộp phiên), `training_sessions.elapsed_sec` (lưu từ `elapsedSec` của heartbeat) — migration `SessionStageTiming`, lệch ERD có chủ ý. Trả về: `SessionDetail.timeLimitMin`, `stages[].startedAtSec / durationSec / estimatedMinutes` (thời gian ước tính của kịch bản), `InProgressSession.elapsedSec`. Validator: thời gian không âm.
