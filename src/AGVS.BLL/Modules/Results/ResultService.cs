@@ -471,7 +471,10 @@ public sealed class ResultService(
         return new SessionDetailDto(summary.SessionId, summary.Mode, summary.TraineeUsername, summary.ExerciseName, summary.ScenarioCode,
             summary.StartedAt, summary.EndedAt, summary.Outcome, summary.Score, summary.Late, summary.InstructorComment, s.TimeOfDay,
             s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages, canComment)
-        { TimeLimitMin = s.Enrollment.Version.TimeLimitMin };
+        {
+            TimeLimitMin = s.Enrollment.Version.TimeLimitMin,
+            PlannedStages = [.. versionStages.Values.OrderBy(st => st.StageNumber).Select(st => new PlannedStageDto(st.StageNumber, st.Scenario?.Code))],
+        };
     }
 
     private static StepProgressState ToState(StepState state) => state switch

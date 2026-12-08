@@ -31,7 +31,14 @@ public sealed record SessionDetailDto(
     DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment, TimeOfDay TimeOfDay,
     string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
     bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null,
-    string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, int? TimeLimitMin = null);
+    string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, int? TimeLimitMin = null,
+    IReadOnlyList<PlannedStageDto>? PlannedStages = null);
+
+/// <summary>
+/// contract.44 — mọi giai đoạn của phiên bản bài (kể cả giai đoạn học viên chưa làm tới): W-13 hiện dòng "Chưa làm · 0" và giải thích
+/// điểm bài = trung bình mọi giai đoạn, giai đoạn chưa làm tính 0 (contract.43).
+/// </summary>
+public sealed record PlannedStageDto(int StageNumber, string? ScenarioCode);
 
 /// <summary>
 /// Một lượt của cùng học viên × cùng bài (cùng enrollment) — dải "Các lượt làm" ở W-13 (Duy 27/11: học viên làm nhiều lần, nhận xét
