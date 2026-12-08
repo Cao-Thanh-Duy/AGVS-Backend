@@ -86,7 +86,7 @@ public class SettingsServiceTests
     public async Task Doc_quy_tac_cham_tach_nguong_dat_va_thoi_gian()
     {
         var s = await _sut.GetScoringAsync();
-        Assert.Equal(16, s.Rules.Count); // 15 loại lỗi + STAGE_OVERTIME (Duy 07/12)
+        Assert.Equal(17, s.Rules.Count); // 15 loại lỗi + STAGE_OVERTIME (Duy 07/12) + OUT_OF_BOUNDS (Thái An 08/12)
         Assert.DoesNotContain(s.Rules, r => r.MistakeType is "PASS_THRESHOLD" or "TIME_LIMIT_MIN" or "OVERSPEED_TOLERANCE_SEC");
         Assert.Equal(new RangeDto(80, 50, 100), s.PassThreshold);
         Assert.Equal(new RangeDto(15, 1, 120), s.TimeLimitMin);

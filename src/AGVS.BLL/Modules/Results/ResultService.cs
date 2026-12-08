@@ -79,7 +79,7 @@ public sealed class ResultService(
             .OrderBy(l => l.ScenarioCode, StringComparer.Ordinal).ToList();
 
         var delivery = await client.GetExercisesAsync(userId, ct);
-        var sessions = await results.ListSessionsAsync([userId], null, endedOnly: false, traineesOnly: false, HistorySessionLimit, ct);
+        var sessions = await results.ListSessionsAsync([userId], null, endedOnly: false, traineesOnly: false, HistorySessionLimit, ct: ct);
         return new PracticeHistoryDto(learned, [.. delivery.Predefined.Where(e => e.Enrollment.AttemptCount > 0)], delivery.Assigned,
             [.. sessions.Select(ToSummary)]);
     }
@@ -159,9 +159,9 @@ public sealed class ResultService(
             userIds = await results.ListTraineeIdsAsync(instructorId, classId, ct);
             if (userIds.Count == 0) return [];
         }
-        var sessions = await results.ListSessionsAsync(userIds, SessionOutcome.InProgress, endedOnly: false, traineesOnly: true, InProgressLimit, ct);
-        // Giảng viên chỉ thấy học viên đang làm bài giao (không thấy lượt tự luyện ngoài lớp)
-        if (instructorId is not null) sessions = [.. sessions.Where(s => s.Mode == EnrollmentType.Assigned)];
+        // Giảng viên chỉ thấy học viên đang làm bài giao (không thấy lượt tự luyện ngoài lớp); lọc trong truy vấn để giới hạn số dòng không cắt mất phiên bài giao
+        var sessions = await results.ListSessionsAsync(userIds, SessionOutcome.InProgress, endedOnly: false, traineesOnly: true, InProgressLimit,
+            instructorId is null ? null : EnrollmentType.Assigned, ct);
         return [.. sessions.Select(s =>
         {
             var stage = s.CurrentStage ?? 1;

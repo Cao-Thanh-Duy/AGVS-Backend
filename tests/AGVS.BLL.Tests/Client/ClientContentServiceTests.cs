@@ -123,7 +123,7 @@ public class ClientContentServiceTests
         Assert.Equal(31, p.Scenarios.Count);
         Assert.Equal("Bật đèn xoay", p.Scenarios.Single(s => s.Code == "S07-F16D-PushbackA320").Steps.Single().Instruction);
         Assert.Equal(5, p.WeatherPresets.Count);
-        Assert.Equal(16, p.Scoring.Rules.Count);
+        Assert.Equal(17, p.Scoring.Rules.Count);
         Assert.Equal(5, p.SpeedLimits.Limits.Count);
         Assert.Equal(7, p.Faults.Count);
     }

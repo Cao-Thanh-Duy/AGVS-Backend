@@ -5050,6 +5050,16 @@ namespace AGVS.DAL.Postgres.Migrations
                             MinValue = (short)5,
                             RuleKey = "STAGE_OVERTIME",
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000020"),
+                            Critical = true,
+                            DefaultValue = (short)100,
+                            MaxValue = (short)100,
+                            MinValue = (short)100,
+                            RuleKey = "OUT_OF_BOUNDS",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
