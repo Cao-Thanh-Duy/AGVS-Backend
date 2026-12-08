@@ -47,12 +47,20 @@ public static class SessionScorer
         if (left)
             return new SessionScore(SessionOutcome.Aborted, 0, [.. scored.Select(s => s with { Score = 0, Outcome = StageOutcome.Failed })]);
 
-        var total = (short)Math.Round(scored.Average(s => (double)s.Score), MidpointRounding.AwayFromZero);
-        if (learn) return new SessionScore(SessionOutcome.Completed, total, [.. scored.Select(s => s with { Outcome = StageOutcome.Passed })]);
+        if (learn)
+        {
+            var learnTotal = (short)Math.Round(scored.Average(s => (double)s.Score), MidpointRounding.AwayFromZero);
+            return new SessionScore(SessionOutcome.Completed, learnTotal, [.. scored.Select(s => s with { Outcome = StageOutcome.Passed })]);
+        }
 
         // Mọi stage của bài phải có trong bản ghi và đạt điều kiện hoàn thành; stage bị bỏ dở (hết giờ, lỗi nghiêm trọng) thì không đạt
         var allMet = version.Stages.All(s => stageConditionsMet.GetValueOrDefault(s.StageNumber));
         var critical = scored.Any(s => s.Violations.Any(v => v.Severity == Severity.Critical));
+        // Điểm lần làm bài tập (khớp Unity ExerciseScoring.Average, Lanh 08/12): dính lỗi Nguy hiểm ở bất kỳ giai đoạn nào = 0 cả bài;
+        // còn lại trung bình mọi giai đoạn của phiên bản bài, giai đoạn chưa làm tính 0. Vd. (80, 90, 80) → 83; (80, 90, chưa làm) → 57.
+        var stageScores = scored.ToDictionary(s => s.Source.StageNumber, s => (double)s.Score);
+        var total = critical || version.Stages.Count == 0 ? (short)0
+            : (short)Math.Round(version.Stages.Average(s => stageScores.GetValueOrDefault(s.StageNumber)), MidpointRounding.AwayFromZero);
         var passedAll = allMet && total >= version.PassThreshold && !critical;
         return new SessionScore(passedAll ? SessionOutcome.Passed : SessionOutcome.Failed, total, scored);
     }

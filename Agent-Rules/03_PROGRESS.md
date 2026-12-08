@@ -133,6 +133,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-08 · BE-SCORE · Bài tập: lỗi Nguy hiểm 0 điểm cả bài, giai đoạn chưa làm tính 0
+
+**Đã làm** (Cao Thành Duy 08/12, khớp Unity cs:717 `FIX-diem-bai-tap-loi-nguy-hiem`): `SessionScorer.Evaluate` — bài tập (không phải LEARN) có lỗi CRITICAL ở bất kỳ giai đoạn nào thì điểm cả bài 0; còn lại trung bình mọi giai đoạn của phiên bản bài, giai đoạn không có trong bản ghi tính 0 (trước chỉ lấy trung bình giai đoạn đã làm, lỗi CRITICAL vẫn giữ điểm — vd. (80, Nguy hiểm) ra 40, Unity ra 0). Điểm từng giai đoạn và kết quả PASSED / FAILED không đổi cách tính. Không đổi hợp đồng API.
+**Đã kiểm**: `dotnet test tests/AGVS.BLL.Tests` 401/401 (sửa 2 test theo luật mới, thêm `Diem_bai_tap_la_trung_binh_moi_giai_doan_giai_doan_chua_lam_tinh_0`).
+**Lưu ý**: phiên đã chấm trước đây giữ điểm cũ (không chấm lại).
+
 ### 2026-12-08 · BE-OUT-OF-BOUNDS · Lỗi ra ngoài khu vực hoạt động (contract.42)
 
 **Đã làm** (nhánh `feature/BE-OUT-OF-BOUNDS-ranh-gioi`; Thái An 08/12, Unity FEAT-ranh-gioi-khu-vuc-hoat-dong cs:713): score_rules `OUT_OF_BOUNDS` (Rule 20: 100, min = max = 100, chí mạng) + migration `ScoreRuleOutOfBounds` (chỉ thêm một dòng); `ReferenceData.OutOfBoundsRule`; `RuleTemplates` có mẫu; openapi enum `MistakeType` thêm `OUT_OF_BOUNDS`. Không gắn vào giai đoạn: Unity ghi ở mọi bài lái, Backend chấm theo mặc định score_rules → giai đoạn 0 điểm, phiên FAILED.

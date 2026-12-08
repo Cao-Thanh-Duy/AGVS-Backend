@@ -238,8 +238,20 @@ public class SessionServiceTests
 
         var result = await Submit(_t1, v, [Stage(1, violations: [V("COLLISION", 3)])]); // trừ 5 → 95 nhưng quy tắc là CRITICAL
 
-        Assert.Equal(95, result.Score);
+        Assert.Equal(0, result.Score); // lỗi Nguy hiểm: cả bài 0 điểm dù chỉ trừ 5
         Assert.Equal(SessionOutcome.Failed, result.Outcome);
+    }
+
+    [Fact]
+    public async Task Diem_bai_tap_la_trung_binh_moi_giai_doan_giai_doan_chua_lam_tinh_0()
+    {
+        // (100, 100, chưa làm) → 67: trước đây chỉ lấy trung bình giai đoạn đã làm nên ra 100
+        var partial = await Submit(_t1, Version("Ba stage", stages: 3), [Stage(1), Stage(2)], EndReason.TimeLimit);
+        Assert.Equal((67, SessionOutcome.Failed), (partial.Score, partial.Outcome));
+
+        // đủ ba giai đoạn không lỗi Nguy hiểm: trung bình như cũ
+        var full = await Submit(_t1, Version("Ba stage đủ", stages: 3), [Stage(1), Stage(2), Stage(3)]);
+        Assert.Equal(100, full.Score);
     }
 
     [Fact]
@@ -298,7 +310,7 @@ public class SessionServiceTests
         var (result, _) = await _sut.SubmitAsync(_t1.Id, Rec(Guid.NewGuid(), EnrollmentType.Practice, v,
             [Stage(1, violations: [V("STOP_POSITION", 1, Severity.Critical, 20)], provisional: 80)], provisional: 80));
 
-        Assert.Equal(80, result.Score); // điểm trừ vẫn theo quy tắc
+        Assert.Equal(0, result.Score); // lỗi Nguy hiểm: cả bài 0 điểm (khớp Unity ExerciseScoring.Average, 08/12)
         Assert.Equal(SessionOutcome.Failed, result.Outcome);
     }
 
