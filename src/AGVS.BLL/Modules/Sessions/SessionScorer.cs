@@ -16,7 +16,8 @@ public sealed record SessionScore(SessionOutcome Outcome, short Score, IReadOnly
 /// <summary>
 /// Chấm điểm phiên trên server (BR-17, BR-29, NFR-26). Hàm thuần: không đọc CSDL, không tin điểm client gửi; mức độ client chỉ được nâng, không hạ.
 /// <list type="bullet">
-/// <item>Bài (luyện tập, giao, demo, test run): điểm stage = 100 − tổng điểm trừ theo quy tắc của stage, tối thiểu 0; điểm bài = trung bình các stage (làm tròn).
+/// <item>Bài (luyện tập, giao, demo, test run): điểm stage = 100 − tổng điểm trừ theo quy tắc của stage, tối thiểu 0; điểm bài = trung bình
+/// mọi stage của bài (stage chưa làm tính 0, làm tròn); có lỗi CRITICAL ở bất kỳ stage nào thì điểm bài = 0.
 /// PASSED khi mọi điều kiện hoàn thành của mọi stage đạt, điểm ≥ ngưỡng và không có lỗi CRITICAL; ngược lại FAILED.</item>
 /// <item>Bỏ phiên (LEFT, LOGGED_OUT): ABORTED, 0 điểm.</item>
 /// <item>Lượt học: 100 − điểm trừ mặc định của score_rules mỗi lỗi, tối thiểu 0; COMPLETED (hoặc ABORTED khi bỏ).</item>
@@ -47,12 +48,21 @@ public static class SessionScorer
         if (left)
             return new SessionScore(SessionOutcome.Aborted, 0, [.. scored.Select(s => s with { Score = 0, Outcome = StageOutcome.Failed })]);
 
-        var total = (short)Math.Round(scored.Average(s => (double)s.Score), MidpointRounding.AwayFromZero);
-        if (learn) return new SessionScore(SessionOutcome.Completed, total, [.. scored.Select(s => s with { Outcome = StageOutcome.Passed })]);
+        if (learn)
+        {
+            var learnTotal = (short)Math.Round(scored.Average(s => (double)s.Score), MidpointRounding.AwayFromZero);
+            return new SessionScore(SessionOutcome.Completed, learnTotal, [.. scored.Select(s => s with { Outcome = StageOutcome.Passed })]);
+        }
+
+        // Lanh 08/12: dính lỗi Nguy hiểm ở bất kỳ giai đoạn nào thì cả bài 0 điểm (điểm từng giai đoạn vẫn giữ để xem lại);
+        // không thì điểm bài = trung bình mọi giai đoạn của bài, giai đoạn chưa làm (dừng giữa chừng, hết giờ) tính 0
+        var critical = scored.Any(s => s.Violations.Any(v => v.Severity == Severity.Critical));
+        var total = critical ? (short)0 : (short)Math.Round(
+            version.Stages.Average(st => scored.Where(s => s.Source.StageNumber == st.StageNumber).Select(s => (double)s.Score).FirstOrDefault()),
+            MidpointRounding.AwayFromZero);
 
         // Mọi stage của bài phải có trong bản ghi và đạt điều kiện hoàn thành; stage bị bỏ dở (hết giờ, lỗi nghiêm trọng) thì không đạt
         var allMet = version.Stages.All(s => stageConditionsMet.GetValueOrDefault(s.StageNumber));
-        var critical = scored.Any(s => s.Violations.Any(v => v.Severity == Severity.Critical));
         var passedAll = allMet && total >= version.PassThreshold && !critical;
         return new SessionScore(passedAll ? SessionOutcome.Passed : SessionOutcome.Failed, total, scored);
     }
