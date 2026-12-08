@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.44 — giai đoạn dự kiến của phiên:** `SessionDetail.plannedStages[] { stageNumber, scenarioCode }` = mọi giai đoạn của phiên bản bài, kể cả giai đoạn học viên chưa làm. Web W-13 hiện dòng "Chưa làm · 0" và giải thích điểm bài (lỗi Nguy hiểm → 0; trung bình N giai đoạn, chưa làm tính 0 — contract.43). Thêm field, không đổi field cũ.
+
 - [ ] **contract.43 — điểm bài có lỗi Nguy hiểm:** không đổi field, đổi ý nghĩa `SessionResult.score` / `training_sessions.score` của phiên bài (không phải phiên học): có lỗi CRITICAL ở bất kỳ giai đoạn nào → 0 (trước: vẫn là trung bình, chỉ FAILED); giai đoạn chưa làm tính 0 vào trung bình (trước: chỉ trung bình giai đoạn đã nộp). Điểm từng giai đoạn không đổi. Unity (FIX-diem-bai-tap-loi-nguy-hiem cs:717) tính giống hệt nên S-06 không còn lệch điểm tạm / điểm máy chủ. Web không phải sửa.
 
 - [ ] **contract.41 — thời gian phiên:** `SessionStageRecord.startedAtSec`, `durationSec` (Unity gửi, giây đồng hồ thật); `SessionDetail.timeLimitMin`, `stages[].estimatedMinutes`; `InProgressSession.elapsedSec` (từ heartbeat). Chỉ thêm field. Web W-13 hiện thời gian từng giai đoạn so với ước tính, W-12 đang tập hiện đã làm.
@@ -134,6 +136,12 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-08 · BE-SCORE-NOTE · Giai đoạn dự kiến trong chi tiết phiên (contract.44)
+
+**Đã làm** (Cao Thành Duy 08/12): `SessionDetailDto.PlannedStages` (`PlannedStageDto`: số giai đoạn, mã kịch bản) — mọi giai đoạn của phiên bản bài, để Web hiện giai đoạn chưa làm và giải thích điểm bài theo contract.43. openapi contract.44.
+**Đã kiểm**: `dotnet test tests/AGVS.BLL.Tests` 403/403; `dotnet format --verify-no-changes` sạch.
+**Thay đổi hợp đồng API**: contract.44 (thêm field).
 
 ### 2026-12-08 · BE-SCORE · Lỗi Nguy hiểm → cả bài 0 điểm, giai đoạn chưa làm tính 0 (contract.43)
 
