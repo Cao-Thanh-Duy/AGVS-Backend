@@ -22,6 +22,9 @@ public static partial class ReferenceData
     /// <summary>Quá thời gian ước tính của giai đoạn (Duy 07/12): mọi giai đoạn đều chấm được, như TIME_LIMIT.</summary>
     public const string ScenarioOvertimeRule = "STAGE_OVERTIME";
 
+    /// <summary>Ra ngoài khu vực hoạt động quá 10 giây (Thái An 08/12): chí mạng, 0 điểm; Unity tự ghi ở mọi bài lái, không cần gắn vào giai đoạn.</summary>
+    public const string OutOfBoundsRule = "OUT_OF_BOUNDS";
+
     private sealed record RuleSet(string[] Required, string[] Optional, bool LightsAtNight = true);
 
     // Lớp lồng: khởi tạo khi dùng lần đầu — Scenarios (file partial khác) gọi RuleOptions lúc khởi tạo static, thứ tự giữa các file partial không xác định

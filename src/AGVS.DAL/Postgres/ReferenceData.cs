@@ -181,6 +181,8 @@ public static partial class ReferenceData
         Rule(18, "OVERSPEED_TOLERANCE_SEC", 2, 1, 5),
         // Duy 07/12: quá thời gian ước tính của giai đoạn (scenarios.estimated_minutes) — Nặng 10, bài vẫn làm tiếp
         Rule(19, ScenarioOvertimeRule, 10, 5, 30),
+        // Thái An 08/12: ra ngoài khu vực hoạt động của sân đỗ quá 10 giây — lỗi chí mạng, trừ hết điểm, bài kết thúc
+        Rule(20, OutOfBoundsRule, 100, 100, 100, critical: true),
     ];
 
     private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
