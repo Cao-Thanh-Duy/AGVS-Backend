@@ -44,6 +44,8 @@ public sealed class SettingsService(
     public const string OverspeedToleranceKey = "OVERSPEED_TOLERANCE_SEC";
     /// <summary>Va chạm tàu bay / người — luôn CRITICAL (BR-16).</summary>
     public const string CriticalCollisionKey = "COLLISION_CRITICAL";
+    // Lỗi Nguy hiểm đánh rớt bài nên điểm trừ cố định 100 (Duy 09/12)
+    public const int CriticalPenalty = 100;
     private static readonly string[] SettingKeys = [PassThresholdKey, TimeLimitKey, OverspeedToleranceKey];
 
     /// <summary>Tên và phản ứng mong đợi của danh mục sự cố cố định (ReferenceData.FaultCodes).</summary>
@@ -130,8 +132,12 @@ public sealed class SettingsService(
             (r.DefaultValue, r.MinValue, r.MaxValue, r.Critical, r.UpdatedAt) = ((short)def, (short)min, (short)max, critical, now);
             changed.Add(r.RuleKey);
         }
+        // Duy 09/12: lỗi Nguy hiểm đánh rớt bài nên điểm trừ luôn 100 / 100 / 100 (Portal tự đổi khi tích, ở đây giữ cho mọi lời gọi API)
         foreach (var rule in request.Rules)
-            Set(rules[rule.MistakeType], rule.DefaultPenalty, rule.MinPenalty, rule.MaxPenalty, rule.Critical);
+        {
+            if (rule.Critical) Set(rules[rule.MistakeType], CriticalPenalty, CriticalPenalty, CriticalPenalty, true);
+            else Set(rules[rule.MistakeType], rule.DefaultPenalty, rule.MinPenalty, rule.MaxPenalty, false);
+        }
         Set(rules[PassThresholdKey], request.PassThreshold.Default, request.PassThreshold.Min, request.PassThreshold.Max, false);
         Set(rules[TimeLimitKey], request.TimeLimitMin.Default, request.TimeLimitMin.Min, request.TimeLimitMin.Max, false);
 
