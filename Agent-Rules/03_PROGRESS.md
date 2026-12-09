@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.47 — ngày của bài cho Unity:** `ClientExercise.createdAt`, `updatedAt`, `assignedAt` (chỉ thêm field). Unity sắp danh sách bài theo ngày.
+
 - [ ] **contract.46 — đẩy đổi nội dung:** `VehicleDetail.overview` / `UpdateVehicleRequest.overview` (`VehicleOverview`: summary, location, usage, inspection, safetyNote); `GET /client/events` (SSE, `event: content-changed`, `data.scope` = catalog | settings). Web W-04: bỏ ô Hãng / Hướng dẫn, thêm 5 ô Tổng quan. Unity: nghe `/client/events`, có sự kiện thì tải lại `/client/content` và cập nhật màn đang mở.
 
 - [ ] **contract.44 — giai đoạn dự kiến của phiên:** `SessionDetail.plannedStages[] { stageNumber, scenarioCode }` = mọi giai đoạn của phiên bản bài, kể cả giai đoạn học viên chưa làm. Web W-13 hiện dòng "Chưa làm · 0" và giải thích điểm bài (lỗi Nguy hiểm → 0; trung bình N giai đoạn, chưa làm tính 0 — contract.43). Thêm field, không đổi field cũ.
@@ -138,6 +140,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-09 · BE-CLIENT · Ngày tạo / sửa / giao của bài cho Unity (contract.47)
+
+**Đã làm** (nhánh `feature/BE-CLIENT-ngay-bai-tap`; Duy 09/12: danh sách bài trong Unity (Bài tập tự soạn…) cần sắp theo ngày mới nhất): `ClientExerciseDto` thêm `CreatedAt`, `UpdatedAt` (của bài — lần sửa / nộp / duyệt gần nhất) và `AssignedAt` (bài giao: lúc lớp giao). Chỉ thêm field.
+**Kiểm tra**: test 417 + 1 kiểm (bài giao có `assignedAt`, ngày tạo / sửa đúng); format sạch.
+**Thay đổi hợp đồng API**: contract.47.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-09 · BE-CONTENT-PUSH · Chữ Tổng quan của xe, máy chủ đẩy sự kiện đổi nội dung cho Unity (contract.46)
 

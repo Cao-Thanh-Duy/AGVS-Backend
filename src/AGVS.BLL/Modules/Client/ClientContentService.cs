@@ -47,6 +47,15 @@ public sealed record ClientExerciseDto(
 
     /// <summary>Họ tên người soạn bài (contract.38, Duy 06/12): Unity ghi ở mục Bài chờ duyệt / Bài đang soạn.</summary>
     public string? OwnerName { get; init; }
+
+    /// <summary>Ngày tạo bài (contract.47, Duy 09/12): Unity sắp danh sách bài theo ngày.</summary>
+    public DateTimeOffset? CreatedAt { get; init; }
+
+    /// <summary>Lần sửa / nộp / duyệt gần nhất của bài (contract.47).</summary>
+    public DateTimeOffset? UpdatedAt { get; init; }
+
+    /// <summary>Chỉ bài giao (contract.47): lúc lớp giao bài.</summary>
+    public DateTimeOffset? AssignedAt { get; init; }
 }
 
 public sealed record ClientExerciseDeliveryDto(
@@ -143,7 +152,7 @@ public sealed class ClientContentService(
         ClientExerciseDto Make(Exercise ex, ExerciseVersion v, EnrollmentType type, TraineeAssignmentDto? assignment = null) =>
             new(ex.Id, ex.Name, assignment?.AssignmentId, assignment?.ClassName, assignment?.DueAt, ExerciseService.ToVersionDto(v),
                 assignment?.Attempts is { } s ? AssignedInfo(v, s) : Info(v, type))
-            { OwnerName = ex.Owner?.FullName };
+            { OwnerName = ex.Owner?.FullName, CreatedAt = ex.CreatedAt, UpdatedAt = ex.UpdatedAt, AssignedAt = assignment?.AssignedAt };
         // Bài giao: số liệu chỉ tính lượt từ lúc giao (enrollment ASSIGNED dùng chung giữa các lớp)
         EnrollmentInfoDto AssignedInfo(ExerciseVersion v, AttemptStats s)
         {
