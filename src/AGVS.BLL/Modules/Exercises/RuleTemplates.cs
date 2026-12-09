@@ -30,6 +30,14 @@ public static class RuleTemplates
         ["TIME_LIMIT"] = new("TIME_LIMIT_EXCEEDED", DetectionMethod.Duration, Severity.Critical, "Hết thời gian làm bài (MSG-41)."),
         ["STAGE_OVERTIME"] = new("STAGE_TIME_EXCEEDED", DetectionMethod.Duration, Severity.Major, "Quá thời gian ước tính của giai đoạn."),
         ["OUT_OF_BOUNDS"] = new("OUT_OF_OPERATING_AREA", DetectionMethod.Duration, Severity.Critical, "Ra ngoài khu vực hoạt động quá 10 giây — bài kết thúc."),
+        // Duy 09/12 (contract.45): loại lỗi Nguy hiểm riêng, đánh rớt bài
+        ["TOW_ANGLE_LIMIT"] = new("TOW_ANGLE_LIMIT_EXCEEDED", DetectionMethod.Threshold, Severity.Critical, "Gãy cần kéo hoặc góc càng mũi vượt giới hạn — bài kết thúc."),
+        ["CHAIN_JACKKNIFE"] = new("CHAIN_JACKKNIFE", DetectionMethod.Threshold, Severity.Critical, "Đoàn moóc / dolly gập góc, gãy móc — bài kết thúc."),
+        ["UNDER_AIRCRAFT"] = new("UNDER_AIRCRAFT", DetectionMethod.Zone, Severity.Critical, "Đi dưới thân, cánh hoặc động cơ tàu bay — bài kết thúc."),
+        ["HITCH_PIN_MISSING"] = new("HITCH_PIN_MISSING", DetectionMethod.Step, Severity.Critical, "Cho xe chạy khi chốt chặn móc kéo chưa cài — bài kết thúc."),
+        ["STOP_POSITION_FAIL"] = new("STOP_POSITION_FAILED", DetectionMethod.Position, Severity.Critical, "Đỗ sai chỗ chỉ định quá thời gian cho phép — bài kết thúc."),
+        ["LEAVE_SEAT_RUNNING"] = new("LEAVE_SEAT_ENGINE_RUNNING", DetectionMethod.Step, Severity.Critical, "Rời ghế lái khi máy còn nổ — bài kết thúc."),
+        ["UNSAFE_OPERATION"] = new("UNSAFE_OPERATION", DetectionMethod.Step, Severity.Critical, "Thao tác nguy hiểm sai quy trình an toàn — bài kết thúc."),
     };
 
     public static Template For(string ruleKey) =>

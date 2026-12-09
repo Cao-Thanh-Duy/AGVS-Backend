@@ -118,8 +118,10 @@ public sealed class SettingsService(
         {
             if (SettingKeys.Contains(rule.MistakeType) || !rules.ContainsKey(rule.MistakeType))
                 errors.Add(new ErrorDetail($"rules[{i}].mistakeType", $"Không có loại lỗi {rule.MistakeType}"));
-            else if (rule.MistakeType == CriticalCollisionKey && !rule.Critical)
-                errors.Add(new ErrorDetail($"rules[{i}].critical", "Va chạm tàu bay hoặc người luôn là lỗi nghiêm trọng (BR-16)"));
+            else if (ReferenceData.AlwaysCriticalRules.Contains(rule.MistakeType) && !rule.Critical)
+                errors.Add(new ErrorDetail($"rules[{i}].critical", rule.MistakeType == CriticalCollisionKey
+                    ? "Va chạm tàu bay hoặc người luôn là lỗi nghiêm trọng (BR-16)"
+                    : "Loại lỗi này luôn là lỗi Nguy hiểm"));
         }
         if (errors.Count > 0)
             throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
