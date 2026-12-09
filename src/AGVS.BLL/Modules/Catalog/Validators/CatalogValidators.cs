@@ -30,6 +30,15 @@ public sealed class UpdateVehicleRequestValidator : AbstractValidator<UpdateVehi
         RuleForEach(x => x.Specifications).SetValidator(new SpecificationItemValidator());
         RuleFor(x => x.Guidelines).MaximumLength(20_000);
         RuleFor(x => x.RowVersion).NotEmpty();
+        // Duy 09/12: 5 mục chữ Tổng quan (Unity hiện trong thẻ, giới hạn cho vừa khung)
+        When(x => x.Overview is not null, () =>
+        {
+            RuleFor(x => x.Overview!.Summary).MaximumLength(1000).OverridePropertyName("overview.summary");
+            RuleFor(x => x.Overview!.Location).MaximumLength(1000).OverridePropertyName("overview.location");
+            RuleFor(x => x.Overview!.Usage).MaximumLength(1000).OverridePropertyName("overview.usage");
+            RuleFor(x => x.Overview!.Inspection).MaximumLength(1000).OverridePropertyName("overview.inspection");
+            RuleFor(x => x.Overview!.SafetyNote).MaximumLength(1000).OverridePropertyName("overview.safetyNote");
+        });
     }
 }
 

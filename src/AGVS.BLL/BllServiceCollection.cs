@@ -40,6 +40,8 @@ public static class BllServiceCollection
         services.AddSingleton<IManualStorage, LocalManualStorage>();
 
         services.AddSingleton(TimeProvider.System);
+        // Duy 09/12: đẩy thông báo đổi nội dung cho Unity đang mở (SSE /client/events)
+        services.AddSingleton<AGVS.BLL.Modules.Client.IContentChangeNotifier, AGVS.BLL.Modules.Client.ContentChangeNotifier>();
         services.AddValidatorsFromAssembly(typeof(BllServiceCollection).Assembly, includeInternalTypes: true);
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();

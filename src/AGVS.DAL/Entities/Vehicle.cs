@@ -14,6 +14,11 @@ public class Vehicle : Entity
     /// <summary>jsonb: danh sách { key, value (kèm đơn vị), manualSection }.</summary>
     public string Specifications { get; set; } = "[]";
     public string? Guidelines { get; set; }
+    /// <summary>
+    /// jsonb 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của Unity: { summary, location, usage, inspection, safetyNote } (Duy 09/12, lệch ERD
+    /// có chủ ý). null = Unity dùng chữ có sẵn trong bản build.
+    /// </summary>
+    public string? Overview { get; set; }
     /// <summary>Khoá asset model trong bản build Unity.</summary>
     public required string ModelAssetKey { get; set; }
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;

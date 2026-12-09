@@ -5673,6 +5673,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Overview")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("overview");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
