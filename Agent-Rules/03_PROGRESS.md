@@ -137,6 +137,14 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · BE-RULES (đồng bộ Unity) · Lỗi Unity ghi theo kịch bản đều gắn được trên Portal
+
+**Đã làm** (nhánh `feature/BE-RULES-dong-bo-unity`; Duy 09/12: lỗi có trong Unity thì phải có trên Web và ngược lại): rà cả 31 kịch bản (loại lỗi + mức độ mỗi lần ghi trong bài học Unity, so với `ReferenceData.ScenarioRules`). Thêm tuỳ chọn TOW_ANGLE (gãy cần kéo ≥ 90°, Unity ghi Nghiêm trọng, kết thúc bài) cho S06, S09, S11, S12, S13-F16D và STEP_MISSING (chốt móc chưa cài mà chạy) cho S16, S18-F4D. Migration `ScenarioRulesDongBoUnity` nối thêm mục còn thiếu vào `scenarios.rule_options` bằng SQL — không dùng UpdateData vì ghi đè cả cột làm mất điểm trừ riêng theo kịch bản (BE-PENALTY). Lần khởi động sau các bài định sẵn dùng các kịch bản này lên phiên bản mới (`SyncRulesAsync`).
+**Kiểm tra**: test 411/411 (7 ca mới `Loi_Unity_ghi_o_kich_ban_co_trong_quy_tac_cua_kich_ban`); format sạch; `has-pending-model-changes` sạch. Postgres dev: về `ScoreRuleOutOfBounds`, đặt thử penalty 15 cho OVERSPEED của S06 → chạy migration: S06 thêm TOW_ANGLE, giữ penalty 15; 6 kịch bản còn lại có mục mới.
+**Còn lại (chờ Duy chốt)**: Unity ghi nhiều loại lỗi ở mức Nghiêm trọng theo tình huống (TOW_ANGLE vượt giới hạn, CHAIN_UNSTABLE gập đoàn, STOP_POSITION đỗ sai 10 s, STEP_ORDER rời ghế khi máy nổ…) trong khi W-06 hiện mức theo điểm trừ (Nặng). Chấm điểm vẫn đúng (`SessionScorer` nâng mức theo client → FAILED, W-13 hiện Nguy hiểm từng lần), chỉ trang cấu hình hiện lệch.
+**Thay đổi hợp đồng API**: không (chỉ dữ liệu `Scenario.ruleOptions`).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · BE-CRITICAL · Lỗi Nguy hiểm luôn trừ 100 / 100 / 100
 
 **Đã làm** (nhánh `feature/BE-CRITICAL-diem-tru-100`; Duy 09/12: trên Web tích lỗi là Nguy hiểm thì điểm trừ tự đổi thành 100 100 100): `SettingsService.UpdateScoringAsync` — quy tắc gửi lên có `critical = true` thì lưu mặc định / tối thiểu / tối đa = 100 (`CriticalPenalty`), bỏ qua số client gửi. Web W-06 tự điền 100 khi tích; máy chủ giữ luật cho mọi lời gọi API.

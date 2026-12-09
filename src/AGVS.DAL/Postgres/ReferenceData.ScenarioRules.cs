@@ -48,16 +48,17 @@ public static partial class ReferenceData
             ["S04-F16D-DungDoTatMay"] = new([Cc, Order, Stop], [Col, Over, Brake, Missing]),
             // S05: đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường, không theo điều kiện
             ["S05-F16D-ChayKemCan"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Signal, Lights], LightsAtNight: false),
-            ["S06-F16D-TiepCanNoiCan"] = new([Cc, Order, Missing], [Over, Brake]),
+            // Duy 09/12 (đồng bộ Unity): gãy cần kéo ≥ 90° ghi TOW_ANGLE Nghiêm trọng ở S06, S09 – S13-F16D; chốt móc chưa cài khi chạy ghi STEP_MISSING ở S16 / S18-F4D
+            ["S06-F16D-TiepCanNoiCan"] = new([Cc, Order, Missing], [Over, Brake, Tow]),
             ["S07-F16D-PushbackA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
             ["S08-F16D-KeoTienA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
-            ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
+            ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop], [Col, Brake, Tow]),
             // S10 (GĐ5): lắp như S09 LẮP rồi chạy kèm cần như S05 — đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường
             ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Brake, Lights], LightsAtNight: false),
             // S11 (GĐ5): xe đứng yên, người hỗ trợ chuyển cần — lỗi thứ tự / thao tác khi chưa giữ xe / va chạm
-            ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake]),
+            ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake, Tow]),
             // S12 (GĐ5): tách cần rồi chạy không tải — quá tốc độ, dừng sai đích
-            ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop], [Col, Over, Brake]),
+            ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop], [Col, Over, Brake, Tow]),
             // S11-F4D (GĐ5): thu chèn rồi khởi động như S02-F4D, xe đứng yên — thiếu bước thu chèn, sai thứ tự, nhả phanh tay
             ["S11-F4D-KhoiDongTaiBai"] = new([Cc, Order, Missing], [Brake], LightsAtNight: false),
             // S12-F4D (GĐ5): nối như S09-F4D rồi kéo tới ô tập kết — thêm dừng sai chỗ
@@ -67,13 +68,13 @@ public static partial class ReferenceData
             // S14-F4D (GĐ5): kéo vào ô rồi tháo như S09-F4D, chạy về khung trắng — thêm dừng sai chỗ
             ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
             // S13-F16D (GĐ5): phần THÁO như S09-F16D sau kéo tiến (cần ở móc sau), tiến ra điểm tổ bay nhìn thấy
-            ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop], [Col, Brake]),
+            ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop], [Col, Brake, Tow]),
             // GĐ7 S15 – S18-F4D: nối / tháo moóc như S12 / S14-F4D + tuyến đường công vụ như S10-F4D (quá tốc độ vùng, ra khỏi làn, dưới cánh,
             // không nhường tàu bay ở X1, dừng trên đường công vụ, gập đoàn) — F4DTrailerRunLesson
             ["S15-F4D-NoiMoocHangRaBangChuyen"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
-            ["S16-F4D-TraMoocHangVeBai"] = new([Cc, Order, Chain], [Col, Over, Off, Stop, Brake]),
+            ["S16-F4D-TraMoocHangVeBai"] = new([Cc, Order, Chain], [Col, Over, Off, Stop, Brake, Missing]),
             ["S17-F4D-NoiGpuRaTauBay"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
-            ["S18-F4D-ThaoGpuVeBai"] = new([Cc, Order], [Col, Over, Off, Stop, Brake, Chain]),
+            ["S18-F4D-ThaoGpuVeBai"] = new([Cc, Order], [Col, Over, Off, Stop, Brake, Chain, Missing]),
         };
     }
 
