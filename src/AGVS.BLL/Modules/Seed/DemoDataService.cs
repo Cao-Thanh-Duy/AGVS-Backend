@@ -82,6 +82,64 @@ public sealed class DemoDataService(
         logger.LogInformation("Seed demo: xong — {Trainees} học viên, {Classes} lớp, {Sessions} phiên tập", pool.Count, classes.Count, sessionCount);
     }
 
+    /// <summary>
+    /// Duy 09/12: nạp lại lượt làm demo sau khi xoá lượt chấm theo luật cũ (migration XoaLuotLamTruoc0812). Giữ nguyên tài khoản, lớp,
+    /// bài, bài giao; dựng lại kế hoạch lớp từ CSDL rồi cho học viên demo (email @hv.agvs.vn, không gồm tài khoản nhóm) làm bài giao và
+    /// tự luyện trong <see cref="SpanDays"/> ngày qua chính <see cref="SessionService"/> — điểm chấm theo luật hiện tại. Chỉ chạy khi
+    /// Seed:Enabled, Seed:DemoData và chưa học viên demo nào có lượt làm (chạy lại không thêm trùng).
+    /// </summary>
+    public async Task RefillSessionsAsync(CancellationToken ct = default)
+    {
+        var opt = options.Value;
+        if (!opt.Enabled || !opt.DemoData) return;
+        now = realClock.GetUtcNow();
+        day0 = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero).AddDays(-SpanDays);
+
+        var plans = new List<(ClassPlan Plan, Guid ClassId, Guid InstructorId, List<Trainee> Members, List<Assigned> Assignments)>();
+        await using (var scope = scopes.CreateAsyncScope())
+        {
+            var sp = scope.ServiceProvider;
+            var classRepo = sp.GetRequiredService<IClassRepository>();
+            var sessionRepo = sp.GetRequiredService<ISessionRepository>();
+            var exercises = sp.GetRequiredService<IExerciseRepository>();
+            var trainees = new Dictionary<Guid, Trainee>();
+            var (items, _) = await classRepo.ListClassesAsync(null, null, null, 1, 1000, ct);
+            foreach (var c in items.OrderBy(c => c.CreatedAt))
+            {
+                var members = new List<Trainee>();
+                foreach (var m in await classRepo.ListMembersAsync(c.Id, ct))
+                {
+                    if (m.User.Role != UserRole.Trainee || m.User.Email?.EndsWith("@" + EmailDomain, StringComparison.OrdinalIgnoreCase) != true) continue;
+                    if (!trainees.TryGetValue(m.UserId, out var t))
+                    {
+                        // đã có lượt làm (sau khi xoá) → không nạp lại để không chồng dữ liệu
+                        if ((await sessionRepo.ListEnrollmentsAsync(m.UserId, ct)).Any(e => e.AttemptCount > 0)) return;
+                        t = trainees[m.UserId] = new Trainee(m.UserId, m.User.Username, Math.Clamp(Normal(0.6, 0.16), 0.25, 0.96));
+                    }
+                    members.Add(t);
+                }
+                if (members.Count == 0) continue;
+
+                var assignments = (await classRepo.ListAssignmentsAsync(c.Id, ct))
+                    .Where(a => a.Status != ClassExerciseStatus.Cancelled && a.MaxAttempts is null)
+                    .OrderBy(a => a.CreatedAt).ToList();
+                if (assignments.Count == 0) continue;
+                var first = await exercises.GetVersionAsync(assignments[0].VersionId, ct);
+                var vehicle = first?.Stages.FirstOrDefault()?.Scenario?.VehicleId == AGVS.DAL.Postgres.ReferenceData.F16dId ? "F16D" : "F4D";
+                var plan = new ClassPlan(c.Name, c.Description ?? "", "", vehicle, members.Count, 0, c.Status == ClassStatus.Archived);
+                plans.Add((plan, c.Id, c.InstructorId, members,
+                    [.. assignments.Select(a => new Assigned(a.Id, a.VersionId, a.CreatedAt, a.DueAt))]));
+            }
+        }
+        if (plans.Count == 0) return;
+
+        logger.LogInformation("Seed demo: nạp lại lượt làm cho {Classes} lớp…", plans.Count);
+        var catalog = await LoadCatalogAsync(ct);
+        await PlaySessionsAsync(plans, catalog, ct);
+        await CommentAsync(ct);
+        logger.LogInformation("Seed demo: đã nạp lại {Sessions} lượt làm", sessionCount);
+    }
+
     // ───────────────────────────── người dùng
 
     private static readonly string[] Ho = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Trương", "Đinh"];
