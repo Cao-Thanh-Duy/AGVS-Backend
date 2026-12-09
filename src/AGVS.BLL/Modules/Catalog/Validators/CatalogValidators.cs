@@ -48,7 +48,8 @@ public sealed class VehicleComponentInputValidator : AbstractValidator<VehicleCo
     {
         RuleFor(x => x.Code).MaximumLength(32);
         RuleFor(x => x.Name).NotEmpty().WithMessage("Nhập tên bộ phận").MaximumLength(100);
-        RuleFor(x => x.Location).NotEmpty().WithMessage("Nhập vị trí").MaximumLength(100);
+        // Duy 09/12: 100 ký tự không đủ (dữ liệu có sẵn đã 104) — mở 500, cột vehicle_components.location cũng 500
+        RuleFor(x => x.Location).NotEmpty().WithMessage("Nhập vị trí").MaximumLength(500);
         RuleFor(x => x.Zone).Must(z => ComponentZones.All.Contains(z)).WithMessage("Khu vực phải là EXTERIOR, CABIN hoặc EXTERNAL_EQUIPMENT");
         RuleFor(x => x.Function).NotEmpty().WithMessage("Nhập chức năng").MaximumLength(1_000);
         RuleFor(x => x.Operation).MaximumLength(5_000);
