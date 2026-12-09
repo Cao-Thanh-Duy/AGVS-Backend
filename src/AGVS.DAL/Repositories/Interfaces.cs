@@ -112,6 +112,9 @@ public interface IExerciseRepository
     /// Lượt chạy thử xoá ngay; bài xoá khi SaveChanges.
     /// </summary>
     Task RemoveAsync(Exercise exercise, CancellationToken ct = default);
+
+    /// <summary>Phiên bản đã giao lớp hoặc có học viên học / luyện (không tính chạy thử, demo) — không xoá hẳn được.</summary>
+    Task<bool> InUseAsync(IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default);
 }
 
 /// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>

@@ -21,5 +21,7 @@ public static class DatabaseInitializer
         await scope.ServiceProvider.GetRequiredService<VehicleComponentSeedService>().SeedAsync(ct);
         // dữ liệu demo cần bài định sẵn (ContentSeedService) — chạy sau cùng, mỗi bước tự mở scope riêng
         await scope.ServiceProvider.GetRequiredService<DemoDataService>().SeedAsync(ct);
+        // CSDL demo đã có học viên nhưng chưa có lượt làm (vd. sau khi xoá lượt chấm theo luật cũ) → nạp lại lượt làm
+        await scope.ServiceProvider.GetRequiredService<DemoDataService>().RefillSessionsAsync(ct);
     }
 }

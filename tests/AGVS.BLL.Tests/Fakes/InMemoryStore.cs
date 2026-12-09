@@ -278,6 +278,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         return Task.CompletedTask;
     }
 
+    public Task<bool> InUseAsync(IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default) =>
+        Task.FromResult(ClassExercises.Any(c => versionIds.Contains(c.VersionId))
+            || Enrollments.Any(e => versionIds.Contains(e.VersionId) && e.EnrollmentType is not (EnrollmentType.TestRun or EnrollmentType.Demo)));
+
     public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, CancellationToken ct = default)
     {
         var list = Versions.Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || Exercises.First(e => e.Id == v.ExerciseId).OwnerId != excludeOwnerId)).OrderBy(v => v.SubmittedAt).ToList();

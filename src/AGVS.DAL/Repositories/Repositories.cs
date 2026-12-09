@@ -272,12 +272,24 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
 
     public async Task RemoveAsync(Exercise exercise, CancellationToken ct = default)
     {
+        // exercises.current_version_id trỏ vào phiên bản của chính bài: gỡ trước để EF không vướng vòng phụ thuộc khi xoá
+        if (exercise.CurrentVersionId is not null)
+        {
+            exercise.CurrentVersion = null;
+            exercise.CurrentVersionId = null;
+            await db.SaveChangesAsync(ct);
+        }
         var versionIds = exercise.Versions.Select(v => v.Id).ToList();
         // phiên chạy thử: telemetry, giai đoạn, bước, vi phạm xoá theo FK cascade của CSDL
         await db.TrainingSessions.Where(s => versionIds.Contains(s.Enrollment.VersionId)).ExecuteDeleteAsync(ct);
         await db.ExerciseEnrollments.Where(e => versionIds.Contains(e.VersionId)).ExecuteDeleteAsync(ct);
         db.Exercises.Remove(exercise);
     }
+
+    public async Task<bool> InUseAsync(IReadOnlyCollection<Guid> versionIds, CancellationToken ct = default) =>
+        await db.ClassExercises.AnyAsync(c => versionIds.Contains(c.VersionId), ct)
+        || await db.ExerciseEnrollments.AnyAsync(e => versionIds.Contains(e.VersionId)
+            && e.EnrollmentType != EnrollmentType.TestRun && e.EnrollmentType != EnrollmentType.Demo, ct);
 }
 
 internal sealed class SessionRepository(AgvsDbContext db) : ISessionRepository

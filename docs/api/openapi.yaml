@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.47
+  version: 1.0.0-contract.48
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1140,10 +1140,11 @@ paths:
     delete:
       tags: [Exercises]
       operationId: deleteExercise
-      summary: Xoá bài nháp của tôi (contract.32)
+      summary: Xoá bài của tôi (contract.32, contract.48)
       description: |
-        Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT hoặc RETURNED (chưa từng duyệt nên chưa giao lớp). Lượt chạy thử
-        (TEST_RUN) trên bài xoá theo. Bài có phiên bản PENDING / READY / PUBLISHED / RETIRED → 422 `INVALID_STATE` (dùng Ngừng dùng).
+        Chỉ tác giả, bài không định sẵn, mọi phiên bản DRAFT, RETURNED hoặc READY. contract.48 (Duy 09/12): bài READY xoá được khi
+        chưa giao lớp nào và chưa có học viên học / luyện (chỉ có lượt chạy thử, demo). Lượt chạy thử (TEST_RUN) trên bài xoá theo.
+        Bài có phiên bản PENDING / PUBLISHED / RETIRED, hoặc READY đã giao lớp → 422 `INVALID_STATE` (dùng Ngừng dùng).
       x-permission: EXERCISE_AUTHOR
       responses:
         '204': { description: Đã xoá }

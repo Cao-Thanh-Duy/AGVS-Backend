@@ -62,7 +62,7 @@ public static class ExerciseEndpoints
                 await service.DeleteAsync(http.User.GetUserId(), exerciseId, ct);
                 return TypedResults.NoContent();
             })
-            .WithSummary("Xoá bài nháp của tôi — mọi phiên bản DRAFT / RETURNED; lượt chạy thử xoá theo (contract.32)")
+            .WithSummary("Xoá bài của tôi — nháp / bị trả lại, hoặc READY chưa giao lớp, chưa có học viên làm; lượt chạy thử xoá theo (contract.32)")
             .Produces(StatusCodes.Status204NoContent)
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)

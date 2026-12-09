@@ -154,15 +154,46 @@ public class ExerciseServiceTests
     }
 
     [Fact]
-    public async Task Khong_xoa_bai_dang_cho_duyet_hoac_tung_duyet()
+    public async Task Khong_xoa_bai_dang_cho_duyet()
     {
         var pending = await Draft(_instructor, Input("Bài chờ duyệt"));
         await _sut.SubmitAsync(_instructor.Id, pending.LatestVersion.Id, new SubmitRequest(null));
-        var ready = Version(await Ready(_instructor, "Bài đã duyệt"));
 
         Assert.Equal("INVALID_STATE", (await Fails(() => _sut.DeleteAsync(_instructor.Id, pending.Id))).Code);
+        Assert.Single(_store.Exercises);
+    }
+
+    [Fact]
+    public async Task Xoa_duoc_bai_san_sang_giao_cua_minh_khi_chua_giao_lop()
+    {
+        var ready = Version(await Ready(_instructor, "Bài đã duyệt"));
+        var trial = new ExerciseEnrollment { UserId = _instructor.Id, VersionId = ready.Id, EnrollmentType = EnrollmentType.TestRun };
+        _store.Enrollments.Add(trial);
+
+        await _sut.DeleteAsync(_instructor.Id, ready.ExerciseId);
+
+        Assert.Empty(_store.Exercises);
+        Assert.Empty(_store.Enrollments);
+    }
+
+    [Fact]
+    public async Task Khong_xoa_bai_san_sang_giao_da_giao_lop_hoac_cua_nguoi_khac()
+    {
+        var ready = Version(await Ready(_instructor, "Bài đã giao lớp"));
+        _store.ClassExercises.Add(new ClassExercise { ClassId = Guid.NewGuid(), VersionId = ready.Id, AssignedById = _instructor.Id });
+
         Assert.Equal("INVALID_STATE", (await Fails(() => _sut.DeleteAsync(_instructor.Id, ready.ExerciseId))).Code);
-        Assert.Equal(2, _store.Exercises.Count);
+        Assert.Equal("FORBIDDEN", (await Fails(() => _sut.DeleteAsync(_other.Id, ready.ExerciseId))).Code);
+        Assert.Single(_store.Exercises);
+    }
+
+    [Fact]
+    public async Task Khong_xoa_bai_da_dang()
+    {
+        var ready = Version(await Ready(_manager, "Bài đã đăng"));
+        await _sut.PublishAsync(_manager.Id, ready.Id);
+
+        Assert.Equal("INVALID_STATE", (await Fails(() => _sut.DeleteAsync(_manager.Id, ready.ExerciseId))).Code);
     }
 
     // ───────────────────────────── soạn bài (3.6.1, 3.6.2)
