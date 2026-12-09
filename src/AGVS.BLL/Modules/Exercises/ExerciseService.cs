@@ -229,17 +229,21 @@ public sealed class ExerciseService(
     }
 
     /// <summary>
-    /// Duy 28/11: tác giả xoá được bài nháp của chính mình — bài chưa từng duyệt (mọi phiên bản DRAFT hoặc RETURNED) nên chưa
-    /// giao lớp, chưa có kết quả học viên. Lượt chạy thử của bài xoá theo. Bài từng nộp / duyệt thì dùng Ngừng dùng (giữ lịch sử).
+    /// Duy 28/11: tác giả xoá được bài nháp của chính mình (mọi phiên bản DRAFT hoặc RETURNED). Duy 09/12: thêm bài Sẵn sàng giao
+    /// (READY) của chính mình khi chưa giao lớp nào và chưa có học viên học / luyện — chưa có kết quả học viên để giữ. Lượt chạy thử
+    /// của bài xoá theo. Bài đang chờ duyệt, đã đăng, ngừng dùng hoặc đã giao lớp thì không xoá (dùng Ngừng dùng, giữ lịch sử).
     /// </summary>
     public async Task DeleteAsync(Guid actorId, Guid exerciseId, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
         var exercise = await LoadExercise(exerciseId, ct);
         if (exercise.IsPredefined) throw Forbidden("Bài định sẵn không xoá được (BR-39)");
-        if (exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả xoá được bài nháp của mình");
-        if (exercise.Versions.Any(v => v.Status is not (VersionStatus.Draft or VersionStatus.Returned)))
-            throw InvalidState("Chỉ xoá được bài chưa nộp hoặc bị trả lại; bài đã nộp, đã duyệt hãy dùng Ngừng dùng");
+        if (exercise.OwnerId != actor.Id) throw Forbidden("Chỉ tác giả xoá được bài của mình");
+        if (exercise.Versions.Any(v => v.Status is not (VersionStatus.Draft or VersionStatus.Returned or VersionStatus.Ready)))
+            throw InvalidState("Chỉ xoá được bài nháp, bị trả lại hoặc sẵn sàng giao; bài đang chờ duyệt, đã đăng hay ngừng dùng thì không xoá được");
+        if (exercise.Versions.Any(v => v.Status == VersionStatus.Ready)
+            && await exercises.InUseAsync([.. exercise.Versions.Select(v => v.Id)], ct))
+            throw InvalidState("Bài đã giao cho lớp hoặc có học viên làm nên không xoá được; hãy dùng Ngừng dùng để giữ kết quả học viên");
         audit.Record(actor, AuditActions.ExerciseDeleted, "EXERCISE", exercise.Id.ToString(), new { exercise.Code, exercise.Name });
         await exercises.RemoveAsync(exercise, ct);
         await Save(ct);
