@@ -93,4 +93,19 @@ public class ReferenceDataTests
         Assert.Equal(5, Limit("F16D", "TOWBAR_APPROACH"));
         Assert.Equal(5, Limit("F16D", "PUSHBACK"));
     }
+
+    // Duy 09/12: lỗi Unity ghi ở kịch bản thì Portal phải gắn được (gãy cần kéo, chốt móc chưa cài) — rà bằng tools/scenario-rules
+    [Theory]
+    [InlineData("S06-F16D-TiepCanNoiCan", "TOW_ANGLE")]
+    [InlineData("S09-F16D-LapThaoCan", "TOW_ANGLE")]
+    [InlineData("S11-F16D-ChuyenCanMocTruoc", "TOW_ANGLE")]
+    [InlineData("S12-F16D-CatCanVeBai", "TOW_ANGLE")]
+    [InlineData("S13-F16D-ThaoCanSauKeoTien", "TOW_ANGLE")]
+    [InlineData("S16-F4D-TraMoocHangVeBai", "STEP_MISSING")]
+    [InlineData("S18-F4D-ThaoGpuVeBai", "STEP_MISSING")]
+    public void Loi_Unity_ghi_o_kich_ban_co_trong_quy_tac_cua_kich_ban(string code, string ruleKey)
+    {
+        using var options = JsonDocument.Parse(ReferenceData.Scenarios.Single(s => s.Code == code).RuleOptions);
+        Assert.Contains(options.RootElement.EnumerateArray(), o => o.GetProperty("ruleKey").GetString() == ruleKey);
+    }
 }

@@ -86,7 +86,7 @@ public class SettingsServiceTests
     public async Task Doc_quy_tac_cham_tach_nguong_dat_va_thoi_gian()
     {
         var s = await _sut.GetScoringAsync();
-        Assert.Equal(17, s.Rules.Count); // 15 loại lỗi + STAGE_OVERTIME (Duy 07/12) + OUT_OF_BOUNDS (Thái An 08/12)
+        Assert.Equal(24, s.Rules.Count); // 15 loại lỗi + STAGE_OVERTIME (Duy 07/12) + OUT_OF_BOUNDS (Thái An 08/12) + 7 loại Nguy hiểm riêng (Duy 09/12)
         Assert.DoesNotContain(s.Rules, r => r.MistakeType is "PASS_THRESHOLD" or "TIME_LIMIT_MIN" or "OVERSPEED_TOLERANCE_SEC");
         Assert.Equal(new RangeDto(80, 50, 100), s.PassThreshold);
         Assert.Equal(new RangeDto(15, 1, 120), s.TimeLimitMin);
@@ -143,6 +143,20 @@ public class SettingsServiceTests
         var rule = saved.Rules.Single(r => r.MistakeType == "OVERSPEED");
         Assert.True(rule.Critical);
         Assert.Equal((100, 100, 100), (rule.DefaultPenalty, rule.MinPenalty, rule.MaxPenalty));
+    }
+
+    // Duy 09/12 (contract.45): loại lỗi Nguy hiểm riêng luôn critical 100 / 100 / 100, không bỏ cờ được
+    [Theory]
+    [InlineData("TOW_ANGLE_LIMIT")]
+    [InlineData("UNSAFE_OPERATION")]
+    public async Task Loai_loi_Nguy_hiem_rieng_luon_critical_100(string key)
+    {
+        var s = await _sut.GetScoringAsync();
+        var rule = s.Rules.Single(r => r.MistakeType == key);
+        Assert.True(rule.Critical);
+        Assert.Equal((100, 100, 100), (rule.DefaultPenalty, rule.MinPenalty, rule.MaxPenalty));
+        var ex = await Fails(() => _sut.UpdateScoringAsync(_manager.Id, s with { Rules = [new ScoreRuleDto(key, 10, 5, 30, false)] }));
+        Assert.Contains(ex.Details, d => d.Field == "rules[0].critical");
     }
 
     [Fact]

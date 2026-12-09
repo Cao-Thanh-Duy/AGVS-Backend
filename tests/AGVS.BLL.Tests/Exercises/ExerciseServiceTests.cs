@@ -70,7 +70,7 @@ public class ExerciseServiceTests
         if (options.Any(o => o.RuleKey == "OVERSPEED")) rules.Add(Rule());
         rules.Add(CriticalCollision());
         rules.AddRange(options.Where(o => o.Requirement == RuleRequirement.Required && o.RuleKey != "COLLISION_CRITICAL")
-            .Select(o => RuleTemplates.Build(o.RuleKey, 10, "M-096")));
+            .Select(o => RuleTemplates.Build(o.RuleKey, ReferenceData.AlwaysCriticalRules.Contains(o.RuleKey) ? 100 : 10, "M-096")));
         return rules;
     }
 
