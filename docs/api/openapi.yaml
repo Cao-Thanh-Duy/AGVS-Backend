@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.44
+  version: 1.0.0-contract.45
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2901,9 +2901,10 @@ components:
             id: { type: string, format: uuid }
     MistakeType:
       type: string
-      description: Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT; OUT_OF_BOUNDS (contract.42) = ra ngoài khu vực hoạt động của sân đỗ quá 10 giây, chí mạng 100 điểm, Unity tự ghi ở mọi bài lái
+      description: Loại lỗi = rule_key của score_rules (seed, khớp StepEngine Unity); COLLISION_CRITICAL là va chạm tàu bay / người, luôn CRITICAL (BR-16); STAGE_OVERTIME (contract.40) = quá thời gian ước tính của giai đoạn, gắn được vào mọi giai đoạn như TIME_LIMIT; OUT_OF_BOUNDS (contract.42) = ra ngoài khu vực hoạt động của sân đỗ quá 10 giây, chí mạng 100 điểm, Unity tự ghi ở mọi bài lái; contract.45 — 7 loại lỗi Nguy hiểm riêng (score_rules critical 100 / 100 / 100, đánh rớt bài), Unity gửi khi lỗi thường ở mức Nghiêm trọng — TOW_ANGLE_LIMIT gãy cần / góc càng mũi vượt giới hạn, CHAIN_JACKKNIFE gập đoàn moóc, UNDER_AIRCRAFT đi dưới thân / cánh tàu bay, HITCH_PIN_MISSING chạy khi chốt móc chưa cài, STOP_POSITION_FAIL đỗ sai chỗ quá thời gian, LEAVE_SEAT_RUNNING rời ghế khi máy nổ, UNSAFE_OPERATION thao tác nguy hiểm khác
       enum: [COLLISION_CRITICAL, COLLISION, OVERSPEED, OFF_ROUTE, STEP_MISSING, STEP_ORDER, STOP_POSITION, LIGHTS, PARKING_BRAKE,
-        CHAIN_UNSTABLE, TOW_ANGLE, SIGNAL_IGNORED, DEFECT_NOT_REPORTED, EMERGENCY_TIMEOUT, TIME_LIMIT, STAGE_OVERTIME, OUT_OF_BOUNDS]
+        CHAIN_UNSTABLE, TOW_ANGLE, SIGNAL_IGNORED, DEFECT_NOT_REPORTED, EMERGENCY_TIMEOUT, TIME_LIMIT, STAGE_OVERTIME, OUT_OF_BOUNDS,
+        TOW_ANGLE_LIMIT, CHAIN_JACKKNIFE, UNDER_AIRCRAFT, HITCH_PIN_MISSING, STOP_POSITION_FAIL, LEAVE_SEAT_RUNNING, UNSAFE_OPERATION]
     Severity:
       type: string
       enum: [MINOR, MAJOR, SEVERE, SERIOUS, CRITICAL]

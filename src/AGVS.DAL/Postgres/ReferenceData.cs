@@ -183,7 +183,19 @@ public static partial class ReferenceData
         Rule(19, ScenarioOvertimeRule, 10, 5, 30),
         // Thái An 08/12: ra ngoài khu vực hoạt động của sân đỗ quá 10 giây — lỗi chí mạng, trừ hết điểm, bài kết thúc
         Rule(20, OutOfBoundsRule, 100, 100, 100, critical: true),
+        // Duy 09/12 (contract.45): loại lỗi Nguy hiểm riêng — Unity ghi khi lỗi thường ở mức Nghiêm trọng, Portal hiện đúng Nguy hiểm
+        Rule(21, "TOW_ANGLE_LIMIT", 100, 100, 100, critical: true),
+        Rule(22, "CHAIN_JACKKNIFE", 100, 100, 100, critical: true),
+        Rule(23, "UNDER_AIRCRAFT", 100, 100, 100, critical: true),
+        Rule(24, "HITCH_PIN_MISSING", 100, 100, 100, critical: true),
+        Rule(25, "STOP_POSITION_FAIL", 100, 100, 100, critical: true),
+        Rule(26, "LEAVE_SEAT_RUNNING", 100, 100, 100, critical: true),
+        Rule(27, "UNSAFE_OPERATION", 100, 100, 100, critical: true),
     ];
+
+    /// <summary>Loại lỗi luôn Nguy hiểm (không bỏ cờ critical được ở W-06): va chạm tàu bay / người, ra ngoài khu vực, 7 loại Nguy hiểm riêng.</summary>
+    public static readonly string[] AlwaysCriticalRules =
+        ["COLLISION_CRITICAL", OutOfBoundsRule, "TOW_ANGLE_LIMIT", "CHAIN_JACKKNIFE", "UNDER_AIRCRAFT", "HITCH_PIN_MISSING", "STOP_POSITION_FAIL", "LEAVE_SEAT_RUNNING", "UNSAFE_OPERATION"];
 
     private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
         new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, UpdatedAt = Seeded };

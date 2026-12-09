@@ -449,7 +449,8 @@ public sealed class DemoDataService(
             var violations = new List<ViolationRecord>();
             var critical = rng.NextDouble() < (1 - eff) * 0.05 && rules.Any(r => Key(r) == ExerciseService.CriticalCollisionKey);
             var n = Poisson(Math.Max(0.15, (1 - eff) * 6.5));
-            var mistakes = rules.Select((r, i) => (Rule: r, Index: i)).Where(x => Key(x.Rule) is { } k && k != ExerciseService.CriticalCollisionKey).ToList();
+            // loại lỗi luôn Nguy hiểm (va chạm tàu bay, gãy cần, gập đoàn…) không bốc ngẫu nhiên — chỉ va chạm theo tỉ lệ ở trên
+            var mistakes = rules.Select((r, i) => (Rule: r, Index: i)).Where(x => Key(x.Rule) is { } k && !AGVS.DAL.Postgres.ReferenceData.AlwaysCriticalRules.Contains(k)).ToList();
             for (var k = 0; k < n && mistakes.Count > 0; k++)
             {
                 var pick = Weighted(mistakes, x => Weight(Key(x.Rule)!, stage.FaultCode is not null));

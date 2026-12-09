@@ -137,6 +137,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-09 · BE-CRITICAL-TYPES · 7 loại lỗi Nguy hiểm riêng (contract.45)
+
+**Đã làm** (nhánh `feature/BE-CRITICAL-TYPES` tách từ `feature/BE-RULES-dong-bo-unity` — merge sau #226; Duy 09/12: Web hiện đúng mức Unity ghi): score_rules 21 – 27 critical 100 / 100 / 100 — `TOW_ANGLE_LIMIT` gãy cần / góc càng mũi vượt giới hạn, `CHAIN_JACKKNIFE` gập đoàn moóc, `UNDER_AIRCRAFT` đi dưới thân / cánh tàu bay, `HITCH_PIN_MISSING` chạy khi chốt móc chưa cài, `STOP_POSITION_FAIL` đỗ sai chỗ quá thời gian, `LEAVE_SEAT_RUNNING` rời ghế khi máy nổ, `UNSAFE_OPERATION` thao tác nguy hiểm khác. Unity gửi khi lỗi thường ở mức Nghiêm trọng (`MistakeTypes.Resolve`). Bắt buộc trong `rule_options` của 30 kịch bản theo lỗi bài học Unity có thể ghi (như COLLISION_CRITICAL); `RuleTemplates` có mẫu; `ReferenceData.AlwaysCriticalRules` — W-06 không bỏ cờ critical được (cả va chạm tàu bay, ra ngoài khu vực); dữ liệu demo không bốc ngẫu nhiên các lỗi này. Duy 09/12: không nhường tàu bay / người là lỗi Nặng (Unity hạ mức), chỉ va chạm mới Nguy hiểm. Migration `ScoreRulesLoaiLoiNguyHiem`: InsertData score_rules + SQL nối mục vào rule_options (giữ điểm trừ riêng theo kịch bản).
+**Kiểm tra**: test 413/413 (đếm score_rules 17 → 24, 2 ca khoá critical mới); format sạch; `has-pending-model-changes` sạch. Postgres dev: migration chạy, 7 dòng score_rules đúng; S07-F16D bắt buộc thêm TOW_ANGLE_LIMIT, STOP_POSITION_FAIL, UNSAFE_OPERATION; khởi động API "40 bài định sẵn có phiên bản mới", không lỗi.
+**Thay đổi hợp đồng API**: contract.45 — `MistakeType` thêm 7 giá trị. **Phát hành Backend trước Unity** (máy chủ cũ từ chối loại lỗi lạ). Web: nhãn + khoá cờ ở W-06.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-12-09 · BE-RULES (đồng bộ Unity) · Lỗi Unity ghi theo kịch bản đều gắn được trên Portal
 
 **Đã làm** (nhánh `feature/BE-RULES-dong-bo-unity`; Duy 09/12: lỗi có trong Unity thì phải có trên Web và ngược lại): rà cả 31 kịch bản (loại lỗi + mức độ mỗi lần ghi trong bài học Unity, so với `ReferenceData.ScenarioRules`). Thêm tuỳ chọn TOW_ANGLE (gãy cần kéo ≥ 90°, Unity ghi Nghiêm trọng, kết thúc bài) cho S06, S09, S11, S12, S13-F16D và STEP_MISSING (chốt móc chưa cài mà chạy) cho S16, S18-F4D. Migration `ScenarioRulesDongBoUnity` nối thêm mục còn thiếu vào `scenarios.rule_options` bằng SQL — không dùng UpdateData vì ghi đè cả cột làm mất điểm trừ riêng theo kịch bản (BE-PENALTY). Lần khởi động sau các bài định sẵn dùng các kịch bản này lên phiên bản mới (`SyncRulesAsync`).

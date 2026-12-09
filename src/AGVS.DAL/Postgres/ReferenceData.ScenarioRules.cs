@@ -15,6 +15,10 @@ public static partial class ReferenceData
     private const string Cc = "COLLISION_CRITICAL", Col = "COLLISION", Over = "OVERSPEED", Off = "OFF_ROUTE", Order = "STEP_ORDER",
         Missing = "STEP_MISSING", Stop = "STOP_POSITION", Brake = "PARKING_BRAKE", Tow = "TOW_ANGLE", Chain = "CHAIN_UNSTABLE",
         Signal = "SIGNAL_IGNORED", Defect = "DEFECT_NOT_REPORTED", Lights = "LIGHTS", Emergency = "EMERGENCY_TIMEOUT";
+    // Loại lỗi Nguy hiểm riêng (Duy 09/12, contract.45): Unity ghi khi lỗi thường ở mức Nghiêm trọng (MistakeTypes.Resolve) — bắt buộc ở mọi
+    // kịch bản bài học Unity có thể ghi, như COLLISION_CRITICAL; score_rules critical 100 / 100 / 100
+    private const string TowLimit = "TOW_ANGLE_LIMIT", Jack = "CHAIN_JACKKNIFE", Under = "UNDER_AIRCRAFT", Pin = "HITCH_PIN_MISSING",
+        StopFail = "STOP_POSITION_FAIL", Seat = "LEAVE_SEAT_RUNNING", Unsafe = "UNSAFE_OPERATION";
 
     /// <summary>Mã quy tắc của cả bài, không gắn theo kịch bản.</summary>
     public const string TimeLimitRule = "TIME_LIMIT";
@@ -32,49 +36,49 @@ public static partial class ReferenceData
     {
         public static readonly Dictionary<string, RuleSet> Sets = new()
         {
-            ["S01-F4D-KiemTraXe"] = new([Cc, Order, Missing, Defect], [Brake], LightsAtNight: false),
+            ["S01-F4D-KiemTraXe"] = new([Cc, Order, Missing, Defect, Unsafe], [Brake], LightsAtNight: false),
             ["S02-F4D-KhoiDong"] = new([Cc, Order, Missing], [Brake], LightsAtNight: false),
-            ["S03-F4D-TienLuiLai"] = new([Cc, Order, Missing, Stop], [Over, Off, Brake]),
-            ["S04-F4D-DungDoTatMay"] = new([Cc, Order, Missing, Stop], [Over, Brake]),
-            ["S05-F4D-DollyXeNangULD"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake, Signal]),
-            ["S06-F4D-XeHangBangChuyen"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake, Signal]),
-            ["S07-F4D-RoMoocGPU"] = new([Cc, Order, Stop, Chain], [Over, Off, Brake, Signal]),
-            ["S08-F4D-LuiDollyVaoO"] = new([Cc, Order, Missing, Stop, Chain], [Col, Over, Brake]),
-            ["S09-F4D-NoiThaoRoMooc"] = new([Cc, Order, Missing], [Col, Brake, Chain]),
-            ["S10-F4D-KeoDuongCongVu"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake]),
-            ["S01-F16D-KiemTraXeVaCan"] = new([Cc, Order, Defect], [Brake, Missing], LightsAtNight: false),
-            ["S02-F16D-KhoiDong"] = new([Cc, Order, Missing], [Brake], LightsAtNight: false),
-            ["S03-F16D-TienLuiCheDoLai"] = new([Cc, Order, Missing, Stop], [Col, Over, Off, Brake]),
-            ["S04-F16D-DungDoTatMay"] = new([Cc, Order, Stop], [Col, Over, Brake, Missing]),
+            ["S03-F4D-TienLuiLai"] = new([Cc, Order, Missing, Stop, StopFail, Seat], [Over, Off, Brake]),
+            ["S04-F4D-DungDoTatMay"] = new([Cc, Order, Missing, Stop, StopFail, Seat], [Over, Brake]),
+            ["S05-F4D-DollyXeNangULD"] = new([Cc, Order, Stop, Chain, Jack, Under, StopFail], [Col, Over, Off, Brake, Signal]),
+            ["S06-F4D-XeHangBangChuyen"] = new([Cc, Order, Stop, Chain, Jack, Under, StopFail, Seat], [Col, Over, Off, Brake, Signal]),
+            ["S07-F4D-RoMoocGPU"] = new([Cc, Order, Stop, Chain, Jack, Under, StopFail, Seat, Unsafe], [Over, Off, Brake, Signal]),
+            ["S08-F4D-LuiDollyVaoO"] = new([Cc, Order, Missing, Stop, Chain, Jack, Seat], [Col, Over, Brake]),
+            ["S09-F4D-NoiThaoRoMooc"] = new([Cc, Order, Missing, Jack, Pin, Seat], [Col, Brake, Chain]),
+            ["S10-F4D-KeoDuongCongVu"] = new([Cc, Order, Stop, Chain, Jack, Under, StopFail, Seat], [Col, Over, Off, Brake]),
+            ["S01-F16D-KiemTraXeVaCan"] = new([Cc, Order, Defect, Unsafe], [Brake, Missing], LightsAtNight: false),
+            ["S02-F16D-KhoiDong"] = new([Cc, Order, Missing, Seat, Unsafe], [Brake], LightsAtNight: false),
+            ["S03-F16D-TienLuiCheDoLai"] = new([Cc, Order, Missing, Stop, StopFail, Seat], [Col, Over, Off, Brake]),
+            ["S04-F16D-DungDoTatMay"] = new([Cc, Order, Stop, StopFail, Seat, Unsafe], [Col, Over, Brake, Missing]),
             // S05: đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường, không theo điều kiện
-            ["S05-F16D-ChayKemCan"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Signal, Lights], LightsAtNight: false),
+            ["S05-F16D-ChayKemCan"] = new([Cc, Order, Missing, Stop, Tow, TowLimit, StopFail, Unsafe], [Col, Over, Signal, Lights], LightsAtNight: false),
             // Duy 09/12 (đồng bộ Unity): gãy cần kéo ≥ 90° ghi TOW_ANGLE Nghiêm trọng ở S06, S09 – S13-F16D; chốt móc chưa cài khi chạy ghi STEP_MISSING ở S16 / S18-F4D
-            ["S06-F16D-TiepCanNoiCan"] = new([Cc, Order, Missing], [Over, Brake, Tow]),
-            ["S07-F16D-PushbackA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
-            ["S08-F16D-KeoTienA320"] = new([Cc, Order, Missing, Stop, Tow], [Over, Off]),
-            ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop], [Col, Brake, Tow]),
+            ["S06-F16D-TiepCanNoiCan"] = new([Cc, Order, Missing, TowLimit, Unsafe], [Over, Brake, Tow]),
+            ["S07-F16D-PushbackA320"] = new([Cc, Order, Missing, Stop, Tow, TowLimit, StopFail, Unsafe], [Over, Off]),
+            ["S08-F16D-KeoTienA320"] = new([Cc, Order, Missing, Stop, Tow, TowLimit, StopFail, Unsafe], [Over, Off]),
+            ["S09-F16D-LapThaoCan"] = new([Cc, Order, Missing, Stop, TowLimit, Unsafe], [Col, Brake, Tow]),
             // S10 (GĐ5): lắp như S09 LẮP rồi chạy kèm cần như S05 — đèn xoay bắt buộc mọi lúc nên LIGHTS là tuỳ chọn thường
-            ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow], [Col, Over, Brake, Lights], LightsAtNight: false),
+            ["S10-F16D-LapCanTaiBai"] = new([Cc, Order, Missing, Stop, Tow, TowLimit, Unsafe], [Col, Over, Brake, Lights], LightsAtNight: false),
             // S11 (GĐ5): xe đứng yên, người hỗ trợ chuyển cần — lỗi thứ tự / thao tác khi chưa giữ xe / va chạm
-            ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order], [Col, Brake, Tow]),
+            ["S11-F16D-ChuyenCanMocTruoc"] = new([Cc, Order, TowLimit, Unsafe], [Col, Brake, Tow]),
             // S12 (GĐ5): tách cần rồi chạy không tải — quá tốc độ, dừng sai đích
-            ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop], [Col, Over, Brake, Tow]),
+            ["S12-F16D-CatCanVeBai"] = new([Cc, Order, Stop, TowLimit, Unsafe], [Col, Over, Brake, Tow]),
             // S11-F4D (GĐ5): thu chèn rồi khởi động như S02-F4D, xe đứng yên — thiếu bước thu chèn, sai thứ tự, nhả phanh tay
-            ["S11-F4D-KhoiDongTaiBai"] = new([Cc, Order, Missing], [Brake], LightsAtNight: false),
+            ["S11-F4D-KhoiDongTaiBai"] = new([Cc, Order, Missing, Seat], [Brake], LightsAtNight: false),
             // S12-F4D (GĐ5): nối như S09-F4D rồi kéo tới ô tập kết — thêm dừng sai chỗ
-            ["S12-F4D-NoiDollyRaTapKet"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
+            ["S12-F4D-NoiDollyRaTapKet"] = new([Cc, Order, Missing, Stop, Jack, Pin, Seat], [Col, Brake, Chain]),
             // S13-F4D (GĐ5): rời xe nâng như S05-F4D — quá 5 km/h, dưới cánh, chạy trước tín hiệu, dừng sai điểm chờ
-            ["S13-F4D-RoiXeNangVeDiemCho"] = new([Cc, Order, Stop, Chain], [Col, Over, Off, Brake, Signal]),
+            ["S13-F4D-RoiXeNangVeDiemCho"] = new([Cc, Order, Stop, Chain, Jack, Under, Seat, Unsafe], [Col, Over, Off, Brake, Signal]),
             // S14-F4D (GĐ5): kéo vào ô rồi tháo như S09-F4D, chạy về khung trắng — thêm dừng sai chỗ
-            ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop], [Col, Brake, Chain]),
+            ["S14-F4D-TraDollyVeBai"] = new([Cc, Order, Missing, Stop, Jack, Pin, Seat], [Col, Brake, Chain]),
             // S13-F16D (GĐ5): phần THÁO như S09-F16D sau kéo tiến (cần ở móc sau), tiến ra điểm tổ bay nhìn thấy
-            ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop], [Col, Brake, Tow]),
+            ["S13-F16D-ThaoCanSauKeoTien"] = new([Cc, Order, Missing, Stop, TowLimit, Unsafe], [Col, Brake, Tow]),
             // GĐ7 S15 – S18-F4D: nối / tháo moóc như S12 / S14-F4D + tuyến đường công vụ như S10-F4D (quá tốc độ vùng, ra khỏi làn, dưới cánh,
             // không nhường tàu bay ở X1, dừng trên đường công vụ, gập đoàn) — F4DTrailerRunLesson
-            ["S15-F4D-NoiMoocHangRaBangChuyen"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
-            ["S16-F4D-TraMoocHangVeBai"] = new([Cc, Order, Chain], [Col, Over, Off, Stop, Brake, Missing]),
-            ["S17-F4D-NoiGpuRaTauBay"] = new([Cc, Order, Missing, Chain], [Col, Over, Off, Stop, Brake]),
-            ["S18-F4D-ThaoGpuVeBai"] = new([Cc, Order], [Col, Over, Off, Stop, Brake, Chain, Missing]),
+            ["S15-F4D-NoiMoocHangRaBangChuyen"] = new([Cc, Order, Missing, Chain, Jack, Under, Pin, Seat], [Col, Over, Off, Stop, Brake]),
+            ["S16-F4D-TraMoocHangVeBai"] = new([Cc, Order, Chain, Jack, Under, Pin, Seat], [Col, Over, Off, Stop, Brake, Missing]),
+            ["S17-F4D-NoiGpuRaTauBay"] = new([Cc, Order, Missing, Chain, Jack, Under, Pin, Seat], [Col, Over, Off, Stop, Brake]),
+            ["S18-F4D-ThaoGpuVeBai"] = new([Cc, Order, Jack, Under, Pin, Seat], [Col, Over, Off, Stop, Brake, Chain, Missing]),
         };
     }
 
