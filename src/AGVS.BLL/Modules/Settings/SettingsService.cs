@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 
 using AGVS.BLL.Common;
+using AGVS.BLL.Modules.Client;
 using AGVS.BLL.Modules.Settings.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
@@ -36,7 +37,8 @@ public sealed class SettingsService(
     IValidator<WeatherPresetInput> presetValidator,
     IValidator<ScoringSettingsDto> scoringValidator,
     IValidator<SpeedLimitSettingsDto> speedValidator,
-    TimeProvider clock) : ISettingsService
+    TimeProvider clock,
+    IContentChangeNotifier? changes = null) : ISettingsService
 {
     // Ba dòng score_rules không phải loại lỗi (thay cho system_settings, Agent-Rules 01 §8)
     public const string PassThresholdKey = "PASS_THRESHOLD";
@@ -76,6 +78,7 @@ public sealed class SettingsService(
         settings.Add(preset);
         audit.Record(actor, AuditActions.PresetSaved, "WEATHER_PRESET", preset.Id.ToString(), new { preset.Name });
         await uow.SaveChangesAsync(ct);
+        changes?.Publish("settings"); // Duy 09/12: thời tiết, quy tắc chấm, tốc độ nằm trong /client/content
         return ToDto(preset);
     }
 
@@ -99,6 +102,7 @@ public sealed class SettingsService(
         Apply(preset, input);
         audit.Record(actor, AuditActions.PresetSaved, "WEATHER_PRESET", preset.Id.ToString(), new { preset.Name, Status = preset.Status.ToString() });
         await uow.SaveChangesAsync(ct);
+        changes?.Publish("settings"); // Duy 09/12: thời tiết, quy tắc chấm, tốc độ nằm trong /client/content
         return ToDto(preset);
     }
 
@@ -148,6 +152,7 @@ public sealed class SettingsService(
             // Áp dụng cho phiên bản bài tạo sau thời điểm lưu; bản đã duyệt và phiên đã ghi giữ nguyên (BR-18, BR-20)
             audit.Record(actor, AuditActions.ScoringRuleChanged, "SCORE_RULE", null, new { Rules = changed });
             await uow.SaveChangesAsync(ct);
+            changes?.Publish("settings"); // Duy 09/12: thời tiết, quy tắc chấm, tốc độ nằm trong /client/content
         }
         return ToScoring(rules.Values);
     }
@@ -203,6 +208,7 @@ public sealed class SettingsService(
             LoweredScenarios = lowered,
         });
         await uow.SaveChangesAsync(ct);
+        changes?.Publish("settings"); // Duy 09/12: thời tiết, quy tắc chấm, tốc độ nằm trong /client/content
         return await GetSpeedLimitsAsync(ct);
     }
 

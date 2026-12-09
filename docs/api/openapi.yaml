@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.45
+  version: 1.0.0-contract.46
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1689,6 +1689,24 @@ paths:
               schema: { $ref: '#/components/schemas/ClientExerciseDelivery' }
         '401': { $ref: '#/components/responses/AuthRequired' }
 
+  /client/events:
+    get:
+      tags: [ClientContent]
+      operationId: getClientEvents
+      summary: Luồng sự kiện đổi nội dung (Server-Sent Events) — contract.46
+      description: |
+        Duy 09/12: Unity mở một kết nối giữ lâu. Portal lưu xe, bộ phận, kịch bản hay cấu hình mô phỏng thì máy chủ gửi
+        `event: content-changed` + `data: {"scope":"catalog|settings","at":"…"}`; Unity tải lại `/client/content` (If-None-Match) và cập
+        nhật liền. 25 giây một dòng `: ping` để proxy không cắt kết nối; `retry: 3000` gợi ý thời gian nối lại.
+      x-permission: CLIENT_ACCESS
+      responses:
+        '200':
+          description: Luồng text/event-stream không kết thúc
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+
   # ===================================================================== Sessions (Unity)
   /sessions/start:
     post:
@@ -2440,6 +2458,16 @@ components:
             guidelines: { type: string, nullable: true }
             components: { type: array, items: { $ref: '#/components/schemas/VehicleComponent' } }
             rowVersion: { type: string }
+            overview: { allOf: [{ $ref: '#/components/schemas/VehicleOverview' }], nullable: true, description: "contract.46 — 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của Unity; null = Unity dùng chữ có sẵn" }
+    VehicleOverview:
+      type: object
+      description: contract.46 — chữ bảng Tổng quan của xe / thiết bị (Duy 09/12). Trường null hoặc trống thì Unity dùng chữ có sẵn trong bản build.
+      properties:
+        summary: { type: string, nullable: true, maxLength: 1000, description: Tác dụng }
+        location: { type: string, nullable: true, maxLength: 1000, description: Vị trí và nhận dạng }
+        usage: { type: string, nullable: true, maxLength: 1000, description: Cách sử dụng }
+        inspection: { type: string, nullable: true, maxLength: 1000, description: Kiểm tra trước ca }
+        safetyNote: { type: string, nullable: true, maxLength: 1000, description: Lưu ý an toàn }
     UpdateVehicleRequest:
       type: object
       required: [name, specifications, rowVersion]
@@ -2449,6 +2477,7 @@ components:
         specifications: { type: array, items: { $ref: '#/components/schemas/SpecificationItem' } }
         guidelines: { type: string, nullable: true }
         rowVersion: { type: string }
+        overview: { allOf: [{ $ref: '#/components/schemas/VehicleOverview' }], nullable: true, description: "contract.46 — không gửi = giữ nguyên" }
     SetActiveStatusRequest:
       type: object
       required: [status]

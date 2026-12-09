@@ -52,6 +52,7 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         b.Property(x => x.Name).HasMaxLength(100);
         b.Property(x => x.Manufacturer).HasMaxLength(100);
         b.Property(x => x.Specifications).HasColumnType("jsonb");
+        b.Property(x => x.Overview).HasColumnType("jsonb");
         b.Property(x => x.ModelAssetKey).HasMaxLength(100);
         b.Property(x => x.Status).HasMaxLength(16);
         b.HasData(ReferenceData.Vehicles);

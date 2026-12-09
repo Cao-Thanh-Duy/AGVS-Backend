@@ -58,9 +58,20 @@ public sealed class VehicleComponentSeedService(
             specified++;
         }
 
-        if (added == 0 && specified == 0) return;
+        // Duy 09/12: chữ bảng Tổng quan theo Unity, chỉ điền vào xe còn trống (Training Manager sửa trên Portal thì giữ)
+        var overviewed = 0;
+        foreach (var (vehicleId, json) in ReferenceData.UnityVehicleOverviews)
+        {
+            var vehicle = await catalog.GetVehicleAsync(vehicleId, withComponents: false, ct);
+            if (vehicle is null || !string.IsNullOrWhiteSpace(vehicle.Overview)) continue;
+            vehicle.Overview = json;
+            overviewed++;
+        }
+
+        if (added == 0 && specified == 0 && overviewed == 0) return;
         await uow.SaveChangesAsync(ct);
-        logger.LogInformation("Đã thêm {Count} bộ phận và thông số cho {Vehicles} xe / thiết bị theo danh mục Unity", added, specified);
+        logger.LogInformation("Đã thêm {Count} bộ phận, thông số cho {Vehicles} và chữ Tổng quan cho {Overviews} xe / thiết bị theo danh mục Unity",
+            added, specified, overviewed);
     }
 
     private async Task<int> MoveLegacyEquipmentAsync(CancellationToken ct)

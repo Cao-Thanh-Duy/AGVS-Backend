@@ -17,10 +17,15 @@ public sealed record VehicleComponentDto(
 
 public sealed record VehicleDetailDto(
     Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, CatalogStatus Status,
-    IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, IReadOnlyList<VehicleComponentDto> Components, string RowVersion);
+    IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, IReadOnlyList<VehicleComponentDto> Components, string RowVersion,
+    VehicleOverviewDto? Overview = null);
+
+/// <summary>5 mục chữ bảng Tổng quan của xe / thiết bị ở màn Tìm hiểu xe (Duy 09/12, contract.46); trường null = Unity dùng chữ có sẵn.</summary>
+public sealed record VehicleOverviewDto(string? Summary, string? Location, string? Usage, string? Inspection, string? SafetyNote);
 
 public sealed record UpdateVehicleRequest(
-    string Name, string? Manufacturer, IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, string RowVersion);
+    string Name, string? Manufacturer, IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, string RowVersion,
+    VehicleOverviewDto? Overview = null);
 
 public sealed record SetActiveStatusRequest(CatalogStatus Status);
 

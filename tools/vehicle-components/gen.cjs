@@ -6,6 +6,7 @@ const q = (s) => (s == null || s === '' ? 'null' : JSON.stringify(s));
 const ids = { F16D: 'F16dId', F4D: 'F4dId', TOWBAR_AERO: 'TowbarAeroId', TOWBAR_HYDRO: 'TowbarHydroId', DOLLY_5FT: 'DollyId' };
 const lines = [];
 const specs = [];
+const overviews = [];
 let total = 0;
 for (const [vehicle, idName] of Object.entries(ids)) {
   const group = j[vehicle];
@@ -23,6 +24,8 @@ for (const [vehicle, idName] of Object.entries(ids)) {
   });
   total += group.parts.length;
   specs.push(`        [${idName}] = ${q(JSON.stringify(group.specs))},`);
+  if (!group.overview) throw new Error(`parts.json thiếu overview của ${vehicle}`);
+  overviews.push(`        [${idName}] = ${q(JSON.stringify(group.overview))},`);
 }
 const out = `using AGVS.DAL.Entities;
 
@@ -31,7 +34,7 @@ namespace AGVS.DAL.Postgres;
 // SINH TỰ ĐỘNG từ danh mục "Tìm hiểu xe" của Unity (bản chốt): AGVS-Simulation .../Scripts/Editor/F16DExploreCatalog.cs,
 // F4DExploreCatalog.cs, TowbarAeroExploreCatalog.cs, TowbarExploreCatalog.cs, DollyExploreCatalog.cs. highlight_key = Id bộ phận trong
 // Unity. Đổi danh mục ở Unity thì sinh lại file, đừng sửa tay (sinh lại: tools/vehicle-components). Mục "tong_quan" (bảng thông tin
-// chung) không là bộ phận: chỉ lấy bảng thông số của nó.
+// chung) không là bộ phận: lấy bảng thông số và 5 mục chữ của nó.
 public static partial class ReferenceData
 {
     /// <summary>
@@ -50,6 +53,15 @@ ${lines.join('\n')}
     public static readonly IReadOnlyDictionary<Guid, string> UnityVehicleSpecifications = new Dictionary<Guid, string>
     {
 ${specs.join('\n')}
+    };
+
+    /// <summary>
+    /// 5 mục chữ bảng Tổng quan (jsonb vehicles.overview: { summary, location, usage, inspection, safetyNote }) theo mục tổng quan của
+    /// danh mục Unity (Duy 09/12). VehicleComponentSeedService chỉ điền vào xe còn trống; Training Manager sửa trên Portal thì giữ.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<Guid, string> UnityVehicleOverviews = new Dictionary<Guid, string>
+    {
+${overviews.join('\n')}
     };
 
     private static VehicleComponent Part(
