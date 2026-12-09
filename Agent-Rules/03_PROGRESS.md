@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.46 — đẩy đổi nội dung:** `VehicleDetail.overview` / `UpdateVehicleRequest.overview` (`VehicleOverview`: summary, location, usage, inspection, safetyNote); `GET /client/events` (SSE, `event: content-changed`, `data.scope` = catalog | settings). Web W-04: bỏ ô Hãng / Hướng dẫn, thêm 5 ô Tổng quan. Unity: nghe `/client/events`, có sự kiện thì tải lại `/client/content` và cập nhật màn đang mở.
+
 - [ ] **contract.44 — giai đoạn dự kiến của phiên:** `SessionDetail.plannedStages[] { stageNumber, scenarioCode }` = mọi giai đoạn của phiên bản bài, kể cả giai đoạn học viên chưa làm. Web W-13 hiện dòng "Chưa làm · 0" và giải thích điểm bài (lỗi Nguy hiểm → 0; trung bình N giai đoạn, chưa làm tính 0 — contract.43). Thêm field, không đổi field cũ.
 
 - [ ] **contract.43 — điểm bài có lỗi Nguy hiểm:** không đổi field, đổi ý nghĩa `SessionResult.score` / `training_sessions.score` của phiên bài (không phải phiên học): có lỗi CRITICAL ở bất kỳ giai đoạn nào → 0 (trước: vẫn là trung bình, chỉ FAILED); giai đoạn chưa làm tính 0 vào trung bình (trước: chỉ trung bình giai đoạn đã nộp). Điểm từng giai đoạn không đổi. Unity (FIX-diem-bai-tap-loi-nguy-hiem cs:717) tính giống hệt nên S-06 không còn lệch điểm tạm / điểm máy chủ. Web không phải sửa.
@@ -136,6 +138,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-09 · BE-CONTENT-PUSH · Chữ Tổng quan của xe, máy chủ đẩy sự kiện đổi nội dung cho Unity (contract.46)
+
+**Đã làm** (nhánh `feature/BE-CONTENT-PUSH`; Duy 09/12: dữ liệu xe / bộ phận sửa trên Web thì Unity cập nhật liền; Hãng sản xuất / hướng dẫn bỏ khỏi Web; chữ Tổng quan sửa được ở cả 5 xe / thiết bị; làm máy chủ đẩy SSE):
+- `vehicles.overview` (jsonb, lệch ERD có chủ ý; migration `VehicleOverview`) = 5 mục chữ bảng Tổng quan của màn Tìm hiểu xe (Tác dụng, Vị trí & nhận dạng, Cách sử dụng, Kiểm tra trước ca, Lưu ý an toàn). Seed từ mục `tong_quan` của danh mục Unity (`tools/vehicle-components` sinh `UnityVehicleOverviews`), `VehicleComponentSeedService` chỉ điền khi xe còn trống. `PUT /vehicles/{id}` nhận `overview` (không gửi = giữ, mỗi mục tối đa 1000 ký tự, trống = Unity dùng chữ có sẵn); `VehicleDetail.overview` (có trong `/client/content`, nằm trong hash).
+- `IContentChangeNotifier` (singleton, kênh 8 sự kiện / người nghe, bỏ cũ khi đầy): `CatalogService` báo `catalog` sau mỗi lần lưu, `SettingsService` báo `settings`. `GET /client/events` (CLIENT_ACCESS) giữ kết nối Server-Sent Events: `retry: 3000`, `event: content-changed` + `data: {"scope","at"}`, 25 giây một `: ping` (Cloudflare cắt ~100 giây không có dữ liệu); header `X-Accel-Buffering: no` (nginx đã tắt đệm `/api`).
+**Kiểm tra**: build 0 warning; test 417/417 (mới: sửa Tổng quan + null giữ nguyên, lưu xe thì báo Unity, 2 test notifier); format sạch. Postgres dev: migration chạy, seed điền Tổng quan 5 xe / thiết bị; SSE 200 `text/event-stream`, PUT xe → sự kiện tới sau 40 ms; không token 401.
+**Thay đổi hợp đồng API**: contract.46.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-09 · BE-CRITICAL-TYPES · 7 loại lỗi Nguy hiểm riêng (contract.45)
 

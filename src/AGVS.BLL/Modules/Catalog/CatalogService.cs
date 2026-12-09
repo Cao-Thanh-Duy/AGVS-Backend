@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Catalog.Dtos;
+using AGVS.BLL.Modules.Client;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
 using AGVS.DAL.Repositories;
@@ -46,7 +47,8 @@ public sealed class CatalogService(
     IValidator<UpdateVehicleRequest> vehicleValidator,
     IValidator<VehicleComponentInput> componentValidator,
     IValidator<UpdateScenarioRequest> scenarioValidator,
-    TimeProvider clock) : ICatalogService
+    TimeProvider clock,
+    IContentChangeNotifier? changes = null) : ICatalogService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -74,6 +76,10 @@ public sealed class CatalogService(
         vehicle.Specifications = JsonSerializer.Serialize(
             request.Specifications.Select(s => new SpecificationItemDto(s.Label.Trim(), s.Value.Trim(), Blank(s.ManualSection))), Json);
         vehicle.Guidelines = Blank(request.Guidelines);
+        // null = giữ nguyên (client cũ không gửi); mục để trống = Unity dùng chữ có sẵn
+        if (request.Overview is { } o)
+            vehicle.Overview = JsonSerializer.Serialize(new VehicleOverviewDto(
+                Blank(o.Summary), Blank(o.Location), Blank(o.Usage), Blank(o.Inspection), Blank(o.SafetyNote)), Json);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name });
         await Save("Xe", ct);
         return await ToDetailAsync(vehicle, ct);
@@ -331,7 +337,8 @@ public sealed class CatalogService(
         var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
         return new VehicleDetailDto(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabi.GetValueOrDefault(v.Id), v.Status,
             ReadList<SpecificationItemDto>(v.Specifications), v.Guidelines,
-            [.. v.Components.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(ToDto)], RowVersionOf(v.RowVersion));
+            [.. v.Components.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(ToDto)], RowVersionOf(v.RowVersion),
+            string.IsNullOrWhiteSpace(v.Overview) ? null : JsonSerializer.Deserialize<VehicleOverviewDto>(v.Overview, Json));
     }
 
     private static VehicleComponentDto ToDto(VehicleComponent c) =>
@@ -552,6 +559,8 @@ public sealed class CatalogService(
         {
             throw Concurrent(what);
         }
+        // Duy 09/12: lưu xong mới báo Unity đang mở tải lại (xe, bộ phận, kịch bản đều nằm trong /client/content)
+        changes?.Publish("catalog");
     }
 
     private static string RowVersionOf(uint v) => v.ToString(CultureInfo.InvariantCulture);

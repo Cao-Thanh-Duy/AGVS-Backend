@@ -2,6 +2,7 @@ using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Dtos;
 using AGVS.BLL.Modules.Catalog.Validators;
+using AGVS.BLL.Modules.Client;
 using AGVS.BLL.Tests.Fakes;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
@@ -13,6 +14,7 @@ public class CatalogServiceTests
 {
     private readonly InMemoryStore _store = new();
     private readonly CatalogService _sut;
+    private readonly ContentChangeNotifier _changes = new(TimeProvider.System);
     private readonly User _manager;
     private readonly Scenario _pushback;
 
@@ -72,7 +74,7 @@ public class CatalogServiceTests
         _pushback.Objectives.Add(objective);
 
         _sut = new CatalogService(_store, _store, _store, _store, new AuditTrail(_store, TimeProvider.System),
-            new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(), new UpdateScenarioRequestValidator(), TimeProvider.System);
+            new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(), new UpdateScenarioRequestValidator(), TimeProvider.System, _changes);
     }
 
     private static async Task<AppException> Fails(Func<Task> act) => await Assert.ThrowsAsync<AppException>(act);
@@ -412,5 +414,36 @@ public class CatalogServiceTests
 
         var stale = await Fails(() => _sut.UpdateRulePenaltiesAsync(_manager.Id, _pushback.Id, new UpdateRulePenaltiesRequest([], "99")));
         Assert.Equal(ErrorCodes.ConcurrentEdit, stale.Code);
+    }
+
+    // Duy 09/12 (contract.46): chữ bảng Tổng quan sửa trên Portal, Unity hiện theo
+    [Fact]
+    public async Task Sua_chu_Tong_quan_luu_va_tra_ve_null_thi_giu_nguyen()
+    {
+        var overview = new VehicleOverviewDto(" Xe kéo đẩy tàu bay. ", "Đỗ ở bãi GSE-1.", "", null, "Không đứng trước xe.");
+        var saved = await _sut.UpdateVehicleAsync(_manager.Id, ReferenceData.F16dId,
+            new UpdateVehicleRequest("F16D", null, [], null, "0", overview));
+        Assert.Equal(new VehicleOverviewDto("Xe kéo đẩy tàu bay.", "Đỗ ở bãi GSE-1.", null, null, "Không đứng trước xe."), saved.Overview);
+
+        // client cũ không gửi overview: giữ nguyên chữ đã lưu
+        var kept = await _sut.UpdateVehicleAsync(_manager.Id, ReferenceData.F16dId, new UpdateVehicleRequest("F16D", null, [], null, saved.RowVersion));
+        Assert.Equal(saved.Overview, kept.Overview);
+
+        var tooLong = await Fails(() => _sut.UpdateVehicleAsync(_manager.Id, ReferenceData.F16dId,
+            new UpdateVehicleRequest("F16D", null, [], null, kept.RowVersion, overview with { Summary = new string('x', 1001) })));
+        Assert.Contains(tooLong.Details, d => d.Field == "overview.summary");
+    }
+
+    // Duy 09/12: lưu xong mới báo Unity đang mở (SSE); lưu lỗi thì không báo
+    [Fact]
+    public async Task Luu_xe_thanh_cong_moi_bao_Unity_tai_lai()
+    {
+        using var listener = _changes.Subscribe();
+        await Fails(() => _sut.UpdateVehicleAsync(_manager.Id, ReferenceData.F16dId, new UpdateVehicleRequest("F16D", null, [], null, "999")));
+        Assert.False(listener.Reader.TryRead(out _));
+
+        await _sut.UpdateVehicleAsync(_manager.Id, ReferenceData.F16dId, new UpdateVehicleRequest("F16D đổi tên", null, [], null, "0"));
+        Assert.True(listener.Reader.TryRead(out var change));
+        Assert.Equal("catalog", change!.Scope);
     }
 }

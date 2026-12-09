@@ -39,13 +39,22 @@ function shortSource(src) {
   return s;
 }
 
-// Mục "tong_quan" (Overview): chỉ lấy thông số chung của xe / thiết bị.
+// Mục "tong_quan" (Overview): thông số chung + 5 mục chữ của bảng Tổng quan (Duy 09/12: sửa được trên Portal, Unity đổi theo).
 function overviewOf(file) {
   const src = fs.readFileSync(path.join(dir, file), 'utf8');
   const start = src.indexOf('internal static readonly Entry Overview');
   if (start < 0) throw new Error(file + ': không có Overview');
   const block = src.slice(start, src.indexOf('};', start));
-  return { specs: specsOf(block, shortSource(strOf(block, 'Source'))) };
+  return {
+    specs: specsOf(block, shortSource(strOf(block, 'Source'))),
+    overview: {
+      summary: strOf(block, 'Summary'),
+      location: strOf(block, 'Location'),
+      usage: strOf(block, 'Usage'),
+      inspection: strOf(block, 'Inspection'),
+      safetyNote: strOf(block, 'Safety'),
+    },
+  };
 }
 
 function entriesOf(file) {
@@ -84,8 +93,10 @@ const groups = {
 };
 const out = {};
 for (const [code, [file, hasCabin]] of Object.entries(groups)) {
+  const ov = overviewOf(file);
   out[code] = {
-    specs: overviewOf(file).specs,
+    specs: ov.specs,
+    overview: ov.overview,
     parts: entriesOf(file).map((e) => ({ ...e, key: e.id, zoneOut: hasCabin && e.zone === 'Cabin' ? 'CABIN' : 'EXTERIOR' })),
   };
 }
