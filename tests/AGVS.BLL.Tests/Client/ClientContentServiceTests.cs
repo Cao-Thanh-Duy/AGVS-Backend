@@ -331,6 +331,9 @@ public class ClientContentServiceTests
         Assert.Equal(("Bài giao A", open.Id, "K18 - F16D", (DateTimeOffset?)Now.AddDays(5)), (a.ExerciseName, a.AssignmentId, a.ClassName, a.DueAt));
         Assert.Equal(v1.Id, a.Version.Id);
         Assert.Equal((EnrollmentType.Assigned, EnrollmentStatus.NotPassed, 1, true), (a.Enrollment.Type, a.Enrollment.Status, a.Enrollment.AttemptCount, a.Enrollment.Late));
+        // contract.47: Unity sắp danh sách theo ngày tạo / sửa / giao
+        Assert.Equal(_store.ClassExercises.Single(c => c.Id == open.Id).CreatedAt, a.AssignedAt);
+        Assert.Equal((v1.Exercise.CreatedAt, v1.Exercise.UpdatedAt), (a.CreatedAt!.Value, a.UpdatedAt!.Value));
         Assert.Equal("Bài giao B", Assert.Single(theirs).ExerciseName); // lớp khác, bài giao của chính lớp đó
         Assert.Equal(other.Id, _store.ClassExercises.Single(c => c.Id == Assert.Single(theirs).AssignmentId).ClassId);
     }
