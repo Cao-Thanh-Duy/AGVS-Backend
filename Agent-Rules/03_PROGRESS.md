@@ -151,6 +151,13 @@
 **Thay đổi hợp đồng API**: không.
 **Ảnh hưởng Agent-Rules**: 03.
 
+### 2026-12-10 · BE-SEC · Ghim Microsoft.Bcl.Cryptography 10.0.16 (lỗ hổng DoS của .NET)
+
+**Đã làm** (nhánh `fix/BE-SEC-bcl-cryptography`; CI ngày 10/12 đỏ ở `dotnet restore`: NU1903 với `TreatWarningsAsErrors`): `Microsoft.IdentityModel.Tokens` 8.23.0 kéo theo `Microsoft.Bcl.Cryptography` 10.0.2, dính GHSA-jhxf-6qff-p2jg (CVE-2026-128145, DoS, High; vá ở 10.0.16). `AGVS.BLL.csproj` ghim `Microsoft.Bcl.Cryptography` 10.0.16, cùng cách đã làm với `System.Security.Cryptography.Pkcs`. Dockerfile restore với cùng cấu hình nên bản build trên VPS cũng cần bản vá này.
+**Kiểm tra**: `dotnet restore` sạch; `dotnet build -c Release -warnaserror` 0 cảnh báo; `dotnet format --verify-no-changes` sạch; test 422 / 422 passed; `dotnet list package --include-transitive --vulnerable`: không còn package có lỗ hổng.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · BE-CLIENT · Ngày tạo / sửa / giao của bài cho Unity (contract.47)
 
 **Đã làm** (nhánh `feature/BE-CLIENT-ngay-bai-tap`; Duy 09/12: danh sách bài trong Unity (Bài tập tự soạn…) cần sắp theo ngày mới nhất): `ClientExerciseDto` thêm `CreatedAt`, `UpdatedAt` (của bài — lần sửa / nộp / duyệt gần nhất) và `AssignedAt` (bài giao: lúc lớp giao). Chỉ thêm field.
