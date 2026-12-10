@@ -1609,9 +1609,9 @@ exercise of its scenario.
                                           development team with the client release and shared by the
                                           scenarios that run on it.
 
-                                          A predefined scenario: code (S01-F4D-KiemTraXe to S10-F4D-
-                                          KeoDuongCongVu, S01-F16D-KiemTraXeVaCan to S09-F16D-
-                                          LapThaoCan), name, exercise group (VEHICLE_CHECK,
+                                          A predefined scenario: code (S01-F4D-KiemTraXe to S18-F4D-
+                                          ThaoGpuVeBai, S01-F16D-KiemTraXeVaCan to S13-F16D-
+                                          ThaoCanSauKeoTien), name, exercise group (VEHICLE_CHECK,
                                           BASIC_DRIVING, TRAILER_TRANSPORT,
                                           TOWBAR_CONNECTION, PUSHBACK), vehicle, map, the
                                           syllabus it follows with the section and pages it is based on,
