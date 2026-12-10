@@ -550,6 +550,72 @@ public class ClassServiceTests
         Assert.Equal(1, a.VersionNumber);
     }
 
+    /// <summary>Thêm phiên bản thứ hai cho bài (đã có v1) với trạng thái cho trước; bản đã duyệt thì thành bản hiện hành.</summary>
+    private ExerciseVersion AddVersion(Exercise ex, short number, VersionStatus status)
+    {
+        var v = new ExerciseVersion { ExerciseId = ex.Id, Exercise = ex, VersionNumber = number, LearningObjective = "x", ReferenceProcedure = "x", Status = status };
+        ex.Versions.Add(v);
+        _store.Versions.Add(v);
+        if (status is VersionStatus.Ready or VersionStatus.Published) ex.CurrentVersionId = v.Id;
+        return v;
+    }
+
+    [Fact]
+    public async Task Duy_1012_Giao_duoc_phien_ban_da_duyet_cu_hon_va_ca_hai_phien_ban_cho_cung_lop()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, v1) = Exercise("Bài A");
+        var v2 = AddVersion(ex, 2, VersionStatus.Ready);
+
+        var old = await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, VersionId: v1.Id));
+        var current = await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null));
+
+        Assert.Equal((v1.Id, 1), (old.ExerciseVersionId, old.VersionNumber));
+        Assert.Equal((v2.Id, 2), (current.ExerciseVersionId, current.VersionNumber));
+        Assert.Equal(1, _store.Enrollments.Count(e => e.VersionId == v1.Id && e.UserId == _t1.Id));
+        Assert.Equal(1, _store.Enrollments.Count(e => e.VersionId == v2.Id && e.UserId == _t1.Id));
+        // giao lại đúng phiên bản đang mở vẫn là trùng
+        Assert.Equal(ErrorCodes.Duplicate, (await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, VersionId: v1.Id)))).Code);
+    }
+
+    [Theory]
+    [InlineData(VersionStatus.Returned)]
+    [InlineData(VersionStatus.Draft)]
+    [InlineData(VersionStatus.Pending)]
+    [InlineData(VersionStatus.Retired)]
+    public async Task Duy_1012_Phien_ban_chua_duyet_hoac_da_ngung_khong_giao_duoc_EXERCISE_NOT_READY(VersionStatus status)
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, v1) = Exercise("Bài A", status);
+        AddVersion(ex, 2, VersionStatus.Ready);
+
+        Assert.Equal(ErrorCodes.ExerciseNotReady, (await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, VersionId: v1.Id)))).Code);
+        Assert.DoesNotContain(_store.ClassExercises, c => c.VersionId == v1.Id);
+    }
+
+    [Fact]
+    public async Task Duy_1012_Phien_ban_cua_bai_khac_bi_tu_choi_400()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (a, _) = Exercise("Bài A");
+        var (_, vb) = Exercise("Bài B");
+
+        var e = await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(a.Id, null, VersionId: vb.Id)));
+        Assert.Equal(ErrorCodes.ValidationFailed, e.Code);
+        Assert.Contains(e.Details!, d => d.Field == "versionId");
+    }
+
+    [Fact]
+    public async Task Duy_1012_Giang_vien_khong_giao_phien_ban_chua_dang_cua_nguoi_khac()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, v1) = Exercise("Bài của Training Manager", VersionStatus.Ready, owner: _manager);
+        var v2 = AddVersion(ex, 2, VersionStatus.Published);
+
+        Assert.Equal(ErrorCodes.Forbidden, (await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, VersionId: v1.Id)))).Code);
+        Assert.Equal(v2.Id, (await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, VersionId: v2.Id))).ExerciseVersionId);
+    }
+
     [Fact]
     public async Task Giao_bai_khong_ton_tai_404_lop_rong_CLASS_EMPTY_MSG18_lop_archive_422()
     {

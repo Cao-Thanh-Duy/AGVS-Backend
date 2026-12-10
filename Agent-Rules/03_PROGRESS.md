@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
+
 - [ ] **contract.47 — ngày của bài cho Unity:** `ClientExercise.createdAt`, `updatedAt`, `assignedAt` (chỉ thêm field). Unity sắp danh sách bài theo ngày.
 
 - [ ] **contract.46 — đẩy đổi nội dung:** `VehicleDetail.overview` / `UpdateVehicleRequest.overview` (`VehicleOverview`: summary, location, usage, inspection, safetyNote); `GET /client/events` (SSE, `event: content-changed`, `data.scope` = catalog | settings). Web W-04: bỏ ô Hãng / Hướng dẫn, thêm 5 ô Tổng quan. Unity: nghe `/client/events`, có sự kiện thì tải lại `/client/content` và cập nhật màn đang mở.
@@ -140,6 +142,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-10 · BE-ASSIGN · Giao bài chọn được phiên bản đã duyệt (contract.49)
+
+**Đã làm** (nhánh `feature/BE-ASSIGN-phien-ban`; Duy 10/12: giao được bản cũ hơn nếu bản đó đã được Training Manager duyệt — v1 duyệt + v2 duyệt thì hiện cả hai; v1 bị trả lại + v2 duyệt thì chỉ v2):
+- `AssignExerciseRequest.VersionId` (tuỳ chọn). Có thì phải là phiên bản của đúng bài (khác → 400 VALIDATION_FAILED, field `versionId`) và đang READY / PUBLISHED (RETURNED, DRAFT, PENDING, RETIRED → EXERCISE_NOT_READY, MSG-55); không có thì giữ cách cũ: bản hiện hành (BR-20).
+- Quyền theo phiên bản được chọn: giảng viên giao phiên bản của bài mình hoặc phiên bản PUBLISHED của người khác (403). Khoá (lớp, phiên bản) giữ nguyên: một lớp có thể có v1 và v2 của cùng bài, giao lại đúng phiên bản đang mở → 409.
+**Kiểm tra**: test 422 + 7 (giao v1 cũ + v2 hiện hành cho cùng lớp, trùng v1 → 409; bản RETURNED / DRAFT / PENDING / RETIRED → EXERCISE_NOT_READY; phiên bản bài khác → 400; giảng viên không giao bản chưa đăng của người khác) = 429 passed; build Release -warnaserror sạch; format sạch.
+**Thay đổi hợp đồng API**: contract.49.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-10 · BE-DOCS · Sơ đồ và PDF report bản cuối 10/12
 

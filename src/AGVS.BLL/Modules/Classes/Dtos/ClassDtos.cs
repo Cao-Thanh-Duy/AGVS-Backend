@@ -27,9 +27,13 @@ public sealed record ClassCodeRequest(string ClassCode);
 
 public sealed record ClassInfoDto(Guid Id, string Name, string InstructorName, DateTimeOffset? JoinedAt);
 
-/// <summary>Duy 28/11: số lượt tối đa (1 – 20, null = không giới hạn), cách lấy điểm (mặc định cao nhất), cho làm khi quá hạn (mặc định có).</summary>
+/// <summary>
+/// Duy 28/11: số lượt tối đa (1 – 20, null = không giới hạn), cách lấy điểm (mặc định cao nhất), cho làm khi quá hạn (mặc định có).
+/// Duy 10/12 (contract.49): <c>VersionId</c> chọn một phiên bản đã duyệt (READY / PUBLISHED) của bài; bỏ trống = phiên bản hiện hành.
+/// </summary>
 public sealed record AssignExerciseRequest(
-    Guid ExerciseId, DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null);
+    Guid ExerciseId, DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null,
+    Guid? VersionId = null);
 
 /// <summary>Đổi hạn nộp và tuỳ chọn: MaxAttempts null = không giới hạn; ScoringMethod / AllowLate null = giữ nguyên.</summary>
 public sealed record UpdateAssignmentRequest(DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null);
