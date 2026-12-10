@@ -1,8 +1,8 @@
 CAPSTONE PROJECT REPORT
 
-   Report 1 â€“ Project Introduction
+   Report 1 - Project Introduction
 
-            â€“ Ho Chi Minh City, November 2026 â€“
+            - Ho Chi Minh City, December 2026 -
 Table of Contents
 
 I. Record of Changes ....................................................................................................................... 3
@@ -34,7 +34,7 @@ II. Project Introduction........................................................
          6.2 Limitations & Exclusions....................................................................................................11
 I. Record of Changes
 
-Date  A* In charge                   Change Description
+Date  A* In charge    Change Description
 
       M, D
 
@@ -44,7 +44,7 @@ Date  A* In charge                   Change Description
                       through learning exercises); no change to the content of this
                       report.
 
-01/11/2026 M Duy      Version 6.7, version number aligned with Reports 2 to 4 and
+01/11/2026 M  Hoang   Version 6.7, version number aligned with Reports 2 to 4 and
                       SRS v6.7; input devices limited to keyboard and mouse
                       (limitation LI-3 and the comparison with existing systems); no
                       other change to the content of this report except limitation LI-
@@ -76,16 +76,34 @@ Date  A* In charge                   Change Description
                       Figure of the major features updated. No other change to the
                       content of this report.
 
+29/11/2026 M An       Aligned with the delivered release (simulation client 1.0.10)
+                      and the SRS v7.0 update of 29/11/2026: thirty-one predefined
+                      scenarios with display codes and state variants and the
+                      training manual library (FE-07); stage continuity warnings and
+                      test-run before submission (FE-08); assignment attempts,
+                      scoring method and late attempts (FE-09).
+
+02/12/2026 M Lanh     Checked against the code at 02/12/2026 and again at
+                      03/12/2026 (Unity /main/develop changeset 672): FE-05
+                      describes the blue in-scene guidance and the Vietnamese
+                      voice of Basic Lessons.
+10/12/2026 M  Hoang  Aligned with the release of 10/12/2026 (simulation client
+                     1.0.25, launcher 1.0.1, API contract 48, 48 migrations): FE-06
+                     adds stage time limits, the operating area boundary and
+                     critical mistakes that end the attempt with score 0; FE-07 adds
+                     the overview texts of a vehicle and live content updates; FE-
+                     12: the simulation client opens only from the launcher.
+
 *A - Added M - Modified D - Deleted
 II. Project Introduction
 
 1. Overview
 
 1.1 Project Information
-    â€¢ Project name: Build an Airport Ground Vehicle Simulation System
-    â€¢ Project code: AGVS
-    â€¢ Group name: AGVS
-    â€¢ Software type: Desktop simulation and launcher with a web administration portal and
+    · Project name: Build an Airport Ground Vehicle Simulation System
+    · Project code: AGVS
+    · Group name: AGVS
+    · Software type: Desktop simulation and launcher with a web administration portal and
          backend services
 
 1.2 Project Team       Role        Email                        Mobile
@@ -130,7 +148,7 @@ tools to demonstrate a procedure before practice begins.
 
 AGVS fills this gap with a 3D simulation system that supports teaching and learning for two vehicles:
 the BLISS-FOX F4D baggage tractor and the BLISS-FOX F16D towbar aircraft tug. Trainees explore each
-vehicle in a 360-degree view with its components and controls, learn each of the nineteen predefined
+vehicle in a 360-degree view with its components and controls, learn each of the thirty-one predefined
 scenarios - from the vehicle check, start-up and shutdown to towing a dolly and pushing back an
 aircraft - step by step with guidance, practise the ten predefined exercises, and complete the exercises
 assigned to them on a simulated apron - by day or night, in rain or fog, with moving vehicles, personnel
@@ -250,7 +268,7 @@ Gap                rigs; no exercises, guided       points and leaderboard; no  
 Vehicle scope      Broad range of airside vehicles  Rich turnaround tasks and      Release 1.0: BLISS-FOX F4D tractor
                    and equipment                    licensed vehicles              and BLISS-FOX F16D towbar aircraft
                                                                                    tug with an A320 in one apron area;
-                                                                                   nineteen predefined scenarios and
+                                                                                   thirty-one predefined scenarios and
                                                                                    ten predefined exercises; extensible
                                                                                    vehicle profiles
 
@@ -341,24 +359,30 @@ FE-04: 3D vehicle exploration. Select a vehicle, explore its exterior, cab inter
         and watch operation animations. (SRS 3.9)
 
 FE-05: Guided scenario learning. In learning mode trainees open any of the predefined scenarios and
-        follow it step by step with highlighted controls, explained indicators and warnings and with a
+        follow it step by step with highlighted controls, blue in-scene guidance on foot and along the
+        route, a Vietnamese voice that reads each step, explained indicators and warnings and with a
         score for the steps performed and the mistakes made; instructors and training managers
         open every activity of the simulation client to demonstrate vehicles and procedures, and test-
         run their own exercises - every run is scored and kept. (SRS 3.10)
-
-FE-06: Simulation exercise practice. Practise predefined or assigned exercises in the 3D simulation
+FE-06:  Simulation exercise practice. Practise predefined or assigned exercises in the 3D simulation
         without step guidance: perform the vehicle check, complete each stage, react to injected
-        emergencies with an emergency stop and measured reaction time, and get collisions,
-        overspeed, wrong routes and skipped steps detected and scored on the server, with real-time
+        emergencies with an emergency stop and measured reaction time, count down the estimated
+        time of each stage, stay inside the operating area of the apron, and get collisions, overspeed,
+        wrong routes, skipped steps, overtime stages and leaving the operating area detected and
+        scored on the server - a critical mistake ends the attempt with score 0 - with real-time
         feedback on every collision or violation and the results after each session. (SRS 3.12.1, 3.12.2,
         3.12.7 to 3.12.10)
 
-FE-07:  Simulation configuration. Maintain the specifications and inspectable components of the
-        BLISS-FOX F4D and F16D linked to the supplied 3D assets, and the nineteen predefined
-        scenarios in five exercise groups - vehicle check, basic driving control, trailer transport,
-        towbar approach and connection, pushback or towing along a route - and the ten predefined
-        exercises built from them, with their routes, steps, participating entities, fault options and
-        speed zones; each of the nineteen scenarios is also delivered as a learning exercise; vehicles
+FE-07:  Simulation configuration. Maintain the specifications, overview texts and inspectable
+        components of the BLISS-FOX F4D and F16D linked to the supplied 3D assets - a change
+        reaches a running simulation client within seconds - and the thirty-one predefined scenarios
+        in five exercise groups - vehicle check, basic driving control, trailer transport, towbar
+        approach and connection, pushback or towing along a route - and the ten predefined
+        exercises built from them, with their routes, steps, participating entities, fault options, speed
+        zones and the start and end states that let one scenario follow another (state variants); each
+        of the thirty-one scenarios is also delivered as a learning exercise, shown in the simulation
+        client by its code (Tractor-nn for the F4D, Pushback-nn for the F16D); the training manuals M-
+        095 and M-096 are kept by edition in a manual library to which scenario steps refer; vehicles
         and scenarios are created by the development team and managed by the training manager,
         who also configures the weather presets (rain intensity, fog density and visibility range),
         speed limits and scoring rules. The emergency faults (brake failure, shear pin sheared, towbar
@@ -369,13 +393,17 @@ FE-08:  Exercise management. Instructors do not build scenarios: they select one
         scenarios of one vehicle, arrange them as ordered stages, as many as the lesson needs, and
         configure them as an exercise - learning objective, reference procedure, start condition,
         steps, environment, optional emergency fault, evaluation rule table and completion
-        conditions with feedback - test-run them in the simulation client and submit them for review;
-        the Training Manager approves them, which makes them ready to assign, returns them with a
-        reason, publishes ready exercises to the practice library that every trainee can use without a
-        class, or retires them. (SRS 3.6)
+        conditions with feedback - see where one stage does not follow on from the previous one (a
+        warning only; the simulator continues or moves the vehicle to the next stage without
+        penalty), test-run them in the simulation client, which is required before they are submitted
+        for review; the Training Manager approves them, which makes them ready to assign, returns
+        them with a reason, publishes ready exercises to the practice library that every trainee can
+        use without a class, or retires them. (SRS 3.6)
 
 FE-09: Class management. Create simple classes of trainees, which trainees join with a class code,
-        and assign approved exercises to a class with an optional due date. (SRS 3.7)
+        and assign approved exercises to a class with an optional due date, a maximum number of
+        attempts, a scoring method (best, latest, average or first attempt) and whether late attempts
+        are allowed. (SRS 3.7)
 
 FE-10: Training results. Trainees review their own practice history; instructors and the training
         manager review trainee results and the detail of each session and export them. (SRS 3.13)
@@ -385,9 +413,9 @@ FE-11: Account management. Log in and log out with role-based permissions, view 
         the four roles and with it the permissions fixed for that role, import trainee accounts in bulk
         from a CSV or Excel file, and read the audit log. (SRS 3.2, 3.3, 3.5.5)
 
-FE-12: Launcher. Check and update the installed client and launch the simulation client for trainees,
-        instructors and training managers; the administrator publishes and withdraws client releases.
-        (SRS 3.8, 3.5.1)
+FE-12: Launcher. Check and update the installed client and launch the simulation client, which opens
+        only from the launcher, for trainees, instructors and training managers; the administrator
+        publishes and withdraws client releases. (SRS 3.8, 3.5.1)
                                                    Figure 1. Major features of the Airport Ground Vehicle Simulation System
 
 Notation: The centre is the system, the twelve rounded boxes are the feature groups FE-01 to FE-12 and the leaves are their 51 functions, named as in the
@@ -396,7 +424,7 @@ SRS.
 LI-1: Vehicle coverage. Release 1.0 includes two vehicle types with one model each: the BLISS-FOX
 
         F4D tractor (manual M-095) and the BLISS-FOX F16D towbar aircraft tug (manual M-096),
-        with one A320 aircraft type, one limited apron area, nineteen predefined scenarios and ten
+        with one A320 aircraft type, one limited apron area, thirty-one predefined scenarios and ten
         predefined exercises. Other aircraft types such as the A321, other models and other vehicle
         types are extension points and are not delivered.
 

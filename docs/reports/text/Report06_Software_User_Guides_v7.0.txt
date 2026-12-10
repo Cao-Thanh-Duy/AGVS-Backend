@@ -1,0 +1,802 @@
+CAPSTONE PROJECT REPORT
+
+  Report 6 - Software User Guides
+
+              - Ho Chi Minh City, December 2026 -
+Table of Contents
+
+I. Record of Changes
+II. Release Package & User Guides
+
+   1. Deliverable Package
+   2. Installation Guides
+
+      2.1 System Requirements
+      2.2 Installation Instruction
+   3. User Manual
+      3.1 Overview
+      3.2 Workflow 1 - Start the Simulator and Use the Main Menu (Trainee)
+      3.3 Workflow 2 - Explore a Vehicle (Trainee)
+      3.4 Workflow 3 - Learn a Scenario Step by Step (Trainee)
+      3.5 Workflow 4 - Practise and Do an Assigned Exercise (Trainee)
+      3.6 Workflow 5 - Sign in to the Web Portal (Administrator, Training Manager, Instructor)
+      3.7 Workflow 6 - Manage Accounts, Releases and Audit Logs (Administrator)
+      3.8 Workflow 7 - Maintain Vehicles and Configure the Simulation (Training Manager)
+      3.9 Workflow 8 - Build an Exercise and Submit it for Review (Instructor, Training Manager)
+      3.10 Workflow 9 - Review, Approve and Publish Exercises (Training Manager)
+      3.11 Workflow 10 - Manage Classes and Assign Exercises (Instructor)
+      3.12 Workflow 11 - Review Trainee Results (Instructor, Training Manager)
+I. Record of Changes
+
+Date          A* In charge                                   Change Description
+
+      M, D                  Version 7.0, first issue of Report 6, aligned with SRS v7.0 and the release at
+                            the end of the project: deliverable package (four repositories, installation
+27/11/2026 A  Duy           packages, database migrations and seed, deployment configuration, test
+                            and report documents), system requirements of the trainee computer
+29/11/2026 M An             (from the Help page of the Launcher), browser, server and development
+02/12/2026 M Lanh           computer, installation of the Launcher and simulator, server deployment
+                            on the Hisoft virtual server, client release publishing and development
+05/12/2026 M An             setup; user manual with the overall workflow by role and eleven
+06/12/2026 M Hoang          workflows illustrated with screens of the simulation client, the Launcher
+                            and the Web Portal. Learning scenarios "Version 2" (G-01, G-03, G-04) are
+                            no longer offered in the simulator (27/11/2026), so the manual describes
+                            the thirty-one scenarios with one lesson each and the two lessons with a
+                            preset defect.
+
+                            Updated to the delivered release (simulation client 1.0.10, launcher 0.2.2):
+                            Main Menu labels Bài hc c bn and Bài tp tng hp, screen Chn bài
+                            tp with the scenario codes Tractor-nn and Pushback-nn (thirty-one
+                            scenarios), Support Mode, cruise control (Ctrl + W), F16D passenger seat,
+                            Drafts, attempt chips and class tabs; generated user names; launcher
+                            download count; Training manuals (W-16); stage method (Cách làm) and
+                            continuity warnings; test run before submission; assignment attempts,
+                            scoring method and late attempts; results on the best attempt with Cách
+                            vào and comments by the assigning Instructor.
+
+                            Checked against the code at 02/12/2026 and again at 03/12/2026 (Unity
+                            /main/develop changeset 672, AGVS-Backend develop with contract.36
+                            and 38 migrations, AGVS-Web develop, AGVS-Launcher 0.2.2): 41
+                            predefined exercises (31 learning, 10 practice); five demonstration
+                            accounts; Launcher button Vào mô phng; Main Menu of the staff (Bài
+                            Son, Bài ã duyt), Settings without Support Mode, sound tab with the
+                            weather volume and the voice guidance switch; Explore keys E / R / V and
+                            watched activities; mission sheet, inspection checklist, pause menu, blue
+                            in-scene guidance and Vietnamese voice of Basic Lessons, score reveal;
+                            exercises with the lesson interface; full key table; test run optional and
+                            offered only to complete drafts; next-scenario suggestion in the stage
+                            dialog; audit details as plain fields; Launcher download count on the
+                            Administrator dashboard; the comment shown in Practice History. Main
+                            Menu of the three roles, Settings, Explore Vehicles and the lesson screens
+                            checked in Play mode on changeset 665.
+
+                            Updated to the release of 04/12/2026 (simulation client 1.0.12, launcher
+                            0.2.3): exploration progress per account and i phng tin in the pause
+                            menu, rear camera in the cabin view while reversing, class list on the left
+                            of Assigned Exercises, a critical mistake ends the attempt at once, Bài ch
+                            duyt for the Training Manager in the simulator.
+
+                            Updated to the release of 06/12/2026 (simulation client 1.0.16, launcher
+                            0.2.4): Bài ang son, Bài ch duyt with the author name, search and
+                            filters on exercise lists, notices that close by themselves, launcher version
+                            on the Home page, server installation on the main branch with automatic
+                            updates (auto-update.sh); repository AGVS-Simulation-Unity.
+    Date      A*  In charge                                           Change Description
+10/12/2026  M, D  Duy
+            M                        Updated to the release of 10/12/2026 (simulation client 1.0.25, launcher
+                                     1.0.1, API contract 48, 48 migrations): stage and exercise countdown,
+                                     operating area boundary, critical mistakes that end the attempt with score
+                                     0, result sheet, W-04 overview texts, Delete for an own Ready exercise,
+                                     the client opens only from the launcher.
+
+*A - Added M - Modified D - Deleted
+II. Release Package & User Guides
+
+1. Deliverable Package
+
+Release 1.0 of the Airport Ground Vehicle Simulation System (AGVS) is delivered as four source
+repositories, two installable client packages, a containerised server deployment and the project
+documents listed below. Versions are those at the end of the project (02/12/2026); the server and the
+web application run at the Hisoft domains given in section 2.2.
+
+                      Table 1. Deliverables of AGVS Release 1.0
+
+No. Deliverable Item  Description
+
+1 Project Schedule /  Report_02_Project_Schedule_AGVS_v7.0.xlsx (work breakdown,
+         Tracking     70 working days, milestones) and
+                      Report03_Project_Tracking_AGVS_v7.0.xlsx (status of the 51
+                      functions and their requirements).
+
+2 Project Backlog     Function list and status in the tracking workbook (item 1); task branches,
+                      pull requests and review history in the GitHub repositories and the Unity
+                      Version Control repository (item 3).
+
+3 Source Codes        AGVS-Simulation-Unity (Unity 6000.6.5f1, Unity Version Control, branch
+                      /main, release v1.0.25): simulation client.
+
+                      AGVS-Backend (GitHub, .NET 10, version 0.1.0): ASP.NET Core Web API,
+                      business and data layers, unit tests, OpenAPI contract
+                      docs/api/openapi.yaml (1.0.0-contract.48) and the deployment folder
+                      deploy/.
+
+                      AGVS-Web (GitHub, React 19, version 0.1.0): public landing page and Web
+                      Portal.
+
+                      AGVS-Launcher (GitHub, Tauri 2 + React, version 1.0.1): desktop launcher.
+
+4 Database Script(s)  PostgreSQL 17 schema as 48 Entity Framework Core migrations in AGVS-
+                      Backend/src/AGVS.DAL/Postgres/Migrations, applied
+                      automatically when the API starts, followed by the reference data seed
+                      (vehicles, components, scenarios, weather presets, scoring rules, speed
+                      limits, manual pages) and the 41 predefined exercises (31 learning, 10
+                      practice). deploy/backup.sh takes a daily dump and keeps 14 copies.
+
+5 Installation Packages AGVS-Launcher_<version>_x64-setup.exe (NSIS installer for
+                                        Windows 10/11, signed update artefacts for self-update) and the
+                                        Simulation Client package (zip of the Unity Windows build), both published
+                                        by the Administrator on screen W-15 and downloaded by the Launcher.
+
+6 Final Report Document Report07_Final_Project_Report_AGVS_v7.0.docx, compiled from
+                                        Reports 1 to 6 (Report01 to Report06, all version 7.0).
+
+7 Test Cases Document Report05_Test_Documentation_AGVS_v7.0.docx (scope, strategy,
+                                        plan, results), Report05_Unit_Test_AGVS_v7.0.xlsx (unit test cases
+                                        by function) and Report05_Test_Report_AGVS_v7.0.xlsx
+                                        (integration, system and acceptance test cases and statistics).
+
+8 Defects List        The result of every test case, including the failed ones, is recorded in the
+                      test report workbook (item 7). Defects found in the full QA rounds are
+                      listed in _qa/QA_ToanBo_2026-11-26.md (system) and
+                      _qa/Unity_QA_2026-11-22.md (simulation client), and each was fixed
+                      through a pull request or changeset that names it.
+
+9 Issues List         Open questions and decisions are kept in the progress log of each
+                      repository (Agent-Rules/03_PROGRESS.md, sections "Open" and "To
+                      agree with Backend").
+No. Deliverable Item           Description
+10 Deployment
+                               deploy/docker-compose.prod.yml (postgres, api, nginx, seq),
+         Configuration         deploy/nginx/ (four domains, security headers, trusted
+                               proxies), .env.example, build-web.sh (builds the web application on
+11 Slide                       the server) and deploy/README.md (operations guide).
+
+                               Presentation slides for the final defence.
+
+2. Installation Guides
+
+2.1 System Requirements
+AGVS has three kinds of installation: the trainee computer that runs the Launcher and the simulation
+client, the web browser used by the Administrator, Training Manager and Instructor for the Web
+Portal, and the server that hosts the API, the database and the web application. Table 2 gives the
+computer that runs the simulation client (Unity 6, URP, DirectX 11/12); these figures are the ones
+shown on the Help page of the Launcher.
+
+                        Table 2. Computer requirements for the simulation client
+
+Item              Laptop - minimum        Laptop -                Desktop - minimum     Desktop -
+Operating system                          recommended                                   recommended
+Processor         Windows 10 64-bit       Windows 11 64-bit       Windows 10 64-bit     Windows 11 64-bit
+Memory            (22H2)                                          (22H2)
+Graphics card     Intel Core i5-10300H /  Intel Core i7-12700H /  Intel Core i5-8400 /  Intel Core i5-12400F /
+                  AMD Ryzen 5 4600H       AMD Ryzen 7 6800H       AMD Ryzen 5 2600      AMD Ryzen 5 5600
+Disk              8 GB                    16 GB                   8 GB                  16 GB
+Screen            NVIDIA GTX 1650 4 GB    NVIDIA RTX 3050 Ti 4    NVIDIA GTX 1050 Ti 4  NVIDIA RTX 3060 /
+Graphics quality  / AMD Radeon RX         GB or better            GB / AMD RX 570 4 GB  AMD RX 6600 (8 GB)
+                  5500M
+                  5 GB free, SSD          10 GB free on NVMe      5 GB free, SSD        10 GB free on NVMe
+                  preferred               SSD                     preferred             SSD
+                  1366 × 768              1920 × 1080             1366 × 768            1920 × 1080
+                  Low, about 30 fps       High, 60 fps or more    Low, about 30 fps     High or Very high, 60
+                                                                                        fps or more
+
+· Input devices: keyboard and mouse (SRS NFR-03); game controllers and steering wheels are
+    not supported in Release 1.0.
+
+· Network: an Internet connection is needed to log in and to download or update the simulator.
+    If the connection drops during an exercise, the result is kept and sent again when the
+    connection returns.
+
+· Integrated graphics (Intel UHD / Iris Xe, AMD Radeon Graphics) are not officially supported.
+    On a laptop, keep the charger connected and set AGVS.exe to "High performance" in Windows
+    Settings > System > Display > Graphics.
+
+· The installed simulator takes about 1.3 GB; keep room for the downloaded package during an
+    update. The installation folder can be moved in the Settings page of the Launcher.
+
+                               Table 3. Requirements of the other components
+
+Component                      Requirement
+Web Portal (Administrator,
+Training Manager, Instructor)  A current version of Microsoft Edge, Google Chrome or Firefox; screen width
+                               1280 px or more recommended (the Portal also works down to 390 px);
+Landing page (everyone)        cookies enabled for the Portal domain.
+
+                               Any current browser; used to read about AGVS and download the Launcher.
+Component             Requirement
+Server (production)
+                      Virtual private server rented from Hisoft: 6 vCPU (Intel Xeon X5650), 8 GB
+Server software (in   RAM, 70 GB disk, Ubuntu 24.04 LTS; Docker Engine with Docker Compose;
+containers)           only port 80 open to the Internet behind the Hisoft HTTPS proxy, which
+Development computer  holds the domain names and certificates.
+
+                      PostgreSQL 17, ASP.NET Core 10 runtime (API), nginx 1.27 (reverse proxy
+                      and static web files), Seq (structured logs, local only); Node 22 is used only
+                      inside a temporary container to build the web application.
+
+                      Windows 10/11 with Unity 6000.6.5f1 and Unity Version Control, .NET 10
+                      SDK, Node.js 22, Rust toolchain with Tauri 2 prerequisites (WebView2, MSVC
+                      build tools), Docker Desktop for the local PostgreSQL, Git and the GitHub
+                      CLI.
+
+2.2 Installation Instruction
+Table 4 lists the addresses of a running installation. Trainees only install the Launcher; the staff use
+the Web Portal in a browser; the operator installs the server once and updates it for each release.
+
+                      Table 4. Addresses of the production installation
+
+Client                            Address / setting
+Landing page                      https://agvs.hisoft.vn (download the Launcher)
+Web Portal                        https://agvs-portal.hisoft.vn (internal; the landing page
+                                  has no link to it)
+API used by the Launcher and the  https://agvs-api.hisoft.vn/api/v1
+simulator
+Launcher download shortcut        https://agvs-launcher.hisoft.vn (opens the download
+                                  section of the landing page)
+
+2.2.1 Install the Launcher and the simulator (trainee computer)
+    1. Open the landing page https://agvs.hisoft.vn and choose Ti Launcher (Download
+         Launcher). The download section shows the latest version, release date, size and file name
+         (Figure 1).
+    2. Run AGVS-Launcher_<version>_x64-setup.exe and follow the installer. Windows may
+         show a SmartScreen notice for a new publisher; choose More info > Run anyway.
+    3. Start AGVS Launcher from the Start menu. Log in with the user name and password issued by
+         the training centre (Figure 2). Tick Ghi nh ng nhp to stay logged in on this computer; only
+         one Launcher session per account is active at a time.
+    4. On the first login the Launcher checks the latest Simulation Client release, downloads the
+         package, verifies its SHA-256 checksum and installs it. Download resumes after a network
+         interruption, and the Launcher checks the free disk space first.
+    5. Choose Vào mô phng (Play) to open the simulator. The Launcher passes a one-time launch
+         ticket, so the simulator opens already logged in with the same account. The Launcher stays
+         open while the simulator runs and shows its state (Mô phng ang chy · M brings the
+         simulator window back); closing the Launcher window offers Thu nh xung khay (minimise
+         to the system tray) or quitting, and quitting while the simulator runs asks for confirmation
+         first (MSG-79).
+    6. When a new Launcher or simulator version is published, the Launcher updates itself (the
+         update is verified with its signature) or updates the simulator before the next Vào mô phng.
+         A release marked mandatory must be installed before playing. The status panel of the Home
+         page shows the server, the installed simulator version (Bn mô phng) with Kim tra cp nht,
+         the version of the Launcher itself and the state of the simulator.
+
+                                       Figure 1. Download section of the landing page
+
+                                         Figure 2. Login screen of the AGVS Launcher
+2.2.2 Deploy the server (operator)
+The server is deployed from the AGVS-Backend repository with Docker Compose; deploy/README.md
+gives every command. The main steps are:
+    1. Prepare the virtual server once: create a non-root user, log in with an SSH key and disable
+         password login, install Docker, unattended-upgrades, fail2ban, and allow only OpenSSH
+         and port 80 in ufw.
+
+    2. Clone the repositories with read-only deploy keys: git clone -b main ... AGVS-Backend.git
+         and AGVS-Web.git under /opt/agvs.
+
+    3. Configure deploy/.env from .env.example (chmod 600): the four domain names,
+         PROXY_ONLY=on, a different random value for POSTGRES_PASSWORD, JWT_SIGNING_KEY and
+         SEQ_ADMIN_PASSWORD (openssl rand -base64 48), and BOOTSTRAP_ADMIN_PASSWORD for
+         the first Administrator (or SEED_DEMO=true with SEED_DEMO_PASSWORD to create the five
+         demonstration accounts (one Administrator and the four team members)).
+
+    4. Build the web application on the server: cd /opt/agvs/AGVS-Backend/deploy && ./build-
+         web.sh main (builds AGVS-Web in a temporary node:22 container and replaces deploy/web).
+
+    5. Start the services: docker compose -f docker-compose.prod.yml --env-file .env up
+         -d --build. On the first start the API applies the migrations, creates the first Administrator
+         and seeds the 41 predefined exercises (31 learning, 10 practice).
+
+    6. Check the installation: curl https://agvs-api.hisoft.vn/api/v1/health returns
+         {"status":"ok","version":"..."}; open the Web Portal, log in as Administrator (the first login
+         requires a new password) and create the team accounts on screen W-03.
+
+    7. Updates are automatic: the server runs the main branch, and cron runs ./auto-update.sh
+         every 3 minutes; when main of AGVS-Backend or AGVS-Web has a new commit it
+         runs ./backup.sh, then docker compose ... up -d --build and ./build-web.sh main.
+         Install the cron line once: */3 * * * * cd /opt/agvs/AGVS-Backend/deploy && ./auto-
+         update.sh >> backups/auto-update.log 2>&1. A failed build keeps the running version and is
+         retried, so merging a release into main is enough to update the server.
+
+Security in the delivered configuration: only nginx port 80 is reachable and only through the trusted
+Hisoft/Cloudflare proxies; PostgreSQL has no public port; the administrative entrance (port 8088,
+OpenAPI, large uploads) and Seq listen on 127.0.0.1 only; login and ticket requests are rate-limited per
+client IP; nginx sends HSTS and the other security headers.
+
+2.2.3 Publish a client release (Administrator)
+Simulator and Launcher packages are distributed through the server, so a new build reaches every
+trainee without a manual copy. On screen W-15 the Administrator chooses Phát hành bn mi
+(Publish new release), selects the application (Simulation Client or Launcher), enters a version greater
+than the current one (X.Y.Z), attaches the package (and the .sig signature for the Launcher), writes
+the release notes and, if needed, marks the release mandatory (section 3.7). The Hisoft proxy rejects
+uploads larger than 100 MB, so the simulator package, which is larger than this limit (about 500 MB),
+is uploaded through an SSH tunnel to the administrative entrance: ssh -N -L 8080:127.0.0.1:8088
+<user>@<server>, then open http://localhost:8080 and publish on W-15 as usual.
+
+2.2.4 Set up a development environment
+    · Backend: docker compose up -d postgres in AGVS-Backend, then dotnet run --project
+         src/AGVS.API (API on http://localhost:5000, Scalar API reference at /scalar); dotnet
+         test runs the unit tests.
+    · Web: npm install, then npm run dev (proxy to the local API) or npm run dev:mock (Prism
+         mock of the OpenAPI contract); npm run lint and npm run build before a pull request.
+    · Launcher: npm install, then npm run tauri dev; .env.development points to the local
+         API, .env.production to https://agvs-api.hisoft.vn/api/v1.
+· Simulation client: open AGVS-Simulation-Unity with Unity 6000.6.5f1 from Unity Version
+    Control; choose the server in AGVS > Network > Select Backend server; the Bootstrap scene
+    starts the application.
+
+3. User Manual
+
+3.1 Overview
+AGVS trains operators of two ground vehicles - the BLISS-FOX F4D baggage tractor and the BLISS-FOX
+F16D towbar aircraft tug - in a 3D simulation of the Tan Son Nhat apron. It has three applications: the
+simulation client where trainees explore the vehicles, learn the thirty-one predefined scenarios and
+practise exercises; the Launcher that installs, updates and opens the simulator; and the Web Portal
+where the Administrator, the Training Manager and the Instructor manage accounts, content,
+exercises, classes and results. The user interface of every application is in Vietnamese; the screen
+names below are given in English with the Vietnamese label in brackets where it helps.
+
+               Table 5. Roles and applications
+
+Role           Application           Main tasks
+Trainee        Launcher, simulation
+               client                Install and update the simulator; explore the vehicles; learn
+Instructor                           the scenarios; practise the predefined exercises; join a class
+               Web Portal (and the   with its code; do the assigned exercises; read the score and the
+Training       simulator for         feedback on each mistake.
+Manager        demonstration)
+Administrator  Web Portal            Build exercises from the predefined scenarios and submit them
+                                     for review; create classes and assign approved exercises;
+               Web Portal            follow trainees in progress; review results and comment on
+                                     sessions.
+
+                                     Maintain vehicle information; configure weather presets,
+                                     scoring rules, per-scenario penalties and speed limits; review,
+                                     approve or return exercises; publish approved exercises to the
+                                     practice library; also has the Instructor functions.
+
+                                     Manage user accounts and roles; publish and roll back
+                                     simulator and Launcher releases; read the audit log.
+
+Figure 3 shows how the roles work together. The numbers give the usual order: accounts and releases
+first, then the configuration of the simulation, then the exercise life cycle from building to review,
+assignment, practice in the simulator and review of the results.
+                                          Figure 3. Overall workflow of AGVS by role
+
+3.2 Workflow 1 - Start the Simulator and Use the Main Menu (Trainee)
+Purpose: open the simulator from the Launcher and find the activities. Actor: Trainee (an Instructor
+or a Training Manager can also use the simulator to run the combined exercises and test-run own
+drafts).
+
+    1. Log in to the Launcher and choose Vào mô phng (Play) (section 2.2.1). The simulator opens
+         on the Main Menu with the account name in the top-right corner (Figure 4).
+
+    2. Choose an activity on the left: Explore Vehicles (Tìm hiu phng tin), Basic Lessons (Bài hc
+         c bn), Combined Exercises (Bài tp tng hp), Assigned Exercises (Bài c giao, with a dot
+         when a new assignment is waiting), Practice History (Lch s luyn tp), Join Class (Tham gia
+         lp) and Settings (Cài t). An Instructor or a Training Manager does not have Assigned
+         Exercises, Practice History and Join Class; instead they see Bài tp t son (Draft exercises),
+         their own exercises not yet approved that can be test-run, and the Training Manager also sees
+         Bài ã duyt (Approved exercises), the Ready exercises that can be assigned to a class, and Bài
+         ch duyt (Pending exercises), the versions waiting for review with the name of their author.
+         Every exercise list has a search box (name, scenario code such as Tractor-06, vehicle, class or
+         author, typed with or without diacritics) and filters Xe (F4D, F16D) and Kt qu (Cha làm,
+         t, Cha t); notices such as ã ti li danh sách appear at the bottom of the screen and
+         close after about 3 seconds.
+
+    3. The card at the bottom right continues the last learning run (Tip tc hc quy trình) with its
+         progress; choose Hc li (Learn again) to open the same lesson again with the same conditions.
+
+    4. In Settings choose the graphics quality and the other display and sound options; lower the
+         graphics quality on a computer near the minimum requirements. The Âm thanh (Sound) tab
+         sets the master, interface, vehicle, weather (rain) and cutscene volumes separately and turns
+         the Vietnamese voice guidance of Basic Lessons (Ging nói hng dn) on or off; the iu
+         khin (Controls) tab sets the mouse sensitivity, the zoom speed, the automatic return of the
+         camera to the centre and the 360° view; the Bàn phím (Keyboard) tab shows the keys for
+         walking, the F4D, the F16D and Explore Vehicles (Tìm hiu xe).
+
+    5. Choose Exit (Thoát) to close the simulator; the Launcher stays open.
+                                         Figure 4. Main Menu of the simulation client
+
+3.3 Workflow 2 - Explore a Vehicle (Trainee)
+Purpose: get to know the structure, components and controls of the F4D tractor, the F16D tug and the
+towing equipment (towbars and dolly) before operating them (SRS 3.11).
+
+    1. In the Main Menu choose Explore Vehicles, then the vehicle. The vehicle stands in a hangar
+         and the screen offers two modes (Figure 5).
+
+    2. Free exploration (Khám phá t do): walk around the vehicle with W A S D; look at a component
+         to show its name, press E for a quick card, R for the full description and specification, V for the
+         list of its activities (Xem hot ng) and 1 - 9 to play an activity with its sound; press F to get
+         into or out of the cab and use the left mouse button on a control inside the cab.
+
+    3. In the F16D, the right-hand door leads to the passenger seat (F Vào gh ph).
+    4. 360° view (Xem 360°): drag with the mouse to turn the model and scroll to zoom; select a
+
+         component to see its description and the reference to the manual (M-095 for the F4D, M-096
+         for the F16D). The keys of each mode are shown on its card; E, R, V and 1 - 9 work as in free
+         exploration, and an activity watched to the end is marked ã xem (Watched).
+    5. The counter on the right shows how many components have been explored (for example
+         16/35). Progress is saved for each account, so another trainee on the same computer starts
+         from zero. Press Esc to pause; i phng tin (Change vehicle) returns to the vehicle
+         selection.
+    6. Choose Settings or Exit at the top right to return to the Main Menu.
+                                Figure 5. Exploring the BLISS-FOX F16D towbar aircraft tug
+
+                                   Figure 6. Exploring the BLISS-FOX F4D baggage tractor
+
+3.4 Workflow 3 - Learn a Scenario Step by Step (Trainee)
+Purpose: learn the operating procedure of each of the thirty-one predefined scenarios (eighteen for
+the F4D, thirteen for the F16D) with step-by-step guidance taken from the training manuals, from the
+vehicle check and start-up to towing a dolly and pushing back an A320 (SRS 3.12).
+
+    1. Choose Bài hc c bn (Basic Lessons). The screen Chn bài tp (Choose an exercise) lists the
+         scenarios by vehicle with their codes - Tractor-01 to Tractor-18 for the F4D and Pushback-01
+         to Pushback-13 for the F16D, with the two lessons with a preset defect shown as Tractor-
+         01-Fault and Pushback-01-Fault - and marks the ones already learned. Filter by vehicle and
+         choose a scenario card; the card shows the steps, the duration and an animated preview;
+         choose Start.
+
+    2. The mission sheet (Phiu nhim v) shows the task, the vehicle state at hand-over (for
+         example: seated in the F16D, towbar connected) and every step (Figure 7); in the vehicle
+    check lessons (Tractor-01, Pushback-01) a second tab, Checklist kim tra, lists every item to
+    check with its progress. Choose Nhn nhim v (Accept mission).
+3. Follow the current step at the top left: its instruction and the hint in the centre of the screen
+    (Figure 8). Targets are marked in orange; the step list on the right ticks each completed step.
+    Some scenarios ask for a choice at the start, for example the approach direction.
+4. The blue in-scene guidance of Basic Lessons shows the way: on foot, a hologram ground crew
+    and a ring mark where to stand, with an arrow path around the vehicle; when driving, a strip
+    follows the route to the orange target, a chip under the step card gives the next turn or the
+    distance to the stop, and an arrow at the edge of the screen points to a target outside the
+    view. Standing still on a step for 8 seconds brings a hint. When reversing, two yellow lines
+    show the path for the current steering angle (Figure 9). A Vietnamese voice reads the mission
+    and each step; press N to hear the current sentence again; the voice can be turned off in
+    Settings > Âm thanh > Ging nói hng dn.
+5. Drive with the keys listed on the left of the screen (Table 6). In the cabin view, a rear camera
+    picture appears next to the dashboard (F4D) or the EDM (F16D) while reverse gear is engaged.
+    The wipers are switched in the quick menu (hold Tab > ng c > Gt ma) when the vehicle
+    has power, and the cabin light turns on by itself when the vehicle has power. In the F16D the
+    right-hand seat is the passenger seat: you can sit there but cannot drive. The dashboard at the
+    bottom shows the speed, gear and steering mode (in the F16D only the EDM screen, with the
+    SPICER speed display on its top edge and the speed limit ti a N beside it, shown in red as
+    quá N km/h! when exceeded); the mini-map at the top right shows the route and the target.
+6. Press Esc to pause: Tip tc (Continue), Phiu nhim v (Mission sheet), Làm li t u
+    (Restart), Cài t (Settings) or Thoát bài (Quit lesson) (Figure 10).
+7. When the last step is done the simulator waits two seconds, shows the score in a ring in the
+    centre of the screen and moves it to the result card, which shows the steps completed and
+    any mistakes; the learning run is saved and can be continued from the Main Menu.
+
+                    Figure 7. Mission sheet of scenario Pushback-07 (push back an A320)
+                  Figure 8. Guided step with instructions, step list, dashboard and mini-map
+Figure 9. Reversing out of the white frame: the yellow lines show the path for the current steering angle
+
+                                                 Figure 10. Pause menu
+Table 6. Main simulator controls (the full list for each vehicle is shown on the left of the screen)
+
+Key                     Action
+W/S                     Accelerate / brake; to reverse, select R with Q / E and press W
+A/D                     Steer left / right
+Q/E                     Shift down / up (N, D, R and the gears shown on the dashboard)
+T                       Change steering mode (F16D: front-wheel, four-wheel or crab steering, only at
+                        standstill)
+Space                   Parking brake on / off
+B                       Main power switch (F4D) / battery isolator (F16D)
+K                       Key: ON, hold to start the engine, OFF
+L/J                     Headlights / beacon
+,/.                     Left / right turn signal (press again to cancel)
+H                       Horn
+F                       Get into or out of the cab
+E or left mouse button  Hold to interact with the highlighted target of the current step (check a
+                        component, connect a towbar, place a chock); in the cab only the left mouse
+V/M                     button, because E shifts up
+Tab (hold)              Change camera view / open the apron map
+Alt                     Quick menu
+Z                       Show the mouse cursor
+G                       Hide or show the HUD (dashboard of the F4D, EDM screen of the F16D)
+C/R                     Cabin fan on / off (F4D)
+                        In the F16D pushback and towing scenes: signal for clearance to push or tow /
+Ctrl + W (hold)         restart from the beginning
+                        Cruise control: keeps the speed within the zone limit and, on a pushback,
+Esc                     towing or service-road route, also steers along it; release Ctrl or W, or brake, to
+                        drive by hand (forward gears only)
+                        Pause and settings
+
+3.5 Workflow 4 - Practise and Do an Assigned Exercise (Trainee)
+Purpose: apply the procedures in exercises scored against the rules of each stage. An exercise shows
+the same step card, step list, hints and orange targets as a lesson, but without the blue in-scene
+guidance and the voice. Combined Exercises (Bài tp tng hp) opens the ten predefined practice
+exercises and the exercises published to the practice library; Assigned Exercises opens the exercises
+assigned to the trainee's classes (SRS 3.13).
+
+    1. Join a class first: choose Join Class, enter the class code given by the Instructor (for example
+         FWEESE) and confirm. The class and its open assignments appear in Assigned Exercises.
+
+    2. Open Assigned Exercises (or Combined Exercises), choose an exercise and read its objective,
+         stages, time limit, pass threshold and due date; choose Start. In Assigned Exercises the class
+         list on the left filters by class (a long class name ends with ...) and the title above shows the
+         selected class; and each card shows the attempts used (x/N lt), Ht lt when no attempt
+         is left and Quá hn when the due date has passed and late attempts are not allowed.
+
+    3. For a practice exercise, choose the time of day and the weather (day or night; clear, rain or
+         fog) in the weather pop-up; for an assigned exercise they are set by the Instructor in each
+         stage (Figure 11).
+
+    4. Drive each stage on the apron (Figure 12). Speed limits of each zone, other vehicles, personnel
+         and taxiing aircraft apply; an emergency set by the exercise (brake failure, sheared towbar
+    shear pin, towbar disconnection, obstacle or person on the route, warning light) must be
+    handled as trained.
+5. When a stage does not start where the previous one ended, the simulator either continues
+    from where the vehicle is or moves it to the start of the next stage without penalty; the mission
+    sheet on the left says which.
+6. After each stage its score is shown in a ring before the next stage loads; at the end the score
+    of the exercise (the average of every stage of the exercise, a stage not reached counting 0)
+    moves into the result screen, which shows the score out of 100, Passed or Not passed against
+    the pass threshold, each stage with its completion conditions and every mistake with its time,
+    severity and penalty (Figure 13). A critical mistake such as a collision with the aircraft or a
+    person, a jackknifed trailer, a towbar beyond its angle or staying outside the operating area
+    for more than 10 seconds ends the attempt at once as Not passed with score 0: the vehicle
+    stops and the remaining stages are not played. The top bar counts down the estimated time
+    of the stage (yellow in the last minute, red when over, which costs 10 points) and, below the
+    mini-map, the time left for the whole exercise; a yellow and black tape marks the edge of the
+    operating area and a warning appears when the vehicle comes within 25 m of it.
+7. Open Practice History (Kt qu các lt ã làm) to see the attempts made on this computer
+    with their results, search them and filter them by type, score and time; an attempt the
+    Instructor has commented on shows the comment in its detail. An assigned exercise can be
+    repeated within the number of attempts the Instructor allows, and its result follows the
+    scoring method of the assignment (best, latest, average or first attempt).
+
+                         Figure 11. The same apron by day, at night, in rain and in fog
+Figure 12. The F16D in scenario Pushback-08 with the step card, step list, EDM dashboard with SPICER display
+                                                           and mini-map
+
+                    Figure 13. Exercise result with score, stages, steps and completion conditions
+
+3.6 Workflow 5 - Sign in to the Web Portal (Administrator, Training Manager, Instructor)
+    1. Open https://agvs-portal.hisoft.vn. Enter the user name and password and choose
+         ng nhp (Figure 14). Trainee accounts are refused: trainees use the Launcher.
+    2. After five wrong passwords the account is locked for 15 minutes. A new account or a
+         temporary password issued by the Administrator must be changed at the first login.
+    3. The left sidebar shows the screens allowed for the role, grouped by Overview, Simulation
+         content, Training and System administration; the top bar has screen search, the main action
+         of the role, light / dark mode and the account menu. H s (Profile) shows the account and
+         changes the password; Trang gii thiu opens the landing page in a new tab; ng xut logs
+         out.
+
+                                           Figure 14. Login screen of the Web Portal
+
+3.7 Workflow 6 - Manage Accounts, Releases and Audit Logs (Administrator)
+Purpose: give each person an account with the right role, distribute the client applications and trace
+changes (SRS 3.3, 3.10, 3.14). The Administrator dashboard (Figure 15) shows active accounts, logins
+of the last 14 days, the published Simulation Client and Launcher versions, the number of Launcher
+downloads, accounts by role, recent actions and recent releases.
+                                              Figure 15. Administrator dashboard
+
+Users (W-03). Search by name, user name or email and filter by role and status (Figure 16).
+
+    1. Choose To tài khon (Create account): full name, email, role and an initial password of at
+         least 8 characters with letters and digits, or To mt khu ngu nhiên (Figure 17). The user
+         name is generated from the full name as AGVS.<initials>-<Given name> (for example Lê Minh
+         Khoa  AGVS.LM-Khoa, a number is added if it is taken); choose Sa to type another one or
+         Dùng tên t to to go back. Log-in ignores upper and lower case. An Administrator account
+         cannot be created from the portal. The user must change the password at the first login.
+
+    2. Choose Import to create many accounts from a CSV or Excel file (template available, at most
+         5 MB): the preview marks invalid rows, only valid rows are created, and the result file with the
+         initial passwords is downloaded once.
+
+    3. In the row menu: Sa (Edit name, email, status), i vai trò (Change role, with a reason), Cp
+         mt khu tm (Issue a temporary password, shown once) and Vô hiu hoá / Kích hot li
+         (Deactivate / Reactivate). The last active Administrator cannot be deactivated or demoted.
+                                             Figure 16. User management (W-03)
+
+                                             Figure 17. Creating an account (P-06)
+Releases (W-15). The table lists every Simulation Client and Launcher release with its status
+(Published, Superseded, Rolled back), SHA-256 and package link (Figure 18).
+
+    1. Choose Phát hành bn mi, select the application, enter a version greater than the current
+         one, choose the package file (and the .sig signature for the Launcher), write one release note
+         per line and tick Bt buc cp nht if the Launcher must not open older versions (Figure 19).
+         Choose Phát hành; the progress bar shows the upload.
+    2. To withdraw a faulty release choose Thu hi (Roll back) on the published release and confirm;
+         the previous release becomes the published one again.
+
+    3. The number of times the Launcher installer has been downloaded from the landing page is
+         shown on the Administrator dashboard (Figure 15).
+
+                                                Figure 18. Release history (W-15)
+
+                                              Figure 19. Publishing a new release
+Audit log (W-14). Every change and login is recorded with time, actor, action and target (Figure 20).
+Filter by actor, action, target type and date range (seven days by default, up to twelve months), open
+Chi tit to read the recorded details as plain fields - time, actor, target and the values recorded (never
+passwords or tokens) and choose Xut CSV to export the filtered rows.
+
+                                                   Figure 20. Audit log (W-14)
+
+3.8 Workflow 7 - Maintain Vehicles and Configure the Simulation (Training Manager)
+Purpose: keep the vehicle information shown in the simulator up to date and set the environment and
+the scoring that every exercise uses (SRS 3.4, 3.5). The Training Manager dashboard (Figure 21) shows
+exercises waiting for review, own drafts, classes, open assignments, recent sessions, the review queue,
+trainees training now and the vehicles.
+                                      Figure 21. Training Manager dashboard
+
+1. Vehicles (W-04). Choose the F16D or F4D (or the Thit b kéo y tab for the towbars and
+    the dolly). Tab Thông tin edits the name, specifications with units and manual references
+    and the five texts of the Tng quan board (purpose, location, how to use, pre-shift check,
+    safety note); tab B phn edits the description of each component taken from the 3D model
+    or stops using a component (Figure 22). A simulator that is running shows ang cp nht d
+    liu... and the new text within seconds.
+
+2. Scenarios (W-05). The thirty-one scenarios are built by the development team and are read
+    only. Filter by vehicle, group and status and choose Xem to open a scenario: tabs Information,
+    Steps and Scoring, the animated preview and Tham chiu giáo trình (manual references)
+    (Figures 23 and 24). A scenario no longer used can be stopped with Ngng dùng if no approved
+    exercise uses it.
+
+3. Simulation settings (W-06) > Weather (Thi tit): the weather presets offered when building
+    an exercise, with visibility (50-10,000 m) and road friction (0.30-1.00); a preset used by an
+    approved exercise cannot be stopped (Figure 25).
+
+4. Scoring rules (Quy tc chm im): for each mistake type the default, minimum and maximum
+    penalty; the severity follows the penalty (0-5 Minor, 6-10 Major, 11-30 Severe, 31 or more
+    Serious; Critical always fails); the pass threshold and the time limit range (Figure 26).
+
+5. Per-scenario penalties (im tr theo kch bn): choose a vehicle and a scenario and set the
+    penalty of each mistake type within its allowed range; Mc nh returns to the default (Figure
+    27).
+
+6. Speed limits (Gii hn tc ): the limit of each zone for each vehicle (1-40 km/h) with its
+    manual source, and the overspeed tolerance in seconds (1-5) (Figure 28). Choose Lu in each
+    tab; the change applies to new exercise versions.
+
+7. Training manuals (W-16, Giáo trình). The manuals M-095 and M-096 are kept by edition
+    (issue and revision). Choose Ti lên to add a PDF edition, check the preview of its pages and
+    sections and confirm. Open a page in the viewer to read it; the reference panel lists the
+scenario steps that cite each section, derived from the scenarios. An exercise refers to one
+edition only, and an exercise whose edition is no longer the latest is flagged as outdated.
+
+                       Figure 22. Vehicle information and specifications (W-04)
+
+                                 Figure 23. Predefined scenarios (W-05)
+Figure 24. Scenario detail with preview (read only)
+         Figure 25. Weather presets (W-06)
+     Figure 26. Scoring rules (W-06)
+Figure 27. Penalties per scenario (W-06)
+                                  Figure 28. Speed limits and overspeed tolerance (W-06)
+
+3.9 Workflow 8 - Build an Exercise and Submit it for Review (Instructor, Training Manager)
+Purpose: compose an exercise of one or more stages, each based on a predefined scenario, with its
+environment, emergencies, scoring rules and completion conditions (SRS 3.6). The exercise list (W-07)
+shows every exercise with its status: Draft, Pending, Ready, Published, Returned or Retired (Figure
+29). Predefined learning and practice exercises are read only and can be duplicated with Nhân bn.
+
+                                                  Figure 29. Exercise list (W-07)
+1. Choose Son bài mi (New exercise) in the top bar. Tab Thông tin: enter the name, the vehicle
+    (required before a stage can be added; it filters the scenarios), the learning objective and,
+    optionally, the reference procedure from the manuals (Figure 30). The row at the top sets the
+    time limit, pass threshold, maximum speed and time of day directly; the chip "N vn " lists
+    what is still missing.
+
+2. Tab S  giai on (Stage map): choose + to add a stage and pick a scenario of the vehicle
+    (search by code or name, with its preview). When the exercise already has stages, the dialog
+    first suggests the scenarios that start where the last stage ends ( xut · ni tip giai on
+    N), or else the closest ones with the number of differences. Each stage is a group of nodes:
+    required steps, emergency, weather, scoring rules and completion conditions (Figure 31).
+    Drag the empty canvas to move, Ctrl + mouse wheel to zoom, and switch between horizontal
+    and vertical layout.
+
+3. Click a node to open the stage panel: tab Thit lp (start position, engine state, towing load,
+    route, required steps, emergency and trigger, starting weather and a weather change during
+    the stage), tab Quy tc (one row per mistake type with its penalty within the allowed range;
+    rules required by the scenario are locked) and tab Hoàn thành (completion conditions). The
+    trash icon removes a stage and renumbers the next ones.
+
+4. In tab Thit lp the field Cách làm chooses how the scenario is performed when it has more
+    than one way (for example the outbound or the return trip); leave it empty to let the system
+    choose. When a stage does not start in the state the previous stage ends in, the chip N ch
+    cha lin mch appears and the link is drawn as an amber dashed line; it is a warning only,
+    the simulator moves the vehicle to the next stage without penalty.
+
+5. Choose Lu nháp (Save draft) at any time; leaving the editor with unsaved changes asks for
+    confirmation. Chy th trong mô phng (Test run) saves the draft and opens it in the simulator
+    through the Launcher; the test run is optional and is offered only when the draft has no missing
+    item (the same checks as Submit), and W-07 shows each draft as ang son · thiu N (N items
+    missing) or Sn sàng chy th (ready for a test run). In the simulator the author finds the own
+    drafts under Bài tp t son. An exercise whose versions are all draft, returned or Sn sàng
+    giao (ready) and that no class has been assigned can be deleted by its author with Xoá.
+
+6. Choose Np duyt (Submit). If something is missing, the issue list opens and each issue jumps
+    to the field to fix; otherwise the exercise becomes Pending and the Training Manager is
+    notified on the review queue. In W-07 the Ngi son (Owner) column shows who wrote
+    each exercise; an Instructor sees the own exercises and the published ones.
+
+7. A Returned exercise shows the reviewer's reason at the top; edit it and submit again. Editing
+    a Ready or Published exercise creates a new draft version, so assignments in progress keep
+    the approved version.
+                       Figure 30. Exercise editor, Information tab with the preview of each stage
+
+                               Figure 31. Exercise editor, stage map of a two-stage exercise
+
+3.10 Workflow 9 - Review, Approve and Publish Exercises (Training Manager)
+    1. Open Duyt bài tp (Review exercises, W-09); the sidebar shows the number waiting. The
+         queue lists Pending exercises, oldest first, and opens the first one in the review panel (Figure
+         32).
+    2. Read the exercise on the review page (P-10): its stages as a chain with any continuity warnings,
+         rules and completion conditions, the changes compared with the previous approved version,
+         and the manual references. The Training Manager can also run a Pending exercise in the
+         simulator before deciding: Main Menu > Bài ch duyt lists the exercises waiting for review.
+    3. Choose Duyt (Approve): the exercise becomes Ready and can be assigned. Or choose Tr li
+         (Return) with a reason of at least 10 characters: the author sees the reason and can edit the
+         exercise.
+    4. In the exercise list (W-07) a Ready exercise can be ng bài (Published) to the practice library
+         of every trainee, Rút bài (Withdrawn) back to Ready, or Ngng dùng (Retired); retiring closes
+         its open assignments.
+
+                                 Figure 32. Review queue (W-09) with no exercise waiting
+
+3.11 Workflow 10 - Manage Classes and Assign Exercises (Instructor)
+Purpose: group trainees in simple classes and give them exercises with an optional due date (SRS 3.7,
+3.8). The Instructor dashboard shows own drafts, returned exercises, classes, open assignments,
+recent sessions, own exercises and trainees training now (Figure 33).
+                                           Figure 33. Instructor dashboard
+
+1. Open Lp hc (Classes, W-10) and choose To lp (Create class): name, description and
+    whether it accepts new members (Figure 34).
+
+2. Open the class (W-11). Give trainees the class code shown in the black pill (copy button), or
+    create a new code if the old one leaked; trainees join in the simulator (Workflow 4). Thêm hc
+    viên adds trainees by pasting their user names (up to 500 at a time) and reports names that
+    were skipped (Figure 35).
+
+3. Choose Giao bài (Assign): pick a Ready or Published exercise and an optional due date in the
+    future, the maximum number of attempts (1 to 20 or unlimited), the scoring method (Cao
+    nht, Gn nht, Trung bình or Ln u - best, latest, average or first attempt) and whether
+    attempts after the due date are allowed. A class without members cannot receive an
+    assignment, and the same exercise cannot be assigned twice to a class. The class page has two
+    tabs, Hc viên (Trainees) and Bài ã giao (Assigned), and each assignment opens the result of
+    every trainee.
+
+4. Use i hn (Change due date) or Hu giao (Cancel assignment) in the assignment row; Lu
+    tr lp (Archive) locks a class that has finished.
+                                                    Figure 34. Classes (W-10)
+
+                           Figure 35. Class detail with code, trainees and assignments (W-11)
+
+3.12 Workflow 11 - Review Trainee Results (Instructor, Training Manager)
+    1. Open Kt qu hc viên (Trainee results, W-12). By default the table shows both exercises
+         assigned through classes and trainees' self-practice outside classes; the Lp filter narrows it
+         to assigned exercises only, self-practice only or one class. Filter also by trainee, exercise, result
+         and date range, and sort (Figure 36).
+2. An Instructor sees the results of the exercises the Instructor assigned and of trainees' self-
+    practice; the Training Manager sees every result.
+
+3. The ang tp panel lists trainees training now and refreshes every 30 seconds. The summary
+    shows the number of trainees, the average best score, the overall pass rate, the pass rate of
+    each exercise (lowest first) and the most frequent mistakes (Figure 37).
+
+4. Choose Xut CSV or Xut PDF to export the filtered results.
+5. Click a row (or Xem) to open the session detail (W-13) on the best attempt; the strip at the
+
+    top switches to the other attempts. It shows the result, score, weather and reaction time, the
+    score of each stage with how it was entered (Cách vào: started, continued or moved to the
+    stage start), the timeline of mistakes filtered by severity, and the route drawn on the map of
+    each scene with the start, the end and each mistake; zoom with + / - or Ctrl + wheel and drag
+    to move. The animated preview of the exercise is shown on the right of the map (Figures 38
+    and 39).
+6. Click a mistake in the timeline to mark it on the map. The Instructor who assigned the exercise
+    can write a comment of up to 1,000 characters and choose Lu nhn xét; the comment keeps
+    its author, time and class, and the trainee reads it with the result.
+
+                    Figure 36. Trainee results with filters and the in-progress panel (W-12)
+            Figure 37. Result summary: pass rate per exercise and frequent mistakes
+Figure 38. Session detail with the result, the stage scores and the timeline of mistakes (W-13)
+Figure 39. Route map of the session: the path driven on the apron by stage, each mistake marked by severity,
+                                               and the exercise preview (W-13)
+

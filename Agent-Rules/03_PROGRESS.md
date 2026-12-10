@@ -141,6 +141,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · BE-DOCS · Sơ đồ và PDF report bản cuối 10/12
+
+**Đã làm** (nhánh `feature/BE-DOCS-so-do-report`; Duy 10/12: rà report như hội đồng, repo phải khớp tài liệu nộp):
+- `docs/diagrams`: ERD Logical / Physical (thêm cột `overview` jsonb, `location` varchar(500)), use case (nhãn Trainee, ellipse rộng hơn), activity WF-01..04 và state machine Figure 47–58 thay bằng bản draw.io đã sửa trong report (hết chữ đè / mất chữ). Conceptual ERD không đổi.
+- Bỏ `docs/diagrams/sdd/mermaid`: bản 07/11 đã lệch draw.io (vd. Training Manager nộp bài giờ chờ Training Manager khác duyệt); report SDD giờ chỉ dẫn tới `docs/diagrams/sdd`.
+- `docs/reports`: PDF + text của Report 1–5 và Tracking xuất lại từ bản 10/12 (bìa December 2026, phiên bản 1.0.25 / contract 48 / launcher 1.0.1, Unit Test 135/135 passed), thêm Report 6; README theo bản cuối.
+**Kiểm tra**: chỉ đổi tài liệu, không đổi code; `dotnet test tests/AGVS.BLL.Tests` trên `main` 7879464: 422 / 422 passed (dùng để điền 40 ca EXV / CLS / SES của Unit Test).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-10 · BE-SEC · Ghim Microsoft.Bcl.Cryptography 10.0.16 (lỗ hổng DoS của .NET)
 
 **Đã làm** (nhánh `fix/BE-SEC-bcl-cryptography`; CI ngày 10/12 đỏ ở `dotnet restore`: NU1903 với `TreatWarningsAsErrors`): `Microsoft.IdentityModel.Tokens` 8.23.0 kéo theo `Microsoft.Bcl.Cryptography` 10.0.2, dính GHSA-jhxf-6qff-p2jg (CVE-2026-128145, DoS, High; vá ở 10.0.16). `AGVS.BLL.csproj` ghim `Microsoft.Bcl.Cryptography` 10.0.16, cùng cách đã làm với `System.Security.Cryptography.Pkcs`. Dockerfile restore với cùng cấu hình nên bản build trên VPS cũng cần bản vá này.
