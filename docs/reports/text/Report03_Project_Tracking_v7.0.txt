@@ -1,106 +1,135 @@
-                                                                       PROJECT WORK BREAKDOWN STRUCTURE - AGVS (FA26SE148), 51 functions of SRS v7.0, status on 07/11/2026
+                                                                      PROJECT WORK BREAKDOWN STRUCTURE - AGVS (FA26SE148), 51 functions of SRS v7.0 and two Release 1.0 additions, status on 10/12/2026
 
-# Function/Screen                     Feature                          Level*   Function/Screen Details                                                                                     Planned      Status
-                                                                       Medium   SRS 3.11.1 Â· F4D start-up and shutdown in lesson S02-F4D-KhoiDong; F16D not started                         Iteration 1  Doing
-1 Perform Engine Start-up and Shutdown FE-01 Tractor Simulation        Complex                                                                                                              Iteration 1  Doing
-                                                                       Medium   SRS 3.11.2 Â· S-05 Â· F4D TractorController merged (CB-4.3 part 1); F16D controller CB-4.2 not started        Iteration 1  Doing
-2 Operate Driving Control             FE-01 Tractor Simulation         Medium                                                                                                               Iteration 1  Doing
-                                                                       Simple   SRS 3.11.3 Â· S-05 Â· F4D lights, beacon and indicators in the cab; F16D lights in exploration only           Iteration 1  Doing
-3 Operate Lighting and Warning System FE-01 Tractor Simulation
-                                                                       Medium   SRS 3.11.4 Â· S-05 Â· F4D driving HUD with dashboard LCD and warning lights                                   Iteration 1  Doing
-4 View Vehicle Control Panel          FE-01 Tractor Simulation         Complex                                                                                                              Iteration 1  Doing
-                                                                       Simple   SRS 3.11.5 Â· S-05 Â· DriveCamera: chase, cabin and top views (key V); rear and connection-point cameras      Iteration 1  Done
-5 Switch Camera Perspective           FE-01 Tractor Simulation         Complex  missing                                                                                                     Iteration 1  Done
-                                                                                SRS 3.11.6 Â· ApronLighting switches day and night; vehicle lamps on F4D
-6 Drive in Night Condition            FE-03 3D Airport Environment     Simple                                                                                                               Iteration 1  Done
-7 Drive in Rain or Fog                FE-03 3D Airport Environment     Simple   SRS 3.11.7 Â· ApronWeather applies fog and wet surface; weather presets from the server not yet applied      Iteration 1  Done
-8 Select Vehicle                      FE-04 3D Vehicle Exploration     Complex                                                                                                              Iteration 1  Doing
-9 Inspect Vehicle in 360-Degree View  FE-04 3D Vehicle Exploration              SRS 3.9.1 Â· S-01, S-02, S-03 Â· S-01 main menu and S-02 vehicle selection merged (task 1.9)
-                                                                       Medium                                                                                                               Iteration 1  Doing
-10 View Component Information         FE-04 3D Vehicle Exploration              SRS 3.9.2 Â· S-02 Â· F4D, F16D, towbar and dolly free 360-degree exploration; 61 system test cases, 54
-11 View Component Operation Demo      FE-04 3D Vehicle Exploration     Simple   passed                                                                                                      Iteration 1  Doing
-12 Follow Step Guidance               FE-05 Guided Scenario Learning   Simple   SRS 3.9.3 Â· S-03, P-02 Â· P-02 detail panel with Information tab for every component                         Iteration 1  Doing
-                                                                       Medium                                                                                                               Iteration 1  Pending
-13 Log In                             FE-11 Account Management         Medium   SRS 3.9.4 Â· P-02 Â· 12 F4D and 28 F16D operation demos with pause and speed; smoke tests pass                Iteration 1  Pending
-                                                                       Simple                                                                                                               Iteration 1  Pending
-14 Log Out                            FE-11 Account Management         Medium   SRS 3.10.1 Â· S-01, S-09 Â· Step engine and lesson S02-F4D-KhoiDong done (1 of 19 lessons); record kept       Iteration 1  Doing
-15 View Profile and Change Password   FE-11 Account Management                  locally only
-16 Manage User Account                FE-11 Account Management         Medium   SRS 3.2.1 Â· L-01, W-01 Â· Backend API done (lockout, 8 h session, one launcher session); launcher L-01 on    Iteration 1  Doing
-17 Import User Accounts               FE-11 Account Management         Medium   mock API; portal login not built                                                                            Iteration 2  Pending
-18 Assign User Role                   FE-11 Account Management         Medium   SRS 3.2.2 Â· L-02 Â· Backend logout done; access token not yet revoked on logout (BM02 SR-29)                 Iteration 2  Pending
-19 Check and Update Client Version    FE-12 Launcher                   Medium                                                                                                               Iteration 2  Pending
-                                                                       Complex  SRS 3.2.3 Â· L-02, P-01, P-13 Â· Backend /me and PUT /me/password done; P-01 and P-13 screens not built       Iteration 2  Pending
-20 Launch Simulation Client           FE-12 Launcher                   Medium                                                                                                               Iteration 2  Pending
-21 Connect or Disconnect Dolly        FE-01 Tractor Simulation         Medium   SRS 3.3.1 Â· W-03, P-06                                                                                      Iteration 2  Doing
-22 Tow or Push Dolly                  FE-01 Tractor Simulation
-23 Connect or Disconnect Towbar       FE-02 Pushback Simulation        Simple   SRS 3.3.2 Â· W-03, P-07                                                                                      Iteration 2  Doing
-24 Tow or Push Back Aircraft          FE-02 Pushback Simulation        Medium                                                                                                               Iteration 2  Pending
-25 Follow Ground Crew Signals         FE-02 Pushback Simulation                 SRS 3.3.3 Â· W-03, P-06
-26 Simulate Airport Apron             FE-03 3D Airport Environment
-                                                                                SRS 3.8.1 Â· L-02, L-01 Â· Launcher self-update gate (BR-45) and version check done; Rust side not yet
-27 View Apron Map                     FE-03 3D Airport Environment              compiled
-28 Start Simulation Exercise                                                    SRS 3.8.2 Â· L-02, S-01 Â· Launch ticket issue and exchange done and tested; launcher cannot start Unity yet
-                                      FE-06 Simulation  Exercise
-29 Perform Vehicle Check              Practice          Exercise                SRS 3.12.3
-                                      FE-06 Simulation  Exercise
-30 Detect Collision and Operational   Practice          Exercise                SRS 3.12.4
-      Mistake                         FE-06 Simulation  Configuration
-                                      Practice                                  SRS 3.12.5
-31 Record Session and Show Feedback   FE-06 Simulation
-                                      Practice                                  SRS 3.12.6
-32 Manage Vehicle Information         FE-07 Simulation
-33 Manage Vehicle Component                                                     SRS 3.12.11
-34 Configure Simulation Scenario
-35 Manage Weather Preset                                                        SRS 3.11.8 Â· S-05 Â· TSN T1 apron layout, zones, routes, signs and lights (MAP-01, MAP-04) in review;
-36 Configure Scoring Rule                                                       service vehicles missing
-37 Configure Speed Limit                                                        SRS 3.11.9 Â· S-05 Â· DriveMap mini-map and full map (key M) on the F4D drive scene
-38 Manage Exercise
-39 Define Evaluation Rules                                                      SRS 3.12.1 Â· S-10, S-04, P-03, S-05, W-12, P-05
+# Function/Screen                    Feature                          Level*   Function/Screen Details                                                                                        Planned      Status
+                                                                      Medium                                                                                                                  Iteration 1  Done
+1 Perform Engine Start-up and Shutdown FE-01 Tractor Simulation       Complex  SRS 3.11.1 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)   Iteration 1  Done
 
-                                                                       Complex SRS 3.12.2                                                                                                   Iteration 2 Pending
+2 Operate Driving Control            FE-01 Tractor Simulation         Medium   SRS 3.11.2 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher   Iteration 1  Done
+                                                                               1.0.1)
+3 Operate Lighting and Warning System FE-01 Tractor Simulation        Medium   SRS 3.11.3 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher   Iteration 1  Done
+                                                                               1.0.1)
+4 View Vehicle Control Panel         FE-01 Tractor Simulation         Simple   SRS 3.11.4 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher   Iteration 1  Done
+                                                                               1.0.1)
+5 Switch Camera Perspective          FE-01 Tractor Simulation         Medium   SRS 3.11.5 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher   Iteration 1  Done
+                                                                      Complex  1.0.1)                                                                                                         Iteration 1  Done
+6 Drive in Night Condition           FE-03 3D Airport Environment     Simple   SRS 3.11.6 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)   Iteration 1  Done
+7 Drive in Rain or Fog               FE-03 3D Airport Environment
+8 Select Vehicle                     FE-04 3D Vehicle Exploration     Complex  SRS 3.11.7 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)   Iteration 1  Done
 
-                                                                       Complex SRS 3.12.7 Â· S-05                                                                                            Iteration 2 Pending
+9 Inspect Vehicle in 360-Degree View FE-04 3D Vehicle Exploration     Simple   SRS 3.9.1 · S-01, S-02, S-03 · Implemented and released (simulation client 1.0.25, portal v2, API contract     Iteration 1  Done
+                                                                               48, launcher 1.0.1)
+10 View Component Information        FE-04 3D Vehicle Exploration     Simple   SRS 3.9.2 · S-02 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher    Iteration 1  Done
+                                                                               1.0.1)
+11 View Component Operation Demo     FE-04 3D Vehicle Exploration     Complex  SRS 3.9.3 · S-03, P-02 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 1  Done
+                                                                               launcher 1.0.1)
+12 Follow Step Guidance              FE-05 Guided Scenario Learning   Medium   SRS 3.9.4 · P-02 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher    Iteration 1  Done
+                                                                               1.0.1)
+13 Log In                            FE-11 Account Management         Simple   SRS 3.10.1 · S-01, S-09 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,      Iteration 1  Done
+                                                                               launcher 1.0.1)
+14 Log Out                           FE-11 Account Management         Simple   SRS 3.2.1 · L-01, W-01 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 1  Done
+                                                                               launcher 1.0.1)
+15 View Profile and Change Password  FE-11 Account Management         Medium   SRS 3.2.2 · L-02 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher    Iteration 1  Done
+                                                                               1.0.1)
+16 Manage User Account               FE-11 Account Management         Medium   SRS 3.2.3 · L-02, P-01, P-13 · Implemented and released (simulation client 1.0.25, portal v2, API contract     Iteration 1  Done
+                                                                               48, launcher 1.0.1)
+17 Import User Accounts              FE-11 Account Management         Simple   SRS 3.3.1 · W-03, P-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 1  Done
+                                                                               launcher 1.0.1)
+18 Assign User Role                  FE-11 Account Management         Medium   SRS 3.3.2 · W-03, P-07 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 1  Done
+                                                                               launcher 1.0.1)
+19 Check and Update Client Version   FE-12 Launcher                   Medium   SRS 3.3.3 · W-03, P-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 1  Done
+                                                                               launcher 1.0.1)
+20 Launch Simulation Client          FE-12 Launcher                   Medium   SRS 3.8.1 · L-02, L-01 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 2  Done
+                                                                      Medium   launcher 1.0.1)                                                                                                Iteration 2  Done
+21 Connect or Disconnect Dolly       FE-01 Tractor Simulation         Medium   SRS 3.8.2 · L-02, S-01 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,       Iteration 2  Done
+22 Tow or Push Dolly                 FE-01 Tractor Simulation         Complex  launcher 1.0.1)                                                                                                Iteration 2  Done
+23 Connect or Disconnect Towbar      FE-02 Pushback Simulation        Medium   SRS 3.12.3 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)   Iteration 2  Done
+24 Tow or Push Back Aircraft         FE-02 Pushback Simulation        Medium                                                                                                                  Iteration 2  Done
+25 Follow Ground Crew Signals        FE-02 Pushback Simulation                 SRS 3.12.4 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)
+26 Simulate Airport Apron            FE-03 3D Airport Environment     Simple                                                                                                                  Iteration 2  Done
+                                                                               SRS 3.12.5 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)
+27 View Apron Map                    FE-03 3D Airport Environment     Medium                                                                                                                  Iteration 2  Done
+                                                                               SRS 3.12.6 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)
+28 Start Simulation Exercise         FE-06 Simulation  Exercise       Complex                                                                                                                 Iteration 2  Done
+                                     Practice          Exercise                SRS 3.12.11 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)
+29 Perform Vehicle Check             FE-06 Simulation  Exercise
+                                     Practice          Exercise                SRS 3.11.8 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+30 Detect Collision and Operational  FE-06 Simulation  Configuration           1.0.1)
+      Mistake                        Practice                                  SRS 3.11.9 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+                                     FE-06 Simulation                          1.0.1)
+31 Record Session and Show Feedback  Practice                                  SRS 3.12.1 · S-10, S-04, P-03, S-05, W-12, P-05 · Implemented and released (simulation client 1.0.25, portal
+                                     FE-07 Simulation                          v2, API contract 48, launcher 1.0.1)
+32 Manage Vehicle Information                                                  SRS 3.12.2 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher 1.0.1)
 
-                                                                       Complex SRS 3.12.10 Â· S-05, S-06                                                                                     Iteration 2 Pending
+33 Manage Vehicle Component          FE-07 Simulation Configuration   Complex  SRS 3.12.7 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher   Iteration 2  Done
+                                                                      Complex  1.0.1)                                                                                                         Iteration 2  Done
+34 Configure Simulation Scenario     FE-07 Simulation Configuration   Medium   SRS 3.12.10 · S-05, S-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48,     Iteration 2  Done
+                                                                      Medium   launcher 1.0.1)                                                                                                Iteration 2  Done
+35 Manage Weather Preset             FE-07 Simulation Configuration   Complex  SRS 3.4.1 · W-04, S-02, S-03 · Implemented and released (simulation client 1.0.25, portal v2, API contract     Iteration 2  Done
+                                                                      Simple   48, launcher 1.0.1)                                                                                            Iteration 2  Done
+36 Configure Scoring Rule            FE-07 Simulation Configuration   Medium   SRS 3.4.2 · W-04 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher    Iteration 2  Done
+                                                                      Simple   1.0.1)                                                                                                         Iteration 2  Done
+37 Configure Speed Limit             FE-07 Simulation Configuration            SRS 3.4.3 · W-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+                                                                               1.0.1)
+                                                                               SRS 3.5.2 · W-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+                                                                               1.0.1)
+                                                                               SRS 3.5.3 · W-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+                                                                               1.0.1)
+                                                                               SRS 3.5.4 · W-06 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher
+                                                                               1.0.1)
+38 Manage Exercise                      FE-08 Exercise Management         Complex SRS 3.6.1 · W-07, W-08 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, Iteration 2       Done
+                                                                                                                                                                                                             Done
+                                                                                   launcher 1.0.1)                                                                                                           Done
+                                                                                                                                                                                                             Done
+39 Define Evaluation Rules              FE-08 Exercise Management         Complex  SRS 3.6.2 · W-08 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 2   Done
+                                                                                   1.0.1)                                                                                                                    Done
+                                                                                                                                                                                                             Done
+40 Submit Exercise for Review           FE-08 Exercise Management         Simple SRS 3.6.3 · W-08, W-07 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, Iteration 2        Done
+                                                                                                                                                                                                             Done
+                                                                                   launcher 1.0.1)                                                                                                           Done
+                                                                                                                                                                                                             Done
+41 Review Exercise                      FE-08 Exercise Management         Medium SRS 3.6.4 · W-09, P-10, W-07 · Implemented and released (simulation client 1.0.25, portal v2, API contract Iteration 2      Done
+                                                                                                                                                                                                             Done
+                                                                                   48, launcher 1.0.1)                                                                                                       Done
+                                                                                                                                                                                                             Done
+42 Handle Emergency Situation           FE-06 Simulation Exercise         Complex  SRS 3.12.8 · P-04 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 3  Done
+                                        Practice                                   1.0.1)
 
-                                      FE-07 Simulation Configuration   Medium   SRS 3.4.1 Â· W-04, S-02, S-03                                                                                Iteration 2  Pending
-                                                                       Medium   SRS 3.4.2 Â· W-04                                                                                            Iteration 2  Pending
-                                      FE-07 Simulation Configuration   Complex  SRS 3.4.3 Â· W-05                                                                                            Iteration 2  Pending
-                                                                       Simple   SRS 3.5.2 Â· W-06                                                                                            Iteration 2  Pending
-                                      FE-07 Simulation Configuration   Medium   SRS 3.5.3 Â· W-06                                                                                            Iteration 2  Pending
-                                                                       Simple   SRS 3.5.4 Â· W-06                                                                                            Iteration 2  Pending
-                                      FE-07 Simulation Configuration   Complex  SRS 3.6.1 Â· W-07, W-08                                                                                      Iteration 2  Pending
-                                                                       Complex  SRS 3.6.2 Â· W-08                                                                                            Iteration 2  Pending
-                                      FE-07 Simulation Configuration
+43 Perform Emergency Stop               FE-06 Simulation Exercise         Simple SRS 3.12.9 · S-05 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 3
 
-                                      FE-08 Exercise Management
+                                        Practice                                   1.0.1)
 
-                                      FE-08 Exercise Management
-40 Submit Exercise for Review           FE-08 Exercise Management         Simple SRS 3.6.3 Â· W-08, W-07                                                                                         Iteration 2  Pending
-                                                                                                                                                                                                Iteration 2  Pending
-41 Review Exercise                      FE-08 Exercise Management         Medium SRS 3.6.4 Â· W-09, P-10, W-07                                                                                   Iteration 3  Pending
+44 Manage Class                         FE-09 Class Management            Medium SRS 3.7.1 · W-10 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 3
 
-42 Handle Emergency Situation           FE-06 Simulation Exercise         Complex  SRS 3.12.8 Â· P-04                                                                                            Iteration 3  Pending
-43 Perform Emergency Stop               Practice                          Simple   SRS 3.12.9 Â· S-05
-44 Manage Class                         FE-06 Simulation Exercise         Medium   SRS 3.7.1 Â· W-10                                                                                             Iteration 3  Pending
-                                        Practice                                                                                                                                                Iteration 3  Pending
-                                        FE-09 Class Management                                                                                                                                  Iteration 3  Pending
-                                                                                                                                                                                                Iteration 3  Pending
-45 Assign Exercise                      FE-09 Class Management            Medium SRS 3.7.2 Â· W-11, W-07, P-12, S-04                                                                             Iteration 3  Pending
-                                                                                                                                                                                                Iteration 3  Pending
-46 Join Class                           FE-09 Class Management            Simple SRS 3.7.3 Â· S-01, P-15, S-04                                                                                   Iteration 3  Pending
-                                                                                                                                                                                                Iteration 3  Doing
-47 View Practice History                FE-10 Training Results            Medium SRS 3.13.1 Â· S-01, S-07
+                                                                                   1.0.1)
 
-48 View Trainee Results                 FE-10 Training Results            Medium SRS 3.13.2 Â· W-12, W-11, W-13
+45 Assign Exercise                      FE-09 Class Management            Medium   SRS 3.7.2 · W-11, W-07, P-12, S-04 · Implemented and released (simulation client 1.0.25, portal v2, API  Iteration 3
+                                                                                   contract 48, launcher 1.0.1)
 
-49 Review Session Detail                FE-10 Training Results            Medium SRS 3.13.3 Â· W-12, W-13, S-07
+46 Join Class                           FE-09 Class Management            Simple SRS 3.7.3 · S-01, P-15, S-04 · Implemented and released (simulation client 1.0.25, portal v2, API contract Iteration 3
 
-50 View Audit Log                       FE-11 Account Management          Simple SRS 3.5.5 Â· W-14
+                                                                                   48, launcher 1.0.1)
 
-51 Manage Client Release                FE-12 Launcher                    Medium SRS 3.5.1 Â· W-15 Â· client_releases table, latest-release and self-update endpoints done; upload and roll-back
+47 View Practice History                FE-10 Training Results            Medium SRS 3.13.1 · S-01, S-07 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, Iteration 3
 
-                                                                                   API and W-15 not built
+                                                                                   launcher 1.0.1)
+
+48 View Trainee Results                 FE-10 Training Results            Medium   SRS 3.13.2 · W-12, W-11, W-13 · Implemented and released (simulation client 1.0.25, portal v2, API contract Iteration 3
+                                                                                   48, launcher 1.0.1)
+
+49 Review Session Detail                FE-10 Training Results            Medium SRS 3.13.3 · W-12, W-13, S-07 · Implemented and released (simulation client 1.0.25, portal v2, API contract Iteration 3
+
+                                                                                   48, launcher 1.0.1)
+
+50 View Audit Log                       FE-11 Account Management          Simple SRS 3.5.5 · W-14 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 3
+
+                                                                                   1.0.1)
+
+51 Manage Client Release                FE-12 Launcher                    Medium   SRS 3.5.1 · W-15 · Implemented and released (simulation client 1.0.25, portal v2, API contract 48, launcher Iteration 3
+                                                                                   1.0.1)
+
+52 Manage Training Manuals              FE-07 Simulation Configuration Medium SRS 3.4.3 (update 29/11/2026) · W-16 · manual editions, PDF upload with preview, pdf.js viewer, reRelease 1.0
+
+53 Stage Continuity and Linking ScenarioFE-08 Exercise Management Complex SRS 3.6.1, 3.12.1 (update 29/11/2026) · W-08, P-10, S-05, W-13 · scenario state variants, stage braRelease 1.0
 
 (*) You can rate the functions' complexity based on the number of fields on the screens or the number of transactions in the function, with the details as below
 
@@ -117,123 +146,149 @@ fields: screen components or database table fields
 transactions: action buttons, user or database transactions
 PROJECT ISSUES
 
-# Issue                                    Potential Impact                           Priority  Owner   Open Date   Close Date  Status  Notes
-                                                                                                DuyCT   07/11/2026                      Known Gap G-01, AGVS-Backend#37, due
-1 Database script has 9 of the 28 tables of Exercise, class, session and result data  High                                      Open    14/11/2026
+# Issue                                        Potential Impact                          Priority  Owner   Open Date   Close Date  Status  Notes
+                                                                                                   DuyCT   07/11/2026  09/11/2026          Known Gap G-01 closed: the 28 tables of the
+1 Database script has 9 of the 28 tables of Exercise, class, session and result data     High                                      Closed  Physical ERD v7.0 (BE-01, migration
+                                                                                                                                           AlignPhysicalErdV7); 38 migrations at the end of
+     the Physical ERD v7.0; existing tables cannot be stored; WF-01, WF-02, WF-04                                                  Closed  the project
+                                                                                                                                   Closed  Known Gap G-02 closed: exercise API and version
+differ from the ERD (BM02 SR-09, SR- blocked                                                                                       Closed  lifecycle (G-02, BE-08) and Portal W-07 to W-09
+                                                                                                                                   Open
+10)                                                                                                                                        Known Gap G-03 closed: classes, join by class code
+                                                                                                                                   Closed  and assignments (G-03); Join Class in the client
+2 WF-01 Prepare and Approve an Exercise Exercise approval and publish flow cannot be High          LanhNQ  07/11/2026 09/11/2026   Closed  calls the API
+                                                                                                                                   Open    Known Gap G-04 closed: /sessions endpoints and
+not implemented: no exercise API,              demonstrated at Defense 1.1                                                                 server-side scoring (G-04)
+                                                                                                                                   Closed
+tables or portal screens (SR-20)                                                                                                   Closed  Known Gap G-05, AGVS-Backend#43. 03/12/2026:
+                                                                                                                                   Closed  NFR-17 load test (20 portal users + 50 clients) p95
+3 WF-02 Run a Class and Assign an              Assigned exercises cannot reach trainees  High      HoangTM 07/11/2026 10/11/2026   Closed  211 ms and 10,000 telemetry samples in 0.24 s;
+                                                                                                                                           NFR-22, NFR-26 measured; NFR-28 95.3 % line
+Exercise not implemented; Join Class in                                                                                                    coverage of the domain rules, collected in CI on
+                                                                                                                                           every build (no gate yet). Still open: NFR-14 frame
+the client is a placeholder (SR-21)                                                                                                        rate (Unity Profiler) and the NFR-11 manual
+                                                                                                                                           network cut
+4 WF-04 Practise an Exercise and Get           No scored session can be stored; NFR-11 and High    DuyCT   07/11/2026 10/11/2026           Known Gap G-06 closed: audit log with LOGIN,
+                                                                                                   DuyCT   07/11/2026                      LOGOUT and PASSWORD_CHANGED, W-14 view
+     Scored not implemented: no /sessions      NFR-26 untestable                                                                           and CSV export (BE-04)
+     endpoints or server evaluation (SR-22)                                                                                                Closed: every path of the contract implemented;
+                                               Defense 1.1 quality targets at risk       High                                              API contract 36 at the end of the project
+5 Five of the six NFRs committed for                                                                                                       03/12/2026: API latency measured on the release
+                                                                                                                                           build with a database seeded like staging (p95 211
+     Review 2 cannot be measured yet; no                                                                                                   ms, NF-17); not yet repeated on the Xeon X5650
+     load-test script; no coverage gate in CI                                                                                              VPS. Frame rate on the minimum workstation still
+     (SR-24)                                                                                                                               to be measured with the Unity Profiler / --perf-log
+                                                                                                                                           Closed: the Launcher signs in against the API and
+6 Audit logging not implemented, even for NFR-23 not met; W-14 has no data               High      DuyCT   07/11/2026 10/11/2026           opens the simulation client with a one-time launch
+                                                                                                                                           ticket; exercises come from the server (U-14)
+     login, logout and password change (SR-
+                                                                                                                                           Closed: Dockerfile, docker-compose.prod.yml and
+     28)                                                                                                                                   nginx for the Hisoft VPS (BE-11); deployed on agvs-
+                                                                                                                                           api / agvs-portal.hisoft.vn
+7 67 of the 78 paths of API contract 1.0.0- Web, launcher and Unity work against mocks Medium      DuyCT   07/11/2026  19/11/2026          GitHub Actions added to Backend, Web and
+                                                                                                   LanhNQ  07/11/2026                      Launcher (PR #36, Web #22, Launcher #21)
+     contract.7 not implemented (SR-37)                                                                                                    Committed to AGVS-Backend
+                                                                                                                                           docs/diagrams/sdd/mermaid (PR #36)
+8 Frame rate on the minimum workstation NFR-14 or NFR-17 missed; demo stutters           Medium
 
-the Physical ERD v7.0; existing tables cannot be stored; WF-01, WF-02, WF-04
+     and API latency on the Xeon X5650
 
-differ from the ERD (BM02 SR-09, SR- blocked
+     VPS not yet measured (risk R2)
 
-10)
+9 Hand-over between launcher, Unity and WF-03 and WF-04 break between products           Medium    LanhNQ  07/11/2026 16/11/2026
 
-2 WF-01 Prepare and Approve an Exercise Exercise approval and publish flow cannot be High       LanhNQ  07/11/2026              Open    Known Gap G-02, AGVS-Backend#39, AGVS-
-                                                                                                                                Open    Web#23, due 14/11/2026
-not implemented: no exercise API,          demonstrated at Defense 1.1                                                          Open
-                                                                                                                                Open    Known Gap G-03, AGVS-Backend#40, due
-tables or portal screens (SR-20)                                                                                                        14/11/2026
-
-3 WF-02 Run a Class and Assign an          Assigned exercises cannot reach trainees   High      HoangTM 07/11/2026                      Known Gap G-04, AGVS-Backend#41, due
-                                                                                                                                        16/11/2026
-Exercise not implemented; Join Class in
-                                                                                                                                        Known Gap G-05, AGVS-Backend#43, due
-the client is a placeholder (SR-21)                                                                                                     16/11/2026
-
-4 WF-04 Practise an Exercise and Get No scored session can be stored; NFR-11 and High           DuyCT   07/11/2026
-
-Scored not implemented: no /sessions NFR-26 untestable
-
-endpoints or server evaluation (SR-22)
-
-5 Five of the six NFRs committed for       Defense 1.1 quality targets at risk        High      DuyCT   07/11/2026
-
-Review 2 cannot be measured yet; no
-
-load-test script; no coverage gate in CI
-
-(SR-24)
-
-6 Audit logging not implemented, even for NFR-23 not met; W-14 has no data            High      DuyCT   07/11/2026              Open    Known Gap G-06, AGVS-Backend#24, due
-                                                                                                DuyCT   07/11/2026              Open    12/11/2026
-     login, logout and password change (SR-                                                     LanhNQ  07/11/2026              Open
-                                                                                                LanhNQ  07/11/2026              Open    AGVS-Backend#38, due 16/11/2026
-28)
-                                                                                                                                        Unity Profiler each iteration; k6 on staging before
-7 67 of the 78 paths of API contract 1.0.0- Web, launcher and Unity work against mocks Medium                                           16/11/2026
-
-     contract.7 not implemented (SR-37)                                                                                                 Weekly end-to-end run on staging
-
-8 Frame rate on the minimum workstation NFR-14 or NFR-17 missed; demo stutters        Medium
-
-and API latency on the Xeon X5650
-
-VPS not yet measured (risk R2)
-
-9 Hand-over between launcher, Unity and WF-03 and WF-04 break between products Medium
-
-backend not integrated: launcher login on
-
-mock, launcher cannot start Unity (risk
+     backend not integrated: launcher login on                                           Medium
+                                                                                         Medium
+mock, launcher cannot start Unity (risk                                                  Low
 
 R3, SR-23)
 
-10 No Dockerfile or reverse-proxy          Staging cannot be deployed                 Medium    DuyCT   07/11/2026              Open    AGVS-Backend#14, due 14/11/2026
-                                                                                                DuyCT   01/11/2026              Closed
-configuration for the Hisoft VPS (SR-25)                                                        AnHNT   01/11/2026              Closed  GitHub Actions added to Backend, Web and
-                                                                                                DuyCT   21/09/2026              Closed  Launcher (PR #36, Web #22, Launcher #21)
-11 No CI workflow in the repositories (draft Tests not run on merge                   Medium    DuyCT   07/11/2026  07/11/2026  Closed  Committed to AGVS-Backend
-                                                                                                                    07/11/2026          docs/diagrams/sdd/mermaid (PR #36)
-self-review SR-11)                                                                                                  25/10/2026          PostgreSQL 17 only; telemetry and audit as jsonb
-                                                                                                                    07/11/2026          (contract 0.3)
-12 Mermaid sources of the SDD activity Reviewers cannot diff the diagrams             Low                                               Backend #33-#35, Web #21, Launcher #18, #20
-and state diagrams not committed                                                                                                        merged; tag review-2 created
+10 No Dockerfile or reverse-proxy              Staging cannot be deployed                          DuyCT   07/11/2026 19/11/2026
 
-13 MongoDB in the data layer next to       Two databases to operate on one small VPS Medium
+configuration for the Hisoft VPS (SR-25)                                                           DuyCT
+                                                                                                   AnHNT
+11 No CI workflow in the repositories (draft Tests not run on merge                                        01/11/2026  07/11/2026
+                                                                                                           01/11/2026  07/11/2026
+     self-review SR-11)
 
-     PostgreSQL
+12 Mermaid sources of the SDD activity         Reviewers cannot diff the diagrams
 
-14 Open pull requests not merged into      Tag would miss Iteration 1 code            Medium
+     and state diagrams not committed
+13 MongoDB in the data layer next to   Two databases to operate on one small VPS Medium  DuyCT  21/09/2026  25/10/2026  Closed  PostgreSQL 17 only; telemetry and audit as jsonb
+                                                                                         DuyCT  07/11/2026  07/11/2026  Closed  (contract 0.3)
+     PostgreSQL                        Tag would miss Iteration 1 code  Medium                                                  Backend #33-#35, Web #21, Launcher #18, #20
+                                                                                                                                merged; tag review-2 created
+14 Open pull requests not merged into
 
      develop before tagging review-2
 PROJECT DEFECTS
 
-Feature            Function/Screen       Tester          Defect Description                                          Assign To  Status    Notes
-                   Log Out               AI self-review                                                                         Assigned  Set TokenValidAfter on logout with a test; due 10/11/2026
-FE-11 Account                            (BM02), DuyCT   Logout revokes only the refresh token; the access token DuyCT          Assigned  Block other calls while the flag is set; due 10/11/2026
-Management         Log In                AI self-review                                                                         Assigned  Align the validator with BR-05; due 10/11/2026
-FE-11 Account                            (BM02), DuyCT   stays valid up to 15 minutes (SR-29)
-Management         View Profile and      AI self-review                                                                         Assigned  Check expiry at login; due 12/11/2026
-FE-11 Account      Change Password       (BM02), DuyCT   mustChangePassword is not enforced by the API; other DuyCT
-Management                                                                                                                      Assigned  Use the Hisoft domain in release builds; due 14/11/2026
-                                         AI self-review  calls succeed before the password is changed (SR-30)                   Assigned  Reseed with the SRS codes (AGVS-Backend#13); due
-                                         (BM02), DuyCT                                                                                    14/11/2026
-                                                         Password policy requires upper and lower case letters, DuyCT           Assigned
-                                         AI self-review                                                                                   Read the penalty from the score rules; due 12/11/2026
-                                         (BM02), DuyCT   BR-05 requires 8 characters with a letter and a digit (SR-
-                                         AI self-review
-                                         (BM02), DuyCT   31)
+Feature            Function/Screen         Tester             Defect Description                                          Assign To  Status  Notes
+                   Log Out                                                                                                           Closed  Fixed (QA-0312, 03/12/2026, Backend PR #196): a Portal access
+FE-11 Account                              AI self-review     Logout revokes only the refresh token; the access token DuyCT          Closed  token is refused as soon as its session has no live refresh token,
+Management                                 (BM02), DuyCT                                                                             Closed  so logout blocks it at once; found again by system case AR-06
+                                                              stays valid up to 15 minutes (SR-29)                                   Closed  Fixed (BE-11, 19/11/2026): PasswordChangeGate returns 403
+                                                                                                                                     Closed  PASSWORD_CHANGE_REQUIRED for every other call
+FE-11 Account      Log In                  AI self-review     mustChangePassword is not enforced by the API; other DuyCT             Closed  Fixed (BE-03, 09/11/2026): BR-05 policy, at least 8 characters
+Management                                 (BM02), DuyCT                                                                                     with a letter and a digit
+FE-11 Account      View Profile and        AI self-review     calls succeed before the password is changed (SR-30)                   Closed
+Management         Change Password         (BM02), DuyCT                                                                             Closed  Fixed (BE-11, 19/11/2026): an expired temporary password
+                                                              Password policy requires upper and lower case letters, DuyCT                   returns AUTH_INVALID
+                                           AI self-review                                                                            Closed
+                                           (BM02), DuyCT      BR-05 requires 8 characters with a letter and a digit (SR-             Closed  Fixed (LCH-05): updater endpoint https://agvs-
+                                                                                                                                     Closed  api.hisoft.vn/api/v1/launcher/update
+                                           AI self-review     31)                                                                    Closed  Fixed (BE-02, 09/11/2026): scenarios seeded with the SRS Table
+                                           (BM02), DuyCT                                                                             Open    26 codes
+FE-11 Account      Log In                  AI self-review     Temporary password expiry                                   DuyCT      Open
+Management                                 (BM02), DuyCT                                                                             Open    Fixed (U-06): StepEngine.PenaltyOf takes the default penalty of
+                                                              (temp_password_expires_at) is never checked at login                   Open    the score rule from the content package; Backend rescores from
+                                                                                                                                             the stage rules
+                                                              (SR-16)                                                                        Fixed (Backend PR #197): Cascade(CascadeMode.Stop) on the
+                                                                                                                                             six list rules; 5 xUnit tests ValidatorNullListTests
+FE-12 Launcher     Check and Update                           Updater endpoint in tauri.conf.json is the placeholder LanhNQ
+                   Client Version                                                                                                            Fixed (Backend PR #198): Policies.Client; Administrator gets 403
+FE-07 Simulation   Configure Simulation                       agvs.example.com (SR-38)
+Configuration      Scenario                                                                                                                  Fixed (Web PR #125): the draft is validated first and the missing
+                                                              Seeded scenario codes (F16D-PUSHBACK-...) differ DuyCT                         items are listed
 
-FE-11 Account      Log In                                Temporary password expiry                                   DuyCT
-Management
-                                                         (temp_password_expires_at) is never checked at login
+                                                              from SRS Table 26 (S01-F4D-KiemTraXe..S09-F16D-                                Fixed (Web PR #126): darker success / error / info tokens, badge
+                                                                                                                                             on the selected card, top bar scrolls; axe-core 0 violations on 16
+                                                              LapThaoCan) and the Unity lesson S02-F4D-KhoiDong                              screens × 2 themes
+                                                                                                                                             Fixed (Unity cs:671, merged in cs:672, build 1.0.10)
+                                                              (SR-12)
+                                                                                                                                             Error messages already come from the error-code table; moving
+FE-05 Guided       Follow Step Guidance AI self-review        StepEngine deducts fixed 25/10/5 points instead of the AnHNT                   the rest of the text to resource files is planned after the defense
 
-                                                         (SR-16)
-
-FE-12 Launcher     Check and Update                      Updater endpoint in tauri.conf.json is the placeholder LanhNQ
-                   Client Version
-FE-07 Simulation   Configure Simulation                  agvs.example.com (SR-38)
-Configuration      Scenario
-                                                         Seeded scenario codes (F16D-PUSHBACK-...) differ DuyCT
-
-                                                         from SRS Table 26 (S01-F4D-KiemTraXe..S09-F16D-
-
-                                                         LapThaoCan) and the Unity lesson S02-F4D-KhoiDong
-
-                                                         (SR-12)
-
-FE-05 Guided       Follow Step Guidance AI self-review   StepEngine deducts fixed 25/10/5 points instead of the AnHNT
-
-Scenario Learning                        (BM02), DuyCT   Score Rule defaults of BR-29 (SR-33)
+Scenario Learning                          (BM02), DuyCT      Score Rule defaults of BR-29 (SR-33)                                           Add a browser check on the login page and run the portal on a
+                                                                                                                                             Windows 10 machine with Firefox
+FE-08 Exercise     Create / Save           System test round  POST /exercises and PUT /exercises/{id}/draft with the      DuyCT
+Management         Exercise (API)          2 (03/12/2026),    stages list missing return 500 INTERNAL_ERROR               DuyCT              Add a CSP header in deploy/nginx/agvs.conf.template
+                                           DuyCT              instead of 400 (same for scenario steps, speed zones,       DuyCT
+FE-12 Launcher                                                score rules, speed limits)                                                     Page and filter in the database query; not blocking for the current
+                   Check Client Version    System test round  GET /client/version is open to the Administrator, the                          data size (NF-17 p95 211 ms)
+FE-08 Exercise                             2 (03/12/2026),    contract and SRS Table 7 allow CLIENT_ACCESS
+Management         Test-run an Exercise    DuyCT              only (NF-22)
+FE-07 Simulation   (W-08)                  System test round  Test run opens the Launcher for a draft that misses
+Configuration      Portal screens (W-02    2 (03/12/2026),    completion conditions, required steps or rules (R1-08)
+FE-05 Guided       to W-16)                DuyCT
+Scenario Learning  Step card and next-     System test round  Text and status colours below 4.5:1 contrast in light and DuyCT
+NFR-01             step chip               2 (03/12/2026),    dark mode; top bar overflows at 1280 px (NF-10, NF-30)
+Localisation       Web portal, Launcher,   DuyCT
+NFR-30 Platforms   simulation client       System test round  Next-step chip of the F16D lessons placed off the step      DuyCT
+                   Web portal              2 (03/12/2026),    card when the HUD canvas uses a camera (2 UI layout         DuyCT
+NFR-24 Security                            DuyCT              PlayMode tests failed)                                      DuyCT
+                   Staging reverse proxy   System test round  User-facing Vietnamese text is written in the code, not     DuyCT
+FE-10 Training                             2 (03/12/2026),    in resource files (113 Web, 33 Launcher, 263 Unity          DuyCT
+Results            Trainee Results (W-12)  DuyCT              files); no i18n layer (NF-01 failed)
+                                           System test round  No notice for unsupported browsers; Firefox and
+                                           2 (03/12/2026),    Windows 10 not tested (NF-30 failed; Edge and Chrome
+                                           DuyCT              at 1280 px pass)
+                                           System test round  OWASP ZAP baseline: no Content-Security-Policy
+                                           2 (03/12/2026),    header on agvs, agvs-portal and agvs-api.hisoft.vn
+                                           DuyCT              (Medium; no High finding)
+                                           System test round  GET /results builds every row in memory before paging:
+                                           2 (03/12/2026),    1.3 to 1.6 s per call with 12,313 rows (about 0.1 s with
+                                           DuyCT              the staging data)
 PROJECT Q&A
 
 Date        Question                                                           By              Priority  Status  Note (answer, other notes)
@@ -252,7 +307,7 @@ Date        Question                                                           B
                                                                                                          Closed  library (PUBLISHED, no class needed) or withdraw it (UC-49).
 04/11/2026 Review 2 council: how far can scenarios be customised?              PhuongLH High             Closed  Hisoft VPS (6 vCPU Xeon X5650, 8 GB RAM, 70 GB, Ubuntu 24.04) with Hisoft domain,
                                                                                                                  DNS and HTTPS.
-                                                                               K                         Open    Training Manager configures scenario data (UC-07, UC-08 to UC-10); instructors
+                                                                               K                                 Training Manager configures scenario data (UC-07, UC-08 to UC-10); instructors
                                                                                                                  customise per exercise (UC-13, UC-15) within ranges; new scenarios come with a client
 04/11/2026  Review 2 council: must vehicle data edited on the web match the    PhuongLH        High              release.
             simulation?                                                        K                                 Only data (specifications, components text, speed limits) is editable and synced at start-
@@ -264,8 +319,5 @@ Date        Question                                                           B
                                                                                                                  Added: Connect or Disconnect Towbar, Tow or Push Back Aircraft, Connect or
             Pushback, apron map and component demo functions missing from the Reviewer                           Disconnect Dolly, Tow or Push Dolly, Simulate Airport Apron, View Apron Map, View
                                                                                                                  Component Operation Demo (51 functions).
-            feature list?                                                                                        To be recorded in the Review 2 Commitment (BM04).
-
-07/11/2026 Defense 1.1 targets (workflows, demo scenarios, test cases) proposed in Team        High
-                Design Brief Appendix A - confirmed by the reviewers?
+            feature list?
 

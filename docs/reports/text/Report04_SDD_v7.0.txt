@@ -1,8 +1,8 @@
 CAPSTONE PROJECT REPORT
 
-Report 4 – Software Design Document
+Report 4 - Software Design Document
 
-                – Ho Chi Minh City, November 2026 –
+                - Ho Chi Minh City, December 2026 -
 
                                                                                                     1 | Page
 Table of Contents
@@ -109,33 +109,41 @@ II. Software Design Document....................................................
 
                              case references renumbered after View Exercise Results was removed
 
-                             (3.6, 3.11, 3.12); Figure 1 redrawn with the client side, the server
+                             (3.6, 3.11, 3.12); Figure 1 redrawn with the client side and the server
 
-                             side and the third-party service, HTTPS requests and responses as
+                             side, HTTPS requests and responses as separate arrows; after the
 
-                             separate arrows; Table 1 adds component 12 Hisoft Domain / DNS
+                             supervisor's review Figure 1 and Table 1 keep only the architectural
 
-                             and the reverse proxy uses its certificates; planned deployment on a
+                             components (the reverse proxy, the log server, the Windows
 
-                             virtual private server rented from Hisoft; Figures 6 to 8 replaced by
+                             Credential Store, the local files, the input devices and the Hisoft
 
-                             the conceptual, logical and physical ERD v7.0 (25 entities, unchanged)
+                             domain are deployment details listed in section 7), the file store is a
 
-                             and the ERD file names updated to v7.0. Added: section 5 with the
+                             directory on the server disk and the Web Frontend is named Web
 
-                             activity diagrams of the overall business flow and of the four main
+                             Frontend; planned deployment on a virtual private server rented from
 
-                             workflows (Figures 47 to 51), section 6 with the state machines of the
+                             Hisoft; Figures 6 to 8 replaced by the conceptual, logical and physical
 
-                             main entities and their transitions, the exercise version now READY
+                             ERD v7.0 (25 entities, unchanged) and the ERD file names updated to
 
-                             after approval and PUBLISHED in the practice library (Figures 52 to
+                             v7.0. Added: section 5 with the activity diagrams of the overall
 
-                             58, Table 21) and section 7 Technology Declaration (Tables 22 to 26).
+                             business flow and of the four main workflows (Figures 47 to 51),
 
-                             Participating entities (aircraft, ground vehicles, personnel) are set by
+                             section 6 with the state machines of the main entities and their
 
-                             the development team in each scenario and are not configurable: the
+                             transitions, the exercise version now READY after approval and
+
+                             PUBLISHED in the practice library (Figures 52 to 58, Table 21) and
+
+                             section 7 Technology Declaration (Tables 22 to 26). Participating
+
+                             entities (aircraft, ground vehicles, personnel) are set by the
+
+                             development team in each scenario and are not configurable: the
 
                              function Configure Apron Traffic is removed (SRS 3.5.4 to 3.5.6
 
@@ -153,123 +161,139 @@ II. Software Design Document....................................................
 
                              3.12.7 to 3.12.11).
 
+                                                                                                  4 | Page
+  Date       A*   In charge          Change Description
+            M, D
+29/11/202  M      Duy        Updated to the delivered release (API contract 36, 38 migrations,
+6                            portal v2, launcher 0.2.2, simulation client 1.0.10): implementation
+                  Lanh       status at the end of the project and every class marked Implemented
+02/12/202 M       Duy        (section 3); database of 32 tables with the manual library and the
+6                 Duy        new columns for scenario state variants and rule options, stage
+                  Duy        branch and entry, assignment attempts and scoring method,
+05/12/202 M                  comments and download count (Table 7); design notes for read-only
+6                            scenarios, stage continuity, test-run gating, assignment options, stage
+06/12/202 M                  transitions and results scope.
+6
+                             Checked against the code at 02/12/2026: implementation status with
+10/12/202 M                  38 migrations; optional test run instead of test-run gating; lesson
+6                            guidance, voice and score reveal (LearnUI, StepGuide,
+                             LessonVoiceDirector, ScoreReveal); demonstration sounds; Unity
+                             repository name; CI in the three repositories; deployment
+                             environments (no staging server, four production domains).
+
+                             Aligned with the release of 04/12/2026 (launcher 0.2.3, simulation
+                             client 1.0.12): implementation status updated.
+
+                             Aligned with the release of 06/12/2026 (launcher 0.2.4, simulation
+                             client 1.0.16, API contract 38): CLASS_VIEW_ALL and owner check on
+                             class changes; deployment follows main with deploy/auto-update.sh;
+                             Unity repository AGVS-Simulation-Unity; implementation status
+                             updated.
+
+                             Aligned with the release of 10/12/2026 (simulation client 1.0.25,
+                             launcher 1.0.1, API contract 48, 48 migrations): implementation
+                             status; 48 migrations (vehicles.overview, critical mistake types, score
+                             rule OUT_OF_BOUNDS, estimated minutes and stage timing);
+                             ContentChangeNotifier and ContentWatcher (server-sent events for
+                             content changes); OperatingAreaGuard and StageTimer in the
+                             simulation client; SessionScorer averages every stage and gives 0 for
+                             a CRITICAL mistake. Figures: the logical and physical ERD add
+                             vehicles.overview and vehicle_components.location varchar(500);
+                             Figure 51 (WF-04), which was printed nearly empty because of a
+                             damaged label in its source, is repaired; package diagram titles,
+                             wrapped message numbers, the exercise version state machine and
+                             other overlapping labels are relaid.
+
 *A - Added M - Modified D - Deleted
 
-                                                                                              4 | Page
+                                                         5 | Page
 II. Software Design Document
 
 1. System Design
-
 1.1 System Architecture
 
 AGVS is a client-server system made of four deployable sub-systems - the Simulation Client, the
-Desktop Launcher, the Web Application and the Backend Web API - and one PostgreSQL database.
-Every client talks to the backend through the same versioned REST API (/api/v1), whose contract is
-the OpenAPI document docs/api/openapi.yaml; no client connects to the database and no client holds
-a business rule that the API does not enforce again (NFR-22, NFR-30, BR-12). Figure 1 shows the sub-
-systems, the external components they depend on and the connections between them.
+Desktop Launcher, the Web Frontend and the Backend - with one PostgreSQL database and a file
+storage. Every client talks to the backend through the same versioned REST API (/api/v1), whose
+contract is the OpenAPI document docs/api/openapi.yaml; no client connects to the database and no
+client holds a business rule that the API does not enforce again (NFR-22, NFR-30, BR-12). Figure 1
+shows the sub-systems, the data stores they use and the connections between them.
 
                     Figure 1. System architecture of the Airport Ground Vehicle Simulation System
-
-Notation: The client side is on the left, the server side in the middle and the third-party service on the
-right; a tinted box is a sub-system developed by the team and a white box is an external component
-or data store. A solid arrow is an HTTPS request and a dashed arrow its response, each labelled with
-what it carries; there is no real-time channel. Table 1 describes each component.
-
+Notation: The client side is on the left and the server side on the right; a tinted box is a sub-system
+developed by the team and a white box is a data store. A solid arrow is an HTTPS request and a dashed
+arrow its response, each labelled with what it carries; there is no real-time channel. Table 1 describes
+each component.
 The trainee works on a Windows workstation: the launcher authenticates the user, keeps the
 simulation client up to date and starts it with a single-use launch ticket, so that no token appears on
 the command line (NFR-06). After that the client holds its own tokens and calls the API directly.
 Administrators, training managers and instructors use the portal in a browser; instructors and training
 managers, as specialisations of the abstract actor Simulator User, also use the launcher and the client
-to demonstrate a procedure. Keyboard and mouse are read by the simulation client through the Unity
-Input System. The reverse proxy serves the web application and the API from one domain, so the
-portal refresh token can be an HttpOnly, SameSite=Strict cookie (NFR-25). The backend is stateless,
-which allows it to scale behind a load balancer (NFR-29). Deployment: one virtual private server rented
-from Hisoft (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8 GB RAM, 70 GB disk, Ubuntu 24.04 LTS, IPv4) runs
-the reverse proxy, the backend containers, PostgreSQL, MinIO and Seq in Docker; the domain name
-with its subdomains and DNS records and the HTTPS certificates also come from Hisoft, the third-party
-service of Figure 1; a staging instance may share the server.
+to run the published exercises as demonstrations and to test-run their own drafts. Keyboard and
+mouse are read by the simulation client through the Unity Input System. The web frontend and the
+API are served from one domain, so the portal refresh token can be an HttpOnly, SameSite=Strict
+cookie (NFR-25). The backend is stateless, which allows it to scale behind a load balancer (NFR-29).
+Deployment: one virtual private server rented from Hisoft (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8 GB
+RAM, 70 GB disk, Ubuntu 24.04 LTS, IPv4) runs the backend, PostgreSQL and the web frontend in
+Docker; the domain name with its subdomains and DNS records and the HTTPS certificates also come
+
+                                                                                                                  6 | Page
+from Hisoft (deployment details in the Technology Declaration); a staging instance may share the
+server.
 
 Table 1. Components of the system architecture
 
-No Component  Type                              Description
-
-                                                             5 | Page
-No Component              Type                                  Description
+No Component              Type                                 Description
 01 Simulation Client  Sub-system
-                                   Unity 6000.6.5f1, URP 17.6, Windows x64. Core of AGVS:
-02 Desktop Launcher Sub-system     vehicle introduction in a 360-degree view, learning mode,
-                                   practice mode, assigned exercises and instructor runs on the
-03 Web Application    Sub-system   simulated apron; vehicle physics, step guidance, mistake
-                                   detection, emergency faults, provisional scoring, telemetry and
-04 Backend Web API Sub-system      session upload. Keeps a content cache and pending session
-                                   records that survive a restart (BR-32).
-05 PostgreSQL 17      Data store
-                                   Tauri v2 (Rust) with React 19 and TypeScript, WebView2. Login
-06 File store         External     screen L-01 and home screen L-02: authenticates Trainee,
-                      component    Instructor and Training Manager, checks and downloads the
-                                   client release and verifies its SHA-256, obtains the launch
-07 Reverse proxy      External     ticket, starts the client, stays open in the tray and shows the
-                      component    client status (BR-42 to BR-44).
+                                  Unity 6000.6.5f1, URP 17.6, Windows x64. Core of AGVS:
+02 Desktop Launcher   Sub-system  vehicle introduction in a 360-degree view, learning mode,
+03 Web Frontend       Sub-system  practice mode, assigned exercises and instructor runs on the
+04 Backend            Sub-system  simulated apron; vehicle physics, step guidance, mistake
+05 Database           Data store  detection, emergency faults, provisional scoring, telemetry and
+06 File Storage       Data store  session upload. Keeps a content cache and pending session
+                                  records that survive a restart (BR-32).
 
-08 Seq                External     React 19, TypeScript, Vite, TanStack Query, axios. Two parts in
-                      component    one code base: the public landing page (W-00), where the
-                                   launcher is downloaded, and the Web Administration Portal
-09 Windows Credential External     under /portal for the Administrator, the Training Manager and
-                                   the Instructor (screens W-01 to W-15).
-Store                 component
-                                   ASP.NET Core Minimal API on .NET 10 with three layers:
-10 Local files        External     AGVS.API (HTTP), AGVS.BLL (business rules, FluentValidation,
-                      component    server-side evaluation, scheduled jobs) and AGVS.DAL (EF Core
-                                   10 with Npgsql). Issues JWT access tokens (15 minutes) and
-11 Input devices      External     rotating refresh tokens, enforces the permissions of Table 7 of
-                      component    the SRS and writes the audit log.
-12 Hisoft Domain /
-         DNS          Third-party  The only database: relational data with foreign keys and
-                      service      constraints, and jsonb columns for telemetry samples, audit
-                                   detail and scenario configuration. A session record is committed
-                                   in one transaction, and telemetry batches are stored by session
-                                   id and sequence (BR-18a).
+                                  Tauri v2 (Rust) with React 19 and TypeScript, WebView2. Login
+                                  screen L-01 and home screen L-02: authenticates Trainee,
+                                  Instructor and Training Manager, checks and downloads the
+                                  client release and verifies its SHA-256, obtains the launch
+                                  ticket, starts the client, stays open in the tray and shows the
+                                  client status (BR-42 to BR-44).
 
-                                   MinIO in development, any S3-compatible store or local disk in
-                                   production (NFR-30). Holds client packages, import result files
-                                   and exported results; the database keeps their URLs.
+                                  React 19, TypeScript, Vite, TanStack Query, axios. Two parts in
+                                  one code base: the public landing page (W-00), where the
+                                  launcher is downloaded, and the Web Administration Portal
+                                  under /portal for the Administrator, the Training Manager and
+                                  the Instructor (screens W-01 to W-15).
 
-                                   Terminates HTTPS with TLS 1.2 or later using the certificates
-                                   from Hisoft, serves the static web application and forwards /api
-                                   to the backend.
+                                  ASP.NET Core Minimal API on .NET 10 with three layers:
+                                  AGVS.API (HTTP), AGVS.BLL (business rules, FluentValidation,
+                                  server-side evaluation, scheduled jobs) and AGVS.DAL (EF Core
+                                  10 with Npgsql). Issues JWT access tokens (15 minutes) and
+                                  rotating refresh tokens, enforces the permissions of Table 7 of
+                                  the SRS and writes the audit log.
 
-                                   Receives the structured logs that Serilog writes; used for
-                                   diagnosis only and never holds passwords or tokens.
+                                  The only database: relational data with foreign keys and
+                                  constraints, and jsonb columns for telemetry samples, audit
+                                  detail and scenario configuration. A session record is committed
+                                  in one transaction, and telemetry batches are stored by session
+                                  id and sequence (BR-18a).
 
-                                   Holds the launcher refresh token only when Remember me is
-                                   selected (BR-44). The password is never stored.
+                                  A directory on the server disk, mounted as a Docker volume.
+                                  Holds the Simulator and Launcher packages uploaded on
+                                  screen W-15 and downloaded by the launcher; the database
+                                  keeps their version, size and SHA-256 (NFR-30).
 
-                                   Files in %LOCALAPPDATA%\AGVS on the workstation: client-
-                                   status.json written by the client and read by the launcher
-                                   (never contains a token), the content cache and the pending
-                                   session records.
-
-                                   Keyboard and mouse, read through the Unity Input System
-                                   (NFR-03). Not an actor of the system.
-
-                                   The domain name with its subdomains and DNS records and
-                                   the HTTPS certificates of the server side, rented from Hisoft
-                                   together with the virtual private server. Receives no user data.
-
-Implementation status at 31/10/2026. GET /launcher/update (contract.5) and the launcher update
-screen are written on the branch feature/0.3-launcher-self-update, and publishing launcher releases
-on W-15 is planned. The backend code base, authentication, launch tickets, the account lock, the 8-
-hour login session, the single launcher session, password change, the health check and the two read
-routes of releases are implemented (tasks CB-1.1, 1.1 and 1.21), and the API contract is frozen (task
-
-                                   6 | Page
-0.3). The other modules of the contract are planned. The tables attempts, assignments and
-scoring_parameters, the column users.class_id and the old TrainingMode enumeration still exist in
-the code and are removed when their modules are rebuilt on Conceptual ERD v2 (tasks 0.2, 1.3 and
-2.2 to 2.4); the reference data holds four sample scenarios of the nineteen (task 3.3). Backend, Web,
-Launcher and Unity progress is tracked in the 03_PROGRESS file of each repository, and the Status
-column in section 3 gives the state of each class.
+Implementation status at 10/12/2026, end of the project. Every module of the design is implemented
+and released on the main branch: backend API contract 48 with 48 Entity Framework Core migrations
+and 32 tables, the web portal v2 (sidebar groups, dark mode, domain agvs-portal), launcher 1.0.1 with
+self-update and resumable client download, and simulation client 1.0.25, which opens only from the
+launcher. The reference data holds the thirty-one predefined scenarios (eighteen for the F4D, thirteen
+for the F16D) with their state variants and rule options, the thirty-one learning exercises and the ten
+practice exercises. The old tables attempts, assignments and scoring_parameters, the column
+users.class_id and the TrainingMode enumeration were removed when their modules were rebuilt on
+the conceptual ERD. The Status column in section 3 gives the state of each class at the end of the
+project.
 
 1.2 Package Diagram
 
@@ -277,46 +301,47 @@ This section gives the package diagram of each of the four sub-systems. An arrow
 from the package that uses to the package that is used. A tinted package already exists in the code
 base at the date of this report; a white package is designed here and has not been created yet.
 
-Backend Web API
+                                                7 | Page
+Backend
 The backend solution AGVS.slnx has three projects, one per layer, and the dependency only goes
 downwards: the API never touches DbContext or repositories, the BLL never touches HttpContext or
 status codes, and an endpoint never returns an entity. Each business module of AGVS.BLL holds its
 Dtos, Validators and a service with its interface, and is reached by one Endpoints file. Repositories use
 Entities directly as well as the DbContext.
 
-                        Figure 2. Package diagram of the backend web API
+                          Figure 2. Package diagram of the backend
 
-Table 2. Package descriptions of the backend web API
+Table 2. Package descriptions of the backend
 
-No  Package                                              Description
+No  Package                                                Description
 
-01 AGVS.API.Endpoints   One <Module>Endpoints file per module: maps each route of the
-                        contract to a BLL service, declares the authorisation policy and
-02 AGVS.API.Middleware  returns DTOs. No business logic.
+01 AGVS.API.Endpoints     One <Module>Endpoints file per module: maps each route of the
+                          contract to a BLL service, declares the authorisation policy and
+02 AGVS.API.Middleware    returns DTOs. No business logic.
 03 AGVS.API.Auth
-                        ExceptionMiddleware turns every exception into the standard error
-04 AGVS.API.OpenApi     body { code, message, details[] } with its HTTP status.
+                          ExceptionMiddleware turns every exception into the standard error
+04 AGVS.API.OpenApi       body { code, message, details[] } with its HTTP status.
+05 AGVS.BLL.Modules
+                          JWT bearer setup, authorisation policies, the OnTokenValidated check
+06 AGVS.BLL.Common        that calls AuthService.ValidateAccessAsync, and helpers that read the
+07 AGVS.DAL.Repositories  caller from the claims. The Manager policy admits only the Training
+08 AGVS.DAL.Postgres      Manager (BR-12, Table 7); the Administrator manages accounts only.
+09 AGVS.DAL.Entities
+                          Document transformers for the generated /openapi/v1.json (bearer
+                          security scheme).
 
-                        JWT bearer setup, authorisation policies, the OnTokenValidated check
-                        that calls AuthService.ValidateAccessAsync, and helpers that read the
-                        caller from the claims. The Manager policy admits only the Training
-                        Manager (BR-12, Table 7); the code still admits the Administrator and
-                        is to be corrected.
+                          Business logic by module: Auth, Users, Releases, Audit, Catalog
+                          (vehicles and scenarios), Settings (weather presets, scoring rules,
+                          speed limits and faults), Manuals (training manual library, W-16),
+                          Exercises, Classes, Client (content package and exercise delivery),
+                          Sessions (including server scoring and the closing of stale sessions),
+                          Results (including the dashboard) and Seed (reference content and
+                          the predefined exercises). The StaleSessionJob in AGVS.API.Jobs calls
+                          the Sessions module every minute.
 
-                        Document transformers for the generated /openapi/v1.json (bearer
-                        security scheme).
-
-                                                                          7 | Page
-No      Package                                            Description
-
-05 AGVS.BLL.Modules       Business logic by module: Auth, Users, Releases, Audit, Vehicles,
-                          Scenarios, SimulationSettings, Exercises, Classes, ClientContent,
-06 AGVS.BLL.Common        Sessions (including evaluation and the timeout job), Results,
-07 AGVS.DAL.Repositories  Dashboard and Seed. Today Auth, Releases and Seed exist; the
-                          others are added by the tasks of the project schedule.
-08 AGVS.DAL.Postgres
-09 AGVS.DAL.Entities      AppException with its error kind, the ErrorCodes constants and
-                          validation helpers shared by the modules.
+                          AppException with its error kind, the ErrorCodes constants,
+                          AccountRules, the AuditTrail, CSV helpers and validation helpers
+                          shared by the modules.
 
                           Repository interfaces used by the BLL and their internal
                           implementations, including IUnitOfWork, which the BLL calls once at
@@ -329,7 +354,8 @@ No  Package                                              Description
                           as text; primary keys are UUID v7 generated by
                           Guid.CreateVersion7().
 
-Web Application
+                                                                    8 | Page
+Web Frontend
 The web application is organised by feature. ESLint enforces the direction of the dependencies: a
 feature is reached only through its index.ts, shared never knows a feature, and the API types are
 generated from the OpenAPI contract with openapi-typescript. Only the landing feature exists today;
@@ -339,33 +365,30 @@ the portal features follow the screens of the SRS.
 
 Table 3. Package descriptions of the web application
 
-No      Package                                            Description
+No         Package                                       Description
 01 app
-                          Start-up of the application: route declarations (createBrowserRouter),
-02 features/landing       the QueryClient and other providers.
+                        Start-up of the application: route declarations (createBrowserRouter),
+02 features/landing     the QueryClient and other providers.
 
-03 features/* (portal)    Public landing page: product presentation, trailer and download of the
-                          launcher through GET /launcher/releases/latest.
+03 features/* (portal)  Public landing page: product presentation, trailer and download of the
+                        launcher through GET /launcher/releases/latest.
+04 shared
+                        One folder per feature with api, components, hooks, pages and types:
+05 api                  auth (W-01, P-13), portal (layout, navigation and the W-02
+06 types                dashboard), users (W-03, P-06, P-07), releases (W-15), audit (W-14),
+                        vehicles (W-04, P-08), scenarios (W-05, P-09), simulation-settings
+                        (W-06), manuals (W-16), exercises (W-07 to W-09, P-10), classes
+                        (W-10, P-11, W-11, P-12) and results (W-12, W-13).
 
-                          One folder per feature with api, components, hooks, pages and types:
-                          auth (W-01, P-13), dashboard (W-02), users (W-03, P-06, P-07),
-                          releases (W-15), audit (W-14), vehicles (W-04, P-08), scenarios (W-
-                          05, P-09), scoring-params (W-06), exercises (W-07 to W-09, P-10),
-                          classes (W-10, P-11), assignments (W-11, P-12) and results (W-12,
-                          W-13).
+                        Components used by at least two features, generic hooks, formatting
+                        utilities, constants (environment, routes, media) and the design
+                        tokens; the shadcn/ui primitives are in components/ui.
 
-                                                                          8 | Page
-No         Package                                             Description
+                        The single axios instance, the interceptors that attach the token and
+                        refresh it, and toApiError, which converts the standard error body.
 
-04 shared                     Components used by at least two features, generic hooks, formatting
-                              utilities, constants (environment, routes, media) and the design
-05 api                        tokens.
-06 types
-                              The single axios instance, the interceptors that attach the token and
-                              refresh it, and toApiError, which converts the standard error body.
-
-                              generated/api.ts, generated from the contract and never edited by
-                              hand, and the Schema helper that the features use.
+                        generated/api.ts, generated from the contract and never edited by
+                        hand, and the Schema helper that the features use.
 
 Desktop Launcher
 The launcher has the same feature structure as the web application for its React part. Everything that
@@ -373,44 +396,52 @@ needs system rights - downloading a file, checking SHA-256, starting Unity, read
 using the credential store - is a Rust command under src-tauri/src/commands, which the interface
 calls with invoke() through shared/lib/tauri.ts.
 
-                    Figure 4. Package diagram of the desktop launcher
+                                                                          9 | Page
+                  Figure 4. Package diagram of the desktop launcher
 
 Table 4. Package descriptions of the desktop launcher
 
-No         Package                                             Description
+No      Package                                                Description
 01 app
                               Router (createHashRouter, because the application runs from static
-02 features/auth              files), providers and AppShell, the frame shown after login.
-
-03 features/home              L-01 Login, session context and the calls to /auth/login, /auth/refresh
-                              and /auth/logout. It uses mock data today (task CB-3.1) and moves
-04 features/profile, update,  to the real API in the launcher tasks.
-         client-status
+02 features/auth              files), providers, AppShell (the frame shown after login), QuitGuard
+                              and TestRunNotice.
+03 features/home
+                              L-01 Login, session context and the calls to /auth/login, /auth/refresh
+04 features/launcher-update,  and /auth/logout. It also holds P-01 Profile and change password; the
+         settings, help       calls go through the Rust auth commands, which keep the tokens out
+                              of the web view.
+05 components
                               L-02 Launcher Home: user and role, installed and published version,
-05 components                 open assignments, Launch and Check for updates.
-06 shared
-                              P-01 Profile and change password, the update progress and the
-                              status of the running client.
+06 shared                     open assignments, Launch and Check for updates.
 
-                              shadcn/ui primitives and the layout parts TitleBar and IconRail.
+07 api                        The self-update gate shown before L-01, which a mandatory update
+08 src-tauri/src/commands     cannot skip (MSG-81, MSG-82); the install folder of the simulation
+                              client; help and system requirements.
 
-                              Constants, AGVS icons, formatting and tauri.ts, the bridge to the
-                              window and to the Rust commands.
+                              shadcn/ui primitives and the layout parts TitleBar, IconRail and
+                              WindowFrame.
 
-                                                                       9 | Page
-No      Package                                             Description
+                              Constants, AGVS icons, hooks, StatusPill, formatting utilities and
+                              tauri.ts, the bridge to the window and to the Rust commands.
 
-07 api                     The axios instance shared by the features.
+                              The axios instance shared by the features.
 
-08 src-tauri/src/commands  Rust commands. app_info exists; updater (download, SHA-256,
-                           install), launcher (launch_simulator, focus, close), status (client-
-                           status.json, tray) and credentials (Windows credential store) are
-                           designed in 3.7.
+                              Rust commands: app_info (mod.rs); auth (login, refresh, logout,
+                              change password, launch ticket, client version and exercises); client
+                              (installed version, resumable download with SHA-256, zip install,
+                              launch of AGVS.exe with a single-use ticket, client status from client-
+                              status.json); install_dir and simulator (install folder, uninstall, running
+                              process, close); credentials (refresh token in the Windows Credential
+                              Store when Remember me is chosen). The launcher updates itself
+                              with tauri-plugin-updater.
 
 Simulation Client
 The simulation client is one Unity project whose scripts are split into assemblies (.asmdef), so that the
 compiler enforces one-way dependencies; a call in the other direction goes through an interface or an
-event (for example the HUD reads IDrivableVehicle). Pure logic such as StepEngine, F4DCabinLogic
+
+                                                                     10 | Page
+event (for example the HUD reads IDrivableVehicle). Pure logic such as StepEngine, F4DCabinLogic
 and TelemetryBuffer is written as plain C# classes that can be tested in EditMode, and a
 MonoBehaviour only connects Unity to that logic. The dependency of AGVS.Training on
 AGVS.Networking is new: it is needed to upload sessions and does not exist yet. All team content lives
@@ -420,42 +451,58 @@ in Assets/_AGVS.
 
 Table 5. Package descriptions of the simulation client
 
-No      Package                                             Description
+No  Package                                          Description
 
-01 AGVS.Core               No dependency on another module: GameBootstrap (scene
-                           Bootstrap, reads the launcher arguments), AppConfig, LaunchArgs,
-02 AGVS.Networking         SceneNames and AgvsLog.
+01 AGVS.Core        No dependency on another module: GameBootstrap (scene
+                    Bootstrap, reads the launcher arguments), AppConfig, LaunchArgs,
+02 AGVS.Networking  SceneNames, AgvsLog, ClientStatusFile (client-status.json read by the
+                    launcher) and SimEventBus.
 03 AGVS.Telemetry
-04 AGVS.Vehicles           ApiClient on UnityWebRequest and Awaitable, ApiError, and
-                           AuthSession, which exchanges the launch ticket for tokens.
+04 AGVS.Vehicles    ApiClient on UnityWebRequest and Awaitable, ApiError, AuthSession,
+                    which exchanges the launch ticket for tokens, ClientSession and
+05 AGVS.Scenarios   ContentSync (content package and cache), ContentWatcher (listens
+                    to the server-sent events of /client/events and reloads the package
+                    when the portal changes it), LiveSession (start, heartbeat and
+                    telemetry) and SessionSender with SessionOutbox (record upload,
+                    kept when offline).
 
-                           TelemetrySample, TelemetryBatch and TelemetryBuffer, which groups
-                           samples in batches and resends a failed batch.
+                    TelemetrySample, TelemetryBatch and TelemetryBuffer, which groups
+                    samples in batches and resends a failed batch.
 
-                           VehicleKind, IDrivableVehicle, F4DCabinLogic, FlatTyre and
-                           PlanarMirror; the F4D and F16D driving controllers are added here.
+                    VehicleKind, IDrivableVehicle, the driving controllers TractorController
+                    (F4D) and TowbarTugController (F16D) with their drive models and
+                    powertrains, F4DCabinLogic, F16DCabinLogic, towing, vehicle audio,
+                    FlatTyre and PlanarMirror.
 
-                                                                        10 | Page
-No  Package                                         Description
+                    ScenarioDefinition, StepEngine with LearnStep, the F4D and F16D
+                    lessons such as F4DEngineStartLesson (S02-F4D-KhoiDong),
+                    LearnSessionRecord and the apron model (ApronLayout, ApronMap,
+                    ApronZone, ApronRoute, ApronLighting, ApronWeather,
+                    ApronQuality). Scoring holds DriveMistakeDetector, ScoreRuleTable,
+                    OperatingArea and OperatingAreaRule (boundary of the apron,
+                    warning within 25 m, OUT_OF_BOUNDS after 10 seconds outside)
+                    and StageTimer (countdown of the estimated time of a stage,
+                    STAGE_OVERTIME), and StageChain links the stages of an exercise.
 
-05 AGVS.Scenarios  ScenarioDefinition, StepEngine with LearnStep, F4DEngineStartLesson
-                   (S02-F4D-KhoiDong), LearnSessionRecord and the apron model
-06 AGVS.UI         (ApronLayout, ApronMap, ApronZone, ApronRoute, ApronLighting,
-07 AGVS.Training   ApronWeather, ApronQuality). Mistake detection, fault injection and
-                   session recording are added here.
-08 AGVS.Editor
-09 AGVS.Tests.*    UiTheme with the colours of the client; the driving HUD is added
-                   here.
+                                                                        11 | Page
+No          Package                                   Description
 
-                   Scene logic and interface: main menu (S-01, S-02), vehicle
-                   introduction (ExploreController, ExploreUI, VehiclePart, PartInfo,
-                   PartDemoPlayer), learning mode (LearnController, LearnUI) and the
-                   shared uGUI factory (UiFactory, UiTween).
+06 AGVS.UI           UiTheme with the colours of the client and the interface sounds
+                     (UiAudio, UiSoundSet); the driving HUD is in AGVS.Training.
+07 AGVS.Training
+                     Scene logic and interface: main menu (S-01, S-02), vehicle
+08 AGVS.Editor       introduction (ExploreController, ExploreUI, VehiclePart, PartInfo,
+09 AGVS.Tests.*      PartDemoPlayer), learning mode (LearnController, LearnUI), exercise
+                     practice (ExerciseRun, ExercisePlan, ExerciseFault,
+                     ExerciseResultPanel), driving (DriveHud, DriveCamera, CruiseControl,
+                     OperatingAreaGuard), the HUD and live scoring (SimHud,
+                     DriveScoring), towing, ground crew, settings and the shared uGUI
+                     factory (UiFactory, UiTween).
 
-                   Editor-only tools: scene builders, the project structure validator and
-                   content importers.
+                     Editor-only tools: scene builders, the project structure validator and
+                     content importers.
 
-                   EditMode tests of pure logic and PlayMode smoke tests of the scenes.
+                     EditMode tests of pure logic and PlayMode smoke tests of the scenes.
 
 2. Database Design
 
@@ -468,22 +515,31 @@ as jsonb. Optimistic concurrency uses the PostgreSQL xmin system column, exposed
 (CR-08). Rule BR-37, all stages on scenarios of the same vehicle, is checked in the BLL because it spans
 tables.
 
+Release 1.0 adds four tables for the training manual library (manual_editions, manual_pages,
+manual_sections and manual_quotes, W-16), giving 32 tables in 48 migrations, and these columns:
+vehicles.overview (jsonb, the five texts of the Overview board), scenarios.state_variants and
+rule_options (jsonb), exercise_stages.branch, session_stages.entry (STARTED, CONTINUED,
+AUTO_TRANSITION), class_exercises.max_attempts, scoring_method and allow_late,
+training_sessions.class_exercise_id, current_stage, elapsed_sec, commented_by_id and
+commented_at, session_stages.started_at_sec and duration_sec, scenarios.estimated_minutes,
+vehicle_components.status and client_releases.download_count.
+
 Figure 6 gives the conceptual ERD, Figure 7 the logical ERD and Figure 8 the physical ERD. The full-size
 diagrams, which can be zoomed in, are kept in the repository under docs/diagrams as
 AGVS_Conceptual_ERD_v7.0, AGVS_Logical_ERD_v7.0 and AGVS_Physical_ERD_v7.0 (.png and
 editable .drawio). Tables with a dashed border are technical tables.
 
-                   11 | Page
+                     12 | Page
 Figure 6. Conceptual entity relationship diagram of the AGVS database
-                                                                                                                           12 | Page
+                                                                                                                           13 | Page
 Figure 7. Logical entity relationship diagram of the AGVS database
 
-                                                                    13 | Page
+                                                                    14 | Page
                                                       Figure 8. Physical entity relationship diagram of the AGVS database (PostgreSQL 17)
 Notation: PK is a primary key, FK a foreign key, UK a unique key and U a member of a composite unique key; NN is NOT NULL. A crow's foot marks the many
 end of a relationship and a circle an optional end.
 
-                                                                                                                                                                                    14 | Page
+                                                                                                                                                                                    15 | Page
 File Descriptions
 AGVS also keeps data outside the database. Table 6 lists the files, where they are stored and what they
 contain.
@@ -548,7 +604,7 @@ No        Table                                                   Description
                              - Primary keys: id
                              - Foreign keys: user_id (users)
 
-                                                             15 | Page
+                                                             16 | Page
 No  Table                                                    Description
 
 04 launch_tickets       Technical table of single-use launch tickets: SHA-256 hash, 60-second
@@ -557,13 +613,14 @@ No        Table                                                   Description
                         - Primary keys: id
 06 audit_logs           - Foreign keys: user_id (users)
 07 syllabi
-08 maps                 A published build: application (SIMULATOR, LAUNCHER), version, file name,
-09 vehicles             URL, size, SHA-256, signature of a launcher package, platform, mandatory
-10 vehicle_components   flag, notes, status (PUBLISHED, WITHDRAWN) and publish and withdrawal
-11 scenarios            times. Unique (app, version).
-                        - Primary keys: release_id
-12 scenario_objectives  - Foreign keys: published_by (users)
-13 scenario_steps
+08 maps                 A published build: application (SIMULATOR, LAUNCHER), version,
+09 vehicles             download_count, file name, URL, size, SHA-256, signature of a launcher
+10 vehicle_components   package, platform, mandatory flag, notes, status (PUBLISHED,
+11 scenarios            SUPERSEDED, WITHDRAWN) and publish and withdrawal times. Unique
+                        (app, version).
+12 scenario_objectives  - Primary keys: release_id
+                        - Foreign keys: published_by (users)
+
                         A security- or content-relevant action: role, action, target type and id, detail
                         (jsonb) and time. Never edited or deleted. Index (occurred_at, user_id,
                         action).
@@ -583,23 +640,28 @@ No        Table                                                   Description
                         - Foreign keys: none
 
                         A vehicle model (BLISS-FOX F4D, F16D): code, name, category,
-                        manufacturer, specification sheet (jsonb), guidelines, key of the 3D asset
-                        and status.
+                        manufacturer, specification sheet (jsonb), guidelines, overview texts
+                        (jsonb), key of the 3D asset and status.
                         - Primary keys: vehicle_id
                         - Foreign keys: none
 
                         A component or control highlighted in the 360-degree inspection: zone,
                         location, function, operation, inspection and safety note, with the highlight
-                        key of its mesh. Unique (vehicle_id, highlight_key).
+                        key of its mesh, and status (a component is retired, not deleted). Unique
+                        (vehicle_id, highlight_key).
                         - Primary keys: component_id
                         - Foreign keys: vehicle_id (vehicles)
 
-                        A predefined scenario, S01-F4D-KiemTraXe to S10-F4D-KeoDuongCongVu
-                        and S01-F16D-KiemTraXeVaCan to S09-F16D-LapThaoCan: name, exercise
-                        group, description, manual section and pages, participating entities
-                        (apron_traffic, set by the development team, read-only), fault options and
-                        completion tolerances (jsonb), status. Seeded, then configured by the
-                        training manager.
+                        A predefined scenario, S01-F4D-KiemTraXe to S18-F4D-ThaoGpuVeBai and
+                        S01-F16D-KiemTraXeVaCan to S13-F16D-ThaoCanSauKeoTien (thirty-one,
+                        shown as Tractor-nn and Pushback-nn): name, exercise group, description,
+                        manual section and pages, participating entities (apron_traffic, set by the
+                        development team, read-only), fault options and completion tolerances
+                        (jsonb), state_variants (start and end states: spot, on foot or in the cab,
+                        engine, power, parking brake, gear, hitch, chocks, towbar wheels) and
+                        rule_options (required, optional or conditional rules with the per-scenario
+                        penalties) as jsonb, status. Seeded by the development team; read-only in
+                        the portal except the rule options.
                         - Primary keys: scenario_id
                         - Foreign keys: vehicle_id (vehicles), map_id (maps), syllabus_id (syllabi)
 
@@ -609,27 +671,29 @@ No        Table                                                   Description
                         - Primary keys: objective_id
                         - Foreign keys: scenario_id (scenarios)
 
-                        One procedure step of an objective: order, instruction, manual reference,
-                        highlight key, mandatory flag and the check key the client evaluates.
-                        - Primary keys: step_id
-                        - Foreign keys: objective_id (scenario_objectives)
-
-                        16 | Page
+                                                                                                   17 | Page
 No  Table                                                  Description
 
-14 weather_presets    A weather condition offered to stages: name, weather (CLEAR, RAIN, FOG),
-                      intensity, visibility in metres, surface friction and status. Check: visibility 50
-15 score_rules        to 10,000, friction 0.30 to 1.00.
-
-16 exercises          - Primary keys: preset_id
-17 exercise_versions
+13 scenario_steps     One procedure step of an objective: order, instruction, manual reference,
+                      highlight key, mandatory flag and the check key the client evaluates.
+14 weather_presets
+                      - Primary keys: step_id
+15 score_rules
+                      - Foreign keys: objective_id (scenario_objectives)
+16 exercises
+17 exercise_versions  A weather condition offered to stages: name, weather (CLEAR, RAIN, FOG),
+18 exercise_stages    intensity, visibility in metres, surface friction and status. Check: visibility 50
+                      to 10,000, friction 0.30 to 1.00.
+19 evaluation_rules
+20 classes            - Primary keys: preset_id
+21 class_members
                       - Foreign keys: none
-18 exercise_stages
+
                       One row per rule_key: a mistake type with its default, minimum and
-19 evaluation_rules   maximum penalty and critical flag, or one of the shared values
-20 classes            PASS_THRESHOLD, TIME_LIMIT_MIN and OVERSPEED_TOLERANCE_SEC
-21 class_members      with its default, minimum and maximum. Check: min <= default <= max.
-22 class_exercises    The BLL builds ScoringSettings and SpeedLimitSettings of the contract from
+                      maximum penalty and critical flag, or one of the shared values
+                      PASS_THRESHOLD, TIME_LIMIT_MIN and OVERSPEED_TOLERANCE_SEC
+                      with its default, minimum and maximum. Check: min <= default <= max.
+                      The BLL builds ScoringSettings and SpeedLimitSettings of the contract from
                       these rows, and only mistake-type rows may be referenced by
                       evaluation_rules.
 
@@ -656,10 +720,11 @@ No        Table                                                   Description
                       - Foreign keys: exercise_id (exercises), reviewed_by (users), retired_by
                       (users)
 
-                      One stage of a version: number, scenario, start weather preset (required),
-                      optional weather change with its trigger, start point, start condition, route,
-                      end point, required step orders, optional fault with its trigger and
-                      completion conditions (jsonb). Unique (version_id, stage_number).
+                      One stage of a version: number, scenario, branch (the way the scenario is
+                      performed, null for automatic), start weather preset (required), optional
+                      weather change with its trigger, start point, start condition, route, end
+                      point, required step orders, optional fault with its trigger and completion
+                      conditions (jsonb). Unique (version_id, stage_number).
 
                       - Primary keys: stage_id
 
@@ -689,16 +754,18 @@ No        Table                                                   Description
 
                       - Foreign keys: class_id (classes), user_id (users), added_by (users)
 
-                      An approved version assigned to a class: due date, status (OPEN,
-                      CANCELLED) and creation time. Unique (class_id, version_id).
+                      18 | Page
+No  Table             Description
+
+22 class_exercises    An approved version assigned to a class: due date, max_attempts (1 to 20,
+                      null for unlimited), scoring_method (BEST, LATEST, AVERAGE, FIRST),
+                      allow_late, status (OPEN, CANCELLED) and creation time. Unique (class_id,
+                      version_id).
 
                       - Primary keys: class_exercise_id
 
                       - Foreign keys: class_id (classes), version_id (exercise_versions),
                       assigned_by (users)
-
-                      17 | Page
-No  Table             Description
 
 23 exercise_enrollments A user's record of one version: type (LEARN, PRACTICE, ASSIGNED,
                                            TEST_RUN, DEMO), status (NOT_STARTED, PASSED, NOT_PASSED),
@@ -712,10 +779,11 @@ No        Table                                                   Description
 24 training_sessions  One run, always under one exercise enrollment (enrollment_id is NOT NULL,
                       a learning run uses its LEARN enrollment): mode, times, last heartbeat, time
                       of day, outcome (IN_PROGRESS, PASSED, FAILED, ABORTED,
-                      COMPLETED), end reason, score, reaction time, late flag, instructor
-                      comment, client version and started_offline. The id is generated by the
-                      client, so a retry is not duplicated. Indexes (enrollment_id, started_at) and
-                      a partial index on IN_PROGRESS.
+                      COMPLETED), end reason, score, reaction time, late flag, current stage,
+                      class_exercise_id, instructor comment with commented_by and
+                      commented_at, client version and started_offline. The id is generated by
+                      the client, so a retry is not duplicated. Indexes (enrollment_id, started_at)
+                      and a partial index on IN_PROGRESS.
 
                       - Primary keys: session_id
 
@@ -730,8 +798,9 @@ No        Table                                                   Description
 
                       - Foreign keys: session_id (training_sessions)
 
-26 session_stages     One stage as run: number, scenario, injected fault and its time, weather
-                      and change time, score and outcome. Unique (session_id, stage_number).
+26 session_stages     One stage as run: number, scenario, entry (STARTED, CONTINUED,
+                      AUTO_TRANSITION), injected fault and its time, weather and change time,
+                      score and outcome. Unique (session_id, stage_number).
 
                       - Primary keys: session_stage_id
 
@@ -753,6 +822,33 @@ No        Table                                                   Description
                       - Foreign keys: session_stage_id (session_stages), rule_id
                       (evaluation_rules)
 
+29 manual_editions    One edition of a training manual: issue, revision, issue date, PDF file (file
+                      store), page count, status and the time it was uploaded and confirmed.
+
+                      - Primary keys: edition_id
+
+                      - Foreign keys: syllabus_id (syllabi), uploaded_by (users)
+
+30 manual_pages       One page of an edition with its number and extracted text, used by the
+                      page viewer.
+
+                      - Primary keys: page_id
+
+                      - Foreign keys: edition_id (manual_editions)
+
+                                                                                          19 | Page
+No  Table                                                Description
+
+31 manual_sections  One numbered section of an edition (for example 8.4.2) with its title and
+                    page range.
+32 manual_quotes    - Primary keys: section_id
+                    - Foreign keys: edition_id (manual_editions)
+
+                    A passage of a section quoted by a scenario step; the references are
+                    derived from the scenarios.
+                    - Primary keys: quote_id
+                    - Foreign keys: section_id (manual_sections)
+
 3. Detailed Design
 
 This section gives the detailed design of the twelve functional sections of the SRS, numbered in the
@@ -769,8 +865,7 @@ reference sequence for these create and update operations, and later features re
 repeating it. Every API call is checked against the permission of the operation, and every failure returns
 the standard error body; these two steps are drawn only where they change the flow.
 
-                                                                                          18 | Page
-3.1 Authentication and Account
+3.1 Authentication and Account
 
 Implements SRS 3.2 (Log In, Log Out, View Profile and Change Password) and the session rules BR-01,
 BR-02, BR-05, BR-43 and BR-44, for the portal and the launcher. These are account functions, not
@@ -778,67 +873,73 @@ drawn as use cases, and logging in is the pre-condition of every use case. The b
 implemented (tasks CB-1.1 and 1.21); the launcher login uses mock data until its task connects it to
 the API.
 
-                                                                                                                19 | Page
+                    20 | Page
 3.1.1 Class Diagram
 
                      Figure 9. Class diagram of Authentication and Account
 
-                                                                            20 | Page
+                                                                            21 | Page
 3.1.2 Class Specifications
 
 Table 8. Class specifications of Authentication and Account
 
-No  Class                           Layer                    Responsibility                   Status
-                                  API                                                        Impleme
-01 AuthEndpoints                  BLL      Routes of /auth and /me; rate limit of 10 logins  nted
-                                           per minute per address; sets the agvs_rt
-02 AuthService                    BLL      cookie for the portal.                            Impleme
-                                  BLL                                                        nted
-03 TokenService                   API      Login, refresh with rotation, logout, password
-                                  DAL      change, launch ticket creation and exchange,      Impleme
-04 BcryptPasswordHasher           Entity   and the per-request session check. A wrong        nted
-                                  UI       user name and a wrong password give the
-05 ExceptionMiddleware                     same error and take the same time.                Impleme
-                                                                                             nted
-06 IUserRepository,                        Signs the JWT with claims sub, unique_name,       Impleme
-        IRefreshTokenRepository,           name, role, client and sid; creates 64-byte       nted
-        ILaunchTicketRepository            refresh tokens; hashes them with SHA-256.         Impleme
-                                                                                             nted
-07 User, RefreshToken,                     Hashes and verifies passwords with BCrypt
-        LaunchTicket                       (NFR-20).
+No  Class                           Layer                      Responsibility                    Status
+                                  API                                                           Impleme
+01 AuthEndpoints                  BLL        Routes of /auth and /me; rate limit of 60 logins   nted
+                                             and 120 ticket exchanges per minute per
+02 AuthService                    BLL        address; sets the agvs_rt cookie for the portal.   Impleme
+                                  BLL                                                           nted
+03 TokenService                   API        Login with lock after 5 failures in 15 minutes
+                                             (BR-01), refresh with rotation and reuse           Impleme
+04 BcryptPasswordHasher           DAL        detection, logout, password change, launch         nted
+                                             ticket creation and exchange, and the per-
+05 ExceptionMiddleware,           Entity     request session check. A wrong user name and       Impleme
+        PasswordChangeGate                   a wrong password give the same error and           nted
+                                  UI (Web,   take the same time.                                Impleme
+06 IUserRepository,               Launcher)                                                     nted
+        IRefreshTokenRepository,             Issues the 15-minute JWT access token with
+        ILaunchTicketRepository              the sid claim, creates 64-byte refresh tokens      Impleme
+                                             and their SHA-256 hash.                            nted
+07 User, RefreshToken,
+        LaunchTicket                         Hashes and verifies passwords with BCrypt.         Impleme
+                                                                                                nted
+08 LoginPage, ProfilePopup                   Turns every exception into the standard error
+                                             body; blocks every API except /me, password        Impleme
+                                             change, refresh and logout while                   nted
+                                             mustChangePassword is set (BR-05).
 
-08 LoginPage, ProfilePopup                 Maps AppException and unexpected errors to
-                                           the standard error body.
+                                             Read users by id or name; store refresh tokens
+                                             and launch tickets by hash; revoke a user's or
+                                             a client's tokens; check that a portal session is
+                                             still active.
 
-                                           Data access for accounts, refresh tokens and
-                                           launch tickets.
+                                             Account with lock, temporary password and
+                                             launcher session data; refresh token with
+                                             client, session and rotation chain; single-use
+                                             launch ticket of 60 seconds.
 
-                                           Account with lock and session fields; rotating    Impleme
-                                           refresh token; single-use ticket.                 nted
-
-                                           L-01, W-01, P-01, P-13. The launcher page         To
-                                           exists with mock data; the portal pages are       rework
-                                           planned.
+                                             Login form with Remember me on the
+                                             launcher, and the change password form.
 
 3.1.3 Log In
 The same operation serves both products; the client field decides which roles are admitted and how
 the refresh token is returned. Five failures within 15 minutes, counted together for the portal and the
 launcher, lock the account for 15 minutes.
 
-                                                                                             21 | Page
+                                                                                                22 | Page
                                              Figure 10. Sequence diagram of Log In
 3.1.4 Refresh Access Token
 The access token lasts 15 minutes. Every refresh returns a new token and revokes the old one; sending
 a replaced token again is treated as theft and revokes every session of the user. The session never
 extends beyond 8 hours (BR-02).
 
-                                                                                                                22 | Page
+                                                                                                                23 | Page
                                    Figure 11. Sequence diagram of Refresh Access Token
 3.1.5 Log Out and Change Password
 Changing the password sets token_valid_after, so every other session is rejected at its next request
 while the current one receives new tokens.
 
-                                                                                                                23 | Page
+                                                                                                                24 | Page
                               Figure 12. Sequence diagram of Log Out and Change Password
 
 3.2 User Management
@@ -847,54 +948,58 @@ Implements SRS 3.3 (Manage User Account, Import User Accounts, Assign User Role)
 UC-02, on W-03, P-06 and P-07. Accounts are never deleted (BR-06), the last active administrator is
 protected (BR-07) and a role change revokes every token of the account (BR-36).
 
-                                                                                                                24 | Page
+                                                                                                                25 | Page
 3.2.1 Class Diagram
 
                      Figure 13. Class diagram of User Management
 
-                                                                  25 | Page
+                                                                  26 | Page
 3.2.2 Class Specifications
 
 Table 9. Class specifications of User Management
 
-No  Class                     Layer                    Responsibility                    Status
-                            API                                                         Planned
-01 UserEndpoints            BLL      Routes of /users with permission
-                                     USER_MANAGE.                                       Planned
-02 UserService              BLL
-                                     List, create, update, deactivate, assign role and  Planned
-03 UserImportService        BLL      reset password; applies BR-04 to BR-07 and
-                            BLL      BR-36.                                             Planned
-04 UserValidators           DAL
-05 IAuditLogger             Entity   Parses the CSV or Excel file, validates each       Planned
-06 IUserRepository                   row, keeps the preview and creates the
-07 User, Role                        accounts on confirmation (BR-31).                  To
-                                                                                        rework
-                                     FluentValidation rules of the forms and of an      To
-                                     import row.                                        rework
+No  Class                     Layer                    Responsibility                  Status
+                            API                                                       Impleme
+01 UserEndpoints            BLL      Routes of /users for the Administrator           nted
+                                     (USER_MANAGE).                                   Impleme
+02 UserService              BLL                                                       nted
+                                     List, create, edit, deactivate, assign role and
+03 UserImportService        BLL      reset password with a 72-hour temporary          Impleme
+                            BLL      password; never creates a second                 nted
+04 User validators,         DAL      Administrator; keeps at least one active
+        UsernameGenerator   Entity   Administrator (BR-07).                           Impleme
+                                                                                      nted
+05 IAuditTrail                       Reads a CSV or Excel file, checks each row,
+                                     keeps the preview for 30 minutes in memory       Impleme
+06 IUserRepository                   and creates TRAINEE accounts on confirm; the     nted
+07 User                              generated passwords are returned once (BR-
+                                     31).                                             Impleme
+                                                                                      nted
+                                     Field rules (BR-04, BR-05) and the               Impleme
+                                     AGVS.<initials>-<name> user name                 nted
+                                     suggestion.
 
-                                     Interface through which every module writes
-                                     an audit record.
+                                     Writes an audit log row in the same
+                                     transaction; removes password, token and
+                                     hash fields from the detail.
 
-                                     Extended with search, uniqueness checks and
-                                     the count of active administrators.
+                                     Paged user search, lookups by id, name and
+                                     email, and the active Administrator count.
 
-                                     The first code base stores the role as an
-                                     enumeration on users; the physical model uses
-                                     the roles table.
+                                     Account; the role is the UserRole enumeration.
 
 3.2.3 Create User Account
 Reference sequence for the create and update operations of the portal. Update User Account, Assign
 User Role and Reset Password follow the same steps with MSG-25, MSG-26 and MSG-69 where they
 apply.
 
-                            Figure 14. Sequence diagram of Create User Account
-
-                                                                                        26 | Page
-3.2.4 Import User Accounts
+                                                                                      27 | Page
+                                    Figure 14. Sequence diagram of Create User Account
+3.2.4 Import User Accounts
 Nothing is created until the administrator confirms the preview.
 
-                                   Figure 15. Sequence diagram of Import User Accounts
+                                                                                                                28 | Page
+                                   Figure 15. Sequence diagram of Import User Accounts
 
 3.3 Vehicle and Scenario Management
 
@@ -903,200 +1008,238 @@ Scenario) for UC-06 and UC-08, on W-04, P-08, W-05 and P-09, for the Training Ma
 scenarios are seeded by the development team with the client release; codes, routes, start points and
 the order of the steps are read-only (BR-08, BR-09).
 
-                                                                                                                27 | Page
+                                                                                                                29 | Page
 3.3.1 Class Diagram
 
                      Figure 16. Class diagram of Vehicle and Scenario Management
 
-                                                                                  28 | Page
+                                                                                  30 | Page
 3.3.2 Class Specifications
 
 Table 10. Class specifications of Vehicle and Scenario Management
 
-No  Class                      Layer                    Responsibility                   Status
-                             API                                                        Planned
-01 VehicleEndpoints,                  Routes of /vehicles, /scenarios, /syllabi, /maps
-        ScenarioEndpoints    BLL      and /faults; writes need VEHICLE_MANAGE or        Planned
-                                      SCENARIO_MANAGE.
-02 VehicleService,           DAL                                                        Planned
-        ScenarioService      Entity   Update information and components, retire and     To
-                                      reactivate, block retirement while an approved    rework
-03 IVehicleRepository,       Entity   exercise uses the scenario (MSG-27, MSG-66).      Planned
-        IScenarioRepository
-                                      Queries with components, objectives and
-04 Vehicle, Scenario                  steps; usage counts.
+No  Class                          Layer                    Responsibility                  Status
+                                 API                                                       Impleme
+01 CatalogEndpoints              BLL      Routes of /vehicles, /syllabi, /maps and         nted
+                                          /scenarios; reading needs PORTAL_ACCESS,
+02 CatalogService                BLL      changing needs the Training Manager.             Impleme
+                                 DAL                                                       nted
+03 ScenarioPenaltyService        Entity   Edits vehicles, the text of components (code,
+                                          zone, highlight key and order stay fixed),       Impleme
+04 ICatalogRepository                     scenario instructions, speed zones within the    nted
+                                          system limit (BR-14), tolerances and allowed     Impleme
+05 Vehicle,                               faults (BR-10); keeps at least one active        nted
+        VehicleComponent,                 vehicle (MSG-27).
+        Scenario,                                                                          Impleme
+        ScenarioObjective,                Saves the scenario penalties and re-seeds the    nted
+        ScenarioStep, ApronMap,           predefined exercises that use the scenario.
+        Syllabus
+                                          Reads vehicles, components, scenarios, maps
+                                          and syllabi; counts the approved exercises that
+                                          use a scenario or a fault.
 
-05 VehicleComponent,                  Exist in the first code base with four sample
-        ApronMap, Syllabus,           scenarios; to be replaced by the nineteen
-        ScenarioObjective,            scenarios of Table 26 of the SRS.
-        ScenarioStep
-                                      Tables of the vehicle and scenario catalogue.
+                                          Reference data of the two vehicles, three
+                                          towing equipments and the 31 scenarios,
+                                          seeded by migration.
 
 3.3.3 Configure Simulation Scenario
 Update Vehicle Information and the component operations follow the same pattern (Figure 14); the
 difference here is the optimistic version check (CR-08) and the read-only fields.
 
-                         Figure 17. Sequence diagram of Configure Simulation Scenario
+Release 1.0 update: the portal shows scenarios read-only (W-05 and the detail page); scenario content,
+state variants and rule options come with the reference data, and the training manager sets only the
+per-scenario rule options and penalties through ScenarioPenaltyService (W-06, Scenario rules tab).
 
-                                                                                        29 | Page
-3.4 Simulation and System Configuration
+                                                                                           31 | Page
+                              Figure 17. Sequence diagram of Configure Simulation Scenario
+
+3.4 Simulation and System Configuration
 
 Implements SRS 3.5: Manage Client Release (UC-04, UC-05) and View Audit Log (UC-03) for the
 Administrator; Manage Weather Preset, Configure Scoring Rule and Configure Speed Limit (UC-07,
 UC-09, UC-10) for the Training Manager on W-06.
 
-                                                                                                                30 | Page
+                                                                                                                32 | Page
 3.4.1 Class Diagram
 
                      Figure 18. Class diagram of Simulation and System Configuration
 
-                                                                                      31 | Page
+                                                                                      33 | Page
 3.4.2 Class Specifications
 
 Table 11. Class specifications of Simulation and System Configuration
 
-No  Class                     Layer                       Responsibility                     Status
-                            API                                                             To
-01 ReleaseEndpoints                     GET /client/version and GET                         rework
-                                        /launcher/releases/latest exist; /client-releases,
-02 ReleaseService           BLL         for both applications, and GET                      To
-                                        /launcher/update are planned.                       rework
-03 SimulationSettingsEndpoint API, BLL
-        s,                              Reads the published release; upload and roll        Planned
-        SimulationSettingsService       back are planned. Stores packages through
-                                        IFileStore.                                         Planned
-04 AuditEndpoints,          API, BLL
-        AuditService                    Weather presets, score rules and speed limits,      To
-                                        with BR-14, BR-24 and BR-33 (MSG-54, MSG-           rework
-05 ClientRelease            Entity      64, MSG-65).                                        Planned
+No  Class                          Layer                     Responsibility                  Status
+                                 API                                                        Impleme
+01 SystemEndpoints                         Health, client version, launcher update, client  nted
+                                 BLL       releases for the Administrator and the public
+02 ReleaseService                          download route with Range support.               Impleme
+                                                                                            nted
+03 IReleaseStorage               BLL       Publishes a Simulator or Launcher package
+                                           (version must be greater, MSG-29; Launcher       Impleme
+04 SettingsEndpoints,            API, BLL  needs a signature, BR-45), marks the old         nted
+        SettingsService                    release SUPERSEDED, rolls back to the
+                                           previous release and counts downloads.           Impleme
+05 AuditEndpoints,               API, BLL                                                   nted
+                                           Stores packages on the server disk
+    AuditLogService, AuditTrail            (LocalReleaseStorage) and computes their         Impleme
+                                           SHA-256.                                         nted
+06 Release, WeatherPreset,       Entity
+        ScoreRule, AuditLog                Weather presets, scoring rules and thresholds,   Impleme
+                                           system speed limits and the fault catalogue; a   nted
+                                           preset used by an approved exercise cannot be
+                                           retired (BR-33).
 
-06 WeatherPreset, ScoreRule, Entity     Implements IAuditLogger; search and CSV
-        AuditLog                        export of the audit log, readable with
-                                        AUDIT_VIEW only.
+                                           Read and export the audit log (7 days by
+                                           default, at most 12 months, 50,000 rows);
+                                           write audit rows without secrets.
 
-                                        Exists as Release; to be renamed and given
-                                        status, publisher and withdrawal time.
-
-                                        Tables of the simulation parameters and of the
-                                        audit log.
+                                           Client release with status PUBLISHED,
+                                           SUPERSEDED or WITHDRAWN; configuration
+                                           data and audit rows.
 
 3.4.3 Upload and Roll Back Client Release
 The configuration operations of W-06 and the audit log list follow the pattern of Figure 14.
 
-                  Figure 19. Sequence diagram of Upload and Roll Back Client Release
-                                                                                                          32 | Page
-3.5 Exercise Management
+                                                                                              34 | Page
+                          Figure 19. Sequence diagram of Upload and Roll Back Client Release
+
+3.5 Exercise Management
 
 Implements SRS 3.6 (Manage Exercise, Define Evaluation Rules, Submit Exercise for Review, Review
 Exercise) for UC-11 to UC-17, UC-22 to UC-24 and UC-49, on W-07, W-08, W-09 and P-10.
-ExerciseVersionWorkflow is the single place that applies the life cycle of Figure 5 of the SRS, so an API
+
+                                                                                                                35 | Page
+ExerciseVersionWorkflow is the single place that applies the life cycle of Figure 5 of the SRS, so an API
 call can never skip a state (BR-19, NFR-22).
 
-                                                                                                                33 | Page
+                                                                                                                36 | Page
 3.5.1 Class Diagram
 
                      Figure 20. Class diagram of Exercise Management
 
-                                                                      34 | Page
+                                                                      37 | Page
 3.5.2 Class Specifications
 
 Table 12. Class specifications of Exercise Management
 
-No  Class                     Layer                    Responsibility                 Status
-                            API                                                      Planned
-01 ExerciseEndpoints                 Routes of /exercises, /exercise-versions and
-                            BLL      /exercise-reviews, with EXERCISE_AUTHOR,        Planned
-02 ExerciseService                   EXERCISE_VIEW_ALL and EXERCISE_REVIEW.
-                            BLL                                                      Planned
-03 ExerciseValidator                 Creates exercises and versions, saves drafts,
-                            BLL      duplicates approved exercises and calls the     Planned
-04 ExerciseVersionWorkflow  DAL      validator and the workflow. Predefined LEARN    Planned
-                            Entity   and PRACTICE exercises are read-only (BR-39).   To
-05 IExerciseRepository      Entity                                                   rework
-                                     Completeness (BR-23), limits against the        Planned
-06 Exercise                          scoring rules and the scenario (BR-24), one
-                                     vehicle across the stages (BR-37).
-07 ExerciseVersion,
-        ExerciseStage,               State machine of DRAFT, PENDING, READY,
-        EvaluationRule               PUBLISHED, RETURNED and RETIRED.
+No           Class            Layer                    Responsibility                   Status
+                            API                                                        Impleme
+01 ExerciseEndpoints                 Routes of /exercises, /exercise-versions and      nted
+                            BLL      /exercise-reviews.                                Impleme
+02 ExerciseService                                                                     nted
+                                     Creates and edits exercises of one vehicle (BR-
+03 ExerciseVersionInputValida BLL    37) with rules of the scenarios; saves DRAFT or   Impleme
+        tor                          the next version (BR-19, BR-20); submit puts      nted
+                                     every version in PENDING and the reviewer         Impleme
+04 StageContinuity,         BLL      cannot be the author; approve, return with a      nted
+                                     reason, publish, withdraw and retire (UC-49);
+    SeverityScale,                   deletes an own draft.                             Impleme
+                                                                                       nted
+    RuleTemplates                    Field and stage rules; the completeness check     Impleme
+                                     (BR-23) runs on submit and for test runs.         nted
+05 IExerciseRepository      DAL                                                        Impleme
+                                     Warns when the end state of a stage does not      nted
+06 Exercise                 Entity   match the start of the next; derives the
+                                     severity from the penalty; builds rule templates
+07 ExerciseVersion,         Entity   of the scenario.
+        ExerciseStage,
+        EvaluationRule               Reads exercises with versions, stages and
+                                     rules; stores new versions and stages.
 
-                                     Exercise with versions, stages and rules; the
-                                     pending queue, oldest first.
+                                     Exercise with purpose LEARN, PRACTICE or
+                                     CUSTOM and the current version.
 
-                                     Exists in the first code base; to be rebuilt
-                                     without a vehicle or a default weather.
-
-                                     One version has stages, one stage has rules. A
-                                     READY or PUBLISHED version is immutable
-                                     (BR-20).
+                                     Immutable version content: stages with
+                                     scenario, branch, weather, fault and
+                                     conditions, and the evaluation rules of each
+                                     stage.
 
 3.5.3 Create or Update Exercise
 Covers Select Predefined Scenarios, Customize Scenario Settings, Arrange Scenario Sequence and
 Select Exercise Condition, which are steps of the same editor. Duplicate Exercise copies an approved
 exercise into a new DRAFT through the same path.
 
-                                                                                     35 | Page
+Release 1.0 update: ExerciseService computes the continuity of the stage chain from the state variants
+of the scenarios and the branch of each stage and returns it with the validation issues; a gap is a
+warning that never blocks submission. Submission checks completeness only (BR-23); testRunIssues
+returns the same issues for a draft, so a test run is offered only for a complete version. An author may
+delete an own draft that was never approved.
+
+                                                                                       38 | Page
                                  Figure 21. Sequence diagram of Create or Update Exercise
 3.5.4 Submit and Review Exercise
 Retire Exercise follows the same path with RetireAsync and MSG-61 when assignments are open. A
 version is decided once; a RETURNED version is final and the corrections become the next version.
 
-                                                                                                                36 | Page
+                                                                                                                39 | Page
                                Figure 22. Sequence diagram of Submit and Review Exercise
 
 3.6 Class Management
 
 Implements SRS 3.7 (Manage Class, Assign Exercise, Join Class) for UC-18, UC-19 and UC-48. An
 assignment is a Class Exercise; there is no separate Assigned Exercise entity, and each trainee receives
-it as an Exercise Enrollment of type ASSIGNED (BR-26). EnrollmentService is the one place that creates
+
+                                                                                                                40 | Page
+it as an Exercise Enrollment of type ASSIGNED (BR-26). EnrollmentService is the one place that creates
 enrollments.
 
-                                                                                                                37 | Page
+                                                                                                                41 | Page
 3.6.1 Class Diagram
 
                      Figure 23. Class diagram of Class Management
 
-                                                                   38 | Page
+                                                                   42 | Page
 3.6.2 Class Specifications
 
 Table 13. Class specifications of Class Management
 
-No  Class                        Layer                    Responsibility                     Status
-                               API                                                          Planned
-01 ClassEndpoints                       Routes of /classes, /assignments and
-                               BLL      /me/classes, with CLASS_MANAGE_OWN,                 Planned
-02 ClassService                         CLASS_MANAGE_ALL or EXERCISE_PRACTISE.
-                               BLL                                                          Planned
-03 ClassCodeGenerator          BLL      Classes, members, class code, assignments,          Planned
-04 EnrollmentService                    lookup and join; ownership checks (BR-12, BR-
-                               DAL      25, BR-40).                                         Planned
-05 IClassRepository,           Entity                                                       To
-        IEnrollmentRepository  Entity   Six letters and digits, unique among ACTIVE         rework
-                                        classes.                                            Planned
-06 TrainingClass
-                                        Creates the enrollment of a user, version and
-07 ClassMember,                         type; used by assignments, joining, practice,
-        ClassExercise,                  learning, test runs and demonstrations.
-        ExerciseEnrollment
-                                        Queries on classes, members, class exercises
-                                        and enrollments.
+No  Class                      Layer                    Responsibility                Status
+                             API                                                     Impleme
+01 ClassEndpoints            BLL      Routes of /classes, /me/classes and            nted
+                                      /assignments.                                  Impleme
+02 ClassService              BLL                                                     nted
+                                      Creates and edits classes; only the creator
+03 AssignmentService         BLL      changes a class, the Training Manager can      Impleme
+                             BLL      view every class (BR-12); members, class code  nted
+04 ClassSupport,             DAL      (BR-40), lookup and join by code (MSG-77,
+        IClassCodeGenerator  Entity   MSG-78).                                       Impleme
+                                                                                     nted
+05 AttemptStats                       Assigns a READY or PUBLISHED exercise to a
+                                      class the caller created, with due date,       Impleme
+06 IClassRepository                   attempts, scoring method and late submission;  nted
+                                      updates and cancels assignments; lists the     Impleme
+07 TrainingClass,                     trainee's open assignments.                    nted
+        ClassMember,                                                                 Impleme
+        ClassExercise,                Permission checks and the creation of missing  nted
+        ExerciseEnrollment            ASSIGNED enrollments for members (BR-25);
+                                      generation of the class code.
 
-                                        Exists in the first code base with users.class_id;
-                                        to be replaced by classes and class_members.
+                                      Counts the attempts of one assignment and
+                                      takes the score by its scoring method.
 
-                                        Associative tables of the physical model.
+                                      Classes, members, assignments and assigned
+                                      enrollments.
+
+                                      Class, membership, assignment with its
+                                      options, and the enrollment shared by trainee
+                                      and version.
 
 3.6.3 Assign Exercise
 Manage Class follows the pattern of Figure 14. Cancelling an assignment sets the Class Exercise to
 CANCELLED and keeps its sessions.
 
-                               Figure 24. Sequence diagram of Assign Exercise
+Release 1.0 update: an assignment carries max_attempts, scoring_method and allow_late; the session
+start checks them and refuses with ATTEMPTS_EXHAUSTED or ASSIGNMENT_OVERDUE, and the
+enrollment result follows the scoring method (best, latest, average or first attempt).
 
-                                                                                            39 | Page
-3.6.4 Join Class
+                                                                                     43 | Page
+                                       Figure 24. Sequence diagram of Assign Exercise
+3.6.4 Join Class
 Runs in the simulation client on P-15, which is the screen the SRS assigns to it.
 
-                                           Figure 25. Sequence diagram of Join Class
+                                                                                                                44 | Page
+                                           Figure 25. Sequence diagram of Join Class
 
 3.7 Launcher
 
@@ -1104,72 +1247,66 @@ Implements SRS 3.8 (Check and Update Client Version, Launch Simulation Client), 
 function that opens every simulation use case, with BR-03 and BR-42 to BR-44. The interface is React;
 everything that needs system rights is a Rust command.
 
-                                                                                                                40 | Page
+                                                                                                                45 | Page
 3.7.1 Class Diagram
 
                      Figure 26. Class diagram of the Launcher
 
-                                                               41 | Page
+                                                               46 | Page
 3.7.2 Class Specifications
 
 Table 14. Class specifications of Launcher
 
-No  Class                     Layer                       Responsibility                   Status
-                            React                                                         Planned
-01 LauncherUpdateGate,                  Covers the launcher before L-01 when a newer
-        useLauncherUpdate   Tauri       release exists and shows MSG-81, progress and     Planned
-                            plugin      MSG-82.
-02 tauri-plugin-updater                                                                   To
-                            React       Self-update of the launcher: at start it calls    rework
-03 HomePage, AppShell,      TypeScript  GET /launcher/update, verifies the signature      To
-        TitleBar, IconRail  TypeScript  with the public key in tauri.conf.json, installs  rework
-                            Rust        the package and restarts (BR-45). The private     Impleme
-04 homeApi, authApi         Rust        key stays with the development team.              nted
-05 tauri.ts                 Rust                                                          Impleme
-06 app_info (mod.rs)                    L-02 and the frame of the application; they use   nted
-07 updater                  Rust        mock data today.                                  Planned
-08 launcher                 Rust
-                                        Calls to the API through the shared axios         Planned
-09 status                               instance and TanStack Query.
-10 credentials                                                                            Planned
-                                        Bridge to the Rust commands and the window;       Planned
-                                        does nothing when run in a browser.
+No            Class                Layer                       Responsibility                  Status
+                                 React                                                        Impleme
+01 LauncherUpdateGate,                       Checks the launcher update before L-01;          nted
+        useLauncherUpdate        Tauri       mandatory updates cannot be skipped (MSG-
+                                 plugin      81, MSG-82).                                     Impleme
+02 tauri-plugin-updater          React                                                        nted
+                                 TypeScript  Downloads the signed installer, verifies the     Impleme
+03 HomePage, LoginPage,          Rust        signature with the public key and relaunches.    nted
+        ChangePasswordForm                                                                    Impleme
+                                 Rust        L-01 login and L-02 home with version check,     nted
+04 homeApi, authApi, tauri.ts                update, launch and the client status.            Impleme
+                                 Rust                                                         nted
+05 auth.rs (AuthState)           Rust        Calls the Rust commands; tokens never reach
+                                             the web view.                                    Impleme
+06 client.rs                                                                                  nted
+                                             Login, refresh, logout and change password
+07 install_dir.rs, simulator.rs              against the Backend; keeps tokens in memory;     Impleme
+08 credentials.rs                            requests the launch ticket; GET /client/version  nted
+                                             and /client/exercises.                           Impleme
+                                                                                              nted
+                                             Installed version, resumable download with
+                                             SHA-256 and zip install, launch of AGVS.exe
+                                             with a single-use ticket, client status from
+                                             client-status.json.
 
-                                        Returns the launcher version and the operating
-                                        system.
+                                             Install folder settings, uninstall, running
+                                             process detection and closing the client.
 
-                                        Resumable download, SHA-256 check and
-                                        installation (NFR-06).
-
-                                        Starts AGVS.exe with --launch-ticket and --api,
-                                        keeps one instance, focuses it and sends the
-                                        close signal so that the client can save its
-                                        session as ABORTED.
-
-                                        Reads client-status.json for L-02 and the tray.
-
-                                        Stores the refresh token in the Windows
-                                        credential store when Remember me is on.
+                                             Refresh token in the Windows Credential Store
+                                             when Remember me is selected (BR-44).
 
 3.7.3 Check and Update Client Version
 A mandatory release locks Launch until it is installed (BR-03). The launcher updates itself separately,
 at start and before login, from a signed package (BR-45); it never installs an update while the
 simulation client is running.
 
-                                                                                          42 | Page
+                                                                                              47 | Page
                             Figure 27. Sequence diagram of Check and Update Client Version
 3.7.4 Update the Launcher
 The launcher checks for its own release at start, before login, without a token. The private signing key
 stays outside the repositories.
 
-                                                                                                                43 | Page
+                                                                                                                48 | Page
                                    Figure 28. Sequence diagram of Update the Launcher
 3.7.5 Launch Simulation Client
 The ticket is valid for 60 seconds and is used once. The client receives tokens of client type simulator
 that share the launcher session, so a login on another computer ends both (BR-43). If the launcher
 stops unexpectedly, the client keeps running with its own tokens.
 
-                                                                                                                44 | Page
+                                                                                                                49 | Page
                                  Figure 29. Sequence diagram of Launch Simulation Client
 
 3.8 3D Vehicle Exploration
@@ -1179,106 +1316,104 @@ Information, View Component Operation Demo) for UC-25 to UC-31. It runs in the c
 server call and creates no session. PartInfo content is authored as ScriptableObject assets and
 delivered with the client.
 
-                                                                                                                45 | Page
+                                                                                                                50 | Page
 3.8.1 Class Diagram
 
                      Figure 30. Class diagram of 3D Vehicle Exploration
 
-                                                                         46 | Page
+                                                                         51 | Page
 3.8.2 Class Specifications
 
 Table 15. Class specifications of 3D Vehicle Exploration
 
-No            Class               Layer                         Responsibility                    Status
-                                MonoBeha                                                         Impleme
-01 MainMenuController           viour         S-01 and S-02: menu of the role, vehicle           nted
-                                MonoBeha      selection, navigation to the scenes.               Impleme
-02 ExploreController            viour                                                            nted
-                                              S-03 in the scenes F4D_Explore and
-03 ExploreUI                    MonoBeha      F16D_Explore: free exploration and 360-degree      Impleme
-                                viour         view, part selection, seat, demonstrations.        nted
-04 OrbitCameraController
-05 VehiclePart, PartInfo        MonoBeha      Part card, detail panel P-02, progress and         Impleme
-                                viour         demonstration panels, built with uGUI and          nted
-06 PartHighlighter              MonoBeha      TextMeshPro.                                       Impleme
-                                viour,                                                           nted
-07 PartDemoPlayer,              Scriptable    Orbit, pan, zoom and flight to a part.
-        PartDemo, MotionAction  Object                                                           Impleme
-                                MonoBeha      Link between a mesh and its content: code,         nted
-08 ExploreProgress              viour         location, function, operation, inspection, source
-                                              and specifications.                                Impleme
-                                MonoBeha                                                         nted
-                                viour, class  Draws the highlight and dims the rest through
-                                              overlay meshes, without changing the vehicle       Impleme
-                                class         materials.                                         nted
+No  Class                       Layer                    Responsibility                   Status
+                              Unity
+01 MainMenuController                  S-01 menu and S-02 vehicle and equipment          Impleme
+                              Unity    selection; loads F4D_Explore or F16D_Explore.     nted
+02 ExploreController                                                                     Impleme
+                                       S-03 exploration: view modes (orbit, seat,        nted
+03 ExploreUI                  Unity    free), part selection, card and detail,
+04 OrbitCameraController      Unity    demonstrations, progress.                         Impleme
+05 VehiclePart, PartInfo      Unity                                                      nted
+                                       Card P-02, detail panel, part list, progress and  Impleme
+06 PartHighlighter            Unity    crosshair hints.                                  nted
+                                                                                         Impleme
+07 PartDemoPlayer, PartDemo Unity      Orbit around the vehicle, look from the seat,     nted
+                                       and fly to a part.
+08 ExploreProgress,           Unity                                                      Impleme
+        ExploreProgressStore           Pickable part with its text, specs and            nted
+                                       demonstrations; the Portal text overrides the     Impleme
+                                       built-in catalogue.                               nted
+                                                                                         Impleme
+                                       Outline on hover and selection; dims the other    nted
+                                       parts during a demonstration.
 
-                                              Interact with Components: plays the steps of a
-                                              demonstration with PrimeTween and returns
-                                              every part to its original pose.
+                                       Plays the motion steps of a part and returns it
+                                       to its pose.
 
-                                              Counts the viewed parts; ExploreProgressStore
-                                              keeps them per workstation.
+                                       Discovered parts and watched demonstrations
+                                       per vehicle, saved per account.
 
 3.8.3 Inspect Vehicle in 360-Degree View
 Covers Explore Vehicle Exterior, Explore Cab Interior, Explore External Equipment, View Technical
 Specifications, Interact with Components and View Component Information, which differ only in the
 selected zone and part.
 
-                                                                                                 47 | Page
+                                                                                         52 | Page
                            Figure 31. Sequence diagram of Inspect Vehicle in 360-Degree View
 
 3.9 Guided Scenario Learning
 
 Implements SRS 3.10 (Follow Step Guidance) for UC-32 and UC-33. A learning run is a run of the
-learning exercise of its scenario (purpose LEARN, nineteen seeded, one stage each) under a LEARN
+learning exercise of its scenario (purpose LEARN, thirty-one seeded, one stage each) under a LEARN
 enrollment. It injects no fault and is scored as BR-29 requires. S02-F4D-KhoiDong is implemented as
 the first lesson; the record is stored locally until the session API exists.
 
-                                                                                                                48 | Page
+                                                                                                                53 | Page
 3.9.1 Class Diagram
 
                      Figure 32. Class diagram of Guided Scenario Learning
 
-                                                                           49 | Page
+                                                                           54 | Page
 3.9.2 Class Specifications
 
 Table 16. Class specifications of Guided Scenario Learning
 
-No          Class             Layer                       Responsibility                  Status
-                            MonoBeha                                                     Impleme
-01 LearnController          viour       Runs a lesson: connects the cabin controls,      nted
-                            MonoBeha    StepEngine, the interface and the record.        Impleme
-02 LearnUI                  viour                                                        nted
-                            class       Step panel, explanation of mistakes and result.  Impleme
-03 StepEngine, LearnStep                                                                 nted
-                            class       Ordered steps with focus, questions, mistakes    Impleme
-04 F4DEngineStartLesson                 and rewind (BR-13).                              nted
-                            class                                                        Impleme
-05 F4DCabinLogic                        The lesson of S02-F4D-KhoiDong, with the         nted
-                            MonoBeha    eight steps of M-095 section 3.1.
-06 F4DCabinView,            viour                                                        Impleme
-        CabinControl        Scriptable  State of the F4D cabin: gear, parking brake,     nted
-                            Object      key, glow, starter, with guards used by the      Impleme
-07 ScenarioDefinition       class       lesson.                                          nted
-                                                                                         To
-08 LearnSessionRecord       class       Show the state on the model and receive clicks   rework
-                                        on the controls.
-09 SessionUploader                                                                       Planned
-                                        Code and manual reference of a scenario; the
-                                        code must equal scenarios.code.
+No          Class             Layer                    Responsibility                 Status
+                            Unity                                                    Impleme
+01 LearnController                   Lesson scene of a scenario: reads input on the  nted
+                                     cabin, refreshes the step, answers questions,
+02 LearnUI                  Unity    finishes and shows S-06.                        Impleme
+                                                                                     nted
+03 StepEngine, LearnStep    Unity    Step panel, countdown, questions, toasts for
+                                     mistakes (explained, not interrupting, BR-29)   Impleme
+04 F4DEngineStartLesson     Unity    and the result panel.                           nted
+                            Unity
+05 F4DCabinLogic,           Unity    Ordered steps with conditions and highlighted   Impleme
+        F4DCabinView                 controls; records mistakes and computes the     nted
+                                     provisional score.                              Impleme
+06 LearnSessionLink                                                                  nted
+                                     Steps of the engine start-up lesson and the     Impleme
+07 LiveSession, SessionSender Unity  mistakes raised by cabin events.                nted
 
-                                        Local record
-                                        in %LOCALAPPDATA%\AGVS\sessions, with a
-                                        mock exercise version until content is
-                                        synchronised.
+08 LearnSessionRecord       Unity    State machine of gear, brake, power, key and    Impleme
+                                     engine; view of the cabin lamps and gauges.     nted
+                                                                                     Impleme
+                                     Applies the step texts of /client/content and   nted
+                                     registers, samples and submits the LEARN
+                                     session.
 
-                                        Uploads the record; shared with 3.11.
+                                     Session start, heartbeat, telemetry and the
+                                     final record through the outbox.
+
+                                     Local record of a run for history and the
+                                     Learned mark.
 
 3.9.3 Learn Operating Scenario
 The run advances only when a step is performed correctly; a wrong action is explained and recorded.
 The other eighteen lessons follow this structure with their own steps.
 
-                                                                                         50 | Page
+                                                                                     55 | Page
                                  Figure 33. Sequence diagram of Learn Operating Scenario
 
 3.10 Vehicle Operation
@@ -1291,173 +1426,170 @@ ApronLayout asset - stands 17 to 22 with boarding bridges, the service road unde
 A320 at its real size - and day, night, fog and wet surfaces are already available. The F4D is driven by
 TractorController (task CB-4.3); the F16D controller follows in task CB-4.2.
 
-                                                                                                                51 | Page
+                                                                                                                56 | Page
 3.10.1 Class Diagram
 
                       Figure 34. Class diagram of Vehicle Operation
 
-                                                                     52 | Page
+                                                                     57 | Page
 3.10.2 Class Specifications
 
 Table 17. Class specifications of Vehicle Operation
 
-No  Class                      Layer                      Responsibility                 Status
-                             interface                                                  Impleme
-01 IDrivableVehicle                     What the HUD, detection and telemetry read      nted
-                             MonoBeha   from a vehicle, without knowing its class.      Impleme
-02 TractorController (F4D),  viour                                                      nted
-        F16DController                  Steering, acceleration, braking, gears and      (F4D)
-                             MonoBeha   reversing: TractorController with
-03 VehicleInputReader        viour      TractorDriveModel and F4DPowertrain for the     Planned
-                             class,     F4D (task CB-4.3); the F16D controller is task
-04 F4DCabinLogic,            MonoBeha   CB-4.2.                                         Impleme
-        F4DElectrics,        viour                                                      nted
-        F4DVehicleState      MonoBeha   Reads the Vehicle action map; MSG-39 when a
-                             viour      device is lost (NFR-03).
-05 DriveHud, DashLcdView
-                             MonoBeha   Cabin, electrics, lamps and dashboard of the
-                             viour      F4D.
-                             MonoBeha
-06 DriveCamera               viour      Speed, gear, dashboard display, indicator       Impleme
-                                        lamps, prompts and pause; the zone limit, step  nted
-07 ApronMap, ApronZone,      MonoBeha   panel and mode banner are added with the
-        ApronRoute           viour      session.                                        Impleme
-                             MonoBeha   Cab, outside and mirror views with mouse look.  nted
-08 ApronLighting,            viour                                                      Impleme
-        ApronWeather                    Zones, markers and routes looked up by id or    nted
-                                        position; the zone of highest priority decides
-09 EnvironmentController                the speed limit.                                Impleme
-                                        Time of day, fog density and wet surface.       nted
-                                                                                        Planned
-                                        Applies the time of day and the weather preset
-                                        of a stage and a change during the stage (BR-
-                                        21, MSG-76).
+No           Class                  Layer                    Responsibility                 Status
+                                  Unity
+01 IDrivableVehicle               Unity    Common view of a vehicle for the HUD, scoring   Impleme
+                                           and camera.                                     nted
+02 TractorController (F4D),       Unity
+        TowbarTugController       Unity    Physics driving with keyboard and mouse input   Impleme
+        (F16D)                    Unity    (NFR-03), cabin logic, collisions and notices.  nted
+                                  Unity
+03 F4DElectrics,                  Unity    Key, lights, signals and dashboard lamps.       Impleme
+        F16DCabinLogic            Unity                                                    nted
+                                           Optional speed hold below the zone limit.
+04 CruiseControl                                                                           Impleme
+                                           Speed, gear, zone limit, key hints, pause menu  nted
+05 DriveHud, F16DDriveHud,                 and the dashboard LCD.
+        DashLcdView                        Cabin, chase and top views.                     Impleme
+                                                                                           nted
+06 DriveCamera                             Zones, markers and routes of the Tan Son
+                                           Nhat apron; speed limit of a position (BR-14).  Impleme
+07 ApronMap                                Day or night, overcast, fog, wet surface and    nted
+                                           rain of the weather preset, applied at once or
+08 ApronWeatherController,                 faded.                                          Impleme
+        ApronLighting,                                                                     nted
+        ApronWeather, RainEffect
+                                                                                           Impleme
+                                                                                           nted
 
 3.10.3 Perform Engine Start-up and Shutdown
 The F16D uses the same flow with its own order (S02-F16D-KhoiDong, S04-F16D-DungDoTatMay).
 Driving, lights and cameras are continuous input to the vehicle controller and have no separate
 sequence; the speed limit comes from ApronMap.SpeedLimitAt.
 
-                                                                                        53 | Page
+                                                                                           58 | Page
                         Figure 35. Sequence diagram of Perform Engine Start-up and Shutdown
 
 3.11 Simulation Exercise Practice
 
 Implements SRS 3.12 (Start Simulation Exercise, Perform Vehicle Check, Connect or Disconnect Dolly,
 Tow or Push Dolly, Connect or Disconnect Towbar, Tow or Push Back Aircraft, Detect Collision and
-Operational Mistake, Handle Emergency Situation, Perform Emergency Stop, Record Session and
+
+                                                                                                                59 | Page
+Operational Mistake, Handle Emergency Situation, Perform Emergency Stop, Record Session and
 Show Feedback, Follow Ground Crew Signals) for UC-21, UC-34, UC-35, UC-38 to UC-46; UC-21 Test
 Run Exercise is the TEST_RUN mode of the same session. The client detects and gives feedback at
 once, but the server recomputes the score from the recorded events, and a score sent by the client is
 never trusted (BR-17, NFR-26). This feature has two class diagrams: one for the client and one for the
 server.
 
-                                                                                                                54 | Page
+                                                                                                                60 | Page
 3.11.1 Class Diagram
-
-                      Figure 36. Class diagram of Simulation Exercise Practice in the simulation client
-
-                                                                                                         55 | Page
+                                                         Figure 36. Class diagram of Simulation Exercise Practice in the simulation client
+                                                                                                                                                                                    61 | Page
 Figure 37. Class diagram of Simulation Exercise Practice on the backend
-
-                                                                         56 | Page
+                                                                                                                            62 | Page
 3.11.2 Class Specifications
 
 Table 18. Class specifications of Simulation Exercise Practice
 
-No            Class           Layer                    Responsibility                    Status
-
-01 SessionController          MonoBeha  Runs a session: briefing, stages in order, end   Planned
-                              viour     conditions, modes PRACTICE, ASSIGNED,
-                                        TEST_RUN and DEMO.
-
-02 BriefingUI,                MonoBeha P-03 and S-06.                                    Planned
-        SessionFeedbackUI     viour
-
-03 MistakeDetector            class     Evaluates the rules of the stage against         Planned
-                                        vehicle, zones, route and steps, with BR-13 to
-                                        BR-16.
-
-04 FaultInjector              class     Injects at most one fault per stage from the     Planned
-                                        fixed catalogue at its trigger and measures the
-                                        reaction (BR-10). The emergency stop is
-                                        always available (BR-22).
-
-05 TowingConnection           class     Accepts a towing connection under BR-15          Planned
-                                        (MSG-16).
-
-06 GroundCrewSignalControlle MonoBeha Plays marshaller and headset signals; the same Planned
-
-    r                         viour     on every attempt (BR-35).
-
-07 ProvisionalScorer,         class     Provisional result for S-06, computed as BR-17   Planned
-        SessionRecordBuilder            and BR-29 from the delivered rules (it replaces
-                                        the fixed deduction of 5 per mistake in
-                                        StepEngine), and the record to upload.
-
-08 TelemetryBuffer            class     Groups samples in batches; attemptId must be To
-
-                                        renamed sessionId to match the contract.         rework
-
-09 SessionUploader,           class     Start, heartbeat, telemetry and record calls;    Planned
-        PendingSessionStore             local queue for records that cannot be sent
-                                        (BR-32).
-
-10 ApiClient                  class     All requests of the client, with the standard    Impleme
-                                        error body.                                      nted
-
-11 SessionEndpoints,          API, BLL  Session start, heartbeat, telemetry batches and Planned
-        SessionService                  submission.
-
-12 SessionEvaluator           BLL       Official score and outcome: BR-17 for            Planned
-
-                                        exercises, BR-29 for learning runs.
-
-13 ResultAggregator           BLL       Attempts, best score, status and late flag of    Planned
-
-                                        the enrollment (BR-27, BR-39).
-
-14 ClientContentEndpoints,    API, BLL  Content package and exercise delivery by role    Planned
-        ClientContentService            (BR-30, NFR-22).
-
-15 SessionTimeoutJob          BLL       Runs every minute and closes stale sessions Planned
-
-                                        (BR-41).
-
-16 ISessionRepository,        DAL       Session queries and the single commit of BR- To
-        IUnitOfWork
-                                        18a.                                             rework
-
-17 TrainingSession,           Entity    Replace the attempts table of the first code     Planned
-        SessionStage,                   base.
+No  Class                        Layer                    Responsibility                   Status
+                               Unity                                                      Impleme
+01 ExerciseRun                          Runs the stages of an exercise: scene, weather    nted
+                                        and its change, fault trigger and reaction,
+02 ExercisePlan, ExerciseFault Unity    completion conditions, time limit; finishes with  Impleme
+                                        S-06 and the upload.                              nted
+03 DriveScoring,               Unity
+        DriveMistakeDetector,           Stage plans from the exercise version; the fault  Impleme
+        ScoreRuleTable                  state machine (fired, reacted, timed out,         nted
+                                        resolved).
+04 SimHud,                     Unity                                                      Impleme
+        ExerciseResultPanel             Checks speed zones, route, stop target,           nted
+                                        collisions and the operating area every fixed     Impleme
+05 DollyTowSession, TowCrew Unity       step; records mistakes with the penalties of the  nted
+                                        stage rules.                                      Impleme
+06 ExerciseSessionMapper       Unity                                                      nted
+                                        Warnings P-04, event log and the feedback S-      Impleme
+07 LiveSession,                Unity    06 with the provisional, then the server score.   nted
+        TelemetryBuffer        Unity                                                      Impleme
+                                        Dolly coupling and towing; ground crew for the    nted
+08 SessionSender,                       towbar.
+        SessionOutbox                                                                     Impleme
+                                        Builds the session record (stages, steps,         nted
+09 ClientSession, ApiClient    Unity    violations, times) sent to the Backend.           Impleme
+                                                                                          nted
+10 SessionEndpoints,           API      Session start, heartbeat every 30 seconds (BR-    Impleme
+                                        41) and telemetry batches.                        nted
+    ClientContentEndpoints
+                                        Saves the record before uploading (NFR-11),       Impleme
+11 SessionService              BLL      submits it, and keeps it for a later upload when  nted
+                                        offline (BR-32).
+12 SessionScorer               BLL                                                        Impleme
+                                        Ticket exchange, content sync, token refresh      nted
+13 ClientContentService        BLL      and the outbox flush.
+                                                                                          Impleme
+14 StaleSessionJob             API      Routes of /sessions and /client.                  nted
+                               DAL                                                        Impleme
+15 ISessionRepository,         Entity   Starts a session after the enrollment, attempts   nted
+        IUnitOfWork                     and due date checks; stores heartbeats and        Impleme
+                                        telemetry once per sequence; scores and           nted
+16 TrainingSession,                     stores the record in one transaction (BR-18a);
+        SessionStage,                   closes sessions without heartbeat.
         SessionStepProgress,
-        ViolationEvent,
-        SessionTelemetry
+        ViolationEvent,                 Official score (BR-17): stage = 100 minus
+        SessionTelemetry                penalties of the stage rules; a CRITICAL
+                                        mistake makes the exercise 0; unplayed stages
+                                        count 0; outcome PASSED or FAILED.
 
-3.11.3 Start Simulation Exercise
+                                        Content package with hash version and ETag,
+                                        and the exercises a user may run (with
+                                        created, updated and assigned dates);
+                                        ContentChangeNotifier pushes a content-
+                                        changed event to the running clients (server-
+                                        sent events) when the portal saves a vehicle,
+                                        component or scenario.
+
+                                        Every minute closes IN_PROGRESS sessions
+                                        without heartbeat for 10 minutes.
+
+                                        Sessions, enrollments, stages and telemetry;
+                                        saving changes in one transaction.
+
+                                        Session data kept unchanged after submission
+                                        (BR-18).
+
+                                                                                          63 | Page
+3.11.3 Start Simulation Exercise
 The session id is generated by the client, so a retry never duplicates a session (NFR-11). Telemetry
 batches arrive during the run; repeated batches are ignored.
+Release 1.0 update: between stages the client compares the end state of the vehicle with the start
+state of the next stage and either continues (CONTINUED) or moves the vehicle to the stage start
+(AUTO_TRANSITION) without penalty; the entry of each stage is uploaded in session_stages.entry.
+The blue in-scene guidance (StepGuide) and the Vietnamese lesson voice (LessonVoiceDirector) run
+only in learning runs; exercises use the lesson interface without them (SupportMode.BlueGuideOn).
 
-                                                                                         57 | Page
-                                 Figure 38. Sequence diagram of Start Simulation Exercise
-3.11.4 Detect Mistake and Handle Emergency
+                                                                                                                64 | Page
+Figure 38. Sequence diagram of Start Simulation Exercise
+                                                                                  65 | Page
+3.11.4 Detect Mistake and Handle Emergency
 Perform Vehicle Check, the dolly and towbar functions (Connect or Disconnect Dolly, Tow or Push
 Dolly, Connect or Disconnect Towbar, Tow or Push Back Aircraft) and Follow Ground Crew Signals feed
 the same detector with their own steps and rules, so they share this sequence.
 
-                                                                                                                58 | Page
-                         Figure 39. Sequence diagram of Detect Mistake and Handle Emergency
-3.11.5 Record Session and Show Feedback
+Figure 39. Sequence diagram of Detect Mistake and Handle Emergency
+
+                                                                    66 | Page
+3.11.5 Record Session and Show Feedback
 The client shows its provisional result at once and the final result when the server answers. Everything
 is committed in one transaction.
 
-                                                                                                                59 | Page
-                           Figure 40. Sequence diagram of Record Session and Show Feedback
-3.11.6 In-progress Session Timeout
+Figure 40. Sequence diagram of Record Session and Show Feedback
+
+                                                                 67 | Page
+3.11.6 In-progress Session Timeout
 Non-screen function 17 of Table 8 of the SRS.
 
-                                                                                                                60 | Page
-                               Figure 41. Sequence diagram of In-progress Session Timeout
+                               Figure 41. Sequence diagram of In-progress Session Timeout
 
 3.12 Training Results
 
@@ -1466,47 +1598,63 @@ and UC-47, on S-07, W-12 and W-13, with Result export (Table 8 of the SRS). Resu
 feedback only (BR-28). ResultAccessPolicy keeps the rule of who may see what in one place (BR-11,
 NFR-22).
 
-                                                                                                                61 | Page
+                                                                                                                68 | Page
 3.12.1 Class Diagram
-                                                                              Figure 42. Class diagram of Training Results
-                                                                                                                                                                                    62 | Page
+
+                      Figure 42. Class diagram of Training Results
+
+                                                                    69 | Page
 3.12.2 Class Specifications
 
 Table 19. Class specifications of Training Results
 
-No  Class                      Layer                    Responsibility                    Status
-                             API                                                         Planned
-01 ResultEndpoints           BLL      Routes of /results, /sessions/{id}, /sessions/in-  Planned
-                             BLL      progress, /me/history and /dashboard.              Planned
-02 ResultService
-                             BLL      Results, summary tiles, session detail,            Planned
-03 ResultAccessPolicy        DAL      comment and history.                               Planned
-                             BLL                                                         Planned
-04 ResultExportService       React    RESULT_VIEW_OWN against                            Planned
-                             Unity    RESULT_VIEW_ALL; staff runs never count as
-05 IResultRepository                  trainee results (BR-30).
+No  Class                      Layer                    Responsibility                  Status
+                             API                                                       Impleme
+01 ResultEndpoints           BLL      Routes of /results, /sessions, /me/history and   nted
+                                      /dashboard.                                      Impleme
+02 ResultService             BLL                                                       nted
+                                      Trainee results by assignment and self
+03 DashboardService                   practice; instructors see only the assigned      Impleme
+                                      sessions of their classes, the Training Manager  nted
+                                      sees all (BR-11); summary, export (at most       Impleme
+                                      10,000 rows), session detail with planned        nted
+                                      stages, track, comment by the instructor who     Impleme
+                                      assigned it, and the trainee history.            nted
+                                                                                       Impleme
+                                      Tiles of W-02 per role.                          nted
+                                                                                       Impleme
+04 ResultFileWriter          BLL      CSV with BOM and the A4 PDF with                 nted
+                                                                                       Impleme
+                                      Vietnamese fonts.                                nted
 
-06 IFileStore                         PDF or CSV of the filtered rows, at most 10,000
-07 TraineeResultsPage,                (MSG-48).
+05 AttemptStats              BLL      Attempts and score of one assignment by its
 
-        SessionDetailPage             Read queries over sessions, enrollments and
-08 PracticeHistoryUI                  violations.
+                                      scoring method.
 
-                                      Stores the exported file.
+06 IResultRepository         DAL      Enrollments, attempts, sessions, telemetry and
 
-                                      W-12 and W-13.
+                                      scope checks.
 
-                                      S-07, with three tabs: scenarios learned,          Planned
-                                      practice sessions and assigned exercises.
+07 TraineeResultsPage,       UI (Web) W-12 and W-13.
+        SessionDetailPage
+
+08 MainMenuUI (S-07 History) Unity    Practice history of the trainee with scores and
+                                      comments.
 
 3.12.3 View Trainee Results and Review Session Detail
-View Practice History follows the same path through GET /me/history with the trainee's own scope.
-Export Results uses ResultExportService with the same query. A session is immutable, so only the
-comment can change (BR-18).
+View Practice History reads the session records kept on the trainee's computer and adds the instructor
+comments from GET /me/history, which is limited to the trainee's own sessions. Export Results uses
+ResultExportService with the same query. A session is immutable, so only the comment can change
+(BR-18).
 
-                                                                                         63 | Page
+Release 1.0 update: results include self-practice (source SELF) beside assigned exercises (CLASS); an
+instructor reads only the exercises the instructor assigned; the session detail opens the best attempt
+and lists the others; only the assigning instructor may comment, and the comment keeps
+commented_by and commented_at.
+
+                                                                                       70 | Page
 Figure 43. Sequence diagram of View Trainee Results and Review Session Detail
-                                                                                              64 | Page
+                                                                                              71 | Page
 4. Feature Traceability
 
 Report 1 groups the product into twelve feature groups, FE-01 to FE-12, and the SRS specifies the
@@ -1582,35 +1730,38 @@ No Feature group           Functions (SRS)                             Design in
 Implements SRS 3.12.3 and 3.12.4 for the F4D. TowingConnection accepts the coupling only within
 the tolerances of BR-15, and the dolly train is limited to four dollies and 12.2 m without the drawbar
 
-                                                                                               65 | Page
-(M-095 §5.1 j). While towing, ApronMap gives the speed limit of the zone the tractor is in and
+                                                                                               72 | Page
+(M-095 �5.1 j). While towing, ApronMap gives the speed limit of the zone the tractor is in and
 MistakeDetector watches speed, route and trailer swing. TractorController and ApronMap are
 implemented; coupling is task CB-4.3 part 2.
 
                  Figure 44. Sequence diagram of Connect or Disconnect Dolly and Tow or Push Dolly
-
-4.2 Connect or Disconnect Towbar and Tow or Push Back Aircraft (FE-02)
+                                                                                                                73 | Page
+4.2 Connect or Disconnect Towbar and Tow or Push Back Aircraft (FE-02)
 
 Implements SRS 3.12.5, 3.12.6 and 3.12.11 for the F16D on stand 20, the stand kept free for these
-scenarios. The tug waits 7.5 m before the nose (M-096 §8.2.2), connects the towbar only when it is
-aligned (BR-15) and pushes back along route PB-01 at no more than 10 km/h (M-096 §8.1.2), following
+scenarios. The tug waits 7.5 m before the nose (M-096 �8.2.2), connects the towbar only when it is
+aligned (BR-15) and pushes back along route PB-01 at no more than 10 km/h (M-096 �8.1.2), following
 the marshaller and headset signals, which are the same on every attempt (BR-35). The F16D controller,
-TowingConnection and GroundCrewSignalController are planned (task CB-4.2).
+TowingConnection and GroundCrewSignalController are implemented, with the towbar wheel
+pumping of M-096 sections 8.3 and 8.4.
 
-                                                                                                                66 | Page
+                                                                                                                74 | Page
            Figure 45. Sequence diagram of Connect or Disconnect Towbar and Tow or Push Back Aircraft
 
 4.3 Apron Environment (FE-03)
 
 Implements SRS 3.11.6 to 3.11.9 (night, rain or fog, the simulated apron and its map). The apron of
 terminal T1 is generated from the ApronLayout asset by an editor tool, so zones, stands, routes and
-markings come from one source. ApronLighting and ApronWeather already switch day and night, fog
-and wet surface; EnvironmentController, which applies the weather preset of a stage and its change
-during the stage (BR-21, MSG-76), is planned.
 
-                                                                                                                67 | Page
-Figure 46. Sequence diagram of Apron Environment by Night, in Rain or Fog
-                                                                                            68 | Page
+                                                                                                                75 | Page
+markings come from one source. ApronLighting and ApronWeather already switch day and night, fog
+and wet surface; EnvironmentController applies the weather preset of a stage and its change during
+the stage (BR-21, MSG-76).
+
+                      Figure 46. Sequence diagram of Apron Environment by Night, in Rain or Fog
+
+                                                                                                                76 | Page
 5. Main Business Flows (Activity Diagrams)
 
 This section gives the activity diagrams of the main business flows of the whole system: first the overall
@@ -1618,7 +1769,7 @@ flow that shows how the four roles take part from the preparation of the system 
 results, then one diagram for each main workflow committed for Defense 1.1 (Form BM04, Appendix
 A of the Design Brief). The diagrams show the participation of the actors and the visible reaction of
 the system; the processing inside the applications is specified in sections 3 and 4. The editable sources
-are kept with this report (draw.io) and as Mermaid files in the repository under docs/diagrams/activity.
+are kept with this report (draw.io) and in the AGVS-Backend repository under docs/diagrams/sdd.
 Notation: One swimlane per actor and one for the system; a filled circle is the initial node and a circled
 dot the final node; a rounded box is an action, a diamond a decision with its guards (Yes, No), and an
 arrow the control flow.
@@ -1635,7 +1786,7 @@ and the trainee and the instructor review the results. Workflows WF-01 to WF-04 
 this flow; in Figures 48 to 51 every decision names the business rule that decides it, and the exception
 branches are drawn together with the main flow.
 
-                                                                                                                69 | Page
+                                                                                                                77 | Page
                              Figure 47. Activity diagram of the overall business flow of AGVS
 
 5.2 WF-01 Prepare and Approve an Exercise
@@ -1645,7 +1796,7 @@ system checks that it is complete (BR-23): an incomplete draft is refused with M
 until the instructor completes the missing items, and a complete one becomes PENDING. The training
 manager may test-run it and decides (BR-34): approval makes the version READY to assign; a return
 
-                                                                                                                70 | Page
+                                                                                                                78 | Page
 needs a reason of at least 10 characters, makes the version RETURNED and the instructor edits it into
 the next version. The training manager may then publish a READY version to the practice library (BR-
 19). Actors: Instructor, Training Manager. Features: F-07 Simulation configuration, F-08 Exercise
@@ -1677,7 +1828,7 @@ on until the last step, after which the system scores the run as COMPLETED and k
 and every Simulator User. Features: F-03, F-04, F-05, F-12. Entity: Training Session (Figure 53). Design:
 sections 3.7 to 3.9, Figures 30 and 32. Owner: Hoang Nguyen Thai An.
 
-                                                                                                                71 | Page
+                                                                                                                79 | Page
                       Figure 50. Activity diagram of WF-03 Learn a Vehicle and Follow a Scenario
 
 5.5 WF-04 Practise an Exercise and Get Scored
@@ -1700,7 +1851,7 @@ This section gives the UML state machine of each main entity that has a life cyc
 values of the status column of the physical ERD (Figure 8); the state of a user account that is locked or
 must change its password is derived from its lock time and password flag. Table 21 lists every transition
 with the function that triggers it and its test case. The editable sources are kept with this report
-(draw.io) and as Mermaid files in the repository under docs/diagrams/state.
+(draw.io) and in the AGVS-Backend repository under docs/diagrams/sdd.
 Notation: A filled circle is the initial pseudostate and a circled dot a final state; a rounded box is a state;
 an arrow is a transition labelled event [guard] (actor); an arrow that returns to its own state changes
 data without changing the state.
@@ -1708,137 +1859,175 @@ data without changing the state.
 6.1 Exercise Version
 
 A version is created as DRAFT and is saved as often as needed. Submitting checks its completeness
-(BR-23) and moves it to PENDING, or straight to READY when its author is a training manager (BR-19).
-The training manager approves it, which makes it READY, or returns it; a returned version stays
-RETURNED and the corrections become the next version. A READY version can be assigned to classes,
-and the training manager may publish it to the practice library (PUBLISHED), where every trainee
+(BR-23) and moves it to PENDING, also when its author is a training manager (BR-19). A training
+manager other than the author approves it, which makes it READY, or returns it; a returned version
+stays RETURNED and the corrections become the next version. A READY version can be assigned to
+classes, and the training manager may publish it to the practice library (PUBLISHED), where every
 
-                                                                                                                72 | Page
-practises it without joining a class, or withdraw it back to READY. A READY or PUBLISHED version is
-immutable and can be assigned until it is retired; editing it creates the next version as DRAFT.
+                                                                                                                80 | Page
+trainee practises it without joining a class, or withdraw it back to READY. A READY or PUBLISHED
+version is immutable and can be assigned until it is retired; editing it creates the next version as DRAFT.
 
                                        Figure 52. State machine of an Exercise Version
 
 6.2 Training Session
 
-Every run starts IN_PROGRESS and is kept current by heartbeats. A learning run ends COMPLETED; a
-practice, assigned or test run ends PASSED or FAILED from the server score. A run closed by the
-launcher or silent for 10 minutes is ABORTED with score 0, and a record uploaded later replaces that
-result (BR-18a).
+Every run starts IN_PROGRESS after the enrolment, attempt and due date checks and is kept current
+by a heartbeat every 30 seconds. A learning run ends COMPLETED; a practice, assigned, test or
+demonstration run ends PASSED when every stage meets its completion conditions, the score reaches
+the pass threshold and there is no critical mistake, and FAILED otherwise. A run that is left or logged
+out is ABORTED with score 0; a run silent for 10 minutes is also ABORTED, and a record uploaded later
+replaces that result (BR-18a, BR-41). A record uploaded offline without a live start creates the session
+directly in its result state, and a submitted result is never changed (BR-18).
 
                                         Figure 53. State machine of a Training Session
 
 6.3 Exercise Enrollment
 
-An enrollment starts NOT_STARTED when the trainee opens a published exercise or the exercise is
-assigned to the class. The first finished session moves it to PASSED or NOT_PASSED; a later passed
-session moves NOT_PASSED to PASSED, and further runs only update the attempt count and the best
-score.
+An enrollment starts NOT_STARTED when an exercise is assigned to a class (one ASSIGNED enrollment
+per member) or when a user first runs it as LEARN, PRACTICE, TEST_RUN or DEMO. A completed
+learning run makes a learning enrollment COMPLETED. For the other types the first finished session
+moves it to PASSED, or to NOT_PASSED when the session failed or was aborted; a later passed session
+moves NOT_PASSED to PASSED, and further runs only update the attempt count and the best score,
+so PASSED is never lowered.
 
-                                                                                                                73 | Page
+                                                                                                                81 | Page
                                      Figure 54. State machine of an Exercise Enrollment
 
 6.4 Class Exercise
 
-An assignment is OPEN from the moment a READY or PUBLISHED version is assigned to a class; its due
-date can be changed, and cancelling it removes the exercise from the members' assigned list while
-their sessions are kept.
+An assignment is OPEN from the moment the current READY or PUBLISHED version is assigned to a
+class; its due date, attempts, scoring method and late submission can be changed. Cancelling it
+removes the exercise from the members' assigned list while their sessions are kept, and assigning the
+same version again reopens it. Retiring the exercise version closes its open assignments (CLOSED).
 
                                          Figure 55. State machine of a Class Exercise
 
 6.5 Class
 
-A class is ACTIVE from its creation; joining with the class code can be closed and reopened
-(regenerating the code) while it is active. Archiving a class ends it; its members, assignments and
-results are kept.
+A class is ACTIVE from its creation, with joining by class code open or closed as its creator chooses;
+joining can be closed and reopened by editing the class, and the code can be regenerated while the
+class is active, which makes the old code invalid (BR-40). Archiving a class ends it; its members,
+assignments and results are kept.
 
-                                               Figure 56. State machine of a Class
+                                                                                                                82 | Page
+                                               Figure 56. State machine of a Class
 
 6.6 User Account
 
-An account created, imported or reset by the administrator must change its password at the first login.
-Five failed logins within 15 minutes lock it for 15 minutes on the portal and the launcher (BR-01); the
-administrator deactivates and reactivates accounts, which are never deleted.
+An account created or imported by the administrator gets a temporary password valid for 72 hours
+and must change it at the first login; a password reset by the administrator puts the account back in
+that state and also unlocks it. Five failed logins within 15 minutes lock it for 15 minutes on the portal
+and the launcher (BR-01); the administrator deactivates and reactivates accounts, which are never
+deleted, and the last active administrator cannot be deactivated.
 
-                                                                                                                74 | Page
-                                          Figure 57. State machine of a User Account
+                                          Figure 57. State machine of a User Account
 
 6.7 Client Release
 
-A release of the simulation client or of the launcher is PUBLISHED when it is uploaded and becomes
-the current release; rolling it back withdraws it and makes the previous published release current
-again.
+A release of the simulation client or of the launcher is PUBLISHED when it is uploaded with a version
+greater than the current one, and the release it replaces becomes SUPERSEDED. Rolling back the
+current release withdraws it (WITHDRAWN) and publishes the previous superseded release again.
 
-                      Figure 58. State machine of a Client Release
+Figure 58. State machine of a Client Release
 
-Table 21. State transitions of the main entities, their triggering functions and test cases
+                                              83 | Page
+Table 21. State transitions of the main entities, their triggering functions and test cases
 
-No  Entity            Transition                     Triggering function                          Test case
-                                                               (SRS)
+No  Entity            Transition                              Triggering function              Test case
+                                                                        (SRS)
 
-01 Exercise Version DRAFT → PENDING (submit)         3.6.3 Submit Exercise for                    TC-ST-01
-                                                     Review
+01 Exercise Version DRAFT  PENDING (submit)                   3.6.3 Submit Exercise for        ST-01
+                                                              Review
 
-02 Exercise Version PENDING → READY (approve) 3.6.4 Review Exercise                               TC-ST-02
+02 Exercise Version PENDING  READY (approve) 3.6.4 Review Exercise                             ST-02
 
-03 Exercise Version PENDING → RETURNED (return) 3.6.4 Review Exercise                             TC-ST-03
+03 Exercise Version PENDING  RETURNED (return) 3.6.4 Review Exercise                           ST-03
 
-04 Exercise Version READY → PUBLISHED (publish) 3.6.4 Review Exercise (UC- TC-ST-04
+04 Exercise Version READY  PUBLISHED (publish) 3.6.4 Review Exercise (UC- ST-04
                                                                                   49)
 
-05 Exercise Version PUBLISHED → READY                3.6.4 Review Exercise (UC-                   TC-ST-05
-                                   (withdraw)        49)
+05 Exercise Version PUBLISHED  READY                          3.6.4 Review Exercise (UC-       ST-05
+                                   (withdraw)                 49)
 
-06 Exercise Version READY or PUBLISHED →             3.6.4 Review Exercise                        TC-ST-06
+06 Exercise Version READY or PUBLISHED                        3.6.4 Review Exercise            ST-06
                                    RETIRED (retire)
 
-07 Exercise Version DRAFT → READY (author is TM) 3.6.3 Submit Exercise for                        TC-F08-02
-                                                                                  Review (BR-19)
+07 Exercise Version PENDING  READY or                         3.6.4 Review Exercise (BR-       EM-08
+                                   RETURNED refused when the  19)
+                                   reviewer is the author
 
-08 Class Exercise OPEN → CANCELLED                   3.7.2 Assign Exercise                        TC-ST-07
+08 Class Exercise OPEN  CANCELLED                             3.7.2 Assign Exercise            ST-07
 
-09 Class              ACTIVE → ARCHIVED              3.7.1 Manage Class                           TC-ST-08
+09 Class              ACTIVE  ARCHIVED                        3.7.1 Manage Class               ST-08
 
-10 Class              joining open ⇄ joining closed  3.7.1 Manage Class; 3.7.3                    TC-F09-01
-                                                     Join Class
+10 Class              joining open  joining closed            3.7.1 Manage Class; 3.7.3        CL-03, CL-09
+                                                              Join Class
 
-11 Training Session IN_PROGRESS → COMPLETED 3.10.1 Follow Step Guidance; TC-ST-09
+11 Training Session IN_PROGRESS  COMPLETED 3.10.1 Follow Step Guidance; ST-09
                                                                                   3.12.10 Record Session
 
-12 Training Session IN_PROGRESS → PASSED             3.12.10 Record Session and                   TC-ST-10
-                                                     Show Feedback; 3.1.4
-                                                     ingestion
+12 Training Session IN_PROGRESS  PASSED                       3.12.10 Record Session and       ST-10
+                                                              Show Feedback; 3.1.4
+                                                              ingestion
 
-13 Training Session IN_PROGRESS → FAILED             3.12.10 Record Session and                   TC-ST-11
-                                                     Show Feedback; 3.1.4
-                                                     ingestion
+13 Training Session IN_PROGRESS  FAILED                       3.12.10 Record Session and       ST-11
+                                                              Show Feedback; 3.1.4
+                                                              ingestion
 
-14 Training Session IN_PROGRESS → ABORTED            3.1.4 session timeout job;                   TC-ST-12
-                                                     launcher close signal (3.8.2)
+14 Training Session IN_PROGRESS  ABORTED                      3.1.4 session timeout job;       ST-12
+                                                              launcher close signal (3.8.2)
 
-15 Exercise           NOT_STARTED → PASSED           3.12.10 Record Session;                      TC-ST-13
-          Enrollment                                 3.1.4 result aggregation
+15 Exercise           NOT_STARTED  PASSED                     3.12.10 Record Session;          ST-13
+          Enrollment                                          3.1.4 result aggregation
 
-                                                                                                  75 | Page
-No  Entity                            Transition       Triggering function         Test case
-                                                                 (SRS)           TC-ST-14
-16 Exercise               NOT_STARTED → NOT_PASSED                               TC-ST-15
-          Enrollment                                3.12.10 Record Session;      TC-F11-01
-                          NOT_PASSED → PASSED       3.1.4 result aggregation     TC-F11-03
-17 Exercise                                                                      TC-F11-02
-          Enrollment      ACTIVE → LOCKED → ACTIVE  3.12.10 Record Session;      TC-F12-03
-                          must change password →    3.1.4 result aggregation
-18 User Account           ACTIVE
-19 User Account           ACTIVE ⇄ INACTIVE         3.2.1 Log In (BR-01)
+16 Exercise           NOT_STARTED  NOT_PASSED 3.12.10 Record Session;                          ST-14
+          Enrollment                                                 3.1.4 result aggregation
 
-20 User Account           PUBLISHED → WITHDRAWN     3.2.3 View Profile and
-                                                    Change Password (BR-05)
-21 Client Release
-                                                    3.3.1 to 3.3.3 user account
-                                                    management
+17 Exercise           NOT_PASSED  PASSED                      3.12.10 Record Session;          ST-15
+          Enrollment                                          3.1.4 result aggregation
 
-                                                    3.5.1 Manage Client Release
-                                                    (roll back)
+18 User Account       ACTIVE  LOCKED  ACTIVE 3.2.1 Log In (BR-01)                              LS-03
+
+19 User Account       must change password                    3.2.3 View Profile and           AR-03
+                      ACTIVE                                  Change Password (BR-05)
+
+20 User Account       ACTIVE  INACTIVE                        3.3.1 to 3.3.3 user account      AR-01
+                                                              management
+
+21 Client Release PUBLISHED  WITHDRAWN                        3.5.1 Manage Client Release      RS-03
+                                                              (roll back)
+
+22 Training Session ABORTED  PASSED, FAILED or 3.1.4 session timeout job; SES-03
+
+                      COMPLETED (record uploaded 3.12.10 Record Session (BR- UTCID04 (unit
+
+                      after a lost heartbeat)                 41)                              test)
+
+23 Exercise           NOT_STARTED  COMPLETED                  3.10.1 Follow Step Guidance; LN-01 to LN-18
+          Enrollment  (learning run)                          3.12.10 Record Session
+
+24 Class Exercise OPEN  CLOSED (exercise                      3.6.4 Review Exercise (retire, EM-13
+                                   version retired)           MSG-61)
+
+                                                                                                          84 | Page
+No  Entity                            Transition            Triggering function         Test case
+                                                                      (SRS)
+25 Class Exercise         CANCELLED  OPEN (same                                       CLS-03
+                          version assigned again)        3.7.2 Assign Exercise        UTCID06 (unit
+26 Class                                                                              test)
+27 User Account           Class code regenerated (stays  3.7.1 Manage Class (BR-40)   CL-03
+                          ACTIVE, old code invalid)
+28 User Account           ACTIVE or LOCKED  must         3.3.1 to 3.3.3 user account  AR-13
+                          change password (reset         management
+29 Client Release         password)                                                   AUTH-01
+30 Client Release         Temporary password older than  3.2.1 Log In (BR-05)         UTCID12 (unit
+                          72 hours: login refused                                     test)
+                                                         3.5.1 Manage Client Release  RS-01
+                          PUBLISHED  SUPERSEDED
+                          (newer release published)      3.5.1 Manage Client Release  RS-03
+                          SUPERSEDED  PUBLISHED          (roll back)
+                          (newer release rolled back)
 
 7. Technology Declaration
 
@@ -1852,15 +2041,15 @@ Table 22. Third-party services
 
        Service                               Purpose                                   Data sent
 Hisoft - virtual private                                               All application data at rest on the
-server                    Hosts the server side: reverse proxy,        rented server: accounts, exercises,
-                          backend containers, PostgreSQL, MinIO        sessions, telemetry and logs
-Hisoft - domain, DNS      and Seq (6 vCPU Intel Xeon X5650 2.67
-and HTTPS                 GHz, 8 GB RAM, 70 GB disk, Ubuntu 24.04      Domain name and DNS records only
-certificates              LTS, IPv4)
+server                    Hosts the server side: reverse proxy         rented server: accounts, exercises,
+                          (nginx), backend containers, PostgreSQL,     sessions, telemetry and logs
+Hisoft - domain, DNS      Seq and the file storage (6 vCPU Intel
+and HTTPS                 Xeon X5650 2.67 GHz, 8 GB RAM, 70 GB         Domain name and DNS records only
+certificates              disk, Ubuntu 24.04 LTS, IPv4)
 GitHub and GitHub                                                      Source code and documents; no user
 Projects                  Domain name and subdomains of the web        data
                           portal and the API; HTTPS certificates of
-Unity Version Control     the reverse proxy (Figure 1, 3rd Party)      Unity project files; no user data
+Unity Version Control     the reverse proxy                            Unity project files; no user data
                                                                        None (images are pulled only)
 Docker Hub                Repositories of the backend, the web
                           application and the launcher; task board;
@@ -1879,82 +2068,91 @@ The product calls no payment, e-mail, map or AI service at run time.
 
 Table 23. Development technologies and versions
 
-       Layer                     Technology and version                               Used for
+    Layer                 Technology and version                       Used for
+
+                                                                                      85 | Page
+       Layer                     Technology and version                               Used for
 Simulation client
-                   Unity 6000.6.5f1, Universal Render Pipeline 17.6, C#,  Windows x64 desktop client:
-                   Unity Input System, Unity Test Framework (EditMode     3D vehicles, apron, scenarios,
-                   and PlayMode)                                          scoring, telemetry
+Desktop launcher   Unity 6000.6.5f1, Universal Render Pipeline 17.6, C#,  Windows x64 desktop client:
+Web application    Unity Input System, Unity Test Framework (EditMode     3D vehicles, apron, scenarios,
+Backend            and PlayMode)                                          scoring, telemetry
+                                                                          Login, update, self-update and
+Data and storage   Tauri 2 (Rust host), React 19.3, TypeScript 5.9, Vite  launch of the client
+Contract           8.3, Tailwind CSS 4.3, TanStack Query 5, axios 1.20,
+Mobile             React Router 8                                         Landing page and web
+                                                                          administration portal
+                   React 19.3, TypeScript 5.9, Vite 8.3, TanStack Query
+                   5, axios 1.20, React Router 8, shadcn/ui, openapi-     REST API /api/v1, business
+                   typescript 7.13                                        rules, server-side scoring,
+                                                                          audit log
+                   .NET 10, ASP.NET Core Minimal API 10.0, EF Core 10
+                   with Npgsql 10.0.3, FluentValidation 12.2, JWT bearer  Relational data with jsonb
+                   10.0, BCrypt.Net-Next 4.2, Serilog 10 with the Seq     telemetry; packages and
+                   sink, Scalar 2.18, xUnit 2.9 with coverlet             exports; diagnostics
+                                                                          One contract for the three
+                   PostgreSQL 17 (Docker postgres:17-alpine), MinIO       clients; generated web types
+                   (S3-compatible file store), Seq (structured logs)      No mobile application in scope
 
-                                                                                 76 | Page
-       Layer                    Technology and version                               Used for
-Desktop launcher                                                         Login, update, self-update and
-Web application   Tauri 2 (Rust host), React 19.3, TypeScript 5.9, Vite  launch of the client
-Backend           8.3, Tailwind CSS 4.3, TanStack Query 5, axios 1.20,
-                  React Router 8                                         Landing page and web
-Data and storage                                                         administration portal
-Contract          React 19.3, TypeScript 5.9, Vite 8.3, TanStack Query
-Mobile            5, axios 1.20, React Router 8, shadcn/ui, openapi-     REST API /api/v1, business
-                  typescript 7.13                                        rules, server-side scoring,
-                                                                         audit log
-                  .NET 10, ASP.NET Core Minimal API 10.0, EF Core 10
-                  with Npgsql 10.0.3, FluentValidation 12.2, JWT bearer  Relational data with jsonb
-                  10.0, BCrypt.Net-Next 4.2, Serilog 10 with the Seq     telemetry; packages and
-                  sink, Scalar 2.18, xUnit 2.9 with coverlet             exports; diagnostics
-                                                                         One contract for the three
-                  PostgreSQL 17 (Docker postgres:17-alpine), MinIO       clients; generated web types
-                  (S3-compatible file store), Seq (structured logs)      No mobile application in scope
+                   OpenAPI 3.0 document docs/api/openapi.yaml
 
-                  OpenAPI 3.0 document docs/api/openapi.yaml
-
-                  Not applicable
+                   Not applicable
 
 7.3 Source Code and DevOps
 
 Table 24. Source code management and DevOps
 
-          Item                                             Declaration
+          Item                                              Declaration
 Repositories
-Branching rule    GitHub: Cao-Thanh-Duy/AGVS-Backend, Cao-Thanh-Duy/AGVS-Web, Cao-Thanh-
-                  Duy/AGVS-Launcher. Unity Version Control: AGVS-Simulation.
+Branching rule     GitHub: Cao-Thanh-Duy/AGVS-Backend, Cao-Thanh-Duy/AGVS-Web, Cao-Thanh-
+                   Duy/AGVS-Launcher. Unity Version Control: AGVS-Simulation-Unity.
 CI/CD
-Task tracking     main holds released versions, develop integrates finished work, and each task has
-                  a branch feature/<task-id>-<name> from develop; a pull request is reviewed by
-                  another member and only the team leader merges into develop and main. Unity
-                  Version Control uses /main/develop with one child branch per task. Reviewed
-                  commits are tagged (review-2).
+                   main holds released versions, develop integrates finished work, and each task has
+Task tracking      a branch feature/<task-id>-<name> from develop; a pull request is reviewed by
+                   another member and only the team leader merges into develop and main. Unity
+                   Version Control uses /main/develop with one child branch per task. Reviewed
+                   commits are tagged (review-2).
 
-                  GitHub Actions on every pull request and merge (planned, known gap G-07): build,
-                  unit tests and the coverage report of NFR-28; Unity tests run with the Unity Test
-                  Runner. Deployment is scripted with Docker Compose (Table 25).
+                   GitHub Actions (ci.yml in each of the three repositories) build and run the unit tests
+                   on every pull request, and a pull request is merged only when CI is green; Unity
+                   tests run with the Unity Test Runner. Deployment is scripted with Docker Compose
+                   (Table 25).
 
-                  GitHub Projects board using the task IDs of the schedule (Report 2).
+                   GitHub Projects board using the task IDs of the schedule (Report 2).
 
 7.4 Deployment Environments
 
 Table 25. Deployment environments, deployment and rollback
 
-Environmen                      Where               How it is deployed                 Rollback
+Environmen                       Where             How it is deployed                Rollback
         t
-                  Each member's Windows PC:       docker compose up; dotnet   Recreate the containers;
-Development       Docker Compose with             run; npm run dev            revert the EF Core
-                  PostgreSQL 17 (port 5433),                                  migration
-Staging           MinIO and Seq; Unity Editor;    Build the images, docker
-                  Vite and Tauri dev servers      compose pull and up -d; EF  Redeploy the previous
-                                                  Core migrations applied at  image tag; restore the
-                  Hisoft VPS, staging subdomain,  start; seed script          pg_dump taken before the
-                  its own Docker Compose                                      migration
-                  project and database; demo
-                  environment of Defense 1.1
-                  with seeded data
+                   Each member's Windows PC:     docker compose up; dotnet  Recreate the containers;
+Development        Docker Compose with           run; npm run dev           revert the EF Core
+                   PostgreSQL 17 (port 5433),                               migration
+                   MinIO and Seq; Unity Editor;
+                   Vite and Tauri dev servers
 
-                                                                              77 | Page
-Environmen                  Where                 How it is deployed                   Rollback
-        t
-              Hisoft VPS, main domain: web      Same scripts as staging,      Previous image tag and
-Production    application at / and API at /api  after the staging run passes  database backup; Roll
-              behind the reverse proxy; client                                Back Client Release (UC-
-              and launcher packages                                           05) for client packages
-              published on W-15
+                                                                            86 | Page
+Environmen                  Where               How it is deployed                   Rollback
+        t                                                                   -
+              Not set up: the deploy folder   -
+Staging       holds only docker-                                            Previous image tag and
+              compose.prod.yml; the Defense   The server follows the main   database backup; Roll
+Production    1.1 demonstration ran on the    branch: deploy/auto-          Back Client Release (UC-
+              production VPS with the         update.sh, run from cron      05) for client packages
+              demonstration seed              every 3 minutes, runs
+              (SEED_DEMO)                     deploy/backup.sh when
+                                              main of the backend or web
+              Hisoft VPS behind the Hisoft    repository has a new
+              HTTPS proxy, four domains:      commit, resets to
+              landing page agvs.hisoft.vn,    origin/main, then docker
+              Web Portal agvs-                compose -f docker-
+              portal.hisoft.vn, API agvs-     compose.prod.yml up -d --
+              api.hisoft.vn/api/v1 and        build (postgres, api, nginx,
+              Launcher download agvs-         seq) and build-web.sh
+              launcher.hisoft.vn; client and  main; a failed build keeps
+              launcher packages published on  the running version and is
+              W-15                            retried; EF Core migrations
+                                              applied at start
 
 7.5 AI Tools
 
@@ -1980,5 +2178,5 @@ Claude Code   Claude Opus 5.5,   Implementation and  diagrams generated from the
 No real data of partners, personal data, passwords or API keys are given to an AI tool; test data are
 simulated (Review 2 guideline, section 10).
 
-                                                                              78 | Page
+                                                                            87 | Page
 

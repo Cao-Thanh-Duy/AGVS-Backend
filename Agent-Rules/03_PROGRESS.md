@@ -141,6 +141,16 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · BE-DOCS · Sơ đồ và PDF report bản cuối 10/12
+
+**Đã làm** (nhánh `feature/BE-DOCS-so-do-report`; Duy 10/12: rà report như hội đồng, repo phải khớp tài liệu nộp):
+- `docs/diagrams`: ERD Logical / Physical (thêm cột `overview` jsonb, `location` varchar(500)), use case (nhãn Trainee, ellipse rộng hơn), activity WF-01..04 và state machine Figure 47–58 thay bằng bản draw.io đã sửa trong report (hết chữ đè / mất chữ). Conceptual ERD không đổi.
+- Bỏ `docs/diagrams/sdd/mermaid`: bản 07/11 đã lệch draw.io (vd. Training Manager nộp bài giờ chờ Training Manager khác duyệt); report SDD giờ chỉ dẫn tới `docs/diagrams/sdd`.
+- `docs/reports`: PDF + text của Report 1–5 và Tracking xuất lại từ bản 10/12 (bìa December 2026, phiên bản 1.0.25 / contract 48 / launcher 1.0.1, Unit Test 135/135 passed), thêm Report 6; README theo bản cuối.
+**Kiểm tra**: chỉ đổi tài liệu, không đổi code; `dotnet test tests/AGVS.BLL.Tests` trên `main` 7879464: 422 / 422 passed (dùng để điền 40 ca EXV / CLS / SES của Unit Test).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-09 · BE-CLIENT · Ngày tạo / sửa / giao của bài cho Unity (contract.47)
 
 **Đã làm** (nhánh `feature/BE-CLIENT-ngay-bai-tap`; Duy 09/12: danh sách bài trong Unity (Bài tập tự soạn…) cần sắp theo ngày mới nhất): `ClientExerciseDto` thêm `CreatedAt`, `UpdatedAt` (của bài — lần sửa / nộp / duyệt gần nhất) và `AssignedAt` (bài giao: lúc lớp giao). Chỉ thêm field.
