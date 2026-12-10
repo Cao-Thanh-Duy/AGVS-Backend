@@ -201,8 +201,8 @@ The following tools support testing.      xUnit with coverlet   Open source (.NE
 
 3.1 Human Resources
 Each member owns one main workflow and writes and runs its committed test cases (Review 2
-Commitment BM04, section 7). Test execution is shared 40 / 20 / 20 / 20: of the 290 system test cases
-Cao Thành Duy runs 116 (40%) and Hoàng Nguyn Thái An, Thái Minh Hoàng and Nguyn Quang Lanh
+Commitment BM04, section 7). Test execution is shared 40 / 20 / 20 / 20: of the 292 system test cases
+Cao Thành Duy runs 118 (40%) and Hoàng Nguyn Thái An, Thái Minh Hoàng and Nguyn Quang Lanh
 run 58 each (20%), plus the 20 detailed committed cases of WF-04 run by the test lead; of the 135 unit
 test cases Cao Thành Duy runs 55 and the other three members 26 to 27 each. Each member runs the
 cases of the features and workflow they own; the name is recorded in the Tester column of
@@ -310,7 +310,7 @@ Test cases follow the templates of the course:
        and ingestion, 42 cases, run with the xUnit suite of the release on 09 and 10/12/2026 and
        passed).
 
-   · System test cases: Report05_Test_Report_AGVS_v7.0 - 290 cases in 23 sheets covering every
+   · System test cases: Report05_Test_Report_AGVS_v7.0 - 292 cases in 23 sheets covering every
        function of SRS v7.0 (24 of them in the sheet Release 1.0 Additions: 12 for the functions added
        at the end of the project and 12 for the twelve linking scenarios, run in the Unity Test Runner
        on 03/12/2026 and passed): the 61 Round 1 regression cases of the Iteration 1 features (start-
@@ -370,7 +370,7 @@ Results on 08/11/2026:
        run in the Unity Editor on 03/12/2026: EditMode 896 of 896 passed; PlayMode 344 of 348
        passed on changeset 668 (1 skipped, 1 inconclusive), and the 2 failed UI layout tests (the next-
        step chip of the F16D lessons) were fixed in changeset 672 and passed on rerun; release 1.0.10
-       is built from changeset 672; and 5 launcher Rust tests. The Test Report holds 290 system cases.
+       is built from changeset 672; and 5 launcher Rust tests. The Test Report holds 292 system cases.
        System test Round 2 (03/12/2026) ran 178 of them against Backend develop, the production
        web build, Unity changeset 672 and the staging servers: 176 passed and 2 failed (NFR-01
        resource files, NFR-30 Firefox / Windows 10 and the unsupported-browser notice). Round 2
@@ -384,8 +384,10 @@ Results on 08/11/2026:
        SIGNAL_FOLLOWED events, rain braking distance, ABORTED upload on log out) were fixed in
    changeset 687, release 1.0.13, and retested with the Unity suites (EditMode 916 tests) and an
    end-to-end run from the Launcher; the Launcher self-update to 0.2.3 and client focus passed,
-   and key remapping (test case NF-03) was descoped. Total: 287 passed, 2 failed and 1 not
-   applicable of 290, with no case left pending. NFR-04 was estimated rather than measured: with
+   and key remapping (test case NF-03) was descoped. On 10/12/2026 two cases were added for
+   assigning an earlier approved exercise version (CL-12 and CL-13, Backend PR #240 and Web PR
+   #160) and passed against Backend and Web develop. Total: 289 passed, 2 failed and 1 not
+   applicable of 292, with no case left pending. NFR-04 was estimated rather than measured: with
    a minimum workstation taken as about 70% slower than the recommended-class laptop, the
    client would still run at roughly 35 to 45 FPS, above the 30 FPS target. The UAT took place on 23
    to 24/11/2026.
@@ -794,7 +796,7 @@ Document Code               FA26SE148                                  Reviewer/
 
 Notes                       FA26SE148_Test Report_v7.0                 Issue Date                                              03/11/2026
 
-            No              Release 7.0 lists 290 system test cases covering the 51 functions of SRS v7.0, the four workflows, the 15 state
+            No              Release 7.0 lists 292 system test cases covering the 51 functions of SRS v7.0, the four workflows, the 15 state
              1
              2              transitions, the 30 NFRs and the Release 1.0 additions. Round 1 (03/11/2026): 54 of the first 61 cases passed. Round 2
              3
@@ -806,25 +808,36 @@ Notes                       FA26SE148_Test Report_v7.0                 Issue Dat
 
                             ABORTED upload on log out) were fixed in cs:687 (release 1.0.13) and retested, partly through the Launcher. Key
 
-                            remapping (test case NF-03) was descoped. Total: 287 passed, 2 failed, 0 pending, 1 not applicable. NFR-04 on the
+                            remapping (test case NF-03) was descoped. On 10/12/2026 two cases for assigning an earlier approved exercise
 
-                            minimum workstation is estimated from the recommended-class laptop. Defects are in Project Tracking, sheet Defects.
+                            version (Classes CL-12, CL-13; Backend PR #240, Web PR #160) were added and passed. Total: 289 passed, 2 failed,
 
-                                 Module code                   Passed  Failed      Pending       N/A  Number of test cases
-                                                                   2      0             0          0                 2
-                            Simulator start-up and                26      0             0          0                 26
-                            mExapinlormeetnhue BLISS-             19      0             0          0                 19
-                            FOX F4D (UC-25 to                      2      0             0          0                 2
-                            UExCp-l3o1re) the BLISS-               5      0             0          0                 5
-                            FOX F16D (UC-25 to                     7      0             0          0                 7
-                            UC-31)
+                            0 pending, 1 not applicable. NFR-04 on the minimum workstation is estimated from the recommended-class laptop.
+                            Module code                        Passed  Failed      Pending       N/A  Number of test cases
+                            Defects are in Project Tracking, sheet Defects.
+                            Simulator start-up and
+
+                            mExapinlormeetnhue BLISS-          2       0           0             0    2
+
+                            FOX F4D (UC-25 to
+
+                            UExCp-l3o1re) the BLISS-           26      0           0             0    26
+
+                            FOX F16D (UC-25 to
+
+                            UC-31)                             19      0           0             0    19
 
                             Explore External
-                            ELeqauripnmOepnetr(aUtiCn-g28)
+
+                            ELeqauripnmOepnetr(aUtiCn-g28)     2       0           0             0    2
+
                             Scenario and drive
-                            (LUoCg-i3n2, ,loUgCo-3u3t ,anUdC-
+
+                            (LUoCg-i3n2, ,loUgCo-3u3t ,anUdC-  5       0           0             0    5
+
                             3o7p)en the simulator
-                            (SRS 3.2, 3.8.2)
+
+                            (SRS 3.2, 3.8.2)                   7       0           0             0    7
 
 7                           Accounts and Roles                 16      0           0             0    16
 
@@ -835,9 +848,9 @@ Notes                       FA26SE148_Test Report_v7.0                 Issue Dat
 02ae-BM/PM/HDCV/FSOFT v2/0                                                         Internal use                                                     1/3
 9                           Releases and Settings  12      0     0                0     12
                                                                                         13
-10                          Exercises              13      0     0                0     11
+10                          Exercises              13      0     0                0     13
                                                                                         8
-11                          Classes                11      0     0                0     20
+11                          Classes                13      0     0                0     20
                                                                                         13
 12                          Launcher               8       0     0                0     12
                                                                                         12
@@ -866,7 +879,7 @@ Notes                       FA26SE148_Test Report_v7.0                 Issue Dat
     23 Release 1.0 additions (c                        24     0                0     0
 
 02ae-BM/PM/HDCV/FSOFT v2/0                                       Internal use
-                            Sub total  287            2        0       1  290
+                            Sub total  289            2        0       1  292
 
                             Test coverage             99.66 %
                             Test successful coverage  98.97 %
@@ -2282,80 +2295,101 @@ EM-13                                                   2. Withdraw it.         
       Test   Instructor manages a class and its code, assigns an approved exercise; Trainee joins with the class code. Not tested yet: waits for Backend class module
 requirement  (Known Gap G-03, #40, tests #81), Portal W-10, W-11 and client P-15.
 
-Number of TCs 11             Passed                 Failed                                                 Pending                                     N/A
+Number of TCs 13             Passed                 Failed                                                 Pending                                     N/A
 
-Testing Round                    11                     0                                                  0                                           0
+Testing Round                    13                     0                                                  0                                           0
                                  0                      0
     Round 1                      0                      0                                                  0                                           0
     Round 2
     Round 3                                                                                                0                                           0
 
-   Test Case ID       Test Case Description         Test Case Procedure                                    Expected Results                            Pre-conditions          Round 1 Test date  Tester           Round 2 Test date  Tester  Round 3 Test date  Tester  Note
+   Test Case ID       Test Case Description         Test Case Procedure                                    Expected Results                            Pre-conditions           Round 1 Test date  Tester           Round 2 Test date  Tester  Round 3 Test date  Tester  Note
 Manage class (3.7.1)
 
-CL-01        Create a class                         1. W-10 > New class.                          MSG-09; 6-character class code              Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng                                                        POST /classes 201 (MSG-09), 6-
-                                                    2. Enter the name GSE-K26A.                   generated; audit CLASS_SAVED.               running; Portal build wired to                                                                                             character class code,
-                                                    3. Save.                                                                                  the API; Instructor and Trainee                                                                                            CLASS_SAVED audited.
+CL-01        Create a class                         1. W-10 > New class.                          MSG-09; 6-character class code              Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng                                                        POST /classes 201 (MSG-09), 6-
+                                                    2. Enter the name GSE-K26A.                   generated; audit CLASS_SAVED.               running; Portal build wired to                                                                                              character class code,
+                                                    3. Save.                                                                                  the API; Instructor and Trainee                                                                                             CLASS_SAVED audited.
                                                                                                                                               accounts; one READY exercise
-                                                                                                                                                                                                                                                                         Duplicate class name: 409
-CL-02                                                         1. Create another class named GSE-  MSG-08.                                     Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng                                                        DUPLICATE (MSG-08).
+                                                                                                                                                                                                                                                                          Duplicate class name: 409
+CL-02                                                         1. Create another class named GSE-  MSG-08.                                     Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng                                                        DUPLICATE (MSG-08).
              Duplicate class name for the instructor K26A.                                                                                    running; Portal build wired to
-                                                                                                                                              the API; Instructor and Trainee                                                                                            New code issued; old code 422
-                                                                                                                                              accounts; one READY exercise                                                                                               CLASS_CODE_INVALID; joining
-                                                                                                                                                                                                                                                                         closed 200; new trainee with the
-CL-03                                                         1. Regenerate the class code.       Old code no longer accepted; closed         Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng                                                        new code 422 (BR-40).
+                                                                                                                                              the API; Instructor and Trainee                                                                                             New code issued; old code 422
+                                                                                                                                              accounts; one READY exercise                                                                                                CLASS_CODE_INVALID; joining
+                                                                                                                                                                                                                                                                          closed 200; new trainee with the
+CL-03                                                         1. Regenerate the class code.       Old code no longer accepted; closed         Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng                                                        new code 422 (BR-40).
              Regenerate the code and close joining 2. Close joining.                              class refuses new members (BR-40).          running; Portal build wired to
-                                                                                                                                              the API; Instructor and Trainee                                                                                            Archive 200  ARCHIVED; open
-                                                                                                                                              accounts; one READY exercise                                                                                               assignments stay OPEN.
+                                                                                                                                              the API; Instructor and Trainee                                                                                             Archive 200  ARCHIVED; open
+                                                                                                                                              accounts; one READY exercise                                                                                                assignments stay OPEN.
 
-CL-04        Archive a class with open assignments  1. Archive the class and confirm MSG-         Class ARCHIVED; its assignments stay        Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng                                                        Trainee added 200; READY
-                                                    10.                                           open for its trainees until cancelled (ST-  running; Portal build wired to                                                                                             exercise assigned 201 (MSG-56);
-                                                                                                  08).                                        the API; Instructor and Trainee                                                                                            shown in the trainee
-                                                                                                                                              accounts; one READY exercise                                                                                               assignments (S-04);
-                                                                                                                                                                                                                                                                         EXERCISE_ASSIGNED audited.
+CL-04        Archive a class with open assignments  1. Archive the class and confirm MSG-         Class ARCHIVED; its assignments stay        Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng                                                        Trainee added 200; READY
+                                                    10.                                           open for its trainees until cancelled (ST-  running; Portal build wired to                                                                                              exercise assigned 201 (MSG-56);
+                                                                                                  08).                                        the API; Instructor and Trainee                                                                                             shown in the trainee
+                                                                                                                                              accounts; one READY exercise                                                                                                assignments (S-04);
+                                                                                                                                                                                                                                                                          EXERCISE_ASSIGNED audited.
 Assign exercise and join class (3.7.2, 3.7.3)
-                                                                                                                                                                                                                                                                         Assign a DRAFT: 422
-                                                                                                                                              Backend and PostgreSQL                                                                                                     EXERCISE_NOT_READY (MSG-
-                                                                                                                                                                                                                                                                         55).
+                                                                                                                                                                                                                                                                          Assign a DRAFT: 422
+                                                                                                                                              Backend and PostgreSQL                                                                                                      EXERCISE_NOT_READY (MSG-
+                                                                                                                                                                                                                                                                          55).
                                                     1. W-11 > Assign.                             MSG-56; one ASSIGNED enrollment per running; Portal build wired to
-                                                    2. Choose the exercise, GSE-K26A, due                                                                                                                                                                                Assignment cancelled 200;
-                                                    date 15/11.                                   trainee; exercise on S-04 of each trainee; the API; Instructor and Trainee                                                                                             hidden from the trainee;
-                                                                                                                                                                                                                                                                         recorded sessions and
-CL-05        Assign a READY exercise                                                              audit EXERCISE_ASSIGNED (BR-26).            accounts; one READY exercise     Passed  03/12/2026 Thái Minh Hoàng                                                        eLonoroklulmpewnitthkeaplot.wer-case code
-                                                                                                                                                                                                                                                                         200 (class, instructor); join 200
-CL-06        Assign a DRAFT or RETIRED exercise 1. Try to assign a DRAFT exercise.                MSG-55 / EXERCISE_NOT_READY;                Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng                                                        (MSG-09); open assignments on
-                                                                                                  nothing created.                            running; Portal build wired to                                                                                             S-04; CLASS_JOINED audited.
-                                                                                                                                              the API; Instructor and Trainee                                                                                            Code of a closed class: 422
-                                                                                                                                              accounts; one READY exercise                                                                                               CLASS_CODE_INVALID (MSG-77);
-                                                                                                                                                                                                                                                                         unknown code 422.
-CL-07        Cancel an assignment                   1. Cancel the class exercise on W-11.         Hidden from trainees on S-04; recorded      Backend and PostgreSQL           Passed  03/12/2026 Thái Minh Hoàng
-CL-08                                               1. Trainee opens P-15 and enters the          sessions kept (ST-07).                      running; Portal build wired to           03/12/2026 Thái Minh Hoàng                                                        Joining again: 422
-CL-09        Join a class with a valid code         code (any letter case).                                                                   the API; Instructor and Trainee          03/12/2026 Thái Minh Hoàng                                                        ALREADY_MEMBER (MSG-78).
-CL-10        Join with an unknown, closed or        2. Check, then Join.                                                                      accounts; one READY exercise             03/12/2026 Thái Minh Hoàng                                                        Trainee who joins after the
-CL-11        archived code                                                                                                                                                             03/12/2026 Thái Minh Hoàng                                                        assignment gets it (ASSIGNED
-                                                    1. Enter a code of a closed class.            Class name and instructor shown; MSG- Simulation client launched from                                                                                                  enrollment, BR-25, BR-26).
+                                                    2. Choose the exercise, GSE-K26A, due                                                                                                                                                                                 Assignment cancelled 200;
+                                                    date 15/11.                                   trainee; exercise on S-04 of each trainee; the API; Instructor and Trainee                                                                                              hidden from the trainee;
+                                                                                                                                                                                                                                                                          recorded sessions and
+CL-05        Assign a READY exercise                                                              audit EXERCISE_ASSIGNED (BR-26).            accounts; one READY exercise      Passed  03/12/2026 Thái Minh Hoàng                                                        eLonoroklulmpewnitthkeaplot.wer-case code
+                                                                                                                                                                                                                                                                          200 (class, instructor); join 200
+CL-06        Assign a DRAFT or RETIRED exercise 1. Try to assign a DRAFT exercise.                MSG-55 / EXERCISE_NOT_READY;                Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng                                                        (MSG-09); open assignments on
+                                                                                                  nothing created.                            running; Portal build wired to                                                                                              S-04; CLASS_JOINED audited.
+                                                                                                                                              the API; Instructor and Trainee                                                                                             Code of a closed class: 422
+                                                                                                                                              accounts; one READY exercise                                                                                                CLASS_CODE_INVALID (MSG-77);
+                                                                                                                                                                                                                                                                          unknown code 422.
+CL-07        Cancel an assignment                   1. Cancel the class exercise on W-11.         Hidden from trainees on S-04; recorded      Backend and PostgreSQL            Passed  03/12/2026 Thái Minh Hoàng
+CL-08                                               1. Trainee opens P-15 and enters the          sessions kept (ST-07).                      running; Portal build wired to            03/12/2026 Thái Minh Hoàng                                                        Joining again: 422
+CL-09        Join a class with a valid code         code (any letter case).                                                                   the API; Instructor and Trainee           03/12/2026 Thái Minh Hoàng                                                        ALREADY_MEMBER (MSG-78).
+CL-10        Join with an unknown, closed or        2. Check, then Join.                                                                      accounts; one READY exercise              03/12/2026 Thái Minh Hoàng                                                        Trainee who joins after the
+CL-11        archived code                                                                                                                                                              03/12/2026 Thái Minh Hoàng                                                        assignment gets it (ASSIGNED
+                                                    1. Enter a code of a closed class.            Class name and instructor shown; MSG- Simulation client launched from                                                                                                   enrollment, BR-25, BR-26).
              Join a class twice
              Trainee joining later gets open        1. Enter the code of a class the trainee      09; open assignments appear on S-04; the Launcher with synchronised
              assignments                            already belongs to.
-                                                                                                  audit CLASS_JOINED.                         content                          Passed
+                                                                                                  audit CLASS_JOINED.                         content                           Passed
                                                     1. A new trainee joins GSE-K26A after
                                                     the assignment.                                                                           Simulation client launched from
 
                                                                                                                                               the Launcher with synchronised
 
-                                                                                                  MSG-77; no membership created.              content                          Passed
+                                                                                                  MSG-77; no membership created.              content                           Passed
 
                                                                                                                                               Simulation client launched from
 
                                                                                                                                               the Launcher with synchronised
 
-                                                                                                  MSG-78.                                     content                          Passed
+                                                                                                  MSG-78.                                     content                           Passed
 
                                                                                                                                               Simulation client launched from
 
                                                                                                   The new trainee also gets the ASSIGNED the Launcher with synchronised
 
-                                                                                                  enrollment (BR-25, BR-26).                  content                          Passed
+                                                                                                  enrollment (BR-25, BR-26).                  content                           Passed
+
+CL-12        Assign an earlier approved version     1. Exercise EX-0001 has version 1 and         Both versions listed with their numbers,    Backend and PostgreSQL            Passed  10/12/2026 Cao Thành Duy                                                          10/12/2026, Backend develop
+                                                    version 2 READY (version 2 is current).       version 2 preselected as current; both      running; Portal build wired to                                                                                              2177f52 (PR #240), Web develop
+                                                    2. W-11 > Assign, choose the exercise.        assignments created (MSG-56), each          the API; Instructor and Training                                                                                            cfd2d84 (PR #160): class QA-ST-
+                                                    3. Choose Phiên bn 1 and assign, then         keeps its own version; the version          Manager accounts; class with                                                                                                XO53K version 1 201 (v1),
+                                                    assign Phiên bn 2.                            already assigned is greyed out and          trainees; an exercise with two                                                                                              version 2 201 (v2), version 1
+                                                    4. Assign Phiên bn 1 again.                   assigning it again is refused (DUPLICATE)   approved versions                                                                                                           again 409 DUPLICATE; on K18-A
+                                                                                                  (BR-20, BR-26).                                                                                                                                                         the dialog lists Phiên bn 2 (hin
+                                                                                                                                                                                                                                                                          hành) and Phiên bn 1 greyed
+                                                                                                                                                                                                                                                                          out as ã giao.
+                                                                                  Only version 2 is listed; version 1 is  Backend and PostgreSQL                                              10/12/2026, Backend develop
+                                                                                                                          running; Portal build wired to                                      2177f52, Web develop cfd2d84:
+                                               1. Exercise EX-0003 has version 1  refused with MSG-55 /                   the API; Instructor and Training                                    the dialog lists only Phiên bn 2 ·
+                                                                                                                          Manager accounts; class with                                        Sn sàng giao (hin hành); POST
+                                               RETURNED and version 2 READY.      EXERCISE_NOT_READY; a version of        trainees; an exercise with a                                        with version 1 422
+                                                                                                                          returned version 1 and an                                           EXERCISE_NOT_READY; version
+                                               2. W-11 > Assign, choose the exercise. another exercise is refused         approved version 2                                                  of EX-0001 400
+                                                                                                                                                                                              VALIDATION_FAILED; no
+       Version not approved is not offered or  3. Send an assignment with version 1, (VALIDATION_FAILED); nothing is                                                                          assignment created.
+       assignable
+CL-13                                          then with a version of another exercise. created (BR-26).                                                    Passed  10/12/2026 Cao Thành Duy
    Feature       Check and update client version, launch rules (SRS 3.8.1, 3.8.2)
 
       Test       Client and Launcher updates with checksum and signature, mandatory releases, tray behaviour and launch failures. Not tested yet: waits for Launcher self-
