@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.50 — số phiên bản ở danh sách bài:** `ExerciseSummary.versionNumber` (số của phiên bản đang hiện ở dòng, cùng với `status`) và `currentApprovedVersionNumber` (bản READY / PUBLISHED hiện hành, null khi chưa có). Web W-07 ghi số phiên bản. Unity không đổi.
 - [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
 
 - [ ] **contract.47 — ngày của bài cho Unity:** `ClientExercise.createdAt`, `updatedAt`, `assignedAt` (chỉ thêm field). Unity sắp danh sách bài theo ngày.
@@ -142,6 +143,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-10 · BE-EX-VERSION · Số phiên bản ở danh sách bài (contract.50)
+
+**Đã làm** (nhánh `feature/BE-EX-so-phien-ban`; Duy 10/12: xem được phiên bản ở W-07 và W-08): `ExerciseSummaryDto` thêm `VersionNumber` (phiên bản đang hiện ở dòng, cùng phiên bản với `Status`) và `CurrentApprovedVersionNumber` (bản đã duyệt hiện hành). Không đổi database. W-08 dùng `GET /exercises/{id}/versions` có sẵn.
+**Kiểm tra**: test 429 + 1 (bài có v1 READY + v2 DRAFT ghi 2 / 1; bài chưa duyệt ghi 1 / null) = 430 passed.
+**Thay đổi hợp đồng API**: contract.50.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-10 · BE-ASSIGN · Giao bài chọn được phiên bản đã duyệt (contract.49)
 

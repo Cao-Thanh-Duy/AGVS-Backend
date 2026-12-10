@@ -800,6 +800,9 @@ public sealed class ExerciseService(
             CurrentApproved(e)?.Id, v.Stages.Count, e.UpdatedAt)
         {
             OwnerName = e.Owner.FullName,
+            // contract.50 (Duy 10/12): W-07 ghi số phiên bản đang hiện và bản đã duyệt hiện hành
+            VersionNumber = v.VersionNumber,
+            CurrentApprovedVersionNumber = CurrentApproved(e)?.VersionNumber,
             // bản đang soạn: số vấn đề BR-23 còn thiếu (Web: Đang soạn / Sẵn sàng chạy thử)
             DraftIssueCount = v.Status is VersionStatus.Draft or VersionStatus.Returned ? Completeness(v).Count : null,
         };

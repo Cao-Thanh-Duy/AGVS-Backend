@@ -720,6 +720,21 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Duy_1012_Danh_sach_ghi_so_phien_ban_dang_hien_va_ban_da_duyet_hien_hanh()
+    {
+        var nhap = await Draft(_instructor, Input("Bài chưa duyệt"));
+        var v1 = Version(await Ready(_instructor, "Bài có bản mới"));
+        await _sut.SaveDraftAsync(_instructor.Id, v1.ExerciseId, Input("Bài có bản mới"));   // v2 DRAFT, v1 vẫn READY
+
+        var items = (await _sut.ListAsync(_instructor.Id, new ListExercisesRequest())).Items;
+
+        var moi = items.Single(x => x.Id == v1.ExerciseId);
+        Assert.Equal((VersionStatus.Draft, 2, 1), (moi.Status, moi.VersionNumber, moi.CurrentApprovedVersionNumber));
+        var chua = items.Single(x => x.Id == nhap.Id);
+        Assert.Equal((1, (int?)null), (chua.VersionNumber, chua.CurrentApprovedVersionNumber));
+    }
+
+    [Fact]
     public async Task Danh_sach_Instructor_thay_bai_cua_minh_va_bai_da_dang_cua_nguoi_khac()
     {
         await Draft(_instructor, Input("Bài nháp của tôi"));
