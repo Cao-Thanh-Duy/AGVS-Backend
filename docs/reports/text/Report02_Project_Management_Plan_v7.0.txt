@@ -1,8 +1,8 @@
 CAPSTONE PROJECT REPORT
 
-Report 2 – Project Management Plan
+Report 2 - Project Management Plan
 
-               – Ho Chi Minh City, November 2026 –
+               - Ho Chi Minh City, December 2026 -
 Table of Contents
 
 I. Record of Changes ....................................................................................................................... 3
@@ -33,7 +33,7 @@ II. Project Management Plan.....................................................
                                       Version 6.6, aligned with SRS v6.6: forty-nine use
             M                         cases and forty-seven functions in the
                                       objectives, .NET 10 and PostgreSQL 17 in tools
-01/11/2026 M       Duy                and infrastructure, unit test scope named as
+01/11/2026 M       An                 and infrastructure, unit test scope named as
                                       domain rules, 42 screens in deliverable 4.
 07/11/2026 M       Duy                Launcher self-update is added to the scope by
                                       SRS v6.6 (BR-45): schedule workbook
@@ -78,23 +78,34 @@ II. Project Management Plan.....................................................
                                       the review the functions follow the use cases:
                                       View Component Operation Demo, Simulate
                                       Airport Apron and View Apron Map added,
-                                     Transport Trailer split into Connect or Disconnect
+02/12/2026 M  Lanh                   Transport Trailer split into Connect or Disconnect
                                      Dolly and Tow or Push Dolly, Connect Towbar
-                                     and Push Back Aircraft split into Connect or
+10/12/2026 M  Hoang                  and Push Back Aircraft split into Connect or
                                      Disconnect Towbar and Tow or Push Back
                                      Aircraft (51 functions; SRS 3.12.5 to 3.12.9
                                      renumbered 3.12.7 to 3.12.11). The WBS items
                                      are re-split within the same group totals (111
                                      man-days unchanged). After the Review 2
-                                     commitment, Cao Thành Duy builds vehicle
+                                     commitment, Cao Th�nh Duy builds vehicle
                                      driving, towing and pushback in the Unity client
-                                     and Hoàng Nguyễn Thái An supports the towbar
+                                     and Ho�ng Nguyn Th�i An supports the towbar
                                      and dolly connection; schedule task 59 is shared
                                      by Duy and An and task 86 (frame-rate test, NFR-
                                      14) moves to Lanh. To balance the workload, the
                                      usability test (task 87) moves to An, and An joins
                                      Hoang on the project documents (task 90) and
                                      the user guides (task 98) in place of Lanh.
+
+                                     Aligned with Report 7 Part II and the code at
+                                     02/12/2026: thirty-one predefined scenarios
+                                     (nineteen main and twelve linking scenarios) in
+                                     the scope and in risk 10; no change to the plan,
+                                     effort or dates.
+
+                                     Aligned with the code at 10/12/2026 (simulation
+                                     client 1.0.25, launcher 1.0.1, API contract 48, 48
+                                     migrations): no change to the scope, plan, effort
+                                     or dates.
 
 *A - Added M - Modified D - Deleted
 II. Project Management Plan
@@ -109,11 +120,12 @@ and fifty-one functions specified in sections 3.2 to 3.13 of the SRS, covering a
 administration, vehicle and scenario management, simulation configuration by the training manager
 (weather presets, speed limits and scoring rules), exercise management with Training Manager
 approval, simple classes that trainees join with a class code and assignments, the launcher, vehicle
-introduction, learning mode on the nineteen predefined scenarios, vehicle operation by day and night
-and in rain or fog, practice of the ten predefined exercises and of assigned exercises built from the
-nineteen predefined scenarios of the BLISS-FOX F4D tractor and the BLISS-FOX F16D towbar aircraft
-tug with an A320 - including baggage dolly towing, towbar connection, pushback and forward towing
-with ground crew signals, emergency faults and feedback on every mistake - and results reporting.
+introduction, learning mode on the thirty-one predefined scenarios, vehicle operation by day and
+night and in rain or fog, practice of the ten predefined exercises and of assigned exercises built from
+the thirty-one predefined scenarios of the BLISS-FOX F4D tractor and the BLISS-FOX F16D towbar
+aircraft tug with an A320 - including baggage dolly towing, towbar connection, pushback and forward
+towing with ground crew signals, emergency faults and feedback on every mistake - and results
+reporting.
 
 Each function is classified Simple, Medium or Complex and estimated in man-days of construction
 effort, which covers detailed design of the function, coding and unit testing. Effort for project
@@ -141,27 +153,24 @@ effort is estimated.
 
 2.3  Assign User Role                  Simple      1
 
-3 Vehicle and Scenario Management                  7
+3 Vehicle and Scenario Management                  9
 
 3.1  Manage Vehicle Information        Medium      2
 
 3.2  Manage Vehicle Component          Medium      2
 
-3.3  Configure Simulation Scenario     Complex     3
+3.3  Configure Simulation Scenario     Complex     5
 
-4 Simulation and System Configuration              9
+4 Simulation and System Configuration              7
+4.1   Manage Client Release                 Medium   2
 
-4.1  Manage Client Release             Medium      2
-4.2   Manage Weather Preset                 Simple   1
+4.2   Manage Weather Preset                 Simple   1
 
-4.3 Build Scenario Participating Entities (development Medium 2
-             team)
+4.3   Configure Scoring Rule                Medium   2
 
-4.4   Configure Scoring Rule                Medium   2
+4.4   Configure Speed Limit                 Simple   1
 
-4.5   Configure Speed Limit                 Simple   1
-
-4.6   View Audit Log                        Simple   1
+4.5   View Audit Log                        Simple   1
 
 5 Exercise Management                                10
 
@@ -210,9 +219,9 @@ effort is estimated.
 10.3  Operate Lighting and Warning System   Medium   2
 
 10.4  View Vehicle Control Panel            Medium   2
-10.5   Switch Camera Perspective                 Simple   1
 
-10.6   Drive in Night Condition                  Medium   2
+10.5  Switch Camera Perspective             Simple   1
+10.6   Drive in Night Condition                  Medium   2
 
 10.7   Drive in Rain or Fog                      Complex  4
 
@@ -431,58 +440,58 @@ to be built.
       AD-04); they are in place,                   The exercise and approval screens are
       and the risk that remains                    delivered in Iteration 2 (tasks 64 and
       is an outage of the rented                   65), and the ten predefined exercises
-      server during the Stage 6                    on the nineteen predefined scenarios,
-      deployment.                                  referenced from the Vietjet Aviation
-      Exercises are written by                     Academy manuals M-095 and M-096
-      instructors and approved                     and including emergency faults, are
-      by the training manager                      prepared by the team as approved
+      server during the Stage 6                    on the thirty-one predefined
+      deployment.                                  scenarios, referenced from the Vietjet
+      Exercises are written by                     Aviation Academy manuals M-095 and
+      instructors and approved                     M-096 and including emergency
+      by the training manager                      faults, are prepared by the team as
 10 from the training manuals Low
       (SRS AD-09). Without
       approved exercises,
       assignments and results
       cannot be demonstrated.
-      Session data is large (five  Medium  Medium  seed data for practice mode, clearly
-      telemetry samples per                Medium  marked as predefined (SRS Table 27).
-      second) and arrives from                     Session ingestion commits the session
-      clients that may lose the                    with its stages, step progress,
-      connection: a failed or                      violation events and telemetry
-11 repeated upload could                           batches in one PostgreSQL
-      leave a partial or                           transaction, keyed by the client-
-      duplicated session, and                      generated session id, so a retry is
-      the telemetry volume                         idempotent (SRS BR-18a, NFR-11);
-      could slow down the                          telemetry is stored as jsonb batches
-      database that also holds                     indexed by session id and sequence.
-      the relational data.                         PostgreSQL runs from one Docker
-                                                   Compose file from Stage 2, the data
-The training model was                             model is frozen in task 25, and every
-                                                   integration test covers the API-to-
-restructured several times                         PostgreSQL path. Owner: Duy.
-                                                   The WBS was re-estimated against the
-(SRS v2.0, v2.1, v5.0) and,                        51 functions of SRS v7.0 (111 man-
-                                                   days, including multi-stage exercises
-after Review 1 and the                             and weather per stage with sudden
-                                                   changes); the five man-days released
-supervisor meeting, again                          in v6.5 by removing role and
-                                                   permission management, the security
-in SRS v6.0 (refined in v6.1                       policy and the fault library go to
-                                                   requirement analysis (33 to 38),
-and v6.5 by the agreed                             design stays at 33 and Join Class (v6.1)
-                                                   took its one man-day from technical
-use case diagrams and the                          training (20 to 19), so that the
-                                                   allocated effort stays at 280. Schedule
-conceptual ERD) to the                             task names and notes were realigned
-                                                   within the same iteration windows, so
-simulation direction of                            the milestone dates, total duration
-                                                   and owners are unchanged. Exercises
-the project register:                              reuse the predefined scenarios, and
-                                                   learning runs, exercises and instructor
-12 exercises built from            Medium          runs share one step and rule engine.
-                                                   Scope growth beyond SRS v7.0, such
-predefined scenarios with                          as the A321 or other vehicle types,
-                                                   goes through the Record of Changes
-Training Manager                                   and supervisor approval (SRS CO-02).
-                                                   Owner: Duy.
-approval, simple classes
+      Session data is large (five  Medium  Medium  approved seed data for practice
+      telemetry samples per                Medium  mode, clearly marked as predefined
+      second) and arrives from                     (SRS Table 27).
+      clients that may lose the                    Session ingestion commits the session
+      connection: a failed or                      with its stages, step progress,
+11 repeated upload could                           violation events and telemetry
+      leave a partial or                           batches in one PostgreSQL
+      duplicated session, and                      transaction, keyed by the client-
+      the telemetry volume                         generated session id, so a retry is
+      could slow down the                          idempotent (SRS BR-18a, NFR-11);
+      database that also holds                     telemetry is stored as jsonb batches
+      the relational data.                         indexed by session id and sequence.
+                                                   PostgreSQL runs from one Docker
+The training model was                             Compose file from Stage 2, the data
+                                                   model is frozen in task 25, and every
+restructured several times                         integration test covers the API-to-
+                                                   PostgreSQL path. Owner: Duy.
+(SRS v2.0, v2.1, v5.0) and,                        The WBS was re-estimated against the
+                                                   51 functions of SRS v7.0 (111 man-
+after Review 1 and the                             days, including multi-stage exercises
+                                                   and weather per stage with sudden
+supervisor meeting, again                          changes); the five man-days released
+                                                   in v6.5 by removing role and
+in SRS v6.0 (refined in v6.1                       permission management, the security
+                                                   policy and the fault library go to
+and v6.5 by the agreed                             requirement analysis (33 to 38),
+                                                   design stays at 33 and Join Class (v6.1)
+use case diagrams and the                          took its one man-day from technical
+                                                   training (20 to 19), so that the
+conceptual ERD) to the                             allocated effort stays at 280. Schedule
+                                                   task names and notes were realigned
+simulation direction of                            within the same iteration windows, so
+                                                   the milestone dates, total duration
+the project register:                              and owners are unchanged. Exercises
+                                                   reuse the predefined scenarios, and
+12 exercises built from            Medium          learning runs, exercises and instructor
+                                                   runs share one step and rule engine.
+predefined scenarios with                          Scope growth beyond SRS v7.0, such
+                                                   as the A321 or other vehicle types,
+Training Manager                                   goes through the Record of Changes
+                                                   and supervisor approval (SRS CO-02).
+approval, simple classes                           Owner: Duy.
 
 and assignments, learning
 
@@ -505,9 +514,10 @@ milestone assessments.
 The project is managed by the team leader against the baseline schedule delivered with this plan
 (Report_02_Project_Schedule_AGVS_v7.0.xlsx). Work is broken down into 106 scheduled tasks over
 six stages and 70 working days, and every task carries a named owner, a duration and its
-predecessors. Progress is tracked against the twelve deliverable milestones in section 3 rather than
+predecessors. Progress is tracked against the twelve deliverable milestones in section 3 rather than
 against hours spent, so that a stage is only closed when its output exists and has been reviewed.
-Work is divided by product stream so that two members never edit the same file: the backend, the
+
+Work is divided by product stream so that two members never edit the same file: the backend, the
 Unity data layer and vehicle driving, towing and pushback (Duy), the Unity step engine, scenarios and
 towbar and dolly connection (An), the web administration portal and the in-simulation interface
 (Hoang), and the Tauri launcher with the client and scenario screens (Lanh). Every member also
@@ -551,31 +561,27 @@ Quality is managed by preventing defects where possible and by catching the rest
 process allows, because a defect found in the system test costs several times more than the same
 defect found in a review. The following practices are applied.
 
-    ● Defect prevention. Coding standards, a shared ESLint / .editorconfig / .NET analyzer
+     Defect prevention. Coding standards, a shared ESLint / .editorconfig / .NET analyzer
          configuration and a definition of done are agreed in Stage 2. Business rules, messages and
          vehicle parameters are held as data rather than hard-coded (NFR-27), so a change of rule
-         cannot introduce a code defect. Interfaces between streams are written contracts frozen
+         cannot introduce a code defect. Interfaces between streams are written contracts frozen
          before construction, which removes the largest source of integration defects.
-    ● Reviewing. Every document is read by a second member before it is submitted, and every
+     Reviewing. Every document is read by a second member before it is submitted, and every
          pull request is reviewed by the owner of the interface it touches before it is merged. A
          review finding is recorded as a GitHub issue so that the defect counts in section 1.2 can be
          measured.
-
-    ● Unit testing. The domain rules of the backend and the client - evaluation rules and scoring,
+     Unit testing. The domain rules of the backend and the client - evaluation rules and scoring,
          validation, approval transitions, towing connection rules, checklist order, speed and route
          detection - are covered by automated unit tests with at least 70% line coverage of those
          rules (NFR-28). The tests run on every merge, and a failing test blocks the merge.
-
-    ● Integration testing. At the end of each iteration a full day is spent testing the interfaces
+     Integration testing. At the end of each iteration a full day is spent testing the interfaces
          between the three applications and the backend end to end: launcher to API, launcher to
          client, client to API, portal to API, and API to PostgreSQL. The iteration is not closed until the
          software package runs from a clean install.
-
-    ● System testing. Stage 5 executes the system test cases written during the three iterations
+     System testing. Stage 5 executes the system test cases written during the three iterations
          against all 51 functions and 49 use cases, on both the minimum and the recommended
          workstation, and adds dedicated performance, usability and security and authorisation tests.
-
-    ● Acceptance testing. Stage 6 runs the acceptance test with the supervisor against the
+     Acceptance testing. Stage 6 runs the acceptance test with the supervisor against the
          acceptance criteria. The release condition is no open Blocker or Critical defect and at most
          five open Major defects (project test plan).
 
@@ -586,41 +592,41 @@ running in parallel with the requirement analysis) and is closed by the four pro
 17. A member is waived from a mandatory area only against the criterion in the last column.
 
 Training Area                Participants    When, Duration    Waiver Criteria
-                             An, Lanh, Duy,                    Mandatory for all four;
-Unity 6, URP and the Unity   Hoang           Stage 2, weeks    waived on evidence of a
-Input System                 An, Lanh,       2-3, 5 days       previously shipped Unity
-                             Hoang                             project
-Vehicle physics with                         Stage 2, weeks    Mandatory for the Unity
-WheelCollider, Cinemachine   Lanh, Duy       2-3, 4 days       streams; closed by the
-and UI Toolkit                                                 gameplay prototype (task 15)
-                             Duy, Hoang      Stage 2, week 3,
-Tauri (Rust host, web front                  3 days            Mandatory for the launcher
-end, packaging, auto-        Duy, An                           stream; closed by the
-update, SHA-256                              Stage 2, weeks    launcher prototype (task 17)
-verification)                Hoang, Lanh     2-3, 4 days
-                                                               Mandatory for the API
-ASP.NET Core Web API, JWT                    Stage 2, week 3,  stream; closed by the
-authentication and                           2 days            backend prototype (task 14)
-password hashing
-                                             Stage 2, weeks    Mandatory for the API stream
+                             An, Lanh, Duy,
+Unity 6, URP and the Unity   Hoang           Stage 2, weeks    Mandatory for all four;
+Input System                 An, Lanh,       2-3, 5 days       waived on evidence of a
+                             Hoang                             previously shipped Unity
+Vehicle physics with                         Stage 2, weeks    project
+WheelCollider, Cinemachine   Lanh, Duy       2-3, 4 days
+and UI Toolkit                                                 Mandatory for the Unity
+                             Duy, Hoang      Stage 2, week 3,  streams; closed by the
+Tauri (Rust host, web front                  3 days            gameplay prototype (task 15)
+end, packaging, auto-        Duy, An
+update, SHA-256                              Stage 2, weeks    Mandatory for the launcher
+verification)                                2-3, 4 days       stream; closed by the
+                                                               launcher prototype (task 17)
+ASP.NET Core Web API, JWT                    Stage 2, week 3,
+authentication and                           2 days            Mandatory for the API
+password hashing                                               stream; closed by the
+                                                               backend prototype (task 14)
 PostgreSQL with Entity
-Framework Core and                                             Mandatory for the portal
+Framework Core and                                             Mandatory for the API stream
 Npgsql: schema design,
 indexing, jsonb columns and
-migrations
+migrations
 
-ReactJS with TypeScript,
-role-based routing and data  All four  2-3, 4 days       stream; closed by the portal
-tables                       members                     prototype (task 16)
-                                       Stage 2, week 2,
-Git, GitHub flow, pull       All four  1 day             Mandatory; waived on
-requests and the build       members                     evidence of prior team use of
-pipeline                               Stage 1, week 1,  pull requests
-                                       3 days
-Airport ground handling                                  Mandatory; delivered as self
-domain: apron operations,                                study plus the material
-pushback and towing, safety                              supplied by the training
-rules                                                    organisation (SRS AD-02)
+ReactJS with TypeScript,     Hoang, Lanh  Stage 2, weeks    Mandatory for the portal
+role-based routing and data               2-3, 4 days       stream; closed by the portal
+tables                       All four                       prototype (task 16)
+                             members      Stage 2, week 2,
+Git, GitHub flow, pull                    1 day             Mandatory; waived on
+requests and the build       All four                       evidence of prior team use of
+pipeline                     members      Stage 1, week 1,  pull requests
+                                          3 days
+Airport ground handling                                     Mandatory; delivered as self
+domain: apron operations,                                   study plus the material
+pushback and towing, safety                                 supplied by the training
+rules                                                       organisation (SRS AD-02)
 
 3. Project Deliverables
 
@@ -632,37 +638,38 @@ Sunday, so the project starts on Monday 07/09/2026 and the 70 working days end o
 # Deliverable                    Due Date     Notes
 1 Report 1 - Project              12/09/2026
                                   19/09/2026  External. Problem statement, scope, team
-      Introduction                            and domain survey.
-      Report 2 - Project          26/09/2026
-2 Management Plan v0.9 and        07/10/2026  External. This document plus the baseline
-      Project Schedule            17/10/2026  schedule workbook.
-3 Report 3 - SRS v0.9 and
-      Project Plan v1.0           28/10/2026  External. 4 actors and the abstract actor
-4 Report 4 - SDS v0.9 and                     Simulator User, 49 use cases, 51 functions
+      Introduction                26/09/2026  and domain survey.
+      Report 2 - Project          07/10/2026
+2 Management Plan v0.9 and        17/10/2026  External. This document plus the baseline
+      Project Schedule                        schedule workbook.
+3 Report 3 - SRS v0.9 and         28/10/2026
+      Project Plan v1.0                       External. 4 actors and the abstract actor
+4 Report 4 - SDS v0.9 and         07/11/2026  Simulator User, 49 use cases, 51 functions
       Project Plan v1.1           07/11/2026  (SRS v7.0), 30 non-functional requirements.
-                                  07/11/2026  External. Architecture, PostgreSQL data
-5 Software Package 1              18/11/2026  model, REST contract, UI/UX mock-ups of 42
-                                  23/11/2026  screens and pop-ups.
-6 Software Package 2              24/11/2026  Internal. Core platform, authentication,
-                                  26/11/2026  launcher, 3D vehicle exploration, driving
+                                  18/11/2026  External. Architecture, PostgreSQL data
+5 Software Package 1              23/11/2026  model, REST contract, UI/UX mock-ups of 42
+                                              screens and pop-ups.
+6 Software Package 2                          Internal. Core platform, authentication,
+                                              launcher, 3D vehicle exploration, driving
 7 Software Package 3                          controls, guided scenario learning.
 8 Report 5 - Test Plan and Test               Internal. Simulation configuration, exercise
                                               management and approval, simulation
       Report                                  exercise practice scenarios, mistake
 9 Full Software Package                       detection and evaluation.
 10 Report 6 - User Guides                     Internal. Emergency training, classes with
-11 Final Code Deployed                        class codes and assignments, practice mode,
-12 Report 7 - Final Project                   instructor runs, results reporting.
+                                              class codes and assignments, practice mode,
+                                              instructor runs, results reporting.
                                               External. Test cases of the three iterations
                                               and their results.
                                               Internal. System, performance, usability and
                                               security tested build, ready to deploy.
                                               External. Installation guide and user manual
                                               for the three client products.
-                                              Internal. Accepted build deployed to the
-                                              delivery environment.
-                                              External. Final report, thesis presentation
-       Report                                and demonstration video.
+11 Final Code Deployed            24/11/2026  Internal. Accepted build deployed to the
+12 Report 7 - Final Project       26/11/2026  delivery environment.
+
+      Report                                  External. Final report, thesis presentation
+                                              and demonstration video.
 
 4. Responsibility Assignments
 
@@ -671,59 +678,59 @@ described in section 2 and the resource assignment of the baseline schedule.
 
 D~Do; R~Review; S~Support; I~Informed; <blank>- Omitted
 
-Responsibility                     Cao       Hoang       Thai      Nguyen    Ngo Dang
-                                   Thanh     Nguyen      Minh      Quang     Ha An
-                                   Duy       Thai An     Hoang     Lanh      (Supervisor)
-                                   SE180149  SE180663    SE180606  SE181864
+Responsibility                    Cao       Hoang        Thai      Nguyen    Ngo Dang
+                                  Thanh     Nguyen       Minh      Quang     Ha An
+                                  Duy       Thai An      Hoang     Lanh      (Supervisor)
+                                  SE180149  SE180663     SE180606  SE181864
                                                                                     R
 Project planning, tracking and re- D S                        S         S           R
 baselining                                                    S         S           R
                                                               S         S           R
-Prepare Report 1 - Project         D         S                R         S           R
+Prepare Report 1 - Project        D           S               R         S           R
 Introduction                                                  D         R           R
                                                               S         S           R
-Prepare Report 2 - Project         D         S                S         S           I
+Prepare Report 2 - Project        D           S               S         S           I
                                                               S         S           I
 Management Plan and Schedule                                  R         R
                                                                                     I
 Prepare SRS - Product Overview S D                            S         S
 and User Requirements                                                               I
                                                               S         S
-Prepare SRS - Functional           S         S                                      I
+Prepare SRS - Functional          S           S                                     I
 Requirements                                                  D         R           I
                                                               R         D           I
 Prepare SRS - Non-Functional D R                              S         S           I
 Requirements and Appendix                                     S         S           I
                                                               S         S           I
-Design system architecture and D R                            D         R           I
-component interfaces                                          D         S
+Design system architecture and D R                            D         R
+component interfaces
 
 Design PostgreSQL data model D R
 and ERD
 
-Design REST API contract           D         R
+Design REST API contract          D           R
 (OpenAPI 3.0)
 
 Design Unity client data layer
 
-and connection-loss progress       D         R
+and connection-loss progress      D           R
 
 store
 
 Design Unity gameplay, scenario,
 
-evaluation rule and scoring        R         D
+evaluation rule and scoring       R           D
 
 model
 
-Design UI/UX of the web            I         S
+Design UI/UX of the web           I           S
 administration portal
 
 Design UI/UX of the launcher I S
 and simulation client
 
-Build backend web API, database D R
-and evaluation engine
+Build backend, database and D R
+evaluation engine
 
 Build Unity data and networking D R
 layer
@@ -731,62 +738,66 @@ layer
 Build Unity gameplay, driving, D D
 scenarios and emergency
 
-Build web administration portal    S         I
-
-Build Unity in-simulation          I         R
+Build web administration portal   S           I
+Build Unity in-simulation          I  R                        D  S            I
 
 interface (HUD, pop-ups, results)
-Build Tauri launcher and client R I S D I
+
+Build Tauri launcher and client R I S D I
 screens
-Write and execute test cases, S S S S R
+
+Write and execute test cases, D D D D R
 integration and system test
+
 Performance, usability, security D D S D R
 and authorisation testing
 
-Deployment, build and installer  D  S                        R  S            I
+Deployment, build and installer    D  S                        R  S            I
 
 Prepare user guides and final R D D S R
 project report
 Configuration management D S S S I
 (documents and source code)
 
-5. Project Communications        Purpose                     When,           Type, Tool,
-                                                             Frequency       Method(s)
-   Communication Who/ Target     Report what was
-   Item                          finished, what is next and  Every working   Meeting; Discord
-                                 any blocker; keep the       day, 15         voice channel
-Daily stand-up   All four        four streams aligned        minutes
-                 members         Review progress against                     Meeting;
-                                 the schedule, re-plan the   Every Monday,   Discord, schedule
-Weekly team      All four        week, review the risk list  60 minutes      workbook shared
-meeting          members         and update the plan                         on Google Drive
-                                                             At every stage  Meeting; Google
-Supervisor       Team,           Review the deliverable of   gate and on     Meet,
-review           supervisor      the stage, approve it or    request, 60     documents on
-                 Ngo Dang Ha     record change requests      minutes         Google Drive
+5. Project Communications          Purpose                     When,           Type, Tool,
+                                                               Frequency       Method(s)
+   Communication Who/ Target       Report what was
+   Item                            finished, what is next and  Every working   Meeting; Discord
+                                   any blocker; keep the       day, 15         voice channel
+Daily stand-up   All four          four streams aligned        minutes
+                 members           Review progress against                     Meeting;
+                                   the schedule, re-plan the   Every Monday,   Discord, schedule
+Weekly team      All four          week, review the risk list  60 minutes      workbook shared
+meeting          members           and update the plan                         on Google Drive
+                                                               At every stage  Meeting; Google
+Supervisor       Team,             Review the deliverable of   gate and on     Meet,
+review           supervisor        the stage, approve it or    request, 60     documents on
+                 Ngo Dang Ha       record change requests      minutes         Google Drive
                  An
-                                 Assign, update and close    Continuous      Tool; GitHub
-Task and defect  All four        tasks and defects; keep                     Issues and
-tracking         members         the status of every         On every pull   Projects
-                                 scheduled task visible      request,
-Code review      Author and                                  within one      Tool; GitHub pull
-                 the owner of    Review a pull request       working day     request
-Interface        the affected    before merge; record        Immediately
-change notice    interface       findings as issues          when a          Written; Discord
-                                                             change is       announcement
-                 The four        Announce any change to      agreed          channel plus
-                 stream          the REST contract, the      At least one    updated SDS
-                 owners          data model or a Unity       working day
-                                 shared convention           before the      Written; Google
-Document         Author and                                  deliverable     Drive comments
-review request   one             Have a document read        due date
-                 nominated       before it is submitted      Within one      Meeting or
-Escalation       reviewer                                    working day of  written; Discord
-                                 Raise a risk that has       detection       then email
-                 Team leader,    occurred or a slip of more
-                 then            than two working days
-                 supervisor
-6. Configuration Management
+                                   Assign, update and close    Continuous      Tool; GitHub
+Task and defect  All four          tasks and defects; keep                     Issues and
+tracking         members           the status of every         On every pull   Projects
+                                   scheduled task visible      request,
+Code review      Author and                                    within one      Tool; GitHub pull
+                 the owner of      Review a pull request       working day     request
+Interface        the affected      before merge; record        Immediately
+change notice    interface         findings as issues          when a          Written; Discord
+                                                               change is       announcement
+                 The four          Announce any change to      agreed          channel plus
+                 stream            the REST contract, the      At least one    updated SDS
+                 owners            data model or a Unity       working day
+                                   shared convention           before the      Written; Google
+Document         Author and                                    deliverable     Drive comments
+review request   one               Have a document read        due date
+                 nominated         before it is submitted      Within one      Meeting or
+Escalation       reviewer
+                                   Raise a risk that has
+                 Team leader,
+            then             occurred or a slip of more working day of written; Discord
+            supervisor
+                             than two working days detection  then email
+
+6. Configuration Management
 
 6.1 Document Management
 All project documents are kept in a shared Google Drive folder with one sub-folder per report and
@@ -805,9 +816,9 @@ diagrams that belong to a document are stored beside it in their editable source
 well as the exported image.
 
 6.2 Source Code Management
-Source code for the three applications and the backend is kept in GitHub under one organisation.
-The Unity client and the launcher, the backend API and the web portal each have their own
-repository, and every repository is initialised in Stage 2 (task 12) with the branching policy,
+Source code is kept in GitHub under the team leader's account, where the backend API, the web
+portal and the launcher each have their own repository, and the simulation client is kept in Unity
+Version Control. Every repository is initialised in Stage 2 (task 12) with the branching policy,
 the .gitignore and the build pipeline before any feature code is written.
 
 The team uses a GitHub flow with an integration branch: main holds released versions and always
@@ -820,36 +831,40 @@ simulation client is kept in Unity Version Control (/main/develop with one child
 ownership of scenes and prefabs is split by folder so that two members do not edit the same asset,
 and a feature is built as a prefab rather than in a shared monolithic scene.
 
-Each software package milestone is tagged v0.1, v0.2 and v0.3, and the accepted build of Stage 6 is
-tagged v1.0; the tag is what the corresponding ClientRelease record in the system points at. Every
-member pushes at least once per working day so that no more than one day of work can be lost.
+The Review 2 baseline is tagged review-2, and every release merged into main is tagged with its
+version (backend and portal v1.0.0 and v1.0.1, launcher v1.0.0 and v1.0.1); the simulation client is
+labelled in Unity Version Control, and each ClientRelease record in the system carries the version of
+the package built from that label. Every member pushes at least once per working day so that no
+more than one day of work can be lost.
 
 6.3 Tools & Infrastructures
 
-Category        Tools / Infrastructure
+Category    Tools / Infrastructure
 
-Technology      Unity 6 with URP (simulation client), Tauri (desktop launcher), ReactJS with
-Database        TypeScript (web administration portal), ASP.NET Core Web API on .NET 10
-                (backend)
-                PostgreSQL 17 (Entity Framework Core with Npgsql) for all data, including
-                the session telemetry and the audit log in jsonb columns, accessed only by
-                the backend
-
-IDEs / Editors  Visual Studio 2022, Visual Studio Code, JetBrains Rider, Unity Editor
-
-Diagramming     draw.io (context, use case, screen flow and ERD diagrams), Figma (UI/UX
-Documentation      mock-ups)
+Technology  Unity 6 with URP (simulation client), Tauri (desktop launcher), ReactJS with
+Database    TypeScript (web administration portal), ASP.NET Core Web API on .NET 10
+            (backend)
+            PostgreSQL 17 (Entity Framework Core with Npgsql) for all data, including
+            the session telemetry and the audit log in jsonb columns, accessed only by
+IDEs / Editors     the backend
+Diagramming
+Documentation      Visual Studio 2022, Visual Studio Code, JetBrains Rider, Unity Editor
 Version control
-Build and test     Microsoft Office (reports), Google Docs / Sheets / Slides (drafting and
-                   review)
-Deployment server  GitHub (backend, web application and launcher) and Unity Version Control
-                   (simulation client and its assets), Google Drive (documents)
-Project            GitHub Actions (build and unit test on every pull request), xUnit (backend),
-management         Unity Test Framework (client), Vitest (portal)
-                   Docker container images for the backend and PostgreSQL, hosted on a
-                   virtual private server (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8 GB RAM, 70
-                   GB disk, Ubuntu 24.04 LTS, IPv4) rented from Hisoft, with the domain name
-                   and the HTTPS certificates from Hisoft (SRS AD-04)
+                   draw.io (context, use case, screen flow and ERD diagrams), Figma (UI/UX
+Build and test     mock-ups)
+                   Microsoft Office (reports), Google Docs / Sheets / Slides (drafting and
+Deployment server  review)
+                   GitHub (backend, web application and launcher) and Unity Version Control
+Project            (simulation client and its assets), Google Drive (documents)
+management         GitHub Actions on every pull request (backend: build, format check and
+                   xUnit tests; portal and launcher: ESLint, Prettier and the TypeScript build),
+                   Unity Test Framework (client, EditMode and PlayMode), Rust unit tests
+                   (launcher)
+                   Docker containers for the backend API, PostgreSQL, the nginx reverse proxy
+                   that serves the web portal and the landing page, and the Seq log server,
+                   hosted on a virtual private server (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8
+                   GB RAM, 70 GB disk, Ubuntu 24.04 LTS, IPv4) rented from Hisoft, with the
+                   domain name and the HTTPS certificates from Hisoft (SRS AD-04)
                    Microsoft Excel and ProjectLibre (schedule), GitHub Issues and Projects
                    (tasks and defects), Discord (team communication)
                                                                                                              Project Schedule

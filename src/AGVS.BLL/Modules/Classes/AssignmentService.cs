@@ -52,10 +52,16 @@ public sealed class AssignmentService(
         if (exercise.Purpose == ExercisePurpose.Learn)
             throw new AppException(ErrorCodes.ValidationFailed, "Bài học quy trình không giao được cho lớp — chọn bài luyện tập hoặc bài tự soạn.", AppErrorKind.BadRequest)
             { Details = [new ErrorDetail("exerciseId", "Không giao được bài học quy trình")] };
-        // BR-26 (MSG-55): chỉ giao phiên bản READY hoặc PUBLISHED hiện hành; bản nháp mới hơn (BR-20) không được giao
-        var version = ExerciseService.CurrentApproved(exercise)
-            ?? throw new AppException(ErrorCodes.ExerciseNotReady, "Chỉ giao được bài đã duyệt (READY hoặc PUBLISHED)", AppErrorKind.BusinessRule);
-        // Duy 06/12: giảng viên giao bài của mình hoặc bài đã đăng; bài READY của người khác không hiện với giảng viên
+        // BR-26 (MSG-55): chỉ giao phiên bản READY hoặc PUBLISHED. Mặc định là bản hiện hành (BR-20: bản nháp mới hơn không được giao);
+        // Duy 10/12 (contract.49): giảng viên chọn được một phiên bản đã duyệt cũ hơn của bài — bản bị trả lại, nháp, chờ duyệt, đã ngừng thì không
+        var version = request.VersionId is { } versionId
+            ? exercise.Versions.FirstOrDefault(v => v.Id == versionId)
+                ?? throw new AppException(ErrorCodes.ValidationFailed, "Phiên bản không thuộc bài này", AppErrorKind.BadRequest)
+                { Details = [new ErrorDetail("versionId", "Phiên bản không thuộc bài này")] }
+            : ExerciseService.CurrentApproved(exercise);
+        if (version is null || !ExerciseService.IsApproved(version.Status))
+            throw new AppException(ErrorCodes.ExerciseNotReady, "Chỉ giao được phiên bản đã duyệt (READY hoặc PUBLISHED)", AppErrorKind.BusinessRule);
+        // Duy 06/12: giảng viên giao bài của mình hoặc bài đã đăng; bài READY của người khác không hiện với giảng viên (xét theo phiên bản được chọn)
         if (actor.Role == UserRole.Instructor && exercise.OwnerId != actor.Id && version.Status != VersionStatus.Published)
             throw new AppException(ErrorCodes.Forbidden, "Bạn chỉ giao được bài của mình hoặc bài đã đăng", AppErrorKind.Forbidden);
         var memberIds = await MemberIds(cls.Id, ct);

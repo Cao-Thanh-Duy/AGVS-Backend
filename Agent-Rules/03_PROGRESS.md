@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
+
 - [ ] **contract.47 — ngày của bài cho Unity:** `ClientExercise.createdAt`, `updatedAt`, `assignedAt` (chỉ thêm field). Unity sắp danh sách bài theo ngày.
 
 - [ ] **contract.46 — đẩy đổi nội dung:** `VehicleDetail.overview` / `UpdateVehicleRequest.overview` (`VehicleOverview`: summary, location, usage, inspection, safetyNote); `GET /client/events` (SSE, `event: content-changed`, `data.scope` = catalog | settings). Web W-04: bỏ ô Hãng / Hướng dẫn, thêm 5 ô Tổng quan. Unity: nghe `/client/events`, có sự kiện thì tải lại `/client/content` và cập nhật màn đang mở.
@@ -140,6 +142,32 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-10 · BE-ASSIGN · Giao bài chọn được phiên bản đã duyệt (contract.49)
+
+**Đã làm** (nhánh `feature/BE-ASSIGN-phien-ban`; Duy 10/12: giao được bản cũ hơn nếu bản đó đã được Training Manager duyệt — v1 duyệt + v2 duyệt thì hiện cả hai; v1 bị trả lại + v2 duyệt thì chỉ v2):
+- `AssignExerciseRequest.VersionId` (tuỳ chọn). Có thì phải là phiên bản của đúng bài (khác → 400 VALIDATION_FAILED, field `versionId`) và đang READY / PUBLISHED (RETURNED, DRAFT, PENDING, RETIRED → EXERCISE_NOT_READY, MSG-55); không có thì giữ cách cũ: bản hiện hành (BR-20).
+- Quyền theo phiên bản được chọn: giảng viên giao phiên bản của bài mình hoặc phiên bản PUBLISHED của người khác (403). Khoá (lớp, phiên bản) giữ nguyên: một lớp có thể có v1 và v2 của cùng bài, giao lại đúng phiên bản đang mở → 409.
+**Kiểm tra**: test 422 + 7 (giao v1 cũ + v2 hiện hành cho cùng lớp, trùng v1 → 409; bản RETURNED / DRAFT / PENDING / RETIRED → EXERCISE_NOT_READY; phiên bản bài khác → 400; giảng viên không giao bản chưa đăng của người khác) = 429 passed; build Release -warnaserror sạch; format sạch.
+**Thay đổi hợp đồng API**: contract.49.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-10 · BE-DOCS · Sơ đồ và PDF report bản cuối 10/12
+
+**Đã làm** (nhánh `feature/BE-DOCS-so-do-report`; Duy 10/12: rà report như hội đồng, repo phải khớp tài liệu nộp):
+- `docs/diagrams`: ERD Logical / Physical (thêm cột `overview` jsonb, `location` varchar(500)), use case (nhãn Trainee, ellipse rộng hơn), activity WF-01..04 và state machine Figure 47–58 thay bằng bản draw.io đã sửa trong report (hết chữ đè / mất chữ). Conceptual ERD không đổi.
+- Bỏ `docs/diagrams/sdd/mermaid`: bản 07/11 đã lệch draw.io (vd. Training Manager nộp bài giờ chờ Training Manager khác duyệt); report SDD giờ chỉ dẫn tới `docs/diagrams/sdd`.
+- `docs/reports`: PDF + text của Report 1–5 và Tracking xuất lại từ bản 10/12 (bìa December 2026, phiên bản 1.0.25 / contract 48 / launcher 1.0.1, Unit Test 135/135 passed), thêm Report 6; README theo bản cuối.
+**Kiểm tra**: chỉ đổi tài liệu, không đổi code; `dotnet test tests/AGVS.BLL.Tests` trên `main` 7879464: 422 / 422 passed (dùng để điền 40 ca EXV / CLS / SES của Unit Test).
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-10 · BE-SEC · Ghim Microsoft.Bcl.Cryptography 10.0.16 (lỗ hổng DoS của .NET)
+
+**Đã làm** (nhánh `fix/BE-SEC-bcl-cryptography`; CI ngày 10/12 đỏ ở `dotnet restore`: NU1903 với `TreatWarningsAsErrors`): `Microsoft.IdentityModel.Tokens` 8.23.0 kéo theo `Microsoft.Bcl.Cryptography` 10.0.2, dính GHSA-jhxf-6qff-p2jg (CVE-2026-128145, DoS, High; vá ở 10.0.16). `AGVS.BLL.csproj` ghim `Microsoft.Bcl.Cryptography` 10.0.16, cùng cách đã làm với `System.Security.Cryptography.Pkcs`. Dockerfile restore với cùng cấu hình nên bản build trên VPS cũng cần bản vá này.
+**Kiểm tra**: `dotnet restore` sạch; `dotnet build -c Release -warnaserror` 0 cảnh báo; `dotnet format --verify-no-changes` sạch; test 422 / 422 passed; `dotnet list package --include-transitive --vulnerable`: không còn package có lỗ hổng.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-09 · BE-CLIENT · Ngày tạo / sửa / giao của bài cho Unity (contract.47)
 

@@ -1,7 +1,0 @@
----
-title: State machine of a Client Release
----
-stateDiagram-v2
-    [*] --> PUBLISHED : upload new release (previous stays available)
-    PUBLISHED --> WITHDRAWN : roll back (Admin) - previous release current
-    WITHDRAWN --> [*]
