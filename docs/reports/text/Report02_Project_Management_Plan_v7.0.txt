@@ -739,7 +739,7 @@ interface (HUD, pop-ups, results)
 Build Tauri launcher and client R I S D I
 screens
 
-Write and execute test cases, S S S S R
+Write and execute test cases, D D D D R
 integration and system test
 
 Performance, usability, security D D S D R
@@ -809,9 +809,9 @@ diagrams that belong to a document are stored beside it in their editable source
 well as the exported image.
 
 6.2 Source Code Management
-Source code for the three applications and the backend is kept in GitHub under one organisation.
-The Unity client and the launcher, the backend API and the web portal each have their own
-repository, and every repository is initialised in Stage 2 (task 12) with the branching policy,
+Source code is kept in GitHub under the team leader's account, where the backend API, the web
+portal and the launcher each have their own repository, and the simulation client is kept in Unity
+Version Control. Every repository is initialised in Stage 2 (task 12) with the branching policy,
 the .gitignore and the build pipeline before any feature code is written.
 
 The team uses a GitHub flow with an integration branch: main holds released versions and always
@@ -824,9 +824,11 @@ simulation client is kept in Unity Version Control (/main/develop with one child
 ownership of scenes and prefabs is split by folder so that two members do not edit the same asset,
 and a feature is built as a prefab rather than in a shared monolithic scene.
 
-Each software package milestone is tagged v0.1, v0.2 and v0.3, and the accepted build of Stage 6 is
-tagged v1.0; the tag is what the corresponding ClientRelease record in the system points at. Every
-member pushes at least once per working day so that no more than one day of work can be lost.
+The Review 2 baseline is tagged review-2, and every release merged into main is tagged with its
+version (backend and portal v1.0.0 and v1.0.1, launcher v1.0.0 and v1.0.1); the simulation client is
+labelled in Unity Version Control, and each ClientRelease record in the system carries the version of
+the package built from that label. Every member pushes at least once per working day so that no
+more than one day of work can be lost.
 
 6.3 Tools & Infrastructures
 
@@ -834,25 +836,29 @@ Category    Tools / Infrastructure
 
 Technology  Unity 6 with URP (simulation client), Tauri (desktop launcher), ReactJS with
             TypeScript (web administration portal), ASP.NET Core Web API on .NET 10
-            (backend)
-Database           PostgreSQL 17 (Entity Framework Core with Npgsql) for all data, including
-IDEs / Editors     the session telemetry and the audit log in jsonb columns, accessed only by
-Diagramming        the backend
-Documentation
-Version control    Visual Studio 2022, Visual Studio Code, JetBrains Rider, Unity Editor
-Build and test
-                   draw.io (context, use case, screen flow and ERD diagrams), Figma (UI/UX
-Deployment server  mock-ups)
-                   Microsoft Office (reports), Google Docs / Sheets / Slides (drafting and
-Project            review)
-management         GitHub (backend, web application and launcher) and Unity Version Control
+Database           (backend)
+IDEs / Editors
+Diagramming        PostgreSQL 17 (Entity Framework Core with Npgsql) for all data, including
+Documentation      the session telemetry and the audit log in jsonb columns, accessed only by
+Version control    the backend
+
+Build and test     Visual Studio 2022, Visual Studio Code, JetBrains Rider, Unity Editor
+
+Deployment server  draw.io (context, use case, screen flow and ERD diagrams), Figma (UI/UX
+                   mock-ups)
+Project            Microsoft Office (reports), Google Docs / Sheets / Slides (drafting and
+management         review)
+                   GitHub (backend, web application and launcher) and Unity Version Control
                    (simulation client and its assets), Google Drive (documents)
-                   GitHub Actions (build and unit test on every pull request), xUnit (backend),
-                   Unity Test Framework (client), Vitest (portal)
-                   Docker container images for the backend and PostgreSQL, hosted on a
-                   virtual private server (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8 GB RAM, 70
-                   GB disk, Ubuntu 24.04 LTS, IPv4) rented from Hisoft, with the domain name
-                   and the HTTPS certificates from Hisoft (SRS AD-04)
+                   GitHub Actions on every pull request (backend: build, format check and
+                   xUnit tests; portal and launcher: ESLint, Prettier and the TypeScript build),
+                   Unity Test Framework (client, EditMode and PlayMode), Rust unit tests
+                   (launcher)
+                   Docker containers for the backend API, PostgreSQL, the nginx reverse proxy
+                   that serves the web portal and the landing page, and the Seq log server,
+                   hosted on a virtual private server (6 vCPU Intel Xeon X5650 at 2.67 GHz, 8
+                   GB RAM, 70 GB disk, Ubuntu 24.04 LTS, IPv4) rented from Hisoft, with the
+                   domain name and the HTTPS certificates from Hisoft (SRS AD-04)
                    Microsoft Excel and ProjectLibre (schedule), GitHub Issues and Projects
                    (tasks and defects), Discord (team communication)
                                                                                                              Project Schedule
