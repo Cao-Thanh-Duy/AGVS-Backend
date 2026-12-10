@@ -380,6 +380,21 @@ public class CatalogServiceTests
     }
 
     [Fact]
+    public async Task Duy_1012_Quy_tac_bai_dinh_san_co_muc_do_nhu_luc_luu_nen_seed_khong_len_phien_ban_moi_moi_lan_khoi_dong()
+    {
+        // trước: mẫu chỉ coi COLLISION_CRITICAL là Nguy hiểm, ExerciseService lưu theo cờ critical của score_rules → mỗi lần khởi động
+        // seed thấy lệch mức độ (vd. UNSAFE_OPERATION Serious ≠ Critical) và tạo phiên bản mới cho bài định sẵn
+        WithRuleOptions();
+        var sc = await _sut.GetScenarioAsync(_pushback.Id);
+        var critical = ReferenceData.ScoreRules.ToDictionary(r => r.RuleKey, r => r.Critical);
+
+        var rules = AGVS.BLL.Modules.Seed.ContentSeedService.Rules(sc, 5, true, true);
+
+        Assert.Contains(rules, r => r.MistakeType != "COLLISION_CRITICAL" && critical[r.MistakeType!]);
+        Assert.All(rules, r => Assert.Equal(AGVS.BLL.Modules.Exercises.SeverityScale.Of(r.Penalty, critical[r.MistakeType!]), r.Severity));
+    }
+
+    [Fact]
     public async Task Diem_tru_rieng_cua_kich_ban_luu_duoc_va_bai_dinh_san_dung_diem_do_BE_PENALTY()
     {
         WithRuleOptions();
