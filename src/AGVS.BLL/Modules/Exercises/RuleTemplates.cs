@@ -44,13 +44,13 @@ public static class RuleTemplates
         Templates.TryGetValue(ruleKey, out var t) ? t : new(ruleKey, DetectionMethod.Step, Severity.Major, ruleKey);
 
     /// <summary>Quy tắc MISTAKE theo mẫu; OVERSPEED nhận ngưỡng km/h, giữ 2 giây như Unity.</summary>
-    public static EvaluationRuleDto Build(string ruleKey, int penalty, string source, decimal? speedKmh = null)
+    public static EvaluationRuleDto Build(string ruleKey, int penalty, string source, decimal? speedKmh = null, bool? critical = null)
     {
         var t = For(ruleKey);
         var overspeed = ruleKey == "OVERSPEED";
         var feedback = overspeed && speedKmh is { } s ? $"Vượt quá giới hạn {s:0.#} km/h." : t.Feedback;
         return new EvaluationRuleDto(RuleKind.Mistake, ruleKey, t.TriggerEvent, t.Detection,
-            overspeed ? speedKmh : null, overspeed ? 2 : null, null, null, SeverityScale.Of(penalty, ruleKey == "COLLISION_CRITICAL"), penalty, feedback,
+            overspeed ? speedKmh : null, overspeed ? 2 : null, null, null, SeverityScale.Of(penalty, critical ?? ruleKey == "COLLISION_CRITICAL"), penalty, feedback,
             ruleKey == "COLLISION_CRITICAL" ? "SRS BR-16" : source);
     }
 }

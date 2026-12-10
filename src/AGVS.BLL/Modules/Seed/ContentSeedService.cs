@@ -27,6 +27,7 @@ public sealed class ContentSeedService(
     IExerciseRepository exercises,
     IExerciseService exerciseService,
     ICatalogService catalog,
+    ISettingsRepository settings,
     IUnitOfWork uow,
     IPasswordHasher hasher,
     TimeProvider clock,
@@ -89,6 +90,9 @@ public sealed class ContentSeedService(
     public async Task SeedAsync(CancellationToken ct = default)
     {
         var owner = await OwnerAsync(ct);
+        // mức độ theo cờ Nguy hiểm của score_rules như lúc lưu (ExerciseService) — trước chỉ va chạm tàu bay / người là Nguy hiểm nên
+        // bài định sẵn có loại lỗi Nguy hiểm khác (UNSAFE_OPERATION…) lần khởi động nào cũng lệch và lên phiên bản mới (Duy 10/12)
+        _critical = (await settings.ListScoreRulesAsync(ct)).Where(r => r.Critical).Select(r => r.RuleKey).ToHashSet(StringComparer.Ordinal);
         var scenarios = new Dictionary<string, ScenarioDto>();
         foreach (var s in await catalog.ListScenariosAsync(new ListScenariosRequest(), ct))
             scenarios[s.Code] = await catalog.GetScenarioAsync(s.Id, ct);
@@ -121,6 +125,7 @@ public sealed class ContentSeedService(
     }
 
     private int _updated;
+    private IReadOnlySet<string> _critical = ReferenceData.AlwaysCriticalRules.ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
     /// BE-RULES: bài định sẵn đã có (CSDL tạo trước khi có bảng quy tắc theo kịch bản) mà loại lỗi của stage khác bảng → tạo phiên bản
@@ -196,7 +201,7 @@ public sealed class ContentSeedService(
         }
     }
 
-    private static ExerciseStageDto Stage(int number, ScenarioDto sc, TimeOfDay time, Guid weather, Guid? changeTo, int changeAtSec, string? fault)
+    private ExerciseStageDto Stage(int number, ScenarioDto sc, TimeOfDay time, Guid weather, Guid? changeTo, int changeAtSec, string? fault)
     {
         var option = fault is null ? null : sc.FaultOptions.FirstOrDefault(o => o.FaultCode == fault);
         var speed = StageSpeed(sc);
@@ -208,7 +213,7 @@ public sealed class ContentSeedService(
             option is null ? null : new StageFaultDto(option.FaultCode, option.DefaultTrigger),
             weather,
             changeTo is { } preset ? new WeatherChangeDto(preset, new TriggerDto(TriggerKind.TimeSinceStageStart, changeAtSec)) : null,
-            Rules(sc, speed, dark, option is not null),
+            Rules(sc, speed, dark, option is not null, _critical),
             [
                 new CompletionConditionDto(CompletionType.StepSequence, null, null, null, "Chưa làm đủ các bước theo đúng thứ tự."),
                 new CompletionConditionDto(CompletionType.SafetyCondition, null, null, "PARKING_BRAKE_ON", "Chưa dừng hẳn và gài phanh tay khi kết thúc."),
@@ -220,11 +225,12 @@ public sealed class ContentSeedService(
     /// có sự cố — đúng các lỗi bài học Unity ghi; điểm trừ = điểm trừ riêng của kịch bản (BE-PENALTY), không có thì mặc định score_rules (BR-24);
     /// va chạm tàu bay / người CRITICAL (BR-16).
     /// </summary>
-    public static List<EvaluationRuleDto> Rules(ScenarioDto sc, decimal speed, bool darkOrWeather, bool hasFault)
+    public static List<EvaluationRuleDto> Rules(ScenarioDto sc, decimal speed, bool darkOrWeather, bool hasFault, IReadOnlySet<string>? critical = null)
     {
+        critical ??= ReferenceData.AlwaysCriticalRules.ToHashSet(StringComparer.Ordinal);
         var source = Procedure(sc);
         return [.. CatalogService.Applicable(sc.RuleOptions, darkOrWeather, hasFault)
-            .Select(o => RuleTemplates.Build(o.RuleKey, o.Penalty ?? DefaultPenalty(o.RuleKey), source, speed))];
+            .Select(o => RuleTemplates.Build(o.RuleKey, o.Penalty ?? DefaultPenalty(o.RuleKey), source, speed, critical.Contains(o.RuleKey)))];
     }
 
     private static int DefaultPenalty(string key) => ReferenceData.ScoreRules.FirstOrDefault(r => r.RuleKey == key)?.DefaultValue ?? 10;

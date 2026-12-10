@@ -144,6 +144,12 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-10 · BE-SEED-FIX · Bài định sẵn không lên phiên bản mới mỗi lần khởi động
+
+**Đã làm** (nhánh `fix/BE-SEED-phien-ban-lap`; Duy 10/12): seed so quy tắc bài định sẵn với mẫu theo cả mức độ, nhưng mẫu (`RuleTemplates.Build`) chỉ coi COLLISION_CRITICAL là Nguy hiểm trong khi `ExerciseService` lưu mức độ theo cờ `critical` của score_rules (9 loại Nguy hiểm) → UNSAFE_OPERATION, LEAVE_SEAT_RUNNING, STOP_POSITION_FAIL… luôn lệch (Serious ≠ Critical), mỗi lần khởi động 40 bài định sẵn lên phiên bản mới (local: Tractor-01 v8 → v9 → v10). Sửa: `ContentSeedService` đọc cờ Nguy hiểm từ `ISettingsRepository.ListScoreRulesAsync` và truyền vào `RuleTemplates.Build(…, critical)`; `Rules(...)` mặc định dùng `ReferenceData.AlwaysCriticalRules`.
+**Kiểm tra**: test 430 + 1 (quy tắc bài định sẵn có mức độ như lúc lưu; không có bản sửa thì test này hỏng) = 431 passed; chạy Backend local hai lần liền: không còn log "bài định sẵn có phiên bản mới". Bản đã tăng trước đó giữ nguyên (BR-20).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-10 · BE-EX-VERSION · Số phiên bản ở danh sách bài (contract.50)
 
 **Đã làm** (nhánh `feature/BE-EX-so-phien-ban`; Duy 10/12: xem được phiên bản ở W-07 và W-08): `ExerciseSummaryDto` thêm `VersionNumber` (phiên bản đang hiện ở dòng, cùng phiên bản với `Status`) và `CurrentApprovedVersionNumber` (bản đã duyệt hiện hành). Không đổi database. W-08 dùng `GET /exercises/{id}/versions` có sẵn.
