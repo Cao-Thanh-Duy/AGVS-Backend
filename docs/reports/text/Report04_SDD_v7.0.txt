@@ -1765,10 +1765,10 @@ the stage (BR-21, MSG-76).
 
 This section gives the activity diagrams of the main business flows of the whole system: first the overall
 flow that shows how the four roles take part from the preparation of the system to the review of
-results, then one diagram for each main workflow committed for Defense 1.1 (Form BM04, Appendix
-A of the Design Brief). The diagrams show the participation of the actors and the visible reaction of
-the system; the processing inside the applications is specified in sections 3 and 4. The editable sources
-are kept with this report (draw.io) and in the AGVS-Backend repository under docs/diagrams/sdd.
+results, then one diagram for each main workflow(Appendix A of the Design Brief). The diagrams show
+the participation of the actors and the visible reaction of the system; the processing inside the
+applications is specified in sections 3 and 4. The editable sources are kept with this report (draw.io)
+and in the AGVS-Backend repository under docs/diagrams/sdd.
 Notation: One swimlane per actor and one for the system; a filled circle is the initial node and a circled
 dot the final node; a rounded box is an action, a diamond a decision with its guards (Yes, No), and an
 arrow the control flow.
@@ -1779,11 +1779,17 @@ The administrator creates the accounts and publishes the client release; the tra
 the vehicles, scenarios and simulation settings; the instructor creates an exercise from the predefined
 scenarios, test-runs it and submits it, and revises it when the training manager returns it. An approved
 exercise is READY: the training manager may publish it to the practice library, where every trainee
-practises it without a class, and instructors create classes and assign it. The trainee signs in, learns the
-vehicle, joins a class when an exercise is assigned and practises; the server scores and keeps every run,
-and the trainee and the instructor review the results. Workflows WF-01 to WF-04 detail the parts of
-this flow; in Figures 48 to 51 every decision names the business rule that decides it, and the exception
-branches are drawn together with the main flow.
+practises it without a class, and instructors create classes and assign it. The trainee signs in on the
+launcher, which checks the client version and opens the 3D simulator with a one-time ticket; the
+trainee explores the F4D, the F16D, the towbar and the dolly in 3D (parts, specifications and operation
+demos) and learns each scenario step by step with 3D guidance and voice, while the simulator checks
+every step and explains a wrong action. With a class code or from the practice library the trainee then
+drives, tows and pushes back on the apron by day or night, in rain or fog; the simulator runs the vehicle
+physics, the apron traffic, the ground crew signals and the emergencies, and detects mistakes as they
+happen. The server scores and keeps every run, and the trainee and the instructor review the score,
+the mistakes and the route. Workflows WF-01 to WF-04 detail the parts of this flow; in Figures 48 to
+51 every decision names the business rule that decides it, and the exception branches are drawn
+together with the main flow.
 
                                                                                                                 78 | Page
                              Figure 47. Activity diagram of the overall business flow of AGVS
@@ -1793,10 +1799,10 @@ branches are drawn together with the main flow.
 The instructor creates an exercise from predefined scenarios, may test-run it and submits it. The
 system checks that it is complete (BR-23): an incomplete draft is refused with MSG-49 and stays DRAFT
 until the instructor completes the missing items, and a complete one becomes PENDING. The training
-manager may test-run it and decides (BR-34): approval makes the version READY to assign; a return
 
                                                                                                                 79 | Page
-needs a reason of at least 10 characters, makes the version RETURNED and the instructor edits it into
+manager may test-run it and decides (BR-34): approval makes the version READY to assign; a return
+needs a reason of at least 10 characters, makes the version RETURNED and the instructor edits it into
 the next version. The training manager may then publish a READY version to the practice library (BR-
 19). Actors: Instructor, Training Manager. Features: F-07 Simulation configuration, F-08 Exercise
 management. Entity: Exercise Version (Figure 52). Design: section 3.5, Figures 21 and 22. Owner:
