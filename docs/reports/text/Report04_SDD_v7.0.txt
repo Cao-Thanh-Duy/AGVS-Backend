@@ -35,9 +35,9 @@ II. Software Design Document....................................................
       4.3 Apron Environment (FE-03)....................................................................................................67
    5. Main Business Flows (Activity Diagrams)......................................................................................69
       5.1 Overall Business Flow ............................................................................................................. 69
-      5.2 WF-01 Prepare and Approve an Exercise................................................................................70
-      5.3 WF-02 Run a Class and Assign an Exercise..............................................................................71
-      5.4 WF-03 Learn a Vehicle and Follow a Scenario........................................................................71
+      5.2 WF-01 Learn a Vehicle and Follow a Scenario........................................................................71
+      5.3 WF-02 Prepare and Approve an Exercise................................................................................70
+      5.4 WF-03 Run a Class and Assign an Exercise..............................................................................71
       5.5 WF-04 Practise an Exercise and Get Scored............................................................................72
    6. State Machine Diagrams...............................................................................................................72
       6.1 Exercise Version......................................................................................................................72
@@ -59,116 +59,69 @@ II. Software Design Document....................................................
                                                                                                                3 | Page
 I. Record of Changes
 
-  Date       A*   In charge                       Change Description
+  Date       A*   In charge  Change Description
             M, D
-01/11/202  M      Duy        Version 6.7, aligned with SRS v6.7: input devices limited to keyboard
-6
-                             and mouse (system architecture description and the input devices
-
-                             external entity); NFR references renumbered to the thirty
-
-                             requirements of SRS section 4; planned deployment environment
-
-                             added to the system architecture; Figure 1 redrawn with the
-
+01/11/202  M      Hoang      Version 6.7, aligned with SRS v6.7: input devices limited to keyboard
+6                            and mouse (system architecture description and the input devices
+                  An         external entity); NFR references renumbered to the thirty
+02/11/202 M       Duy        requirements of SRS section 4; planned deployment environment
+6                            added to the system architecture; Figure 1 redrawn with the
                              technology logo or an icon and the Table 1 number in each box, the
-
-                             details being moved to Table 1, and the arrows rerouted; the package
-
-                             and class diagrams redrawn with right-angle arrows that end on their
-
+07/11/202 M                  details being moved to Table 1, and the arrows rerouted; the package
+6                            and class diagrams redrawn with right-angle arrows that end on their
                              shapes. The database design shows the conceptual, logical and
-
                              physical ERD (Figures 6 to 8) in a single colour, and the Logical ERD is
-
                              aligned with the Physical ERD. Version 6.7: section names 3.6, 3.8,
-
                              3.9, 3.11 and 3.12 and their figure and table captions aligned with
-
                              SRS v6.7 and the feature groups of Report 1 section 6.1; no design
-
                              change.
 
-02/11/202 M       Duy        Version 6.7 update: section 4 Feature Traceability maps FE-01 to FE-
-6
+                             Version 6.7 update: section 4 Feature Traceability maps FE-01 to FE-
                              12 to the design (Table 20) and adds the sequence diagrams of
-07/11/202 M
-6                            Transport Trailer, Connect Towbar and Push Back Aircraft, and Apron
-
+                             Transport Trailer, Connect Towbar and Push Back Aircraft, and Apron
                              Environment (Figures 44 to 46); Vehicle Operation follows the
-
                              implemented F4D classes (Figure 34, Table 17); UC-21 is traced in
-
                              3.11; every sequence diagram is laid out again so that no message,
-
                              guard or activation bar overlaps.
 
-                  Duy        Version 7.0, aligned with SRS v7.0 (use case diagram v7.0 and
-
+                             Version 7.0, aligned with SRS v7.0 (use case diagram v7.0 and
                              conceptual ERD v7.0 agreed with the supervisor on 07/11/2026): use
-
                              case references renumbered after View Exercise Results was removed
-
                              (3.6, 3.11, 3.12); Figure 1 redrawn with the client side and the server
-
                              side, HTTPS requests and responses as separate arrows; after the
-
                              supervisor's review Figure 1 and Table 1 keep only the architectural
-
                              components (the reverse proxy, the log server, the Windows
-
                              Credential Store, the local files, the input devices and the Hisoft
-
                              domain are deployment details listed in section 7), the file store is a
-
                              directory on the server disk and the Web Frontend is named Web
-
                              Frontend; planned deployment on a virtual private server rented from
-
                              Hisoft; Figures 6 to 8 replaced by the conceptual, logical and physical
-
                              ERD v7.0 (25 entities, unchanged) and the ERD file names updated to
-
                              v7.0. Added: section 5 with the activity diagrams of the overall
-
                              business flow and of the four main workflows (Figures 47 to 51),
-
                              section 6 with the state machines of the main entities and their
-
                              transitions, the exercise version now READY after approval and
-
                              PUBLISHED in the practice library (Figures 52 to 58, Table 21) and
-
                              section 7 Technology Declaration (Tables 22 to 26). Participating
-
                              entities (aircraft, ground vehicles, personnel) are set by the
-
                              development team in each scenario and are not configurable: the
-
                              function Configure Apron Traffic is removed (SRS 3.5.4 to 3.5.6
-
                              renumbered 3.5.3 to 3.5.5). After the review the functions follow the
-
                              use cases: View Component Operation Demo, Simulate Airport Apron
-
                              and View Apron Map added, Transport Trailer split into Connect or
-
                              Disconnect Dolly and Tow or Push Dolly, Connect Towbar and Push
-
                              Back Aircraft split into Connect or Disconnect Towbar and Tow or
-
                              Push Back Aircraft (51 functions; SRS 3.12.5 to 3.12.9 renumbered
-
                              3.12.7 to 3.12.11).
 
-                                                                                                  4 | Page
+                                                 4 | Page
   Date       A*   In charge          Change Description
             M, D
-29/11/202  M      Duy        Updated to the delivered release (API contract 36, 38 migrations,
+29/11/202  M      Hoang      Updated to the delivered release (API contract 36, 38 migrations,
 6                            portal v2, launcher 0.2.2, simulation client 1.0.10): implementation
                   Lanh       status at the end of the project and every class marked Implemented
-02/12/202 M       Duy        (section 3); database of 32 tables with the manual library and the
-6                 Duy        new columns for scenario state variants and rule options, stage
+02/12/202 M       An         (section 3); database of 32 tables with the manual library and the
+6                 Lanh       new columns for scenario state variants and rule options, stage
                   Duy        branch and entry, assignment attempts and scoring method,
 05/12/202 M                  comments and download count (Table 7); design notes for read-only
 6                            scenarios, stage continuity, test-run gating, assignment options, stage
@@ -1801,22 +1754,34 @@ together with the main flow.
                                                                                                                 79 | Page
                              Figure 47. Activity diagram of the overall business flow of AGVS
 
-5.2 WF-01 Prepare and Approve an Exercise
+5.2 WF-01 Learn a Vehicle and Follow a Scenario
+
+The user signs in to the launcher, which opens Unity only with a valid single-use ticket and the required
+client version (BR-03); otherwise the client does not start. From the main menu the user may explore
+the vehicle, then opens a scenario in learning mode. At each guided step the system checks the action
+
+                                                                                                                80 | Page
+(BR-13): a wrong action is explained and the step does not advance (BR-29), and a correct one moves
+on until the last step, after which the system scores the run as COMPLETED and keeps it. Actor: Trainee,
+and every Simulator User. Features: F-03, F-04, F-05, F-12. Entity: Training Session (Figure 53). Design:
+sections 3.7 to 3.9, Figures 30 and 32.
+
+                      Figure 48. Activity diagram of WF-01 Learn a Vehicle and Follow a Scenario
+
+5.3 WF-02 Prepare and Approve an Exercise
 
 The instructor creates an exercise from predefined scenarios, may test-run it and submits it. The
 system checks that it is complete (BR-23): an incomplete draft is refused with MSG-49 and stays DRAFT
 until the instructor completes the missing items, and a complete one becomes PENDING. The training
-
-                                                                                                                80 | Page
-manager may test-run it and decides (BR-34): approval makes the version READY to assign; a return
+manager may test-run it and decides (BR-34): approval makes the version READY to assign; a return
 needs a reason of at least 10 characters, makes the version RETURNED and the instructor edits it into
 the next version. The training manager may then publish a READY version to the practice library (BR-
 19). Actors: Instructor, Training Manager. Features: F-07 Simulation configuration, F-08 Exercise
 management. Entity: Exercise Version (Figure 52). Design: section 3.5, Figures 21 and 22.
 
-                         Figure 48. Activity diagram of WF-01 Prepare and Approve an Exercise
+                         Figure 49. Activity diagram of WF-02 Prepare and Approve an Exercise
 
-5.3 WF-02 Run a Class and Assign an Exercise
+5.4 WF-03 Run a Class and Assign an Exercise
 
 The instructor creates a class and the system generates its class code. Each trainee joins with the code;
 the system accepts only a valid code of an active class that is open for joining (BR-40) and otherwise
@@ -1826,20 +1791,8 @@ the trainee sees it in the assigned list and the instructor follows the results.
 Features: F-09 Class management, F-10 Training results, F-11 Account management. Entities: Class,
 Class Exercise, Exercise Enrollment (Figures 54 to 56). Design: section 3.6, Figures 24 and 25.
 
-                        Figure 49. Activity diagram of WF-02 Run a Class and Assign an Exercise
-
-5.4 WF-03 Learn a Vehicle and Follow a Scenario
-
-The user signs in to the launcher, which opens Unity only with a valid single-use ticket and the required
-client version (BR-03); otherwise the client does not start. From the main menu the user may explore
-the vehicle, then opens a scenario in learning mode. At each guided step the system checks the action
-(BR-13): a wrong action is explained and the step does not advance (BR-29), and a correct one moves
-on until the last step, after which the system scores the run as COMPLETED and keeps it. Actor: Trainee,
-and every Simulator User. Features: F-03, F-04, F-05, F-12. Entity: Training Session (Figure 53). Design:
-sections 3.7 to 3.9, Figures 30 and 32.
-
                                                                                                                 81 | Page
-                      Figure 50. Activity diagram of WF-03 Learn a Vehicle and Follow a Scenario
+                        Figure 50. Activity diagram of WF-03 Run a Class and Assign an Exercise
 
 5.5 WF-04 Practise an Exercise and Get Scored
 
@@ -1871,11 +1824,11 @@ data without changing the state.
 A version is created as DRAFT and is saved as often as needed. Submitting checks its completeness
 (BR-23) and moves it to PENDING, also when its author is a training manager (BR-19). A training
 manager other than the author approves it, which makes it READY, or returns it; a returned version
-stays RETURNED and the corrections become the next version. A READY version can be assigned to
-classes, and the training manager may publish it to the practice library (PUBLISHED), where every
 
                                                                                                                 82 | Page
-trainee practises it without joining a class, or withdraw it back to READY. A READY or PUBLISHED
+stays RETURNED and the corrections become the next version. A READY version can be assigned to
+classes, and the training manager may publish it to the practice library (PUBLISHED), where every
+trainee practises it without joining a class, or withdraw it back to READY. A READY or PUBLISHED
 version is immutable and can be assigned until it is retired; editing it creates the next version as DRAFT.
 
                                        Figure 52. State machine of an Exercise Version

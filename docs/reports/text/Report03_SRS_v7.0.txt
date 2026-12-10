@@ -120,9 +120,9 @@ I. Record of Changes
      Date     A*      In                              Change Description
 31/10/2026  M, D   charge
                            Version 6.6, aligned with the API contract and the code: every run
-            M     Duy      belongs to an exercise enrollment (3.12.1; Figure 6: the relationship
+            M     Hoang    belongs to an exercise enrollment (3.12.1; Figure 6: the relationship
                            Exercise Enrollment - Training Session is now mandatory); Learning
-01/11/2026 M      Duy      mode in the glossary is scored (BR-29); MongoDB removed from
+01/11/2026 M      An       mode in the glossary is scored (BR-29); MongoDB removed from
                            NFR-34, AD-04, 3.12.8 and CO-01; Remember me in 3.2.1; telemetry
 07/11/2026 M      Duy      sent in batches (NFR-19, BR-18a, Table 8 row 10, 3.12.8); resource
                            names of NFR-18 follow the contract; three-layer backend and
@@ -159,89 +159,89 @@ I. Record of Changes
                            conceptual ERD v7.0 agreed with the supervisor on 07/11/2026.
 
                                      4 | Page
-29/11/2026 M  Duy   Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
-                    Trainee and the Instructor are its specialisations and share Learn
-02/12/2026 M  Lanh  Vehicle Structure, Learn Operating Scenario, Practise Simulation
-                    Exercise and View Practice Results History, while Join Class and Do
-05/12/2026 M  Duy   Assigned Exercise remain Trainee use cases. Table 5 now describes
-                    48 use cases: View Exercise Results removed (the results of a session
-                    belong to 3.12.8 and Practise Simulation Exercise), UC-48 and UC-49
-                    renumbered UC-47 and UC-48, Tow Baggage Dolly renamed Tow or
-                    Push Dolly, View Real-time Feedback renamed View In-session
-                    Feedback, View Practice History renamed View Practice Results
-                    History, Select Exercise Condition included by Create Exercise.
-                    Figures 2 and 6 replaced by the v7.0 diagrams; the conceptual ERD
-                    keeps its 25 entities. Hosting assumption: virtual private server,
-                    domain name and HTTPS certificates rented from Hisoft. Exercise life
-                    cycle: an approved version is READY (assignable to classes) and the
-                    training manager may publish it to the practice library (PUBLISHED,
-                    practised without a class) or withdraw it; use case UC-49 Publish
-                    Exercise added (49 use cases); 3.6.4, BR-19, Table 5, Table 7, Figures
-                    2 and 5 updated. Participating entities (aircraft, ground vehicles,
-                    personnel) are set by the development team in each scenario and
-                    are not configurable: 3.5.3 Configure Apron Traffic and its wireframe
-                    removed, 3.5.4 to 3.5.6 renumbered 3.5.3 to 3.5.5 and the figures
-                    after Figure 25 renumbered. After the review: 3.9.4 View
-                    Component Operation Demo, 3.11.8 Simulate Airport Apron and
-                    3.11.9 View Apron Map added; 3.12.3 Transport Trailer split into
-                    3.12.3 Connect or Disconnect Dolly and 3.12.4 Tow or Push Dolly,
-                    3.12.4 Connect Towbar and Push Back Aircraft split into 3.12.5
-                    Connect or Disconnect Towbar and 3.12.6 Tow or Push Back Aircraft,
-                    following the use cases; 3.12.5 to 3.12.9 renumbered 3.12.7 to
-                    3.12.11 (51 functions).
+29/11/2026 M  An     Added: the abstract actor Simulator User (Table 4, 2.1, Figure 2) - the
+02/12/2026 M  Lanh   Trainee and the Instructor are its specialisations and share Learn
+05/12/2026 M  Hoang  Vehicle Structure, Learn Operating Scenario, Practise Simulation
+                     Exercise and View Practice Results History, while Join Class and Do
+                     Assigned Exercise remain Trainee use cases. Table 5 now describes
+                     48 use cases: View Exercise Results removed (the results of a session
+                     belong to 3.12.8 and Practise Simulation Exercise), UC-48 and UC-49
+                     renumbered UC-47 and UC-48, Tow Baggage Dolly renamed Tow or
+                     Push Dolly, View Real-time Feedback renamed View In-session
+                     Feedback, View Practice History renamed View Practice Results
+                     History, Select Exercise Condition included by Create Exercise.
+                     Figures 2 and 6 replaced by the v7.0 diagrams; the conceptual ERD
+                     keeps its 25 entities. Hosting assumption: virtual private server,
+                     domain name and HTTPS certificates rented from Hisoft. Exercise life
+                     cycle: an approved version is READY (assignable to classes) and the
+                     training manager may publish it to the practice library (PUBLISHED,
+                     practised without a class) or withdraw it; use case UC-49 Publish
+                     Exercise added (49 use cases); 3.6.4, BR-19, Table 5, Table 7, Figures
+                     2 and 5 updated. Participating entities (aircraft, ground vehicles,
+                     personnel) are set by the development team in each scenario and
+                     are not configurable: 3.5.3 Configure Apron Traffic and its wireframe
+                     removed, 3.5.4 to 3.5.6 renumbered 3.5.3 to 3.5.5 and the figures
+                     after Figure 25 renumbered. After the review: 3.9.4 View
+                     Component Operation Demo, 3.11.8 Simulate Airport Apron and
+                     3.11.9 View Apron Map added; 3.12.3 Transport Trailer split into
+                     3.12.3 Connect or Disconnect Dolly and 3.12.4 Tow or Push Dolly,
+                     3.12.4 Connect Towbar and Push Back Aircraft split into 3.12.5
+                     Connect or Disconnect Towbar and 3.12.6 Tow or Push Back Aircraft,
+                     following the use cases; 3.12.5 to 3.12.9 renumbered 3.12.7 to
+                     3.12.11 (51 functions).
 
-                    Version 7.0 update to the delivered release (simulation client 1.0.10,
-                    launcher 0.2.2, API contract 36): thirty-one predefined scenarios
-                    with display codes Tractor-nn and Pushback-nn and twelve new
-                    linking scenarios (Table 26); new stage chains of the practice
-                    exercises (Table 27); continuity of stages (state variants, branch,
-                    CONTINUED and AUTO_TRANSITION, continuity warnings in W-08
-                    and P-10); five severity levels derived from the penalty and scenario
-                    rule options; assignment attempts, scoring method and late
-                    attempts; test-run gating; W-05 read-only, W-08 tabs, P-10 and P-13
-                    pages, W-11 tabs, W-16 Training Manuals; Main Menu labels Bài hc
-                    c bn and Bài tp tng hp, S-09 Chn bài tp, Support Mode and
-                    Drafts in the simulation client.
+                     Version 7.0 update to the delivered release (simulation client 1.0.10,
+                     launcher 0.2.2, API contract 36): thirty-one predefined scenarios
+                     with display codes Tractor-nn and Pushback-nn and twelve new
+                     linking scenarios (Table 26); new stage chains of the practice
+                     exercises (Table 27); continuity of stages (state variants, branch,
+                     CONTINUED and AUTO_TRANSITION, continuity warnings in W-08
+                     and P-10); five severity levels derived from the penalty and scenario
+                     rule options; assignment attempts, scoring method and late
+                     attempts; test-run gating; W-05 read-only, W-08 tabs, P-10 and P-13
+                     pages, W-11 tabs, W-16 Training Manuals; Main Menu labels Bài hc
+                     c bn and Bài tp tng hp, S-09 Chn bài tp, Support Mode and
+                     Drafts in the simulation client.
 
-                    Checked against the code at 02/12/2026 and again at 03/12/2026
-                    (Unity /main/develop changeset 672, API contract 36): S-01 menu of
-                    the staff (Combined Exercises, Bài Son, Bài ã duyt), S-08 tabs
-                    without Support Mode, S-10 drafts; test run optional and offered
-                    only for complete versions; blue guidance and voice only in learning
-                    runs, exercises with the lesson interface, score reveal; cruise control
-                    in every mode; W-05 and P-09 read-only (3.4.3, BR-09); comment
-                    shown on S-07.
+                     Checked against the code at 02/12/2026 and again at 03/12/2026
+                     (Unity /main/develop changeset 672, API contract 36): S-01 menu of
+                     the staff (Combined Exercises, Bài Son, Bài ã duyt), S-08 tabs
+                     without Support Mode, S-10 drafts; test run optional and offered
+                     only for complete versions; blue guidance and voice only in learning
+                     runs, exercises with the lesson interface, score reveal; cruise control
+                     in every mode; W-05 and P-09 read-only (3.4.3, BR-09); comment
+                     shown on S-07.
 
-                    NFR-03: key remapping removed from Release 1.0 (decided
-                    05/12/2026); the client uses one fixed keyboard and mouse layout
-                    shown on the Keyboard tab of S-08, and the verification now checks
-                    device reconnection and the listed keys. The input data of 3.11.2
-                    Operate Driving Control names the fixed layout.
+                     NFR-03: key remapping removed from Release 1.0 (decided
+                     05/12/2026); the client uses one fixed keyboard and mouse layout
+                     shown on the Keyboard tab of S-08, and the verification now checks
+                     device reconnection and the listed keys. The input data of 3.11.2
+                     Operate Driving Control names the fixed layout.
 
-                                                                                          5 | Page
-06/12/2026 M  Duy  Aligned with the release of 06/12/2026 (simulation client 1.0.16,
-                   launcher 0.2.4, API contract 38): the training manager views every
-                   class but changes only the classes it created (CLASS_VIEW_ALL
-                   replaces CLASS_MANAGE_ALL, W-10 read-only for other instructors
-                   with the instructor name); S-01 menu item Bài ang son (was Bài
-                   Son) and Bài ch duyt for the training manager with the author
-                   name; search and filters on every exercise list; launcher version on L-
-                   02.
+                     5 | Page
+06/12/2026 M  Lanh  Aligned with the release of 06/12/2026 (simulation client 1.0.16,
+                    launcher 0.2.4, API contract 38): the training manager views every
+                    class but changes only the classes it created (CLASS_VIEW_ALL
+                    replaces CLASS_MANAGE_ALL, W-10 read-only for other instructors
+                    with the instructor name); S-01 menu item Bài ang son (was Bài
+                    Son) and Bài ch duyt for the training manager with the author
+                    name; search and filters on every exercise list; launcher version on L-
+                    02.
 
-10/12/2026 M  Duy  Aligned with the release of 10/12/2026 (simulation client 1.0.25,
-                   launcher 1.0.1, API contract 48, 48 migrations): BR-16 - every
-                   CRITICAL mistake ends the session, with nine critical mistake types
-                   including the operating area boundary (OUT_OF_BOUNDS); BR-17 -
-                   the exercise score is the average of every stage, a stage not reached
-                   counts 0 and a CRITICAL mistake makes the score 0; BR-37 -
-                   estimated time of each scenario, STAGE_OVERTIME and the exercise
-                   time limit not below the sum of the stages; 3.4.1 Manage Vehicle
-                   Information edits the five overview texts instead of the
-                   manufacturer and guidelines; W-08 Delete also for an own Ready
-                   exercise not yet assigned; 3.8.2 the client opens only with a launch
-                   ticket; S-10 sort and readiness filter; content changes pushed to
-                   running clients. Figures 2, 3 and 5 relaid so that no label crosses a
-                   line or a box.
+10/12/2026 M  Duy   Aligned with the release of 10/12/2026 (simulation client 1.0.25,
+                    launcher 1.0.1, API contract 48, 48 migrations): BR-16 - every
+                    CRITICAL mistake ends the session, with nine critical mistake types
+                    including the operating area boundary (OUT_OF_BOUNDS); BR-17 -
+                    the exercise score is the average of every stage, a stage not reached
+                    counts 0 and a CRITICAL mistake makes the score 0; BR-37 -
+                    estimated time of each scenario, STAGE_OVERTIME and the exercise
+                    time limit not below the sum of the stages; 3.4.1 Manage Vehicle
+                    Information edits the five overview texts instead of the
+                    manufacturer and guidelines; W-08 Delete also for an own Ready
+                    exercise not yet assigned; 3.8.2 the client opens only with a launch
+                    ticket; S-10 sort and readiness filter; content changes pushed to
+                    running clients. Figures 2, 3 and 5 relaid so that no label crosses a
+                    line or a box.
 
 *A - Added M - Modified D - Deleted
 

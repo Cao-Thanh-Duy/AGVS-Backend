@@ -34,11 +34,11 @@ Date          A* In charge                                   Change Description
                             the end of the project: deliverable package (four repositories, installation
 27/11/2026 A  Duy           packages, database migrations and seed, deployment configuration, test
                             and report documents), system requirements of the trainee computer
-29/11/2026 M Duy            (from the Help page of the Launcher), browser, server and development
+29/11/2026 M An             (from the Help page of the Launcher), browser, server and development
 02/12/2026 M Lanh           computer, installation of the Launcher and simulator, server deployment
                             on the Hisoft virtual server, client release publishing and development
-05/12/2026 M Duy            setup; user manual with the overall workflow by role and eleven
-06/12/2026 M Duy            workflows illustrated with screens of the simulation client, the Launcher
+05/12/2026 M An             setup; user manual with the overall workflow by role and eleven
+06/12/2026 M Hoang          workflows illustrated with screens of the simulation client, the Launcher
                             and the Web Portal. Learning scenarios "Version 2" (G-01, G-03, G-04) are
                             no longer offered in the simulator (27/11/2026), so the manual describes
                             the thirty-one scenarios with one lesson each and the two lessons with a

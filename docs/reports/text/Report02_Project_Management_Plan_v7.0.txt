@@ -33,7 +33,7 @@ II. Project Management Plan.....................................................
                                       Version 6.6, aligned with SRS v6.6: forty-nine use
             M                         cases and forty-seven functions in the
                                       objectives, .NET 10 and PostgreSQL 17 in tools
-01/11/2026 M       Duy                and infrastructure, unit test scope named as
+01/11/2026 M       An                 and infrastructure, unit test scope named as
                                       domain rules, 42 screens in deliverable 4.
 07/11/2026 M       Duy                Launcher self-update is added to the scope by
                                       SRS v6.6 (BR-45): schedule workbook
@@ -80,7 +80,7 @@ II. Project Management Plan.....................................................
                                       Airport Apron and View Apron Map added,
 02/12/2026 M  Lanh                   Transport Trailer split into Connect or Disconnect
                                      Dolly and Tow or Push Dolly, Connect Towbar
-10/12/2026 M  Duy                    and Push Back Aircraft split into Connect or
+10/12/2026 M  Hoang                  and Push Back Aircraft split into Connect or
                                      Disconnect Towbar and Tow or Push Back
                                      Aircraft (51 functions; SRS 3.12.5 to 3.12.9
                                      renumbered 3.12.7 to 3.12.11). The WBS items

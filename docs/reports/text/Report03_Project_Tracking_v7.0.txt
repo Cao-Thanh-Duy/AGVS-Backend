@@ -150,7 +150,7 @@ transactions: action buttons, user or database transactions
                                                                                                    DuyCT   07/11/2026  09/11/2026          Known Gap G-01 closed: the 28 tables of the
 1 Database script has 9 of the 28 tables of Exercise, class, session and result data     High                                      Closed  Physical ERD v7.0 (BE-01, migration
                                                                                                                                            AlignPhysicalErdV7); 38 migrations at the end of
-     the Physical ERD v7.0; existing tables cannot be stored; WF-01, WF-02, WF-04                                                  Closed  the project
+     the Physical ERD v7.0; existing tables cannot be stored; WF-02, WF-03, WF-04                                                  Closed  the project
                                                                                                                                    Closed  Known Gap G-02 closed: exercise API and version
 differ from the ERD (BM02 SR-09, SR- blocked                                                                                       Closed  lifecycle (G-02, BE-08) and Portal W-07 to W-09
                                                                                                                                    Open
@@ -195,7 +195,7 @@ the client is a placeholder (SR-21)                                             
 
      VPS not yet measured (risk R2)
 
-9 Hand-over between launcher, Unity and WF-03 and WF-04 break between products           Medium    LanhNQ  07/11/2026 16/11/2026
+9 Hand-over between launcher, Unity and WF-01 and WF-04 break between products           Medium    LanhNQ  07/11/2026 16/11/2026
 
      backend not integrated: launcher login on                                           Medium
                                                                                          Medium

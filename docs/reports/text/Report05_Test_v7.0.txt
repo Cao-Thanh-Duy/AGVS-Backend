@@ -33,7 +33,7 @@ II. Testing Documentation.......................................................
                             Round 1. Test cases in Report05_Unit_Test_AGVS_v7.0 and
                             Report05_Test_Report_AGVS_v7.0.
 
-29/11/20 M       Duy        Status at the end of the project added to section 5 (automated suites
+29/11/20 M       An         Status at the end of the project added to section 5 (automated suites
                             of the delivered release: backend 380 xUnit tests, simulation client
 26                          1244 NUnit tests, launcher 5 Rust tests); Test Report extended to
                             290 cases with the sheet Release 1.0 Additions; aligned with the SRS
@@ -42,9 +42,9 @@ II. Testing Documentation.......................................................
 02/12/20 M       Lanh       Contract version at the end of the project, UAT dates and an update
 26                          of 02/12/2026 on the automated suites (section 5).
 
-10/12/20 M       Duy        Aligned with the release of 10/12/2026 (simulation client 1.0.25,
-                            launcher 1.0.1, API contract 48, 48 migrations): contract version at
-26                          the end of the project and the checks run on the releases after
+10/12/20 M       Hoang      Aligned with the release of 10/12/2026 (simulation client 1.0.25,
+26                          launcher 1.0.1, API contract 48, 48 migrations): contract version at
+                            the end of the project and the checks run on the releases after
                             06/12/2026 (section 5).
 
 *A - Added M - Modified D - Deleted
@@ -106,7 +106,7 @@ Testing is applied at four levels:
 Constraints and assumptions:
 
    · At Review 2 the backend implements 11 of the 78 contract paths and 9 of the 28 tables (BM02
-       SR-09, SR-37); WF-01, WF-02 and WF-04 are not yet implemented (Known Gaps G-01 to G-06).
+       SR-09, SR-37); WF-02, WF-03 and WF-04 are not yet implemented (Known Gaps G-01 to G-06).
        The committed cases are executed as each module is delivered; until then their status is
        Pending. At the end of the project every workflow is implemented and the contract has 87
        paths.
@@ -215,18 +215,18 @@ Cao Thành Duy                                TC-F02-01..03, TC-F04-01..03, TC-F0
                 owner of
 Hoàng Nguyn                                                              CI pipeline.
                   WF-04
-                                             TC-F01-01..03, TC-F05-01..03, TC-F07-01..03, TC-WF03-E2E,
+                                             TC-F01-01..03, TC-F05-01..03, TC-F07-01..03, TC-WF01-E2E,
                    Tester;
 Thái An          owner of    TC-ST-09, TC-NFR-11, TC-NFR-28; Unity PlayMode regression
-                   WF-03     suite; connection-loss test (NFR-11); CI coverage gate (NFR-
+                   WF-01     suite; connection-loss test (NFR-11); CI coverage gate (NFR-
 Thái Minh Hoàng
                     Tester;                                    28).
-Nguyn Quang      owner of      TC-F03-01..03, TC-F09-01..03, TC-F10-01..03, TC-WF02-E2E,
+Nguyn Quang      owner of      TC-F03-01..03, TC-F09-01..03, TC-F10-01..03, TC-WF03-E2E,
 Lanh                         TC-ST-07..08, TC-NFR-17, TC-NFR-22; k6 load test (NFR-17);
-Mr. Ngô ng Hà      WF-02
+Mr. Ngô ng Hà      WF-03
 An (Supervisor)     Tester;                  role-by-endpoint matrix (NFR-22).
-                 owner of      TC-F08-01..03, TC-F12-01..03, TC-WF01-E2E, TC-ST-01..06,
-                   WF-01     TC-NFR-14; Approval-workflow cases on staging; frame-rate
+                 owner of      TC-F08-01..03, TC-F12-01..03, TC-WF02-E2E, TC-ST-01..06,
+                   WF-02     TC-NFR-14; Approval-workflow cases on staging; frame-rate
                    Reviewer
                  / approver          measurement with the Unity Profiler (NFR-14).
                                 Reviews the test plan and results; attends the acceptance
@@ -327,9 +327,9 @@ Test cases follow the templates of the course:
        (69%). Their identifiers, acceptance criteria and owners are fixed in BM04 sections 6 and 7; the
        detailed steps are written by the owner of each workflow in sheet Committed Cases of
        Report05_Test_Report_AGVS_v7.0, each case linked to the Report 5 cases it covers and to its
-       automated test (WF-04: 20 cases, 11/11/2026). By workflow: WF-01 Prepare and Approve an
-       Exercise (14), WF-02 Run a Class and Assign an Exercise (13), WF-03 Learn a Vehicle and Follow
-       a Scenario (15), WF-04 Practise an Exercise and Get Scored (19).
+       automated test (WF-04: 20 cases, 11/11/2026). By workflow: WF-01 Learn a Vehicle and Follow
+       a Scenario (15), WF-02 Prepare and Approve an Exercise (14), WF-03 Run a Class and Assign an
+       Exercise (13), WF-04 Practise an Exercise and Get Scored (19).
 
 5. Test Reports
 
@@ -673,48 +673,48 @@ No  Function Name                   Sheet Name         Description              
     3.12.6)                      Dolly and Towbar    the towbar, push back or tow the                         Launcher with synchronised content
                                  Emergencies         aircraft, ground crew signals
 43 Ground crew (3.12.11)         Practice Exercises  (CSoRnSne3c.t12a.n3d-to3w.1a2.d6o, l3ly.1, 2c.o1n1n)ect  Simulation client launched from the
-                                 Practice Exercises  the towbar, push back or tow the                         Launcher with synchronised content
-44 Faults of the catalogue       Results             aircraft, ground crew signals
-                                 Results             (HSaRnSdl3e.1e2m.3er-ge3n.1c2y.6s,itu3a.1ti2o.n1s1)      Simulation client launched from the
-45 BLISS-FOX F4D                 Workflows           (SRS 3.12.8)                                             Launcher with synchronised
-                                 Workflows                                                                    content; exercise with the fault
+                                                     the towbar, push back or tow the                         Launcher with synchronised content
+44 Faults of the catalogue                           aircraft, ground crew signals
+                                                     (HSaRnSdl3e.1e2m.3er-ge3n.1c2y.6s,itu3a.1ti2o.n1s1)      Simulation client launched from the
+45 BLISS-FOX F4D                                     (SRS 3.12.8)                                             Launcher with synchronised
+                                                                                                              content; exercise with the fault
 46 BLISS-FOX F16D                                    Practise Simulation Exercise with                        cSoimnfuiglautrioend client launched from the
                                                      the 10 predefined exercises (SRS                         Launcher with synchronised
 47 Practice history (3.13.1)                         3.12.1, Table 27)                                        content; signed in as Trainee
 
 48 Trainee results and session                       Practise Simulation Exercise with Simulation client launched from the
     detail (3.13.2, 3.13.3)
-                                                     the 10 predefined exercises (SRS Launcher with synchronised
-49 WF-01 Prepare and Approve
-    an Exercise                                      3.12.1, Table 27)                                        content; signed in as Trainee
+                                 Practice Exercises the 10 predefined exercises (SRS Launcher with synchronised
+49 WF-01 Learn a Vehicle and
+    Follow a Scenario                                3.12.1, Table 27)                                        content; signed in as Trainee
 
-50 WF-02 Run a Class and Assign                      Practice history, trainee results                        Backend and PostgreSQL running;
+50 WF-02 Prepare and Approve     Results             Practice history, trainee results                        Backend and PostgreSQL running;
     an Exercise                                      and session detail (SRS 3.13.1 -                         Portal build wired to the API;
                                                      3.13.3)                                                  recorded sessions of two classes
 
-                                                     Practice history, trainee results                        Backend and PostgreSQL running;
+                                 Results             Practice history, trainee results                        Backend and PostgreSQL running;
                                                      and session detail (SRS 3.13.1 -                         Portal build wired to the API;
                                                      3.13.3)                                                  recorded sessions of two classes
 
-                                                     Main workflows WF-01 - WF-04                             Staging with Backend, Portal,
+                                 Workflows           Main workflows WF-01 - WF-04                             Staging with Backend, Portal,
                                                      end to end (Design Brief                                 Launcher and client; seeded F16D
                                                      Appendix A, DS-01a - DS-04b)                             scenarios
 
-                                                     Main workflows WF-01 - WF-04                             Staging with Backend, Portal,
+                                 Workflows           Main workflows WF-01 - WF-04                             Staging with Backend, Portal,
                                                      end to end (Design Brief                                 Launcher and client; seeded F16D
                                                      Appendix A, DS-01a - DS-04b)                             scenarios
 
 02ae-BM/PM/HDCV/FSOFT v2/0                           Internal use                                                                                            6/8
-51 WF-03 Learn a Vehicle and      Workflows          Main workflows WF-01 - WF-04   Staging with Backend, Portal,
-    Follow a Scenario             Workflows          end to end (Design Brief       Launcher and client; seeded F16D
-                                  State Transitions  Appendix A, DS-01a - DS-04b)   scenarios
-52 WF-04 Practise an Exercise
-    and Get Scored                                   Main workflows WF-01 - WF-04   Staging with Backend, Portal,
+51 WF-03 Run a Class and Assign                      Main workflows WF-01 - WF-04   Staging with Backend, Portal,
                                                      end to end (Design Brief       Launcher and client; seeded F16D
-53 Exercise Version (SDD §6.1)                       Appendix A, DS-01a - DS-04b)   scenarios
+an Exercise                       Workflows          Appendix A, DS-01a - DS-04b)   scenarios
 
+52 WF-04 Practise an Exercise     Workflows          Main workflows WF-01 - WF-04   Staging with Backend, Portal,
+    and Get Scored                                   end to end (Design Brief       Launcher and client; seeded F16D
+                                                     Appendix A, DS-01a - DS-04b)   scenarios
+53 Exercise Version (SDD §6.1)
                                                      State transitions of the main  Backend and PostgreSQL running;
-                                                     entities (SDD §6, Table 21)    Portal build wired to the API
+                                  State Transitions  entities (SDD §6, Table 21)    Portal build wired to the API
 
 54 Class and Class Exercise (SDD                     State transitions of the main  Backend and PostgreSQL running;
                                                                                     Portal build wired to the API
@@ -774,7 +774,7 @@ management and login               Committed Cases cases (Review 2 Commitment Po
                                                     BM04, sections 6 and 7)     KeoDayTauBay READY and
 
 64 WF-04 -- state transitions of   Committed Cases  Committed Defense 1.1 test  aBsascikgennedd atondclPasosstGgrSeES-QK2L6rAun(nDiSn-g;
-    Training Session and Exercise                   cases (Review 2 Commitment  0se2ead);edtrasicnoeree oruf lGesSE(-SKR2S63A.5a.n3d) iatsnd
+    Training Session and Exercise                   cases (Review 2 Commitment  0se3ead);edtrasicnoeree oruf lGesSE(-SKR2S63A.5a.n3d) iatsnd
     Enrollment (SDD §6.2, §6.3)                     BM04, sections 6 and 7)     iannsterxuectrocrise version with two stages,
 
 65 WF-04 -- NFR committed for                       Committed Defense 1.1 test  pBaascskethnrdeashnodldPo8s0tgreSQL running;
@@ -3045,48 +3045,48 @@ Testing Round        8                                               0          
 
 Test Case ID     Test Case Description                           Test Case Procedure                      Expected Results             Pre-conditions                             Round 1 Test date  Tester               Round 2 Test date  Tester  Round 3 Test date  Tester                    Note
 
-WF-01 Prepare and Approve an Exercise                                                                                                                                                                                                                                           Round 2 continued
+WF-01 Learn a Vehicle and Follow a Scenario                                                                                                                                                                                                                                     Round 2 continued
                                                                                                                                                                                                                                                                                 (05/12/2026): server side run in
-                                                        1. Instructor creates EX06-F16D-                                                                                                                                                                                        round 2 (API cases), client side
-                                                                                                                                                                                                                                                                                covered by the Unity EditMode
-                                                        KeoDayTauBay with 6 F16D stages, test- Version 1 READY and assignable;         Staging with Backend, Portal,                                                                                                            and PlayMode suites on cs:686
-                                                                                                                                       Launcher and client; seeded                                                                                                              (Ssteasgseio5nwuipthlooaudt,csocnodriintigo,nFsA: ILED
-                                                        runs it and submits.                     submission and decision in the audit  F16D scenarios                                                                                                                           osunbcmrititic4a2l 2mistake, ABORTED on
-                                                                                                                                                                                                                                                                                lEeXaEvRinCgI)S;En_oINt CruOnMaPsLoEnTeEe(MndS-Gto--
-WF-01         DS-01a - create, test-run and approve     2. Training Manager approves it.         log.                                  Staging with Backend, Portal,              Passed  05/12/2026 Nguyn Quang Lanh                                                           e4n9)d, ssteasyssioDnR. AFT; return without
-                                                                                                                                       Launcher and client; seeded                Passed  03/12/2026 Nguyn Quang Lanh                                                           reason 400.
-                                                        1. Submit a draft whose stage 5 has no                                         F16D scenarios
-                                                                                                                                                                                  Passed  05/12/2026 Thái Minh Hoàng                                                            Round 2 continued
-                                                        completion condition.                                                                                                                                                                                                   (05/12/2026): server side run in
-                                                                                                                                                                                                                                                                                round 2 (API cases), client side
-              DS-01b - incomplete draft and return      2. Return a PENDING version without a MSG-49, stays DRAFT; return refused                                                                                                                                               covered by the Unity EditMode
-              without reason                                                                                                                                                                                                                                                    and PlayMode suites on cs:686
-WF-02                                                   reason.                                  until a reason is entered.                                                                                                                                                     (session upload, scoring, FAILED
-                                                                                                                                                                                                                                                                                on critical mistake, ABORTED on
-WF-02 Run a Class and Assign an Exercise                                                                                                                                                                                                                                        lCelaovsiendg)c;lansostcroudnea:s4o22ne end-to-
-                                                                                                                                                                                                                                                                                eCnLAdSsSe_sCsOioDnE. _INVALID; assigning
-WF-03         DS-02a - class, join and assign           1. Instructor creates GSE-K26A.                                                            Staging with Backend, Portal,                                                                                                a DRAFT: 422
-                                                        2. Trainee joins with the code on the    ASSIGNED enrollment NOT_STARTED; Launcher and client; seeded                                                                                                                   EXERCISE_NOT_READY.
-                                                        Launcher/client.                         exercise on S-04; trainee listed on W-12. F16D scenarios
-                                                        3. Instructor assigns EX06-F16D-                                                                                                                                                                                        Round 2 continued
-                                                        KeoDayTauBay due 15/11 and opens                                                                                                                                                                                        (05/12/2026): server side run in
-                                                        W-12.                                                                                                                                                                                                                   round 2 (API cases), client side
-                                                                                                                                                                                                                                                                                covered by the Unity EditMode
-WF-04         DS-02b - closed class and draft exercise  1. Trainee enters the code of a closed   Joining refused; assignment refused   Staging with Backend, Portal,              Passed  03/12/2026 Thái Minh Hoàng                                                            and PlayMode suites on cs:686
-                                                        class.                                   (only READY or PUBLISHED).            Launcher and client; seeded                Passed  05/12/2026 Hoàng Nguyn Thái An                                                        (session upload, scoring, FAILED
-                                                        2. Instructor assigns a DRAFT exercise.                                        F16D scenarios                                                                                                                           oRnoucnridtic2acl omnistitnaukeed, ABORTED on
+                                                        1. Sign in to the Launcher, launch the   Component information and             Staging with Backend, Portal,                                                                                                            round 2 (API cases), client side
+                                                        client.                                                                                                                                                                                                                 covered by the Unity EditMode
+                                                        2. Explore the F16D, operate the         animation; every step advances when Launcher and client; seeded                                                                                                                and PlayMode suites on cs:686
+                                                        steering mode selector.                                                                                                                                                                                                 (session upload, scoring, FAILED
+WF-01         DS-01a - explore and learn                3. Learn S02-F16D-KhoiDong at night.     correct; run COMPLETED in the history. F16D scenarios                            Passed  05/12/2026 Hoàng Nguyn Thái An                                                        oRnoucnridtic2acl omnistitnaukeed, ABORTED on
                                                                                                                                                                                                                                                                                 l(e0a5v/i1n2g/)2; 0n2o6t):rusenravserosnideeenrudn-tion-
-WF-03 Learn a Vehicle and Follow a Scenario                                                                                                                                                                                                                                     eronudnsdes2s(iAoPnI. cases), client side
-                                                                                                                                                                                                                                                                                covered by the Unity EditMode
-                                                        1. Sign in to the Launcher, launch the   Component information and             Staging with Backend, Portal,                                                                                                            and PlayMode suites on cs:686
-                                                        client.                                                                                                                                                                                                                 (Rsoeussnidon2ucpolnotaindu, esdcoring, FAILED
-                                                        2. Explore the F16D, operate the         animation; every step advances when Launcher and client; seeded                                                                                                                o(0n5/c1ri2ti/c2a0l2m6i)s:tsaekrev,eAr BsiOdReTrEuDn oinn
-                                                        steering mode selector.                                                                                                                                                                                                 lreoauvnindg2);(nAoPtI cruasneass),ocnlieenetnsdid-teo-
-WF-05         DS-03a - explore and learn                3. Learn S02-F16D-KhoiDong at night.     correct; run COMPLETED in the history. F16D scenarios                                                                                                                          econvdesreesdsiboynt.he Unity EditMode
+WF-02         DS-01b - wrong step and used ticket       1. In S02-F16D-KhoiDong press START      Explanation shown, step does not      Staging with Backend, Portal,              Passed  05/12/2026 Hoàng Nguyn Thái An                                                        eronudnsdes2s(iAoPnI. cases), client side
+                                                        before the parking brake.                advance; used ticket refused, client  Launcher and client; seeded                        05/12/2026 Nguyn Quang Lanh                                                           covered by the Unity EditMode
+                                                        2. Start the client with a used ticket.  does not start.                       F16D scenarios                                     03/12/2026 Nguyn Quang Lanh                                                           and PlayMode suites on cs:686
+                                                                                                                                                                                                                                                                                (Rsoeussnidon2ucpolnotaindu, esdcoring, FAILED
+WF-02 Prepare and Approve an Exercise                                                                                                                                                     05/12/2026 Thái Minh Hoàng                                                            o(0n5/c1ri2ti/c2a0l2m6i)s:tsaekrev,eAr BsiOdReTrEuDn oinn
+                                                                                                                                                                                                                                                                                lreoauvnindg2);(nAoPtI cruasneass),ocnlieenetnsdid-teo-
+                                                        1. Instructor creates EX06-F16D-                                                                                                                                                                                        econvdesreesdsiboynt.he Unity EditMode
                                                                                                                                                                                                                                                                                 and PlayMode suites on cs:686
-WF-06         DS-03b - wrong step and used ticket       1. In S02-F16D-KhoiDong press START      Explanation shown, step does not      Staging with Backend, Portal,              Passed  05/12/2026 Hoàng Nguyn Thái An                                                        (Rsoeussnidon2ucpolnotaindu, esdcoring, FAILED
-                                                        before the parking brake.                advance; used ticket refused, client  Launcher and client; seeded                Passed  05/12/2026 Cao Thành Duy                                                              o(0n5/c1ri2ti/c2a0l2m6i)s:tsaekrev,eAr BsiOdReTrEuDn oinn
-                                                        2. Start the client with a used ticket.  does not start.                       F16D scenarios                             Passed  05/12/2026 Cao Thành Duy                                                              lreoauvnindg2);(nAoPtI cruasneass),ocnlieenetnsdid-teo-
+                                                        KeoDayTauBay with 6 F16D stages, test- Version 1 READY and assignable;         Staging with Backend, Portal,                                                                                                            (Ssteasgseio5nwuipthlooaudt,csocnodriintigo,nFsA: ILED
+                                                                                                                                       Launcher and client; seeded                                                                                                              osunbcmrititic4a2l 2mistake, ABORTED on
+                                                        runs it and submits.                     submission and decision in the audit  F16D scenarios                                                                                                                           lEeXaEvRinCgI)S;En_oINt CruOnMaPsLoEnTeEe(MndS-Gto--
+                                                                                                                                                                                                                                                                                e4n9)d, ssteasyssioDnR. AFT; return without
+WF-03         DS-02a - create, test-run and approve     2. Training Manager approves it.         log.                                  Staging with Backend, Portal,              Passed                                                                                        reason 400.
+                                                                                                                                       Launcher and client; seeded                Passed
+                                                        1. Submit a draft whose stage 5 has no                                         F16D scenarios                                                                                                                           Round 2 continued
+                                                                                                                                                                                  Passed                                                                                        (05/12/2026): server side run in
+                                                        completion condition.                                                                                                                                                                                                   round 2 (API cases), client side
+                                                                                                                                                                                                                                                                                covered by the Unity EditMode
+              DS-02b - incomplete draft and return      2. Return a PENDING version without a MSG-49, stays DRAFT; return refused                                                                                                                                               and PlayMode suites on cs:686
+              without reason                                                                                                                                                                                                                                                    (session upload, scoring, FAILED
+WF-04                                                   reason.                                  until a reason is entered.                                                                                                                                                     on critical mistake, ABORTED on
+                                                                                                                                                                                                                                                                                lCelaovsiendg)c;lansostcroudnea:s4o22ne end-to-
+WF-03 Run a Class and Assign an Exercise                                                                                                                                                                                                                                        eCnLAdSsSe_sCsOioDnE. _INVALID; assigning
+                                                                                                                                                                                                                                                                                a DRAFT: 422
+WF-05         DS-03a - class, join and assign           1. Instructor creates GSE-K26A.                                                            Staging with Backend, Portal,                                                                                                EXERCISE_NOT_READY.
+                                                        2. Trainee joins with the code on the    ASSIGNED enrollment NOT_STARTED; Launcher and client; seeded
+                                                        Launcher/client.                         exercise on S-04; trainee listed on W-12. F16D scenarios                                                                                                                       Round 2 continued
+                                                        3. Instructor assigns EX06-F16D-                                                                                                                                                                                        (05/12/2026): server side run in
+                                                        KeoDayTauBay due 15/11 and opens                                                                                                                                                                                        round 2 (API cases), client side
+                                                        W-12.                                                                                                                                                                                                                   covered by the Unity EditMode
+                                                                                                                                                                                                                                                                                and PlayMode suites on cs:686
+WF-06         DS-03b - closed class and draft exercise  1. Trainee enters the code of a closed   Joining refused; assignment refused   Staging with Backend, Portal,              Passed  03/12/2026 Thái Minh Hoàng                                                            (Rsoeussnidon2ucpolnotaindu, esdcoring, FAILED
+                                                        class.                                   (only READY or PUBLISHED).            Launcher and client; seeded                        05/12/2026 Cao Thành Duy                                                              o(0n5/c1ri2ti/c2a0l2m6i)s:tsaekrev,eAr BsiOdReTrEuDn oinn
+                                                        2. Instructor assigns a DRAFT exercise.                                        F16D scenarios                                     05/12/2026 Cao Thành Duy                                                              lreoauvnindg2);(nAoPtI cruasneass),ocnlieenetnsdid-teo-
                                                                                                                                                                                                                                                                                 econvdesreesdsiboynt.he Unity EditMode
 WF-04 Practise an Exercise and Get Scored                                                                                                                                                                                                                                       and PlayMode suites on cs:686
                                                                                                                                                                                                                                                                                 (session upload, scoring, FAILED
@@ -3096,8 +3096,8 @@ WF-04 Practise an Exercise and Get Scored                                       
                                                                                                                                        Launcher and client; seeded
                                                         overspeeds once, finishes.               recomputation; PASSED; assignment     F16D scenarios
 
-WF-07         DS-04a - do the assigned exercise         2. Instructor opens W-12.                PASSED.
-WF-08         DS-04b - critical mistake and leaving
+WF-07         DS-04a - do the assigned exercise         2. Instructor opens W-12.                PASSED.                                                                          Passed
+WF-08         DS-04b - critical mistake and leaving                                                                                                                               Passed
                                                         1. Retry and exceed the nose-gear limit  FAILED whatever the score; ABORTED Staging with Backend, Portal,
                                                         in the pushback stage.
                                                         2. Retry and leave from the pause        with 0; assignment keeps the best score Launcher and client; seeded
@@ -3539,7 +3539,7 @@ TC-WF04-E2E  Practise an assigned exercise and get      DS-04a:                 
              scored, then fail and leave it             1. Trainee logs in on the Launcher and   penalty; S-06 lists mistakes per stage;     Launcher and client; EX06-F16D-                                      09, AR-13.
                                                         starts the client; S-01 shows the name   the score shown is the one returned by      KeoDayTauBay READY and
                                                         and the Bài c giao badge.                the server and equals its recomputation     assigned to class GSE-K26A (DS-                                      Round 2 continued
-                                                        2. Open S-04, select EX06-F16D-          from the events (NFR-26); outcome           02a); trainee of GSE-K26A and its                                    (05/12/2026): server side run in
+                                                        2. Open S-04, select EX06-F16D-          from the events (NFR-26); outcome           03a); trainee of GSE-K26A and its                                    (05/12/2026): server side run in
                                                         KeoDayTauBay, read P-03 and press        PASSED.                                     instructor                                                           round 2 (API cases), client side
                                                         Start.                                   Step 4: the assignment is PASSED with                                                                            covered by the Unity EditMode
                                                         3. Run every stage at night in rain;     the score and the attempt on W-12.                                                                               and PlayMode suites on cs:686

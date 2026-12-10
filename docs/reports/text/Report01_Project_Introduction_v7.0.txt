@@ -44,7 +44,7 @@ Date  A* In charge    Change Description
                       through learning exercises); no change to the content of this
                       report.
 
-01/11/2026 M Duy      Version 6.7, version number aligned with Reports 2 to 4 and
+01/11/2026 M  Hoang   Version 6.7, version number aligned with Reports 2 to 4 and
                       SRS v6.7; input devices limited to keyboard and mouse
                       (limitation LI-3 and the comparison with existing systems); no
                       other change to the content of this report except limitation LI-
@@ -76,7 +76,7 @@ Date  A* In charge    Change Description
                       Figure of the major features updated. No other change to the
                       content of this report.
 
-29/11/2026 M Duy      Aligned with the delivered release (simulation client 1.0.10)
+29/11/2026 M An       Aligned with the delivered release (simulation client 1.0.10)
                       and the SRS v7.0 update of 29/11/2026: thirty-one predefined
                       scenarios with display codes and state variants and the
                       training manual library (FE-07); stage continuity warnings and
@@ -87,12 +87,12 @@ Date  A* In charge    Change Description
                       03/12/2026 (Unity /main/develop changeset 672): FE-05
                       describes the blue in-scene guidance and the Vietnamese
                       voice of Basic Lessons.
-10/12/2026 M Duy  Aligned with the release of 10/12/2026 (simulation client
-                  1.0.25, launcher 1.0.1, API contract 48, 48 migrations): FE-06
-                  adds stage time limits, the operating area boundary and
-                  critical mistakes that end the attempt with score 0; FE-07 adds
-                  the overview texts of a vehicle and live content updates; FE-
-                  12: the simulation client opens only from the launcher.
+10/12/2026 M  Hoang  Aligned with the release of 10/12/2026 (simulation client
+                     1.0.25, launcher 1.0.1, API contract 48, 48 migrations): FE-06
+                     adds stage time limits, the operating area boundary and
+                     critical mistakes that end the attempt with score 0; FE-07 adds
+                     the overview texts of a vehicle and live content updates; FE-
+                     12: the simulation client opens only from the launcher.
 
 *A - Added M - Modified D - Deleted
 II. Project Introduction
