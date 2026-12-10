@@ -788,12 +788,15 @@ recent sessions, own exercises and trainees training now (Figure 33).
     score of each stage with how it was entered (Cách vào: started, continued or moved to the
     stage start), the timeline of mistakes filtered by severity, and the route drawn on the map of
     each scene with the start, the end and each mistake; zoom with + / - or Ctrl + wheel and drag
-    to move. The animated preview of the exercise is shown on the right (Figure 38).
+    to move. The animated preview of the exercise is shown on the right of the map (Figures 38
+    and 39).
 6. Click a mistake in the timeline to mark it on the map. The Instructor who assigned the exercise
     can write a comment of up to 1,000 characters and choose Lu nhn xét; the comment keeps
     its author, time and class, and the trainee reads it with the result.
 
                     Figure 36. Trainee results with filters and the in-progress panel (W-12)
-       Figure 37. Result summary: pass rate per exercise and frequent mistakes
-Figure 38. Session detail with stage scores, mistakes, route map and preview (W-13)
+            Figure 37. Result summary: pass rate per exercise and frequent mistakes
+Figure 38. Session detail with the result, the stage scores and the timeline of mistakes (W-13)
+Figure 39. Route map of the session: the path driven on the apron by stage, each mistake marked by severity,
+                                               and the exercise preview (W-13)
 
