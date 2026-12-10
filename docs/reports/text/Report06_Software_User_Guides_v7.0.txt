@@ -675,10 +675,13 @@ Figure 27. Penalties per scenario (W-06)
 Purpose: compose an exercise of one or more stages, each based on a predefined scenario, with its
 environment, emergencies, scoring rules and completion conditions (SRS 3.6). The exercise list (W-07)
 shows every exercise with its status: Draft, Pending, Ready, Published, Returned or Retired (Figure
-29). Predefined learning and practice exercises are read only and can be duplicated with Nhân bn.
+29). Under each name the list shows the exercise code and its version, for example EX-0003 · v3, and
+when the latest version is not approved yet it adds the approved version that can still be assigned
+(ang giao c v2). Predefined learning and practice exercises are read only and can be duplicated
+with Nhân bn.
+                                            Figure 29. Exercise list (W-07)
 
-                                                  Figure 29. Exercise list (W-07)
-1. Choose Son bài mi (New exercise) in the top bar. Tab Thông tin: enter the name, the vehicle
+1. Choose Son bài mi (New exercise) in the top bar. Tab Thông tin: enter the name, the vehicle
     (required before a stage can be added; it filters the scenarios), the learning objective and,
     optionally, the reference procedure from the manuals (Figure 30). The row at the top sets the
     time limit, pass threshold, maximum speed and time of day directly; the chip "N vn " lists
@@ -709,20 +712,21 @@ shows every exercise with its status: Draft, Pending, Ready, Published, Returned
     through the Launcher; the test run is optional and is offered only when the draft has no missing
     item (the same checks as Submit), and W-07 shows each draft as ang son · thiu N (N items
     missing) or Sn sàng chy th (ready for a test run). In the simulator the author finds the own
-    drafts under Bài tp t son. An exercise whose versions are all draft, returned or Sn sàng
+    drafts under Bài tp t son. An exercise whose versions are all draft, returned or Sn sàng
     giao (ready) and that no class has been assigned can be deleted by its author with Xoá.
-
 6. Choose Np duyt (Submit). If something is missing, the issue list opens and each issue jumps
     to the field to fix; otherwise the exercise becomes Pending and the Training Manager is
     notified on the review queue. In W-07 the Ngi son (Owner) column shows who wrote
     each exercise; an Instructor sees the own exercises and the published ones.
-
 7. A Returned exercise shows the reviewer's reason at the top; edit it and submit again. Editing
     a Ready or Published exercise creates a new draft version, so assignments in progress keep
-    the approved version.
-                       Figure 30. Exercise editor, Information tab with the preview of each stage
+    the approved version. Above the exercise name the editor shows the version on screen (for
+    example v3 · Bn nháp); Các phiên bn lists every version with its status, who approved or
+    returned it and the reason, and opens an earlier version read only, with V bn mi nht to
+    go back.
 
-                               Figure 31. Exercise editor, stage map of a two-stage exercise
+                  Figure 30. Exercise editor, Information tab with the preview of each stage
+                               Figure 31. Exercise editor, stage map of a two-stage exercise
 
 3.10 Workflow 9 - Review, Approve and Publish Exercises (Training Manager)
     1. Open Duyt bài tp (Review exercises, W-09); the sidebar shows the number waiting. The
@@ -730,7 +734,7 @@ shows every exercise with its status: Draft, Pending, Ready, Published, Returned
          32).
     2. Read the exercise on the review page (P-10): its stages as a chain with any continuity warnings,
          rules and completion conditions, the changes compared with the previous approved version,
-         and the manual references. The Training Manager can also run a Pending exercise in the
+         and the manual references. The Training Manager can also run a Pending exercise in the
          simulator before deciding: Main Menu > Bài ch duyt lists the exercises waiting for review.
     3. Choose Duyt (Approve): the exercise becomes Ready and can be assigned. Or choose Tr li
          (Return) with a reason of at least 10 characters: the author sees the reason and can edit the
@@ -738,65 +742,63 @@ shows every exercise with its status: Draft, Pending, Ready, Published, Returned
     4. In the exercise list (W-07) a Ready exercise can be ng bài (Published) to the practice library
          of every trainee, Rút bài (Withdrawn) back to Ready, or Ngng dùng (Retired); retiring closes
          its open assignments.
-
-                                 Figure 32. Review queue (W-09) with no exercise waiting
+                                 Figure 32. Review queue (W-09) with no exercise waiting
 
 3.11 Workflow 10 - Manage Classes and Assign Exercises (Instructor)
 Purpose: group trainees in simple classes and give them exercises with an optional due date (SRS 3.7,
 3.8). The Instructor dashboard shows own drafts, returned exercises, classes, open assignments,
 recent sessions, own exercises and trainees training now (Figure 33).
-                                           Figure 33. Instructor dashboard
 
-1. Open Lp hc (Classes, W-10) and choose To lp (Create class): name, description and
-    whether it accepts new members (Figure 34).
+                                                 Figure 33. Instructor dashboard
+    1. Open Lp hc (Classes, W-10) and choose To lp (Create class): name, description and
 
-2. Open the class (W-11). Give trainees the class code shown in the black pill (copy button), or
+         whether it accepts new members (Figure 34).
+2. Open the class (W-11). Give trainees the class code shown in the black pill (copy button), or
     create a new code if the old one leaked; trainees join in the simulator (Workflow 4). Thêm hc
     viên adds trainees by pasting their user names (up to 500 at a time) and reports names that
     were skipped (Figure 35).
 
-3. Choose Giao bài (Assign): pick a Ready or Published exercise and an optional due date in the
-    future, the maximum number of attempts (1 to 20 or unlimited), the scoring method (Cao
-    nht, Gn nht, Trung bình or Ln u - best, latest, average or first attempt) and whether
-    attempts after the due date are allowed. A class without members cannot receive an
-    assignment, and the same exercise cannot be assigned twice to a class. The class page has two
-    tabs, Hc viên (Trainees) and Bài ã giao (Assigned), and each assignment opens the result of
-    every trainee.
+3. Choose Giao bài (Assign): pick an exercise, then one of its approved versions in Phiên bn
+    (Version; only Ready or Published versions are listed, the current one is preselected and a
+    returned version never appears), an optional due date in the future, the maximum number of
+    attempts (1 to 20 or unlimited), the scoring method (Cao nht, Gn nht, Trung bình or Ln
+    u - best, latest, average or first attempt) and whether attempts after the due date are
+    allowed. A class without members cannot receive an assignment, and the same version cannot
+    be assigned twice to a class (a version already assigned is greyed out), while two approved
+    versions of one exercise can both be assigned. The class page has two tabs, Hc viên (Trainees)
+    and Bài ã giao (Assigned), and each assignment opens the result of every trainee.
 
 4. Use i hn (Change due date) or Hu giao (Cancel assignment) in the assignment row; Lu
     tr lp (Archive) locks a class that has finished.
-                                                    Figure 34. Classes (W-10)
 
-                           Figure 35. Class detail with code, trainees and assignments (W-11)
+                                               Figure 34. Classes (W-10)
+                           Figure 35. Class detail with code, trainees and assignments (W-11)
 
 3.12 Workflow 11 - Review Trainee Results (Instructor, Training Manager)
     1. Open Kt qu hc viên (Trainee results, W-12). By default the table shows both exercises
          assigned through classes and trainees' self-practice outside classes; the Lp filter narrows it
          to assigned exercises only, self-practice only or one class. Filter also by trainee, exercise, result
          and date range, and sort (Figure 36).
-2. An Instructor sees the results of the exercises the Instructor assigned and of trainees' self-
-    practice; the Training Manager sees every result.
+    2. An Instructor sees the results of the exercises the Instructor assigned and of trainees' self-
+         practice; the Training Manager sees every result.
+    3. The ang tp panel lists trainees training now and refreshes every 30 seconds. The summary
+         shows the number of trainees, the average best score, the overall pass rate, the pass rate of
+         each exercise (lowest first) and the most frequent mistakes (Figure 37).
+    4. Choose Xut CSV or Xut PDF to export the filtered results.
+    5. Click a row (or Xem) to open the session detail (W-13) on the best attempt; the strip at the
+         top switches to the other attempts. It shows the result, score, weather and reaction time, the
+         score of each stage with how it was entered (Cách vào: started, continued or moved to the
+         stage start), the timeline of mistakes filtered by severity, and the route drawn on the map of
+         each scene with the start, the end and each mistake; zoom with + / - or Ctrl + wheel and drag
+         to move. The animated preview of the exercise is shown on the right of the map (Figures 38
+         and 39).
+    6. Click a mistake in the timeline to mark it on the map. The Instructor who assigned the exercise
+         can write a comment of up to 1,000 characters and choose Lu nhn xét; the comment keeps
+         its author, time and class, and the trainee reads it with the result.
+ Figure 36. Trainee results with filters and the in-progress panel (W-12)
+Figure 37. Result summary: pass rate per exercise and frequent mistakes
+         Figure 38. Session detail with the result, the stage scores and the timeline of mistakes (W-13)
 
-3. The ang tp panel lists trainees training now and refreshes every 30 seconds. The summary
-    shows the number of trainees, the average best score, the overall pass rate, the pass rate of
-    each exercise (lowest first) and the most frequent mistakes (Figure 37).
-
-4. Choose Xut CSV or Xut PDF to export the filtered results.
-5. Click a row (or Xem) to open the session detail (W-13) on the best attempt; the strip at the
-
-    top switches to the other attempts. It shows the result, score, weather and reaction time, the
-    score of each stage with how it was entered (Cách vào: started, continued or moved to the
-    stage start), the timeline of mistakes filtered by severity, and the route drawn on the map of
-    each scene with the start, the end and each mistake; zoom with + / - or Ctrl + wheel and drag
-    to move. The animated preview of the exercise is shown on the right of the map (Figures 38
-    and 39).
-6. Click a mistake in the timeline to mark it on the map. The Instructor who assigned the exercise
-    can write a comment of up to 1,000 characters and choose Lu nhn xét; the comment keeps
-    its author, time and class, and the trainee reads it with the result.
-
-                    Figure 36. Trainee results with filters and the in-progress panel (W-12)
-            Figure 37. Result summary: pass rate per exercise and frequent mistakes
-Figure 38. Session detail with the result, the stage scores and the timeline of mistakes (W-13)
-Figure 39. Route map of the session: the path driven on the apron by stage, each mistake marked by severity,
+Figure 39. Route map of the session: the path driven on the apron by stage, each mistake marked by severity,
                                                and the exercise preview (W-13)
 
