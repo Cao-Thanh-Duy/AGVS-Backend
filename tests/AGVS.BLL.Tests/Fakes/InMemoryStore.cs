@@ -565,6 +565,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
         Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefault());
 
+    public Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => c.Name).FirstOrDefault());
+
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default)
     {
         var rows = Enrollments.Where(e => e.UserId == userId).ToList();

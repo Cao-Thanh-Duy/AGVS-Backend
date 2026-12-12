@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.50
+  version: 1.0.0-contract.51
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1930,6 +1930,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TraineeResultPage' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
+  /classes/{classId}/progress:
+    get:
+      tags: [Results]
+      operationId: getClassProgress
+      summary: Tiến độ lớp — học viên × bài giao (contract.51)
+      description: |
+        Ma trận học viên × bài giao của một lớp (bỏ bài đã huỷ). Ô tính như W-12: lượt của bài giao, điểm theo cách lấy điểm của bài giao.
+        Mỗi học viên có tổng đã làm / đạt trên số bài giao và số bài học / luyện tập tự làm ngoài lớp (chỉ đếm). Giảng viên chỉ xem lớp mình
+        (403), Training Manager mọi lớp.
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassProgress' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /results/summary:
     get:
       tags: [Results]
@@ -3604,6 +3624,64 @@ components:
           required: [items]
           properties:
             items: { type: array, items: { $ref: '#/components/schemas/TraineeResult' } }
+    ClassProgress:
+      type: object
+      description: contract.51 — tiến độ lớp, học viên × bài giao
+      required: [classId, className, exercises, trainees]
+      properties:
+        classId: { type: string, format: uuid }
+        className: { type: string }
+        exercises:
+          type: array
+          description: Cột — bài giao của lớp, cũ trước
+          items: { $ref: '#/components/schemas/ProgressExercise' }
+        trainees:
+          type: array
+          description: Hàng — học viên của lớp; cells cùng thứ tự với exercises
+          items: { $ref: '#/components/schemas/ProgressTrainee' }
+    ProgressExercise:
+      type: object
+      required: [assignmentId, exerciseId, exerciseName, versionNumber, dueAt, status, assignedAt, attemptedCount, passedCount, averageScore]
+      properties:
+        assignmentId: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        versionNumber: { type: integer }
+        dueAt: { type: string, format: date-time, nullable: true }
+        status: { $ref: '#/components/schemas/AssignmentStatus' }
+        assignedAt: { type: string, format: date-time }
+        attemptedCount: { type: integer, description: Số học viên đã làm ít nhất một lượt }
+        passedCount: { type: integer, description: Số học viên đạt }
+        averageScore: { type: number, nullable: true, description: Trung bình điểm của học viên đã có điểm }
+    ProgressTrainee:
+      type: object
+      required: [traineeId, username, fullName, assignedCount, attemptedCount, passedCount, averageScore, lastAttemptAt, selfLearnCount, selfPracticeCount, cells]
+      properties:
+        traineeId: { type: string, format: uuid }
+        username: { type: string }
+        fullName: { type: string }
+        assignedCount: { type: integer, description: Số bài giao của lớp }
+        attemptedCount: { type: integer, description: Số bài giao đã làm ít nhất một lượt }
+        passedCount: { type: integer }
+        averageScore: { type: number, nullable: true }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        selfLearnCount: { type: integer, description: Số bài học (Học quy trình) đã tự làm ngoài lớp }
+        selfPracticeCount: { type: integer, description: Số bài luyện tập đã tự làm ngoài lớp }
+        cells:
+          type: array
+          items: { $ref: '#/components/schemas/ProgressCell' }
+    ProgressCell:
+      type: object
+      required: [assignmentId, status, attemptCount, score, late, lastAttemptAt, bestSessionId, lastSessionId]
+      properties:
+        assignmentId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/EnrollmentStatus' }
+        attemptCount: { type: integer }
+        score: { type: integer, nullable: true, description: Điểm theo cách lấy điểm của bài giao }
+        late: { type: boolean }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        bestSessionId: { type: string, format: uuid, nullable: true, description: Lượt tính điểm, mở W-13 }
+        lastSessionId: { type: string, format: uuid, nullable: true }
     ResultSummary:
       type: object
       required: [traineeCount, averageScore, passRateByExercise, frequentMistakes]

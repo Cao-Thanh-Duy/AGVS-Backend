@@ -198,6 +198,8 @@ public interface IResultRepository
     Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, EnrollmentType? mode = null, CancellationToken ct = default);
     /// <summary>Giảng viên phụ trách lớp; null = không có lớp.</summary>
     Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default);
+    /// <summary>Tên lớp (mọi trạng thái); null = không có lớp.</summary>
+    Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default);
     /// <summary>Enrollment của người dùng kèm phiên bản, bài và kịch bản các stage.</summary>
     Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default);
 

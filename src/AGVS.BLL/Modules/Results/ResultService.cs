@@ -26,6 +26,8 @@ public interface IResultService
     Task<ResultSummaryDto> GetSummaryAsync(Guid actorId, ResultFilter filter, CancellationToken ct = default);
     /// <summary>Xuất đúng các dòng đã lọc; quá 10.000 dòng → 422 EXPORT_TOO_LARGE (MSG-48); ghi audit RESULTS_EXPORTED.</summary>
     Task<ResultExport> ExportAsync(Guid actorId, ResultExportFormat format, ResultFilter filter, CancellationToken ct = default);
+    /// <summary>Tiến độ lớp: học viên × bài giao (contract.51). Giảng viên chỉ lớp mình (403), Training Manager mọi lớp; lớp lạ 404.</summary>
+    Task<ClassProgressDto> GetClassProgressAsync(Guid actorId, Guid classId, CancellationToken ct = default);
 }
 
 public sealed class ResultService(
@@ -226,6 +228,50 @@ public sealed class ResultService(
         await uow.SaveChangesAsync(ct);
         return file;
     }
+
+    public async Task<ClassProgressDto> GetClassProgressAsync(Guid actorId, Guid classId, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var instructorId = await ScopeAsync(actor, classId, ct);
+        var className = await results.GetClassNameAsync(classId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy lớp", AppErrorKind.NotFound);
+
+        // Cột: bài giao chưa huỷ, cũ trước (thứ tự giảng viên giao). Ô: dòng W-12 của lớp (cùng cách tính điểm theo bài giao).
+        var assignments = (await results.ListAssignmentsAsync(instructorId, classId, null, ct)).OrderBy(a => a.CreatedAt).ThenBy(a => a.Id).ToList();
+        var rows = assignments.Count == 0 ? [] : await ClassRowsAsync(instructorId, new ResultFilter(ClassId: classId), ct);
+        var byCell = rows.Where(r => r.Dto.AssignmentId is not null).ToDictionary(r => (r.Dto.TraineeId, r.Dto.AssignmentId!.Value), r => r.Dto);
+
+        var members = (await results.ListMembersAsync([classId], ct)).Where(m => m.User.Role == UserRole.Trainee)
+            .OrderBy(m => m.User.FullName, StringComparer.CurrentCultureIgnoreCase).ThenBy(m => m.User.Username, StringComparer.OrdinalIgnoreCase).ToList();
+        // Bài tự làm ngoài lớp: chỉ đếm số bài (Duy 12/12 — giảng viên biết học viên đã làm bao nhiêu bài), không lộ điểm / phiên
+        var self = members.Count == 0 ? [] : await results.ListSelfEnrollmentsAsync([.. members.Select(m => m.UserId)], null, ct);
+        var selfCount = self.GroupBy(e => e.UserId).ToDictionary(g => g.Key, g => (
+            Learn: g.Where(e => e.EnrollmentType == EnrollmentType.Learn).Select(e => e.Version.ExerciseId).Distinct().Count(),
+            Practice: g.Where(e => e.EnrollmentType == EnrollmentType.Practice).Select(e => e.Version.ExerciseId).Distinct().Count()));
+
+        var trainees = members.Select(m =>
+        {
+            var cells = assignments.Select(a => byCell.TryGetValue((m.UserId, a.Id), out var d)
+                ? new ProgressCellDto(a.Id, d.Status, d.AttemptCount, d.BestScore, d.Late, d.LastAttemptAt, d.BestSessionId, d.LastSessionId)
+                : new ProgressCellDto(a.Id, EnrollmentStatus.NotStarted, 0, null, false, null, null, null)).ToList();
+            var scored = cells.Where(c => c.Score is not null).Select(c => (decimal)c.Score!.Value).ToList();
+            var counts = selfCount.GetValueOrDefault(m.UserId);
+            return new ProgressTraineeDto(m.UserId, m.User.Username, m.User.FullName, cells.Count, cells.Count(c => c.AttemptCount > 0),
+                cells.Count(c => IsPassed(c.Status)), scored.Count == 0 ? null : Math.Round(scored.Average(), 1),
+                cells.Max(c => c.LastAttemptAt), counts.Learn, counts.Practice, cells);
+        }).ToList();
+
+        var exercises = assignments.Select((a, i) =>
+        {
+            var column = trainees.Select(t => t.Cells[i]).ToList();
+            var scored = column.Where(c => c.Score is not null).Select(c => (decimal)c.Score!.Value).ToList();
+            return new ProgressExerciseDto(a.Id, a.Version.ExerciseId, a.Version.Exercise.Name, a.Version.VersionNumber, a.DueAt, a.Status, a.CreatedAt,
+                column.Count(c => c.AttemptCount > 0), column.Count(c => IsPassed(c.Status)), scored.Count == 0 ? null : Math.Round(scored.Average(), 1));
+        }).ToList();
+        return new ClassProgressDto(classId, className, exercises, trainees);
+    }
+
+    // bài học (LEARN) không có đạt / chưa đạt: hoàn thành tính là đạt, như tỉ lệ đạt của W-12
+    private static bool IsPassed(EnrollmentStatus s) => s is EnrollmentStatus.Passed or EnrollmentStatus.Completed;
 
     private sealed record ResultRow(TraineeResultDto Dto, Guid? EnrollmentId, IReadOnlyList<MistakeCount> Mistakes);
 

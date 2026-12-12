@@ -96,6 +96,31 @@ public enum ResultSource
     Self,
 }
 
+/// <summary>
+/// Tiến độ lớp (contract.51, hội đồng 12/12: giảng viên phải thấy học viên đã làm những bài nào, tổng bao nhiêu): ma trận học viên × bài giao
+/// của một lớp. Ô = kết quả bài giao tính như W-12 (<see cref="AttemptStats"/> theo cách lấy điểm của bài giao). Không đổi CSDL.
+/// </summary>
+public sealed record ClassProgressDto(
+    Guid ClassId, string ClassName, IReadOnlyList<ProgressExerciseDto> Exercises, IReadOnlyList<ProgressTraineeDto> Trainees);
+
+/// <summary>Một cột: bài giao của lớp (bỏ bài đã huỷ), kèm số học viên đã làm / đạt và điểm trung bình của lớp.</summary>
+public sealed record ProgressExerciseDto(
+    Guid AssignmentId, Guid ExerciseId, string ExerciseName, short VersionNumber, DateTimeOffset? DueAt, ClassExerciseStatus Status,
+    DateTimeOffset AssignedAt, int AttemptedCount, int PassedCount, decimal? AverageScore);
+
+/// <summary>
+/// Một hàng: học viên của lớp. <see cref="AttemptedCount"/> / <see cref="PassedCount"/> trên <see cref="AssignedCount"/> bài giao;
+/// <see cref="SelfLearnCount"/>, <see cref="SelfPracticeCount"/> = số bài học / bài luyện tập tự làm ngoài lớp (chỉ đếm, không có điểm).
+/// </summary>
+public sealed record ProgressTraineeDto(
+    Guid TraineeId, string Username, string FullName, int AssignedCount, int AttemptedCount, int PassedCount, decimal? AverageScore,
+    DateTimeOffset? LastAttemptAt, int SelfLearnCount, int SelfPracticeCount, IReadOnlyList<ProgressCellDto> Cells);
+
+/// <summary>Ô học viên × bài giao; <see cref="Score"/> theo cách lấy điểm của bài giao, null khi chưa có lượt có điểm.</summary>
+public sealed record ProgressCellDto(
+    Guid AssignmentId, EnrollmentStatus Status, int AttemptCount, int? Score, bool Late, DateTimeOffset? LastAttemptAt,
+    Guid? BestSessionId, Guid? LastSessionId);
+
 public sealed record ListResultsRequest(ResultFilter Filter, int Page = 1, int PageSize = 20, string? Sort = null);
 
 public enum ResultExportFormat
