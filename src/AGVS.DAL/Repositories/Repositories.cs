@@ -641,6 +641,9 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
     public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
         db.Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefaultAsync(ct);
 
+    public Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default) =>
+        db.Classes.Where(c => c.Id == classId).Select(c => c.Name).FirstOrDefaultAsync(ct);
+
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default) =>
         db.ExerciseEnrollments.AsNoTracking()
             .Include(e => e.Version).ThenInclude(v => v.Exercise)

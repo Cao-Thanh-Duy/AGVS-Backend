@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.51 — tiến độ lớp:** `GET /classes/{classId}/progress` → `ClassProgress` (học viên × bài giao, mỗi học viên đã làm / đạt trên số bài giao, số bài tự học / tự luyện ngoài lớp, mỗi ô điểm theo cách lấy điểm của bài giao). Chỉ thêm endpoint. Web: trang Tiến độ lớp.
 - [ ] **contract.50 — số phiên bản ở danh sách bài:** `ExerciseSummary.versionNumber` (số của phiên bản đang hiện ở dòng, cùng với `status`) và `currentApprovedVersionNumber` (bản READY / PUBLISHED hiện hành, null khi chưa có). Web W-07 ghi số phiên bản. Unity không đổi.
 - [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
 
@@ -143,6 +144,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-12 · BE-CLASS-PROGRESS · Tiến độ lớp: học viên × bài giao (contract.51)
+
+**Đã làm** (nhánh `feature/BE-CLASS-PROGRESS`; nhận xét hội đồng 12/12: giảng viên chưa thấy học viên đã làm những bài nào, tổng bao nhiêu): `GET /classes/{classId}/progress` (`ResultService.GetClassProgressAsync`, quyền như W-12: giảng viên lớp mình, Training Manager mọi lớp). Cột = bài giao chưa huỷ của lớp (cũ trước) kèm số học viên đã làm / đạt, điểm trung bình; hàng = học viên của lớp (theo họ tên) kèm đã làm / đạt trên số bài giao, điểm trung bình, lần làm gần nhất, số bài học / luyện tập tự làm ngoài lớp (chỉ đếm, không lộ điểm); ô dùng lại `ClassRowsAsync` của W-12 (lượt của bài giao, điểm theo cách lấy điểm). Lớp chưa giao bài vẫn liệt kê học viên. Repo thêm `GetClassNameAsync`. Không đổi CSDL.
+**Kiểm tra**: build Release 0 warning; test 434/434 (3 mới: ma trận + tổng hàng / cột + tự luyện chỉ đếm, quyền 403 / 404, lớp chưa giao bài); format sạch. Postgres dev (dữ liệu demo): `AGVS.TM-Hoang` lớp K18-B → 200, 4 bài × 20 học viên; không token 401, lớp lạ 404.
+**Thay đổi hợp đồng API**: contract.51.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-10 · BE-SEED-FIX · Bài định sẵn không lên phiên bản mới mỗi lần khởi động
 
