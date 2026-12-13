@@ -519,7 +519,8 @@ public sealed class ResultService(
             s.WeatherPreset?.Name, s.ReactionTimeSec, s.ClientVersion, s.Enrollment.VersionId, stages, canComment)
         {
             TimeLimitMin = s.Enrollment.Version.TimeLimitMin,
-            PlannedStages = [.. versionStages.Values.OrderBy(st => st.StageNumber).Select(st => new PlannedStageDto(st.StageNumber, st.Scenario?.Code))],
+            PlannedStages = [.. versionStages.Values.OrderBy(st => st.StageNumber).Select(st => new PlannedStageDto(st.StageNumber, st.Scenario?.Code, st.Weight))],
+            GroupWeights = AGVS.BLL.Modules.Exercises.WeightMath.Read(s.Enrollment.Version.GroupWeights),
         };
     }
 

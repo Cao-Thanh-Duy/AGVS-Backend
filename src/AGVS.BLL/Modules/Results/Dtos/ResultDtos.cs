@@ -32,13 +32,18 @@ public sealed record SessionDetailDto(
     string? WeatherPresetName, decimal? ReactionTimeSec, string ClientVersion, Guid? ExerciseVersionId, IReadOnlyList<SessionDetailStageDto> Stages,
     bool CanComment = false, IReadOnlyList<SessionAttemptDto>? Attempts = null,
     string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, int? TimeLimitMin = null,
-    IReadOnlyList<PlannedStageDto>? PlannedStages = null);
+    IReadOnlyList<PlannedStageDto>? PlannedStages = null)
+{
+    /// <summary>Hệ số nhóm lỗi của phiên bản bài khi chấm lượt này (contract.52); thiếu nhóm = 1.</summary>
+    public IReadOnlyDictionary<string, decimal>? GroupWeights { get; init; }
+}
 
 /// <summary>
 /// contract.44 — mọi giai đoạn của phiên bản bài (kể cả giai đoạn học viên chưa làm tới): W-13 hiện dòng "Chưa làm · 0" và giải thích
 /// điểm bài = trung bình mọi giai đoạn, giai đoạn chưa làm tính 0 (contract.43).
 /// </summary>
-public sealed record PlannedStageDto(int StageNumber, string? ScenarioCode);
+/// <summary>Weight (contract.52): trọng số của giai đoạn trong điểm bài (điểm bài = trung bình có trọng số).</summary>
+public sealed record PlannedStageDto(int StageNumber, string? ScenarioCode, int Weight = 1);
 
 /// <summary>
 /// Một lượt của cùng học viên × cùng bài (cùng enrollment) — dải "Các lượt làm" ở W-13 (Duy 27/11: học viên làm nhiều lần, nhận xét

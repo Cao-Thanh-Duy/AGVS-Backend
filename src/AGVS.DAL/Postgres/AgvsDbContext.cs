@@ -28,6 +28,7 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();
     public DbSet<WeatherPreset> WeatherPresets => Set<WeatherPreset>();
     public DbSet<ScoreRule> ScoreRules => Set<ScoreRule>();
+    public DbSet<ScoringWeight> ScoringWeights => Set<ScoringWeight>();
     public DbSet<ManualEdition> ManualEditions => Set<ManualEdition>();
     public DbSet<ManualPage> ManualPages => Set<ManualPage>();
     public DbSet<ManualSection> ManualSections => Set<ManualSection>();

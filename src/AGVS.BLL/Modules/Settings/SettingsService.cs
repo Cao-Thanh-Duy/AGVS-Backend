@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Settings.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
@@ -109,7 +110,7 @@ public sealed class SettingsService(
     // ───────────────────────────── quy tắc chấm (3.5.3)
 
     public async Task<ScoringSettingsDto> GetScoringAsync(CancellationToken ct = default) =>
-        ToScoring(await settings.ListScoreRulesAsync(ct));
+        ToScoring(await settings.ListScoreRulesAsync(ct), await settings.ListScoringWeightsAsync(ct));
 
     public async Task<ScoringSettingsDto> UpdateScoringAsync(Guid actorId, ScoringSettingsDto request, CancellationToken ct = default)
     {
@@ -127,6 +128,17 @@ public sealed class SettingsService(
                     ? "Va chạm tàu bay hoặc người luôn là lỗi nghiêm trọng (BR-16)"
                     : "Loại lỗi này luôn là lỗi Nguy hiểm"));
         }
+        // Hội đồng 12/12: hệ số nhóm lỗi trong khoảng của nhóm, bước 0,1; trọng số giai đoạn là số nguyên 1 – 10, min ≤ mặc định ≤ max
+        var weights = (await settings.ListScoringWeightsAsync(ct)).ToDictionary(w => w.Key);
+        foreach (var (g, i) in (request.Groups ?? []).Select((g, i) => (g, i)))
+        {
+            if (g.Group == MistakeGroups.Stage || !weights.TryGetValue(g.Group, out var row))
+                errors.Add(new ErrorDetail($"groups[{i}].group", $"Không có nhóm lỗi {g.Group}"));
+            else if (g.Weight < row.MinValue || g.Weight > row.MaxValue || decimal.Round(g.Weight, 1) != g.Weight)
+                errors.Add(new ErrorDetail($"groups[{i}].weight", $"Hệ số phải từ {WeightMath.Format(row.MinValue)} đến {WeightMath.Format(row.MaxValue)}, bước 0,1"));
+        }
+        if (request.StageWeight is { } sw && (sw.Min < 1 || sw.Max > 10 || sw.Min > sw.Default || sw.Default > sw.Max))
+            errors.Add(new ErrorDetail("stageWeight", "Trọng số giai đoạn: 1 ≤ tối thiểu ≤ mặc định ≤ tối đa ≤ 10"));
         if (errors.Count > 0)
             throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
 
@@ -146,6 +158,19 @@ public sealed class SettingsService(
         }
         Set(rules[PassThresholdKey], request.PassThreshold.Default, request.PassThreshold.Min, request.PassThreshold.Max, false);
         Set(rules[TimeLimitKey], request.TimeLimitMin.Default, request.TimeLimitMin.Min, request.TimeLimitMin.Max, false);
+        foreach (var g in request.Groups ?? [])
+        {
+            var row = weights[g.Group];
+            if (row.Value == g.Weight) continue;
+            (row.Value, row.UpdatedAt) = (g.Weight, now);
+            changed.Add(g.Group);
+        }
+        if (request.StageWeight is { } stage && weights.TryGetValue(MistakeGroups.Stage, out var stageRow)
+            && (stageRow.Value != stage.Default || stageRow.MinValue != stage.Min || stageRow.MaxValue != stage.Max))
+        {
+            (stageRow.Value, stageRow.MinValue, stageRow.MaxValue, stageRow.UpdatedAt) = (stage.Default, stage.Min, stage.Max, now);
+            changed.Add(MistakeGroups.Stage);
+        }
 
         if (changed.Count > 0)
         {
@@ -154,7 +179,7 @@ public sealed class SettingsService(
             await uow.SaveChangesAsync(ct);
             changes?.Publish("settings"); // Duy 09/12: thời tiết, quy tắc chấm, tốc độ nằm trong /client/content
         }
-        return ToScoring(rules.Values);
+        return ToScoring(rules.Values, weights.Values);
     }
 
     // ───────────────────────────── giới hạn tốc độ (3.5.4)
@@ -262,8 +287,10 @@ public sealed class SettingsService(
         p.Status = input.Status;
     }
 
-    private static ScoringSettingsDto ToScoring(IEnumerable<ScoreRule> all)
+    private static ScoringSettingsDto ToScoring(IEnumerable<ScoreRule> all, IEnumerable<ScoringWeight> weightRows)
     {
+        var weightList = weightRows.OrderBy(w => w.DisplayOrder).ToList();
+        var stageRow = weightList.FirstOrDefault(w => w.Key == MistakeGroups.Stage);
         var rules = all.ToList();
         RangeDto Range(string key)
         {
@@ -272,8 +299,10 @@ public sealed class SettingsService(
         }
         return new ScoringSettingsDto(
             [.. rules.Where(r => !SettingKeys.Contains(r.RuleKey)).OrderBy(r => r.RuleKey)
-                .Select(r => new ScoreRuleDto(r.RuleKey, r.DefaultValue, r.MinValue, r.MaxValue, r.Critical))],
-            Range(PassThresholdKey), Range(TimeLimitKey));
+                .Select(r => new ScoreRuleDto(r.RuleKey, r.DefaultValue, r.MinValue, r.MaxValue, r.Critical) { Group = r.GroupKey })],
+            Range(PassThresholdKey), Range(TimeLimitKey),
+            [.. weightList.Where(w => w.Key != MistakeGroups.Stage).Select(w => new MistakeGroupWeightDto(w.Key, w.Label, w.Value, w.MinValue, w.MaxValue))],
+            stageRow is null ? null : new RangeDto((int)stageRow.Value, (int)stageRow.MinValue, (int)stageRow.MaxValue));
     }
 
     private static List<SpeedLimitDto> ReadLimits(string json) =>

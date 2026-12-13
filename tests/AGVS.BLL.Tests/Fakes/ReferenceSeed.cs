@@ -69,6 +69,17 @@ public static class ReferenceSeed
             MinValue = r.MinValue,
             MaxValue = r.MaxValue,
             Critical = r.Critical,
+            GroupKey = r.GroupKey,
+        }));
+        store.ScoringWeights.AddRange(ReferenceData.ScoringWeights.Select(w => new ScoringWeight
+        {
+            Id = w.Id,
+            Key = w.Key,
+            Label = w.Label,
+            Value = w.Value,
+            MinValue = w.MinValue,
+            MaxValue = w.MaxValue,
+            DisplayOrder = w.DisplayOrder,
         }));
         return store;
     }

@@ -111,5 +111,43 @@ public class ScoreRule : Entity
     public short MinValue { get; set; }
     public short MaxValue { get; set; }
     public bool Critical { get; set; }
+    /// <summary>Nhóm lỗi (SAFETY, PROCEDURE, DRIVING, TIME — <see cref="MistakeGroups"/>); null với dòng cấu hình (ngưỡng đạt, giới hạn thời gian…). Lệch ERD có chủ ý.</summary>
+    public string? GroupKey { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>
+/// Trọng số chấm điểm do Training Manager chỉnh (nhận xét hội đồng 12/12, lệch ERD có chủ ý): hệ số nhóm lỗi (điểm trừ thật = điểm trừ
+/// của quy tắc × hệ số nhóm) và dòng STAGE = trọng số giai đoạn mặc định + khoảng người soạn được chọn. Thêm nhóm / trọng số mới là thêm dòng.
+/// </summary>
+public class ScoringWeight : Entity
+{
+    public required string Key { get; set; }
+    public required string Label { get; set; }
+    public decimal Value { get; set; } = 1m;
+    public decimal MinValue { get; set; }
+    public decimal MaxValue { get; set; }
+    public short DisplayOrder { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>Khoá nhóm lỗi và dòng trọng số giai đoạn của <see cref="ScoringWeight"/>.</summary>
+public static class MistakeGroups
+{
+    public const string Safety = "SAFETY";
+    public const string Procedure = "PROCEDURE";
+    public const string Driving = "DRIVING";
+    public const string Time = "TIME";
+    /// <summary>Dòng trọng số giai đoạn: Value = mặc định, Min / Max = khoảng cho phép.</summary>
+    public const string Stage = "STAGE";
+
+    /// <summary>Nhóm của loại lỗi (rule_key); null = dòng cấu hình, không phải loại lỗi.</summary>
+    public static string? Of(string ruleKey) => ruleKey switch
+    {
+        "STEP_MISSING" or "STEP_ORDER" or "PARKING_BRAKE" or "DEFECT_NOT_REPORTED" => Procedure,
+        "OFF_ROUTE" or "STOP_POSITION" or "CHAIN_UNSTABLE" or "TOW_ANGLE" => Driving,
+        "TIME_LIMIT" or "STAGE_OVERTIME" => Time,
+        "PASS_THRESHOLD" or "TIME_LIMIT_MIN" or "OVERSPEED_TOLERANCE_SEC" => null,
+        _ => Safety, // va chạm, tốc độ, đèn, tín hiệu, phản ứng sự cố, ra ngoài khu vực, các lỗi Nguy hiểm
+    };
 }

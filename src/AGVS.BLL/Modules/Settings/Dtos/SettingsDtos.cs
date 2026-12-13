@@ -11,11 +11,20 @@ public sealed record WeatherPresetDto(
     Guid Id, string Name, Weather Weather, WeatherIntensity? Intensity, int VisibilityM, decimal SurfaceFriction, CatalogStatus Status);
 
 /// <summary>Quy tắc chấm của một loại lỗi; mistakeType = rule_key của score_rules.</summary>
-public sealed record ScoreRuleDto(string MistakeType, int DefaultPenalty, int MinPenalty, int MaxPenalty, bool Critical);
+public sealed record ScoreRuleDto(string MistakeType, int DefaultPenalty, int MinPenalty, int MaxPenalty, bool Critical)
+{
+    /// <summary>Nhóm lỗi (SAFETY, PROCEDURE, DRIVING, TIME) — chỉ đọc (contract.52).</summary>
+    public string? Group { get; init; }
+}
+
+/// <summary>Hệ số của một nhóm lỗi (hội đồng 12/12): điểm trừ thật = điểm trừ × hệ số; Min / Max chỉ đọc.</summary>
+public sealed record MistakeGroupWeightDto(string Group, string Label, decimal Weight, decimal Min, decimal Max);
 
 public sealed record RangeDto(int Default, int Min, int Max);
 
-public sealed record ScoringSettingsDto(IReadOnlyList<ScoreRuleDto> Rules, RangeDto PassThreshold, RangeDto TimeLimitMin);
+/// <summary>Groups / StageWeight (contract.52): bỏ trống khi lưu = giữ nguyên.</summary>
+public sealed record ScoringSettingsDto(IReadOnlyList<ScoreRuleDto> Rules, RangeDto PassThreshold, RangeDto TimeLimitMin,
+    IReadOnlyList<MistakeGroupWeightDto>? Groups = null, RangeDto? StageWeight = null);
 
 public sealed record SpeedLimitDto(string VehicleCode, string ZoneOrState, decimal LimitKmh, string Source);
 

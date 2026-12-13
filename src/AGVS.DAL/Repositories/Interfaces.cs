@@ -78,6 +78,8 @@ public interface ISettingsRepository
 
     /// <summary>Mọi dòng score_rules (đang theo dõi để sửa).</summary>
     Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default);
+    /// <summary>Trọng số chấm điểm (nhóm lỗi + giai đoạn), đang theo dõi để sửa.</summary>
+    Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default);
     /// <summary>Bản đồ (đang theo dõi) — speed_zones là giới hạn hệ thống.</summary>
     Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default);
     /// <summary>Kịch bản ACTIVE (đang theo dõi) kèm xe — để hạ vùng tốc độ riêng khi hạ giới hạn hệ thống.</summary>

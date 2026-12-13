@@ -198,7 +198,23 @@ public static partial class ReferenceData
         ["COLLISION_CRITICAL", OutOfBoundsRule, "TOW_ANGLE_LIMIT", "CHAIN_JACKKNIFE", "UNDER_AIRCRAFT", "HITCH_PIN_MISSING", "STOP_POSITION_FAIL", "LEAVE_SEAT_RUNNING", "UNSAFE_OPERATION"];
 
     private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
-        new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, UpdatedAt = Seeded };
+        new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, GroupKey = MistakeGroups.Of(key), UpdatedAt = Seeded };
+
+    /// <summary>
+    /// Trọng số chấm điểm mặc định (nhận xét hội đồng 12/12): hệ số 4 nhóm lỗi = 1 (chưa nghiêng nhóm nào), khoảng 0,5 – 2;
+    /// trọng số giai đoạn mặc định 1, người soạn chọn 1 – 5. Mặc định cho điểm giống trước khi có trọng số.
+    /// </summary>
+    public static readonly ScoringWeight[] ScoringWeights =
+    [
+        Weight(1, MistakeGroups.Safety, "An toàn", 1m, 0.5m, 2m),
+        Weight(2, MistakeGroups.Procedure, "Quy trình", 1m, 0.5m, 2m),
+        Weight(3, MistakeGroups.Driving, "Kỹ năng lái", 1m, 0.5m, 2m),
+        Weight(4, MistakeGroups.Time, "Thời gian", 1m, 0.5m, 2m),
+        Weight(5, MistakeGroups.Stage, "Trọng số giai đoạn", 1m, 1m, 5m),
+    ];
+
+    private static ScoringWeight Weight(int n, string key, string label, decimal value, decimal min, decimal max) =>
+        new() { Id = Id(17, n), Key = key, Label = label, Value = value, MinValue = min, MaxValue = max, DisplayOrder = (short)n, UpdatedAt = Seeded };
 
     // Danh mục sự cố cố định (SRS 3.12.8, BR-10); kịch bản chỉ liệt kê sự cố được phép chèn + trigger mặc định
     /// <summary>Danh mục sự cố cố định của Simulation Client (SRS Table 26/27); fault_options chỉ chọn trong danh mục này (BR-10).</summary>

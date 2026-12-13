@@ -140,11 +140,20 @@ public sealed class ContentSeedService(
         // so loại lỗi, điểm trừ và mức độ: đổi điểm trừ riêng của kịch bản (BE-PENALTY) hay thang mức độ (BE-SEVERITY) cũng lên phiên bản mới;
         // GĐ4: nhánh của stage cũng so — bài định sẵn tạo trước khi có nhánh lên phiên bản mới có nhánh ghi rõ
         // GĐ6: kịch bản và sự cố của stage cũng so — chèn kịch bản nối (vd. S02 → S11-F4D cùng bộ quy tắc) vẫn lên phiên bản mới
-        static string Keys(ExerciseStageDto s) =>
-            s.ScenarioId + "|" + s.Fault?.FaultCode + "|" + s.Branch + "|" + string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{r.Severity}").Order(StringComparer.Ordinal));
+        // Hội đồng 12/12: mức độ lưu theo điểm trừ thật (× hệ số nhóm lỗi) — mức mong đợi tính cùng cách, và hệ số nhóm của phiên bản phải
+        // trùng hệ số hiện hành (Training Manager đổi hệ số thì bài định sẵn lên phiên bản mới, như đổi điểm trừ theo kịch bản)
+        var weightRows = await settings.ListScoringWeightsAsync(ct);
+        var current = WeightMath.Read(WeightMath.Snapshot(weightRows));
+        static string Keys(ExerciseStageDto s, Func<EvaluationRuleDto, Severity> severity) =>
+            s.ScenarioId + "|" + s.Fault?.FaultCode + "|" + s.Branch + "|" + string.Join(",", s.Rules.Select(r => $"{r.MistakeType}:{r.Penalty}:{severity(r)}").Order(StringComparer.Ordinal));
+        Severity Expected(EvaluationRuleDto r) => r.MistakeType is null ? r.Severity
+            : SeverityScale.Of(WeightMath.Weighted((short)r.Penalty, WeightMath.Of(current, MistakeGroups.Of(r.MistakeType))), r.Severity == Severity.Critical);
+        var latestWeights = latest.GroupWeights is null ? "{}" : System.Text.Json.JsonSerializer.Serialize(latest.GroupWeights);
         // Duy 07/12: thời gian cả bài cũng so — phải đủ tổng thời gian ước tính của các giai đoạn
         if (latest.TimeLimitMin == expected.TimeLimitMin && latest.Stages.Count == expected.Stages.Count
-            && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber)).All(p => Keys(p.First) == Keys(p.Second)))
+            && WeightMath.Same(latestWeights, WeightMath.Snapshot(weightRows))
+            && latest.Stages.OrderBy(s => s.StageNumber).Zip(expected.Stages.OrderBy(s => s.StageNumber))
+                .All(p => Keys(p.First, r => r.Severity) == Keys(p.Second, Expected)))
             return false;
 
         var tracked = await exercises.GetAsync(exercise.Id, ct) ?? throw new InvalidOperationException("Không đọc lại được bài định sẵn");
