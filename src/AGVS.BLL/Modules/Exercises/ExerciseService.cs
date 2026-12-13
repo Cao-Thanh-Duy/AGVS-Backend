@@ -279,6 +279,7 @@ public sealed class ExerciseService(
         version.TimeLimitMin = approved.TimeLimitMin;
         version.SpeedLimitKmh = approved.SpeedLimitKmh;
         version.PassThreshold = approved.PassThreshold;
+        version.GroupWeights = approved.GroupWeights;
         foreach (var s in approved.Stages.OrderBy(s => s.StageNumber))
         {
             var stage = new ExerciseStage
@@ -301,6 +302,7 @@ public sealed class ExerciseService(
                 WeatherChangeTrigger = s.WeatherChangeTrigger,
                 CompletionConditions = s.CompletionConditions,
                 Branch = s.Branch,
+                Weight = s.Weight,
             };
             foreach (var r in s.Rules.OrderBy(r => r.RuleOrder))
                 stage.Rules.Add(new EvaluationRule
@@ -527,6 +529,10 @@ public sealed class ExerciseService(
     {
         var errors = new List<ErrorDetail>();
         var scoreRules = (await settings.ListScoreRulesAsync(ct)).ToDictionary(r => r.RuleKey);
+        // Trọng số do Training Manager chỉnh (hội đồng 12/12): hệ số nhóm chụp vào phiên bản, trọng số giai đoạn trong khoảng cho phép
+        var weightRows = await settings.ListScoringWeightsAsync(ct);
+        var stageWeight = weightRows.FirstOrDefault(w => w.Key == MistakeGroups.Stage);
+        var groupWeights = WeightMath.Read(WeightMath.Snapshot(weightRows));
         var stages = input.Stages.OrderBy(s => s.StageNumber).ToList();
         var scenarios = new List<Scenario?>();
         foreach (var (s, i) in stages.Select((s, i) => (s, i)))
@@ -602,10 +608,14 @@ public sealed class ExerciseService(
         if (SpeedCap(scenarios!) is { } limit && input.SpeedLimitKmh > limit)
             range.Add(new("speedLimitKmh", $"Không vượt giới hạn của kịch bản ({limit.ToString("0.#", CultureInfo.InvariantCulture)} km/h)"));
         foreach (var (s, i) in stages.Select((s, i) => (s, i)))
+        {
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)).Where(x => x.r.Kind == RuleKind.Mistake))
             {
                 InRange(r.MistakeType!, r.Penalty, $"stages[{i}].rules[{j}].penalty");
             }
+            if (s.Weight is { } w && stageWeight is not null && (w < stageWeight.MinValue || w > stageWeight.MaxValue))
+                range.Add(new($"stages[{i}].weight", $"Trọng số giai đoạn phải từ {WeightMath.Format(stageWeight.MinValue)} đến {WeightMath.Format(stageWeight.MaxValue)}"));
+        }
         if (range.Count > 0)
             throw new AppException(ErrorCodes.OutOfRange, "Giá trị ngoài khoảng cho phép", AppErrorKind.BusinessRule) { Details = range };
 
@@ -615,6 +625,7 @@ public sealed class ExerciseService(
         version.TimeLimitMin = (short)input.TimeLimitMin;
         version.SpeedLimitKmh = input.SpeedLimitKmh;
         version.PassThreshold = (short)input.PassThreshold;
+        version.GroupWeights = WeightMath.Snapshot(weightRows);
         version.Stages.Clear();
         foreach (var (s, i) in stages.Select((s, i) => (s, i)))
         {
@@ -638,6 +649,7 @@ public sealed class ExerciseService(
                 WeatherChangeTrigger = s.WeatherChange is null ? null : JsonSerializer.Serialize(s.WeatherChange.Trigger, Json),
                 CompletionConditions = JsonSerializer.Serialize(s.CompletionConditions, Json),
                 Branch = Blank(s.Branch),
+                Weight = (short)(s.Weight ?? (int)Math.Round(stageWeight?.Value ?? 1m, MidpointRounding.AwayFromZero)),
             };
             foreach (var (r, j) in s.Rules.Select((r, j) => (r, j)))
             {
@@ -653,8 +665,9 @@ public sealed class ExerciseService(
                     TriggerEvent = r.TriggerEvent.Trim(),
                     DetectionMethod = JsonNamingPolicy.SnakeCaseUpper.ConvertName(r.DetectionMethod.ToString()),
                     Parameters = JsonSerializer.Serialize(new { r.ThresholdValue, r.DurationSec, r.ZoneCode, r.StepOrder }, Json),
-                    // mức độ suy từ điểm trừ, không lấy mức client gửi (Duy 25/11); va chạm tàu bay / người luôn Nguy hiểm (BR-16)
-                    Severity = scoreRule is null ? r.Severity : SeverityScale.Of(r.Penalty, scoreRule.Critical),
+                    // mức độ suy từ điểm trừ thật (đã nhân hệ số nhóm), không lấy mức client gửi (Duy 25/11); va chạm tàu bay / người luôn Nguy hiểm (BR-16)
+                    Severity = scoreRule is null ? r.Severity
+                        : SeverityScale.Of(WeightMath.Weighted((short)r.Penalty, WeightMath.Of(groupWeights, scoreRule.GroupKey)), scoreRule.Critical),
                     Penalty = (short)r.Penalty,
                     FeedbackMessage = r.FeedbackMessage.Trim(),
                     Source = r.Source.Trim(),
@@ -828,8 +841,9 @@ public sealed class ExerciseService(
         var e = v.Exercise;
         return new ExerciseVersionDto(v.Id, e.Id, e.Name, v.VersionNumber, v.Status, e.Owner.Username, v.SubmittedAt, v.ReviewedBy?.Username,
             v.ReviewedAt, v.ReturnReason, v.RetiredAt, e.Name, v.LearningObjective, v.ReferenceProcedure, v.TimeOfDay, v.TimeLimitMin,
-            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(ToDto)], RowVersionOf(v), Continuity(v))
-        { AuthorName = e.Owner?.FullName };
+            v.SpeedLimitKmh, v.PassThreshold, [.. v.Stages.OrderBy(s => s.StageNumber).Select(s => ToDto(s, WeightMath.Read(v.GroupWeights)))],
+            RowVersionOf(v), Continuity(v))
+        { AuthorName = e.Owner?.FullName, GroupWeights = WeightMath.Read(v.GroupWeights) };
     }
 
     /// <summary>Cảnh báo liền mạch giữa các giai đoạn (GĐ2) — kịch bản chưa nạp hoặc chưa có bảng trạng thái thì bỏ qua cặp đó.</summary>
@@ -837,7 +851,7 @@ public sealed class ExerciseService(
         StageContinuity.Check([.. v.Stages.Select(s => new StageContinuity.Stage(s.StageNumber, s.Branch,
             StageContinuity.Read(s.Scenario?.StateVariants)))]);
 
-    private static ExerciseStageDto ToDto(ExerciseStage s)
+    private static ExerciseStageDto ToDto(ExerciseStage s, IReadOnlyDictionary<string, decimal> groupWeights)
     {
         var start = Parse(s.StartCondition);
         return new ExerciseStageDto(s.StageNumber, s.ScenarioId, s.StartPointCode,
@@ -847,17 +861,22 @@ public sealed class ExerciseService(
             s.FaultCode is null ? null : new StageFaultDto(s.FaultCode, Read<TriggerDto>(s.FaultTrigger) ?? new TriggerDto(TriggerKind.TimeSinceStageStart)),
             s.StartWeatherPresetId,
             s.ChangeWeatherPresetId is { } p ? new WeatherChangeDto(p, Read<TriggerDto>(s.WeatherChangeTrigger) ?? new TriggerDto(TriggerKind.TimeSinceStageStart)) : null,
-            [.. s.Rules.OrderBy(r => r.RuleOrder).Select(ToDto)],
-            Read<List<CompletionConditionDto>>(s.CompletionConditions) ?? [], s.Branch);
+            [.. s.Rules.OrderBy(r => r.RuleOrder).Select(r => ToDto(r, groupWeights))],
+            Read<List<CompletionConditionDto>>(s.CompletionConditions) ?? [], s.Branch, s.Weight);
     }
 
-    private static EvaluationRuleDto ToDto(EvaluationRule r)
+    private static EvaluationRuleDto ToDto(EvaluationRule r, IReadOnlyDictionary<string, decimal> groupWeights)
     {
         var p = Parse(r.Parameters);
         return new EvaluationRuleDto(r.Kind, r.ScoreRule?.RuleKey, r.TriggerEvent,
             Enum.TryParse<DetectionMethod>(r.DetectionMethod.Replace("_", "", StringComparison.Ordinal), true, out var m) ? m : DetectionMethod.Threshold,
             Dec(p, "thresholdValue"), Dec(p, "durationSec"), p?["zoneCode"]?.GetValue<string>(), (int?)Dec(p, "stepOrder"),
-            r.Severity, r.Penalty, r.FeedbackMessage, r.Source);
+            r.Severity, r.Penalty, r.FeedbackMessage, r.Source)
+        {
+            Group = r.ScoreRule?.GroupKey,
+            // điểm trừ thật Backend chấm (× hệ số nhóm của phiên bản); Unity dùng số này cho điểm tạm
+            WeightedPenalty = r.ScoreRule is null ? r.Penalty : WeightMath.Weighted(r.Penalty, WeightMath.Of(groupWeights, r.ScoreRule.GroupKey)),
+        };
     }
 
     private static JsonObject? Parse(string? json) => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json) as JsonObject;

@@ -1,5 +1,6 @@
 using AGVS.API.Auth;
 using AGVS.API.Middleware;
+using AGVS.BLL.Modules.Seed;
 using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Settings.Dtos;
 using AGVS.DAL.Entities;
@@ -46,8 +47,13 @@ public static class SettingsEndpoints
             .WithSummary("Quy tắc chấm điểm mặc định và giới hạn (SRS 3.5.3)")
             .Produces<ScoringSettingsDto>();
 
-        g.MapPut("/score-rules", (ScoringSettingsDto body, HttpContext http, ISettingsService service, CancellationToken ct) =>
-                service.UpdateScoringAsync(http.User.GetUserId(), body, ct))
+        g.MapPut("/score-rules", async (ScoringSettingsDto body, HttpContext http, ISettingsService service, ContentSeedService seed, CancellationToken ct) =>
+            {
+                var result = await service.UpdateScoringAsync(http.User.GetUserId(), body, ct);
+                // hội đồng 12/12: đổi hệ số nhóm lỗi thì bài định sẵn lên phiên bản mới ngay (như điểm trừ theo kịch bản); bài khác giữ phiên bản cũ
+                if (body.Groups is not null) await seed.SeedAsync(ct);
+                return result;
+            })
             .RequireAuthorization(Policies.Manager)
             .WithSummary("Lưu quy tắc chấm điểm — min ≤ mặc định ≤ max (MSG-07), va chạm tàu bay/người luôn CRITICAL (BR-16)")
             .Produces<ScoringSettingsDto>()

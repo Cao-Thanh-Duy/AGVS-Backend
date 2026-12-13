@@ -107,6 +107,32 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public async Task Trong_so_nhom_loi_va_giai_doan_luu_duoc_ngoai_khoang_bi_tu_choi_hoi_dong_1212()
+    {
+        var s = await _sut.GetScoringAsync();
+        Assert.Equal(4, s.Groups!.Count);
+        Assert.All(s.Groups, g => Assert.Equal(1m, g.Weight));
+        Assert.Equal(new RangeDto(1, 1, 5), s.StageWeight);
+        Assert.Equal(MistakeGroups.Safety, s.Rules.Single(r => r.MistakeType == "OVERSPEED").Group);
+        Assert.Equal(MistakeGroups.Procedure, s.Rules.Single(r => r.MistakeType == "STEP_MISSING").Group);
+
+        var bad = s with { Groups = [s.Groups[0] with { Weight = 2.5m }, s.Groups[1] with { Weight = 1.25m }], StageWeight = new RangeDto(6, 1, 5) };
+        var ex = await Fails(() => _sut.UpdateScoringAsync(_manager.Id, bad));
+        Assert.Contains(ex.Details, d => d.Field == "groups[0].weight");
+        Assert.Contains(ex.Details, d => d.Field == "groups[1].weight");
+        Assert.Contains(ex.Details, d => d.Field == "stageWeight");
+
+        var saved = await _sut.UpdateScoringAsync(_manager.Id, s with
+        {
+            Groups = [.. s.Groups.Select(g => g.Group == MistakeGroups.Safety ? g with { Weight = 1.5m } : g)],
+            StageWeight = new RangeDto(2, 1, 3),
+        });
+        Assert.Equal(1.5m, saved.Groups!.Single(g => g.Group == MistakeGroups.Safety).Weight);
+        Assert.Equal(new RangeDto(2, 1, 3), saved.StageWeight);
+        Assert.Contains("SAFETY", Assert.Single(_store.Audit, a => a.Action == AuditActions.ScoringRuleChanged).Detail);
+    }
+
+    [Fact]
     public async Task RS08_Doi_quy_tac_cham_luu_va_ghi_audit()
     {
         var s = await _sut.GetScoringAsync();

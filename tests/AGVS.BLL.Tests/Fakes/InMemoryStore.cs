@@ -19,6 +19,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<ExerciseStage> Stages { get; } = [];
     public List<WeatherPreset> Presets { get; } = [];
     public List<ScoreRule> ScoreRules { get; } = [];
+    public List<ScoringWeight> ScoringWeights { get; } = [];
     public List<Exercise> Exercises { get; } = [];
     public List<ExerciseVersion> Versions { get; } = [];
     public List<ClassExercise> ClassExercises { get; } = [];
@@ -199,6 +200,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
             .Select(st => st.Version).Distinct().Count());
 
     public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) => Task.FromResult(ScoreRules.ToList());
+    public Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default) =>
+        Task.FromResult(ScoringWeights.OrderBy(w => w.DisplayOrder).ToList());
 
     public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) => Task.FromResult(Maps.ToList());
 

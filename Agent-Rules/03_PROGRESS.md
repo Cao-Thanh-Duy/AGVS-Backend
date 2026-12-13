@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.52 — trọng số chấm điểm (hội đồng 12/12):** `ScoringSettings.groups` (`MistakeGroupWeight`: hệ số nhóm SAFETY / PROCEDURE / DRIVING / TIME, 0,5 – 2, bước 0,1) + `stageWeight` (mặc định / khoảng trọng số giai đoạn) ở `GET/PUT /score-rules`; `ScoringSettings.rules[].group`; `ExerciseStageInput.weight` (ngoài khoảng → 422 `stages[i].weight`); `ExerciseVersion.groupWeights`; `EvaluationRule.group`, `weightedPenalty`; `SessionDetail.groupWeights`, `plannedStages[].weight`. Điểm trừ thật = điểm trừ × hệ số nhóm; điểm bài = trung bình có trọng số. Web: W-06, W-08, W-13. Unity: điểm tạm dùng `weightedPenalty` + trọng số giai đoạn.
 - [ ] **contract.51 — tiến độ lớp:** `GET /classes/{classId}/progress` → `ClassProgress` (học viên × bài giao, mỗi học viên đã làm / đạt trên số bài giao, số bài tự học / tự luyện ngoài lớp, mỗi ô điểm theo cách lấy điểm của bài giao). Chỉ thêm endpoint. Web: trang Tiến độ lớp.
 - [ ] **contract.50 — số phiên bản ở danh sách bài:** `ExerciseSummary.versionNumber` (số của phiên bản đang hiện ở dòng, cùng với `status`) và `currentApprovedVersionNumber` (bản READY / PUBLISHED hiện hành, null khi chưa có). Web W-07 ghi số phiên bản. Unity không đổi.
 - [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
@@ -144,6 +145,18 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-13 · BE-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi do Training Manager chỉnh (contract.52)
+
+**Đã làm** (nhánh `feature/BE-WEIGHTS`; nhận xét hội đồng 12/12: trọng số và điểm đánh giá theo giai đoạn, Training Manager chỉnh ảnh hưởng quy tắc chấm điểm; Duy 13/12 chọn hướng: Training Manager đặt khung, người soạn chọn trong khung, gắn vào phiên bản bài):
+- Bảng `scoring_weights` (lệch ERD có chủ ý, thêm dòng là thêm trọng số): hệ số 4 nhóm lỗi An toàn / Quy trình / Kỹ năng lái / Thời gian (mặc định 1, khoảng 0,5 – 2) + dòng STAGE (trọng số giai đoạn mặc định 1, khoảng 1 – 5). `score_rules.group_key` = nhóm của loại lỗi (`MistakeGroups.Of`). `exercise_stages.weight`, `exercise_versions.group_weights` (bản chụp hệ số nhóm lúc lưu). Migration `ScoringWeights` (chỉ thêm cột / bảng, ghi nhóm cho score_rules, không đụng điểm trừ đã chỉnh).
+- Chấm (`SessionScorer`): điểm trừ thật = điểm trừ của quy tắc × hệ số nhóm của phiên bản (làm tròn, tối đa 100); điểm bài = trung bình có trọng số các giai đoạn (giai đoạn chưa làm 0, lỗi Nguy hiểm → 0 như cũ). Mặc định mọi hệ số 1 → điểm giống trước.
+- Soạn bài: `stages[i].weight` trong khoảng của Training Manager (bỏ trống = mặc định); mức độ quy tắc tính từ điểm trừ thật; nhân bản giữ trọng số và bản chụp. API trả `weightedPenalty`, `group`, `groupWeights`.
+- `GET/PUT /score-rules` thêm `groups`, `stageWeight`; lưu hệ số nhóm thì bài định sẵn lên phiên bản mới ngay (`ContentSeedService.SeedAsync`), bài khác giữ phiên bản cũ (BR-20). So sánh bài định sẵn tính mức độ mong đợi theo hệ số hiện hành (không lên phiên bản thừa).
+- W-13: `SessionDetail.groupWeights`, `plannedStages[].weight`.
+**Kiểm tra**: build Release 0 warning; test 438/438 (4 mới: trung bình có trọng số 90·70·80 với 1:2:3 = 78 chưa đạt, hệ số An toàn ×1,5, cài đặt lưu / từ chối ngoài khoảng, soạn bài trọng số + bản chụp); format sạch; redocly không thêm lỗi. Postgres dev: migration chạy, khởi động không tạo phiên bản thừa; `AGVS.CT-Duy` PUT An toàn 1,5 → 200, 41 bài định sẵn lên phiên bản mới, EX05-F16D quá tốc 10 → 15 Rất nặng; hệ số 3 → 400 `groups[0].weight`; đã trả hệ số về 1.
+**Thay đổi hợp đồng API**: contract.52.
+**Ảnh hưởng Agent-Rules**: 01 §8, 03.
 
 ### 2026-12-12 · BE-CLASS-PROGRESS · Tiến độ lớp: học viên × bài giao (contract.51)
 

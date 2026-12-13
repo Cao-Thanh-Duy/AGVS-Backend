@@ -193,6 +193,9 @@ internal sealed class SettingsRepository(AgvsDbContext db) : ISettingsRepository
     public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) =>
         db.ScoreRules.OrderBy(r => r.RuleKey).ToListAsync(ct);
 
+    public Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default) =>
+        db.ScoringWeights.OrderBy(w => w.DisplayOrder).ToListAsync(ct);
+
     public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) =>
         db.Maps.OrderBy(m => m.Code).ToListAsync(ct);
 

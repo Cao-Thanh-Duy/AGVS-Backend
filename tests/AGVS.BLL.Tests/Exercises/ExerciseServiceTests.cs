@@ -93,6 +93,34 @@ public class ExerciseServiceTests
 
     private ExerciseVersion Version(Guid id) => _store.Versions.Single(v => v.Id == id);
 
+    // ───────────────────────────── trọng số giai đoạn + hệ số nhóm lỗi (hội đồng 12/12)
+
+    [Fact]
+    public async Task Trong_so_giai_doan_trong_khoang_mac_dinh_theo_cai_dat_he_so_nhom_chup_vao_phien_ban()
+    {
+        _store.ScoringWeights.Single(w => w.Key == MistakeGroups.Safety).Value = 1.5m;
+
+        // không gửi trọng số → mặc định của Training Manager (1); quá tối đa (5) → 400 theo đúng giai đoạn
+        var d = await Draft(_instructor);
+        Assert.Equal(1, d.LatestVersion.Stages[0].Weight);
+        var bad = await Fails(() => _sut.CreateAsync(_instructor.Id, Input("Quá trọng số", Stage(_pushback) with { Weight = 6 })));
+        Assert.Equal(ErrorCodes.OutOfRange, bad.Code);
+        Assert.Contains(bad.Details, x => x.Field == "stages[0].weight");
+
+        var ok = await _sut.CreateAsync(_instructor.Id, Input("Trọng số 3", Stage(_pushback) with { Weight = 3 }));
+        var v = ok.LatestVersion;
+        Assert.Equal(3, v.Stages[0].Weight);
+        Assert.Equal(1.5m, v.GroupWeights![MistakeGroups.Safety]);
+        // quá tốc độ (An toàn) điểm trừ 10 → thật 15, mức độ theo số thật
+        var overspeed = v.Stages[0].Rules.Single(r => r.MistakeType == "OVERSPEED");
+        Assert.Equal((10, 15, MistakeGroups.Safety), (overspeed.Penalty, overspeed.WeightedPenalty, overspeed.Group));
+        Assert.Equal(Severity.Severe, overspeed.Severity);
+
+        // đổi hệ số sau khi lưu: phiên bản đã lưu giữ bản chụp cũ
+        _store.ScoringWeights.Single(w => w.Key == MistakeGroups.Safety).Value = 2m;
+        Assert.Equal(1.5m, WeightMath.Read(Version(v.Id).GroupWeights)[MistakeGroups.Safety]);
+    }
+
     // ───────────────────────────── bài nháp đủ điều kiện chạy thử (Duy 28/11)
 
     [Fact]

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.51
+  version: 1.0.0-contract.52
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2977,6 +2977,7 @@ components:
               minPenalty: { type: integer, minimum: 0, maximum: 100, example: 5 }
               maxPenalty: { type: integer, minimum: 0, maximum: 100, example: 30 }
               critical: { type: boolean, example: false }
+              group: { type: string, nullable: true, readOnly: true, enum: [SAFETY, PROCEDURE, DRIVING, TIME], description: 'contract.52 — nhóm lỗi (chỉ đọc)' }
         passThreshold:
           type: object
           required: [default, min, max]
@@ -2991,6 +2992,29 @@ components:
             default: { type: integer, example: 15 }
             min: { type: integer, example: 1 }
             max: { type: integer, example: 120 }
+        groups:
+          type: array
+          nullable: true
+          description: 'contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20)'
+          items: { $ref: '#/components/schemas/MistakeGroupWeight' }
+        stageWeight:
+          type: object
+          nullable: true
+          description: 'contract.52 — trọng số giai đoạn: default = mặc định khi người soạn không chọn, [min, max] = khoảng người soạn được chọn (số nguyên, 1 ≤ min ≤ default ≤ max ≤ 10). Bỏ trống khi lưu = giữ nguyên'
+          required: [default, min, max]
+          properties:
+            default: { type: integer, example: 1 }
+            min: { type: integer, example: 1 }
+            max: { type: integer, example: 5 }
+    MistakeGroupWeight:
+      type: object
+      required: [group, label, weight, min, max]
+      properties:
+        group: { type: string, enum: [SAFETY, PROCEDURE, DRIVING, TIME] }
+        label: { type: string, example: An toàn }
+        weight: { type: number, example: 1.5 }
+        min: { type: number, readOnly: true, example: 0.5 }
+        max: { type: number, readOnly: true, example: 2 }
     SpeedLimitSettings:
       type: object
       required: [limits, overspeedToleranceSec]
@@ -3045,6 +3069,8 @@ components:
         stepOrder: { type: integer, nullable: true }
         severity: { $ref: '#/components/schemas/Severity' }
         penalty: { type: integer, minimum: 0, maximum: 100, example: 10 }
+        weightedPenalty: { type: integer, nullable: true, readOnly: true, description: 'contract.52 — điểm trừ thật Backend chấm = penalty × hệ số nhóm lỗi của phiên bản; Unity dùng cho điểm tạm' }
+        group: { type: string, nullable: true, readOnly: true, enum: [SAFETY, PROCEDURE, DRIVING, TIME], description: 'contract.52 — nhóm lỗi của mistakeType' }
         feedbackMessage: { type: string, example: Vượt quá 5 km/h khi tiếp cận tàu bay }
         source: { type: string, description: 'Mục giáo trình hoặc "prototype value" (BR-24)', example: M-096 7.2 }
     CompletionCondition:
@@ -3086,6 +3112,7 @@ components:
         rules: { type: array, items: { $ref: '#/components/schemas/EvaluationRule' } }
         completionConditions: { type: array, items: { $ref: '#/components/schemas/CompletionCondition' } }
         branch: { type: string, nullable: true, maxLength: 48, description: 'contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch' }
+        weight: { type: integer, nullable: true, description: 'contract.52 — trọng số của giai đoạn trong điểm bài (điểm bài = trung bình có trọng số). Bỏ trống = mặc định của Training Manager; ngoài khoảng → 422 OUT_OF_RANGE stages[i].weight' }
     ExerciseVersionInput:
       type: object
       description: 'Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH).'
@@ -3123,6 +3150,7 @@ components:
           properties:
             continuity: { type: array, items: { $ref: '#/components/schemas/StageContinuity' }, description: 'contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau' }
             authorName: { type: string, nullable: true, description: 'contract.39 — họ tên người soạn bài (Portal ghi dưới tên bài ở trình soạn / duyệt bài)' }
+            groupWeights: { type: object, nullable: true, additionalProperties: { type: number }, description: 'contract.52 — hệ số nhóm lỗi chụp lúc lưu phiên bản, vd. {"SAFETY":1.5}; thiếu nhóm = 1', example: { SAFETY: 1.5, PROCEDURE: 1, DRIVING: 1, TIME: 1 } }
     ExerciseVersionPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3523,6 +3551,8 @@ components:
                 properties:
                   stageNumber: { type: integer }
                   scenarioCode: { type: string, nullable: true }
+                  weight: { type: integer, description: 'contract.52 — trọng số giai đoạn (điểm bài = trung bình có trọng số)' }
+            groupWeights: { type: object, nullable: true, additionalProperties: { type: number }, description: 'contract.52 — hệ số nhóm lỗi của phiên bản bài khi chấm lượt này' }
             stages:
               type: array
               items:

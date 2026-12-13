@@ -38,7 +38,13 @@ public enum CompletionType
 public sealed record EvaluationRuleDto(
     RuleKind Kind, string? MistakeType, string TriggerEvent, DetectionMethod DetectionMethod,
     decimal? ThresholdValue, decimal? DurationSec, string? ZoneCode, int? StepOrder,
-    Severity Severity, int Penalty, string FeedbackMessage, string Source);
+    Severity Severity, int Penalty, string FeedbackMessage, string Source)
+{
+    /// <summary>Nhóm lỗi của loại lỗi (SAFETY, PROCEDURE, DRIVING, TIME) — chỉ đọc.</summary>
+    public string? Group { get; init; }
+    /// <summary>Điểm trừ thật = Penalty × hệ số nhóm của phiên bản (chỉ đọc, contract.52).</summary>
+    public int? WeightedPenalty { get; init; }
+}
 
 public sealed record CompletionConditionDto(CompletionType Type, string? TargetCode, decimal? ToleranceM, string? SafetyCheckKey, string FeedbackWhenMissed);
 
@@ -50,7 +56,8 @@ public sealed record ExerciseStageDto(
     int StageNumber, Guid ScenarioId, string? StartPointCode, bool? EngineRunningAtStart, AttachedAtStart? AttachedAtStart,
     string RouteCode, string? EndPointCode, IReadOnlyList<int> RequiredStepOrders, StageFaultDto? Fault,
     Guid StartWeatherPresetId, WeatherChangeDto? WeatherChange,
-    IReadOnlyList<EvaluationRuleDto> Rules, IReadOnlyList<CompletionConditionDto> CompletionConditions, string? Branch = null);
+    IReadOnlyList<EvaluationRuleDto> Rules, IReadOnlyList<CompletionConditionDto> CompletionConditions, string? Branch = null,
+    int? Weight = null);
 
 /// <summary>
 /// Cuối giai đoạn FromStage có khớp đầu giai đoạn ToStage không (GĐ2, chỉ cảnh báo). FromBranch / ToBranch: nhánh đã dùng để so —
@@ -74,6 +81,8 @@ public sealed record ExerciseVersionDto(
 {
     /// <summary>Họ tên người soạn (contract.39, Duy 06/12): Portal ghi dưới tên bài ở trình soạn / duyệt bài.</summary>
     public string? AuthorName { get; init; }
+    /// <summary>Hệ số nhóm lỗi chụp lúc lưu phiên bản (contract.52); thiếu nhóm = 1.</summary>
+    public IReadOnlyDictionary<string, decimal>? GroupWeights { get; init; }
 }
 
 /// <summary>OutdatedSyllabus: kịch bản của bài theo bản giáo trình đã có bản mới hơn (Duy 27/11) — Web gắn nhãn "Theo giáo trình cũ".</summary>
