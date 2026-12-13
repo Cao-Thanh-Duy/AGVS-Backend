@@ -154,6 +154,7 @@
 - Soạn bài: `stages[i].weight` trong khoảng của Training Manager (bỏ trống = mặc định); mức độ quy tắc tính từ điểm trừ thật; nhân bản giữ trọng số và bản chụp. API trả `weightedPenalty`, `group`, `groupWeights`.
 - `GET/PUT /score-rules` thêm `groups`, `stageWeight`; lưu hệ số nhóm thì bài định sẵn lên phiên bản mới ngay (`ContentSeedService.SeedAsync`), bài khác giữ phiên bản cũ (BR-20). So sánh bài định sẵn tính mức độ mong đợi theo hệ số hiện hành (không lên phiên bản thừa).
 - W-13: `SessionDetail.groupWeights`, `plannedStages[].weight`.
+- Đưa bài định sẵn lên phiên bản mới sau `PUT /score-rules` chạy với `CancellationToken.None`: trước đó trình duyệt ngắt ở giây 15 thì việc dừng giữa chừng (41 bài mất ~20 giây), phần còn lại dồn sang lần lưu sau.
 **Kiểm tra**: build Release 0 warning; test 438/438 (4 mới: trung bình có trọng số 90·70·80 với 1:2:3 = 78 chưa đạt, hệ số An toàn ×1,5, cài đặt lưu / từ chối ngoài khoảng, soạn bài trọng số + bản chụp); format sạch; redocly không thêm lỗi. Postgres dev: migration chạy, khởi động không tạo phiên bản thừa; `AGVS.CT-Duy` PUT An toàn 1,5 → 200, 41 bài định sẵn lên phiên bản mới, EX05-F16D quá tốc 10 → 15 Rất nặng; hệ số 3 → 400 `groups[0].weight`; đã trả hệ số về 1.
 **Thay đổi hợp đồng API**: contract.52.
 **Ảnh hưởng Agent-Rules**: 01 §8, 03.

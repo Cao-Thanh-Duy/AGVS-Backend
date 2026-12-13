@@ -51,7 +51,8 @@ public static class SettingsEndpoints
             {
                 var result = await service.UpdateScoringAsync(http.User.GetUserId(), body, ct);
                 // hội đồng 12/12: đổi hệ số nhóm lỗi thì bài định sẵn lên phiên bản mới ngay (như điểm trừ theo kịch bản); bài khác giữ phiên bản cũ
-                if (body.Groups is not null) await seed.SeedAsync(ct);
+                // không dùng ct của request: hệ số đã lưu, client ngắt giữa chừng thì bài định sẵn vẫn phải lên đủ phiên bản mới
+                if (body.Groups is not null) await seed.SeedAsync(CancellationToken.None);
                 return result;
             })
             .RequireAuthorization(Policies.Manager)
