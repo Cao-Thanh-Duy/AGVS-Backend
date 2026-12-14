@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Client;
 using AGVS.BLL.Modules.Exercises;
+using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Settings.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
@@ -49,7 +50,7 @@ public sealed class SettingsService(
     public const string CriticalCollisionKey = "COLLISION_CRITICAL";
     // Lỗi Nguy hiểm đánh rớt bài nên điểm trừ cố định 100 (Duy 09/12)
     public const int CriticalPenalty = 100;
-    private static readonly string[] SettingKeys = [PassThresholdKey, TimeLimitKey, OverspeedToleranceKey];
+    private static readonly string[] SettingKeys = [PassThresholdKey, TimeLimitKey, OverspeedToleranceKey, .. ProficiencyRules.Keys];
 
     /// <summary>Tên và phản ứng mong đợi của danh mục sự cố cố định (ReferenceData.FaultCodes).</summary>
     private static readonly Dictionary<string, (string Name, string Reaction)> Faults = new()
@@ -139,6 +140,13 @@ public sealed class SettingsService(
         }
         if (request.StageWeight is { } sw && (sw.Min < 1 || sw.Max > 10 || sw.Min > sw.Default || sw.Default > sw.Max))
             errors.Add(new ErrorDetail("stageWeight", "Trọng số giai đoạn: 1 ≤ tối thiểu ≤ mặc định ≤ tối đa ≤ 10"));
+        if (request.Levels is { } lv)
+        {
+            if (lv.GoodScore is < 0 or > 100 || lv.ExcellentScore is < 0 or > 100 || lv.ExcellentScore < lv.GoodScore)
+                errors.Add(new ErrorDetail("levels.excellentScore", "Điểm xếp loại từ 0 đến 100, mức Giỏi không thấp hơn mức Khá"));
+            if (lv.ExcellentTimePct < 10 || lv.AverageTimePct > 300 || lv.ExcellentTimePct > lv.GoodTimePct || lv.GoodTimePct > lv.AverageTimePct)
+                errors.Add(new ErrorDetail("levels.excellentTimePct", "Thời gian xếp loại: 10% ≤ Giỏi ≤ Khá ≤ Trung bình ≤ 300%"));
+        }
         if (errors.Count > 0)
             throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
 
@@ -158,6 +166,13 @@ public sealed class SettingsService(
         }
         Set(rules[PassThresholdKey], request.PassThreshold.Default, request.PassThreshold.Min, request.PassThreshold.Max, false);
         Set(rules[TimeLimitKey], request.TimeLimitMin.Default, request.TimeLimitMin.Min, request.TimeLimitMin.Max, false);
+        if (request.Levels is { } levels)
+            foreach (var (key, value) in new[]
+            {
+                (ProficiencyRules.ExcellentScoreKey, levels.ExcellentScore), (ProficiencyRules.ExcellentTimeKey, levels.ExcellentTimePct),
+                (ProficiencyRules.GoodScoreKey, levels.GoodScore), (ProficiencyRules.GoodTimeKey, levels.GoodTimePct), (ProficiencyRules.AverageTimeKey, levels.AverageTimePct),
+            })
+                Set(rules[key], value, rules[key].MinValue, rules[key].MaxValue, false);
         foreach (var g in request.Groups ?? [])
         {
             var row = weights[g.Group];
@@ -302,7 +317,10 @@ public sealed class SettingsService(
                 .Select(r => new ScoreRuleDto(r.RuleKey, r.DefaultValue, r.MinValue, r.MaxValue, r.Critical) { Group = r.GroupKey })],
             Range(PassThresholdKey), Range(TimeLimitKey),
             [.. weightList.Where(w => w.Key != MistakeGroups.Stage).Select(w => new MistakeGroupWeightDto(w.Key, w.Label, w.Value, w.MinValue, w.MaxValue))],
-            stageRow is null ? null : new RangeDto((int)stageRow.Value, (int)stageRow.MinValue, (int)stageRow.MaxValue));
+            stageRow is null ? null : new RangeDto((int)stageRow.Value, (int)stageRow.MinValue, (int)stageRow.MaxValue),
+            ToLevels(ProficiencyRules.From(rules)));
+
+        static LevelSettingsDto ToLevels(ProficiencyRules l) => new(l.ExcellentScore, l.ExcellentTimePct, l.GoodScore, l.GoodTimePct, l.AverageTimePct);
     }
 
     private static List<SpeedLimitDto> ReadLimits(string json) =>

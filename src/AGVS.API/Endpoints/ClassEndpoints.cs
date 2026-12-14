@@ -61,7 +61,23 @@ public static class ClassEndpoints
 
         g.MapPost("/{classId:guid}/archive", (Guid classId, HttpContext http, IClassService service, CancellationToken ct) =>
                 service.ArchiveAsync(http.User.GetUserId(), classId, ct))
-            .WithSummary("Lưu trữ lớp (không xoá; ACTIVE → ARCHIVED, không vào lớp được nữa)")
+            .WithSummary("Kết thúc lớp (không xoá; ACTIVE → ARCHIVED, không vào lớp được nữa)")
+            .Produces<TrainingClassDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        g.MapPost("/{classId:guid}/start", (Guid classId, HttpContext http, IClassService service, CancellationToken ct) =>
+                service.StartAsync(http.User.GetUserId(), classId, ct))
+            .WithSummary("Bắt đầu lớp sắp mở (PLANNED → ACTIVE, contract.56)")
+            .Produces<TrainingClassDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        g.MapPost("/{classId:guid}/reopen", (Guid classId, HttpContext http, IClassService service, CancellationToken ct) =>
+                service.ReopenAsync(http.User.GetUserId(), classId, ct))
+            .WithSummary("Mở lại lớp đã kết thúc (ARCHIVED → ACTIVE, khoá phải đang mở, contract.56)")
             .Produces<TrainingClassDto>()
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)

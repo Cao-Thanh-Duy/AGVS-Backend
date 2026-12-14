@@ -32,6 +32,8 @@ public class ClassExercise : Entity
     public ScoringMethod ScoringMethod { get; set; } = ScoringMethod.Best;
     /// <summary>Quá hạn nộp vẫn cho làm (lượt ghi trễ) hay khoá bài. Mặc định cho làm như trước (BR-28).</summary>
     public bool AllowLate { get; set; } = true;
+    /// <summary>Trọng số của bài trong điểm tổng kết học viên / lớp / khoá, 1 – 10 (hội đồng 12/12, lệch ERD có chủ ý).</summary>
+    public short Weight { get; set; } = 1;
 }
 
 /// <summary>

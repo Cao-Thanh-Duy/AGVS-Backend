@@ -28,12 +28,15 @@ public interface IResultService
     Task<ResultExport> ExportAsync(Guid actorId, ResultExportFormat format, ResultFilter filter, CancellationToken ct = default);
     /// <summary>Tiến độ lớp: học viên × bài giao (contract.51). Giảng viên chỉ lớp mình (403), Training Manager mọi lớp; lớp lạ 404.</summary>
     Task<ClassProgressDto> GetClassProgressAsync(Guid actorId, Guid classId, CancellationToken ct = default);
+    /// <summary>Bản tổng kết lớp để in / lưu (contract.56): PDF một bảng học viên + một bảng bài giao, CSV kèm điểm từng bài.</summary>
+    Task<ResultExport> ExportClassReportAsync(Guid actorId, Guid classId, ResultExportFormat format, CancellationToken ct = default);
 }
 
 public sealed class ResultService(
     IResultRepository results,
     IUserRepository users,
     IClientContentService client,
+    ISettingsRepository settings,
     IAuditTrail audit,
     IUnitOfWork uow,
     IValidator<CommentSessionRequest> commentValidator,
@@ -93,7 +96,7 @@ public sealed class ResultService(
         var actor = await ActorAsync(actorId, ct);
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
-        IEnumerable<SessionAttempt> attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
+        IReadOnlyCollection<SessionAttempt> attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
         // Phiên bài giao thuộc lớp nào: bài giao gắn ở phiên; phiên cũ chưa gắn thì bài giao gần nhất trước lúc bắt đầu phiên
         // (enrollment dùng chung giữa các lớp — Duy 28/11). Các lượt chỉ gồm lượt của cùng bài giao.
         ClassExercise? assignment = null;
@@ -102,8 +105,9 @@ public sealed class ResultService(
             var assigned = await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct);
             assignment = assigned.FirstOrDefault(a => a.Id == session.ClassExerciseId)
                 ?? assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
-            if (assignment is not null) attempts = AttemptStats.For(attempts, assignment);
+            if (assignment is not null) attempts = [.. AttemptStats.For(attempts, assignment)];
         }
+        var own = attempts.FirstOrDefault(a => a.SessionId == sessionId);
         return ToDetail(session, await CanCommentAsync(actor, session, ct)) with
         {
             Attempts = ToAttempts([.. attempts]),
@@ -111,8 +115,12 @@ public sealed class ResultService(
             AssignedBy = assignment?.AssignedBy.FullName,
             CommentedBy = session.CommentedBy?.FullName,
             CommentedAt = session.CommentedAt,
+            TimePct = own?.TimePct,
+            Level = own is null ? null : (await Rules(ct)).Of(session.Outcome is SessionOutcome.Passed or SessionOutcome.Completed, session.Score, own.TimePct),
         };
     }
+
+    private async Task<ProficiencyRules> Rules(CancellationToken ct) => ProficiencyRules.From(await settings.ListScoreRulesAsync(ct));
 
     public async Task<SessionTrackDto> GetTrackAsync(Guid actorId, Guid sessionId, int everyNth, CancellationToken ct = default)
     {
@@ -238,6 +246,8 @@ public sealed class ResultService(
         // Cột: bài giao chưa huỷ, cũ trước (thứ tự giảng viên giao). Ô: dòng W-12 của lớp (cùng cách tính điểm theo bài giao).
         var assignments = (await results.ListAssignmentsAsync(instructorId, classId, null, ct)).OrderBy(a => a.CreatedAt).ThenBy(a => a.Id).ToList();
         var rows = assignments.Count == 0 ? [] : await ClassRowsAsync(instructorId, new ResultFilter(ClassId: classId), ct);
+        var rules = await Rules(ct);
+        var now = clock.GetUtcNow();
         var byCell = rows.Where(r => r.Dto.AssignmentId is not null).ToDictionary(r => (r.Dto.TraineeId, r.Dto.AssignmentId!.Value), r => r.Dto);
 
         var members = (await results.ListMembersAsync([classId], ct)).Where(m => m.User.Role == UserRole.Trainee)
@@ -251,13 +261,18 @@ public sealed class ResultService(
         var trainees = members.Select(m =>
         {
             var cells = assignments.Select(a => byCell.TryGetValue((m.UserId, a.Id), out var d)
-                ? new ProgressCellDto(a.Id, d.Status, d.AttemptCount, d.BestScore, d.Late, d.LastAttemptAt, d.BestSessionId, d.LastSessionId)
+                ? new ProgressCellDto(a.Id, d.Status, d.AttemptCount, d.BestScore, d.Late, d.LastAttemptAt, d.BestSessionId, d.LastSessionId,
+                    rules.Of(IsPassed(d.Status), d.BestScore, d.TimePct), d.TimePct)
                 : new ProgressCellDto(a.Id, EnrollmentStatus.NotStarted, 0, null, false, null, null, null)).ToList();
-            var scored = cells.Where(c => c.Score is not null).Select(c => (decimal)c.Score!.Value).ToList();
+            var average = Weighted(cells.Select((c, i) => ((decimal?)c.Score, assignments[i].Weight)));
+            var time = Weighted(cells.Select((c, i) => (c.TimePct, assignments[i].Weight)));
+            // Duy 15/12: xếp loại theo các bài đã xếp loại (trung bình có trọng số); bài quá hạn hoặc đã đóng mà chưa làm tính Cần luyện thêm
+            var level = ProficiencyRules.Overall(cells.Select((c, i) => (c.AttemptCount == 0 && Missed(assignments[i], now)
+                ? ProficiencyLevel.NeedsPractice : c.Level, assignments[i].Weight)));
             var counts = selfCount.GetValueOrDefault(m.UserId);
             return new ProgressTraineeDto(m.UserId, m.User.Username, m.User.FullName, cells.Count, cells.Count(c => c.AttemptCount > 0),
-                cells.Count(c => IsPassed(c.Status)), scored.Count == 0 ? null : Math.Round(scored.Average(), 1),
-                cells.Max(c => c.LastAttemptAt), counts.Learn, counts.Practice, cells);
+                cells.Count(c => IsPassed(c.Status)), average, cells.Max(c => c.LastAttemptAt), counts.Learn, counts.Practice, cells,
+                level, time);
         }).ToList();
 
         var exercises = assignments.Select((a, i) =>
@@ -265,9 +280,38 @@ public sealed class ResultService(
             var column = trainees.Select(t => t.Cells[i]).ToList();
             var scored = column.Where(c => c.Score is not null).Select(c => (decimal)c.Score!.Value).ToList();
             return new ProgressExerciseDto(a.Id, a.Version.ExerciseId, a.Version.Exercise.Name, a.Version.VersionNumber, a.DueAt, a.Status, a.CreatedAt,
-                column.Count(c => c.AttemptCount > 0), column.Count(c => IsPassed(c.Status)), scored.Count == 0 ? null : Math.Round(scored.Average(), 1));
+                column.Count(c => c.AttemptCount > 0), column.Count(c => IsPassed(c.Status)), scored.Count == 0 ? null : Math.Round(scored.Average(), 1), a.Weight);
         }).ToList();
-        return new ClassProgressDto(classId, className, exercises, trainees);
+        var summary = new ClassSummaryDto(trainees.Count, assignments.Count,
+            trainees.Count(t => t.AssignedCount > 0 && t.AttemptedCount == t.AssignedCount), trainees.Count(t => t.AssignedCount > 0 && t.PassedCount == t.AssignedCount),
+            Weighted(trainees.SelectMany(t => t.Cells.Select((c, i) => ((decimal?)c.Score, assignments[i].Weight)))), LevelCountsDto.Of(trainees.Select(t => t.Level)));
+        return new ClassProgressDto(classId, className, exercises, trainees, summary);
+    }
+
+    /// <summary>Bài giao học viên đã lỡ: quá hạn không cho làm trễ, hoặc đã đóng.</summary>
+    private static bool Missed(ClassExercise a, DateTimeOffset now) =>
+        a.Status == ClassExerciseStatus.Closed || (a.DueAt is { } due && due < now && !a.AllowLate);
+
+    /// <summary>Trung bình có trọng số trên các giá trị có mặt, 1 số lẻ; không có giá trị nào thì null.</summary>
+    internal static decimal? Weighted(IEnumerable<(decimal? Value, short Weight)> values)
+    {
+        var list = values.Where(v => v.Value is not null).ToList();
+        return list.Count == 0 ? null : Math.Round(list.Sum(v => v.Value!.Value * v.Weight) / list.Sum(v => v.Weight), 1);
+    }
+
+    public async Task<ResultExport> ExportClassReportAsync(Guid actorId, Guid classId, ResultExportFormat format, CancellationToken ct = default)
+    {
+        var actor = await ActorAsync(actorId, ct);
+        var progress = await GetClassProgressAsync(actorId, classId, ct);
+        var now = clock.GetUtcNow();
+        var stamp = now.UtcDateTime.ToString("yyyyMMdd-HHmm", System.Globalization.CultureInfo.InvariantCulture);
+        var file = format == ResultExportFormat.Pdf
+            ? new ResultExport($"tong-ket-lop-{stamp}.pdf", "application/pdf", ClassReportWriter.Pdf(progress, now))
+            : new ResultExport($"tong-ket-lop-{stamp}.csv", "text/csv", ClassReportWriter.Csv(progress));
+        audit.Record(actor, AuditActions.ResultsExported, "CLASS", classId.ToString(),
+            new { format = format.ToString().ToUpperInvariant(), rowCount = progress.Trainees.Count, Class = progress.ClassName });
+        await uow.SaveChangesAsync(ct);
+        return file;
     }
 
     // bài học (LEARN) không có đạt / chưa đạt: hoàn thành tính là đạt, như tỉ lệ đạt của W-12
@@ -284,16 +328,20 @@ public sealed class ResultService(
         ValidatePeriod(filter);
         var instructorId = await ScopeAsync(actor, filter.ClassId, ct);
         var rows = new List<ResultRow>();
+        var rules = await Rules(ct);
         if (filter.Source != ResultSource.Self) rows.AddRange(await ClassRowsAsync(instructorId, filter, ct));
         // Duy 27/11: giảng viên chỉ thấy kết quả bài mình giao cho lớp mình; tự luyện ngoài lớp chỉ Training Manager xem
         if (filter.Source != ResultSource.Class && filter.ClassId is null && instructorId is null) rows.AddRange(await SelfRowsAsync(instructorId, filter, ct));
 
         // Dòng bài giao đã có phiên gần nhất / tính điểm theo mốc giao của lớp (ClassRowsAsync); dòng tự luyện tính trên mọi lượt
         var self = rows.Where(r => r.Dto.Kind != EnrollmentType.Assigned).Select(r => r.EnrollmentId).OfType<Guid>().Distinct().ToList();
-        if (self.Count == 0) return rows;
+        if (self.Count == 0) return Rated(rows);
         var attempts = (await results.ListAttemptsAsync(self, ct)).GroupBy(a => a.EnrollmentId).ToDictionary(g => g.Key, g => g.ToList());
-        return [.. rows.Select(r => r.Dto.Kind != EnrollmentType.Assigned && r.EnrollmentId is { } id && attempts.TryGetValue(id, out var list)
-            ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = AttemptStats.Best(list)?.SessionId } } : r)];
+        return Rated(rows.Select(r => r.Dto.Kind != EnrollmentType.Assigned && r.EnrollmentId is { } id && attempts.TryGetValue(id, out var list)
+            ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = AttemptStats.Best(list)?.SessionId, TimePct = AttemptStats.Best(list)?.TimePct } } : r));
+
+        List<ResultRow> Rated(IEnumerable<ResultRow> all) =>
+            [.. all.Select(r => r with { Dto = r.Dto with { Level = rules.Of(IsPassed(r.Dto.Status), r.Dto.BestScore, r.Dto.TimePct) } })];
     }
 
     private static List<SessionAttemptDto> ToAttempts(IReadOnlyList<SessionAttempt> list)
@@ -354,6 +402,7 @@ public sealed class ResultService(
                     CommentedBy = commented?.CommentedBy,
                     CommentedAt = commented?.CommentedAt,
                     CommentedSessionId = commented?.SessionId,
+                    TimePct = s.TimePct,
                 }, e?.Id, own));
             }
         return rows;
