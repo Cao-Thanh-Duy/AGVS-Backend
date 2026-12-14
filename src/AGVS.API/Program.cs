@@ -113,6 +113,7 @@ api.MapSessionEndpoints();
 api.MapClientContentEndpoints();
 api.MapResultEndpoints();
 api.MapManualEndpoints();
+api.MapVehicleAuthoringEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 

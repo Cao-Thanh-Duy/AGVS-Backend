@@ -24,6 +24,12 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<ApronMap> Maps => Set<ApronMap>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleComponent> VehicleComponents => Set<VehicleComponent>();
+    public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
+    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
+    public DbSet<ActionType> ActionTypes => Set<ActionType>();
+    public DbSet<ComponentAction> ComponentActions => Set<ComponentAction>();
+    public DbSet<ActionStep> ActionSteps => Set<ActionStep>();
+    public DbSet<StepMotion> StepMotions => Set<StepMotion>();
     public DbSet<Scenario> Scenarios => Set<Scenario>();
     public DbSet<ScenarioObjective> ScenarioObjectives => Set<ScenarioObjective>();
     public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();

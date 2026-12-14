@@ -55,7 +55,8 @@ public sealed class VehicleComponentInputValidator : AbstractValidator<VehicleCo
         RuleFor(x => x.Operation).MaximumLength(5_000);
         RuleFor(x => x.Inspection).MaximumLength(5_000);
         RuleFor(x => x.SafetyNote).MaximumLength(1_000);
-        RuleFor(x => x.HighlightKey).NotEmpty().WithMessage("Nhập highlight key").MaximumLength(64);
+        // Phương tiện tải lên để trống được (máy chủ tự sinh); phương tiện có sẵn bắt buộc, kiểm ở CatalogService
+        RuleFor(x => x.HighlightKey).MaximumLength(64);
         RuleFor(x => x.DisplayOrder).InclusiveBetween(0, short.MaxValue);
     }
 }

@@ -22,6 +22,181 @@ namespace AGVS.DAL.Postgres.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AGVS.DAL.Entities.ActionStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("action_step_id");
+
+                    b.Property<Guid>("ActionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("action_id");
+
+                    b.Property<string>("Camera")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("camera");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("caption");
+
+                    b.Property<decimal>("HoldSec")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("hold_sec");
+
+                    b.Property<decimal>("MinDurationSec")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("min_duration_sec");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source");
+
+                    b.Property<short>("StepOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("step_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_action_steps");
+
+                    b.HasIndex("ActionId", "StepOrder")
+                        .HasDatabaseName("ix_action_steps_action_id_step_order");
+
+                    b.ToTable("action_steps", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ActionType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("action_type_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<short>("DisplayOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("MinClientVersion")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("min_client_version");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParamSchema")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("param_schema");
+
+                    b.Property<bool>("RequiresNodes")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_nodes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_action_types");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_action_types_code");
+
+                    b.ToTable("action_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000001"),
+                            Code = "ROTATE",
+                            DisplayOrder = (short)1,
+                            Name = "Xoay",
+                            ParamSchema = "[{\"key\":\"axis\",\"label\":\"Trục xoay\",\"type\":\"VECTOR3\",\"required\":true},\n {\"key\":\"pivot\",\"label\":\"Tâm xoay (để trống = tâm của mảnh)\",\"type\":\"VECTOR3\"},\n {\"key\":\"fromDeg\",\"label\":\"Từ góc\",\"type\":\"NUMBER\",\"min\":-3600,\"max\":3600,\"unit\":\"độ\",\"defaultValue\":\"0\"},\n {\"key\":\"toDeg\",\"label\":\"Tới góc\",\"type\":\"NUMBER\",\"required\":true,\"min\":-3600,\"max\":3600,\"unit\":\"độ\"},\n {\"key\":\"ease\",\"label\":\"Nhịp chuyển động\",\"type\":\"CHOICE\",\"options\":[{\"value\":\"SMOOTH\",\"label\":\"Êm đầu và cuối\"},{\"value\":\"LINEAR\",\"label\":\"Đều\"}],\"defaultValue\":\"SMOOTH\"},\n {\"key\":\"arrow\",\"label\":\"Hiện mũi tên chỉ hướng\",\"type\":\"BOOLEAN\",\"defaultValue\":\"true\"}]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000002"),
+                            Code = "TRANSLATE",
+                            DisplayOrder = (short)2,
+                            Name = "Trượt",
+                            ParamSchema = "[{\"key\":\"axis\",\"label\":\"Hướng trượt\",\"type\":\"VECTOR3\",\"required\":true},\n {\"key\":\"fromM\",\"label\":\"Từ vị trí\",\"type\":\"NUMBER\",\"min\":-50,\"max\":50,\"unit\":\"m\",\"defaultValue\":\"0\"},\n {\"key\":\"toM\",\"label\":\"Tới vị trí\",\"type\":\"NUMBER\",\"required\":true,\"min\":-50,\"max\":50,\"unit\":\"m\"},\n {\"key\":\"ease\",\"label\":\"Nhịp chuyển động\",\"type\":\"CHOICE\",\"options\":[{\"value\":\"SMOOTH\",\"label\":\"Êm đầu và cuối\"},{\"value\":\"LINEAR\",\"label\":\"Đều\"}],\"defaultValue\":\"SMOOTH\"},\n {\"key\":\"arrow\",\"label\":\"Hiện mũi tên chỉ hướng\",\"type\":\"BOOLEAN\",\"defaultValue\":\"true\"}]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000003"),
+                            Code = "SPIN",
+                            DisplayOrder = (short)3,
+                            Name = "Quay liên tục",
+                            ParamSchema = "[{\"key\":\"axis\",\"label\":\"Trục quay\",\"type\":\"VECTOR3\",\"required\":true},\n {\"key\":\"pivot\",\"label\":\"Tâm quay (để trống = tâm của mảnh)\",\"type\":\"VECTOR3\"},\n {\"key\":\"degPerSec\",\"label\":\"Tốc độ quay\",\"type\":\"NUMBER\",\"required\":true,\"min\":-3600,\"max\":3600,\"unit\":\"độ/giây\"},\n {\"key\":\"arrow\",\"label\":\"Hiện mũi tên chỉ hướng\",\"type\":\"BOOLEAN\",\"defaultValue\":\"true\"}]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000004"),
+                            Code = "LIGHT",
+                            DisplayOrder = (short)4,
+                            Name = "Đèn",
+                            ParamSchema = "[{\"key\":\"mode\",\"label\":\"Trạng thái\",\"type\":\"CHOICE\",\"required\":true,\"options\":[{\"value\":\"ON\",\"label\":\"Bật\"},{\"value\":\"OFF\",\"label\":\"Tắt\"},{\"value\":\"BLINK\",\"label\":\"Nháy\"},{\"value\":\"STROBE\",\"label\":\"Chớp\"}]},\n {\"key\":\"color\",\"label\":\"Màu (để trống = màu của mảnh)\",\"type\":\"COLOR\"},\n {\"key\":\"blinkHz\",\"label\":\"Số lần nháy mỗi giây\",\"type\":\"NUMBER\",\"min\":0.2,\"max\":10,\"unit\":\"lần/giây\",\"defaultValue\":\"1.5\"}]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000005"),
+                            Code = "SHAKE",
+                            DisplayOrder = (short)5,
+                            Name = "Rung",
+                            ParamSchema = "[{\"key\":\"amplitudeM\",\"label\":\"Biên độ\",\"type\":\"NUMBER\",\"required\":true,\"min\":0.0001,\"max\":0.2,\"unit\":\"m\"},\n {\"key\":\"frequencyHz\",\"label\":\"Tần số\",\"type\":\"NUMBER\",\"min\":0.5,\"max\":30,\"unit\":\"Hz\",\"defaultValue\":\"12\"}]",
+                            RequiresNodes = false
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000006"),
+                            Code = "HIGHLIGHT",
+                            DisplayOrder = (short)6,
+                            Name = "Tô sáng",
+                            ParamSchema = "[]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000007"),
+                            Code = "LABEL",
+                            DisplayOrder = (short)7,
+                            Name = "Nhãn chữ",
+                            ParamSchema = "[{\"key\":\"text\",\"label\":\"Nội dung nhãn\",\"type\":\"TEXT\",\"required\":true,\"max\":60},\n {\"key\":\"offset\",\"label\":\"Dời khỏi mảnh (m)\",\"type\":\"VECTOR3\"}]",
+                            RequiresNodes = true
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000008"),
+                            Code = "CLIP",
+                            DisplayOrder = (short)8,
+                            Name = "Animation có sẵn trong model",
+                            ParamSchema = "[{\"key\":\"clip\",\"label\":\"Animation\",\"type\":\"CLIP\",\"required\":true},\n {\"key\":\"speed\",\"label\":\"Tốc độ\",\"type\":\"NUMBER\",\"min\":0.1,\"max\":5,\"unit\":\"lần\",\"defaultValue\":\"1\"},\n {\"key\":\"reverse\",\"label\":\"Chạy ngược\",\"type\":\"BOOLEAN\",\"defaultValue\":\"false\"}]",
+                            RequiresNodes = false
+                        });
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.ApronMap", b =>
                 {
                     b.Property<Guid>("Id")
@@ -235,6 +410,66 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasDatabaseName("ix_class_members_user_id");
 
                     b.ToTable("class_members", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ComponentAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("action_id");
+
+                    b.Property<Guid>("ComponentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("component_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DataNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("data_note");
+
+                    b.Property<short>("DisplayOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("display_order");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_component_actions");
+
+                    b.HasIndex("ComponentId")
+                        .HasDatabaseName("ix_component_actions_component_id");
+
+                    b.ToTable("component_actions", (string)null);
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Course", b =>
@@ -5507,6 +5742,63 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("session_telemetry", (string)null);
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.StepMotion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("motion_id");
+
+                    b.Property<Guid>("ActionTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("action_type_id");
+
+                    b.Property<decimal>("DelaySec")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("delay_sec");
+
+                    b.Property<decimal>("DurationSec")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("duration_sec");
+
+                    b.Property<short>("MotionOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("motion_order");
+
+                    b.Property<string>("Nodes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nodes");
+
+                    b.Property<string>("Params")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("params");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("role");
+
+                    b.Property<Guid>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_step_motions");
+
+                    b.HasIndex("ActionTypeId")
+                        .HasDatabaseName("ix_step_motions_action_type_id");
+
+                    b.HasIndex("StepId")
+                        .HasDatabaseName("ix_step_motions_step_id");
+
+                    b.ToTable("step_motions", (string)null);
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.Syllabus", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5885,9 +6177,13 @@ namespace AGVS.DAL.Postgres.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
                         .HasColumnName("code");
+
+                    b.Property<Guid?>("CurrentModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("current_model_id");
 
                     b.Property<string>("Guidelines")
                         .HasColumnType("text")
@@ -5903,6 +6199,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("model_asset_key");
+
+                    b.Property<string>("ModelSource")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("model_source");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -5931,12 +6233,22 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("status");
 
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("type_id");
+
                     b.HasKey("Id")
                         .HasName("pk_vehicles");
 
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("ix_vehicles_code");
+
+                    b.HasIndex("CurrentModelId")
+                        .HasDatabaseName("ix_vehicles_current_model_id");
+
+                    b.HasIndex("TypeId")
+                        .HasDatabaseName("ix_vehicles_type_id");
 
                     b.ToTable("vehicles", (string)null);
 
@@ -5949,10 +6261,12 @@ namespace AGVS.DAL.Postgres.Migrations
                             Guidelines = "Xe kéo đẩy tàu bay dùng towbar (A320, A321). Giáo trình M-096.",
                             Manufacturer = "BLISS-FOX",
                             ModelAssetKey = "F16D",
+                            ModelSource = "BuiltIn",
                             Name = "BLISS-FOX F16D",
                             RowVersion = 0u,
                             Specifications = "[]",
-                            Status = "Active"
+                            Status = "Active",
+                            TypeId = new Guid("0199e5a0-0000-7000-8054-000000000001")
                         },
                         new
                         {
@@ -5962,10 +6276,12 @@ namespace AGVS.DAL.Postgres.Migrations
                             Guidelines = "Xe đầu kéo dolly hành lý, hàng hoá, rơ-moóc GPU. Giáo trình M-095.",
                             Manufacturer = "BLISS-FOX",
                             ModelAssetKey = "F4D",
+                            ModelSource = "BuiltIn",
                             Name = "BLISS-FOX F4D",
                             RowVersion = 0u,
                             Specifications = "[]",
-                            Status = "Active"
+                            Status = "Active",
+                            TypeId = new Guid("0199e5a0-0000-7000-8054-000000000002")
                         },
                         new
                         {
@@ -5975,10 +6291,12 @@ namespace AGVS.DAL.Postgres.Migrations
                             Guidelines = "Cần kéo đẩy tàu bay thân ống sơn vàng, vòng móc Ø trong 76 mm, bơm tay thuỷ lực nâng hạ. Dùng với xe F16D. Giáo trình M-096 trang 229, Phụ lục 3 §12.3 – 12.6.",
                             Manufacturer = "AERO Specialties",
                             ModelAssetKey = "Towbar_Aero2011067",
+                            ModelSource = "BuiltIn",
                             Name = "AERO SPECIALTIES 2011067",
                             RowVersion = 0u,
                             Specifications = "[]",
-                            Status = "Active"
+                            Status = "Active",
+                            TypeId = new Guid("0199e5a0-0000-7000-8054-000000000003")
                         },
                         new
                         {
@@ -5988,10 +6306,12 @@ namespace AGVS.DAL.Postgres.Migrations
                             Guidelines = "Cần kéo đẩy nối xe F16D với càng trước tàu bay họ A318 – A321. Giáo trình M-096 Phụ lục 3 §12.3, §12.6.",
                             Manufacturer = "HYDRO",
                             ModelAssetKey = "Towbar",
+                            ModelSource = "BuiltIn",
                             Name = "HYDRO TOWA320S20RH1",
                             RowVersion = 0u,
                             Specifications = "[]",
-                            Status = "Active"
+                            Status = "Active",
+                            TypeId = new Guid("0199e5a0-0000-7000-8054-000000000003")
                         },
                         new
                         {
@@ -6000,10 +6320,12 @@ namespace AGVS.DAL.Postgres.Migrations
                             Code = "DOLLY_5FT",
                             Guidelines = "Rơ-moóc chở container hành lý LD1 – LD3, sàn con lăn quay 360°, nối thành đoàn sau xe F4D. Giáo trình M-095 Phụ lục 2.",
                             ModelAssetKey = "Dolly",
+                            ModelSource = "BuiltIn",
                             Name = "DOLLY 5 FEET",
                             RowVersion = 0u,
                             Specifications = "[]",
-                            Status = "Active"
+                            Status = "Active",
+                            TypeId = new Guid("0199e5a0-0000-7000-8054-000000000004")
                         });
                 });
 
@@ -6050,9 +6372,20 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Nodes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nodes")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("Operation")
                         .HasColumnType("text")
                         .HasColumnName("operation");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
 
                     b.Property<string>("SafetyNote")
                         .HasColumnType("text")
@@ -6077,11 +6410,199 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.HasKey("Id")
                         .HasName("pk_vehicle_components");
 
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_vehicle_components_parent_id");
+
                     b.HasIndex("VehicleId", "HighlightKey")
                         .IsUnique()
                         .HasDatabaseName("ix_vehicle_components_vehicle_id_highlight_key");
 
                     b.ToTable("vehicle_components", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
+                    b.Property<string>("Bounds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("bounds");
+
+                    b.Property<string>("Clips")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("clips");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_path");
+
+                    b.Property<string>("Nodes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nodes");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("ThumbnailPath")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("thumbnail_path");
+
+                    b.Property<string>("ThumbnailSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("thumbnail_sha256");
+
+                    b.Property<int>("TriangleCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("triangle_count");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_id");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Warnings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("warnings");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicle_models");
+
+                    b.HasIndex("UploadedById")
+                        .HasDatabaseName("ix_vehicle_models_uploaded_by_id");
+
+                    b.HasIndex("VehicleId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ix_vehicle_models_vehicle_id_version");
+
+                    b.ToTable("vehicle_models", (string)null);
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_type_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<short>("DisplayOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("type_group");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicle_types");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_vehicle_types_code");
+
+                    b.ToTable("vehicle_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000001"),
+                            Code = "TOWBAR_TUG",
+                            DisplayOrder = (short)1,
+                            Group = "Vehicle",
+                            Name = "Xe kéo đẩy tàu bay"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000002"),
+                            Code = "BAGGAGE_TRACTOR",
+                            DisplayOrder = (short)2,
+                            Group = "Vehicle",
+                            Name = "Xe đầu kéo"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000003"),
+                            Code = "TOWBAR",
+                            DisplayOrder = (short)3,
+                            Group = "Equipment",
+                            Name = "Cần kéo đẩy"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000004"),
+                            Code = "DOLLY",
+                            DisplayOrder = (short)4,
+                            Group = "Equipment",
+                            Name = "Dolly"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000005"),
+                            Code = "CART",
+                            DisplayOrder = (short)5,
+                            Group = "Equipment",
+                            Name = "Moóc hàng"
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8054-000000000006"),
+                            Code = "SERVICE_VEHICLE",
+                            DisplayOrder = (short)6,
+                            Group = "Vehicle",
+                            Name = "Xe phục vụ mặt đất"
+                        });
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.ViolationEvent", b =>
@@ -6251,6 +6772,18 @@ namespace AGVS.DAL.Postgres.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.ActionStep", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ComponentAction", "Action")
+                        .WithMany("Steps")
+                        .HasForeignKey("ActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_action_steps_component_actions_action_id");
+
+                    b.Navigation("Action");
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.AuditLog", b =>
                 {
                     b.HasOne("AGVS.DAL.Entities.User", "User")
@@ -6321,6 +6854,18 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("Class");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ComponentAction", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.VehicleComponent", "Component")
+                        .WithMany("Actions")
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_component_actions_vehicle_components_component_id");
+
+                    b.Navigation("Component");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.EvaluationRule", b =>
@@ -6658,6 +7203,27 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("Session");
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.StepMotion", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.ActionType", "ActionType")
+                        .WithMany()
+                        .HasForeignKey("ActionTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_step_motions_action_types_action_type_id");
+
+                    b.HasOne("AGVS.DAL.Entities.ActionStep", "Step")
+                        .WithMany("Motions")
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_step_motions_action_steps_step_id");
+
+                    b.Navigation("ActionType");
+
+                    b.Navigation("Step");
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
                 {
                     b.HasOne("AGVS.DAL.Entities.Course", "Course")
@@ -6725,14 +7291,63 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasConstraintName("fk_users_roles_role_id");
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.Vehicle", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.VehicleModel", "CurrentModel")
+                        .WithMany()
+                        .HasForeignKey("CurrentModelId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_vehicles_vehicle_models_current_model_id");
+
+                    b.HasOne("AGVS.DAL.Entities.VehicleType", "Type")
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicles_vehicle_types_type_id");
+
+                    b.Navigation("CurrentModel");
+
+                    b.Navigation("Type");
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.VehicleComponent", b =>
                 {
+                    b.HasOne("AGVS.DAL.Entities.VehicleComponent", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_vehicle_components_vehicle_components_parent_id");
+
                     b.HasOne("AGVS.DAL.Entities.Vehicle", "Vehicle")
                         .WithMany("Components")
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_vehicle_components_vehicles_vehicle_id");
+
+                    b.Navigation("Parent");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleModel", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_models_users_uploaded_by_id");
+
+                    b.HasOne("AGVS.DAL.Entities.Vehicle", "Vehicle")
+                        .WithMany("Models")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_models_vehicles_vehicle_id");
+
+                    b.Navigation("UploadedBy");
 
                     b.Navigation("Vehicle");
                 });
@@ -6755,6 +7370,16 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Navigation("Rule");
 
                     b.Navigation("SessionStage");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ActionStep", b =>
+                {
+                    b.Navigation("Motions");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.ComponentAction", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("AGVS.DAL.Entities.Exercise", b =>
@@ -6817,7 +7442,14 @@ namespace AGVS.DAL.Postgres.Migrations
                 {
                     b.Navigation("Components");
 
+                    b.Navigation("Models");
+
                     b.Navigation("Scenarios");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleComponent", b =>
+                {
+                    b.Navigation("Actions");
                 });
 #pragma warning restore 612, 618
         }

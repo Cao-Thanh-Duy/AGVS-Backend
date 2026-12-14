@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.54 — thêm phương tiện mới (hội đồng 12/12):** `GET/POST /vehicle-types`, `GET /action-types`, `POST /vehicles`, `DELETE /vehicles/{id}` (chỉ nháp), `GET …/readiness`, `POST …/publish`, `GET/POST …/models`, `POST …/models/{modelId}/activate`, `DELETE …/models/{modelId}`, `GET …/models/{modelId}/file` (mọi người đăng nhập, Range, ETag), `GET/PUT …/thumbnail`, `PUT …/components/tree`, `GET …/actions`, `POST …/components/{componentId}/actions`, `PUT/DELETE …/actions/{actionId}`, `PUT …/actions/{actionId}/status`. `Vehicle` thêm `type`, `modelSource`, `drivable`, `thumbnailPath`, `status` thêm `DRAFT`; `VehicleCategory` thêm `CUSTOM`; `VehicleComponent` thêm `parentId`, `nodes`; `VehicleComponentInput.highlightKey` để trống được với phương tiện tải lên; `VehicleDetail.currentModelId`, `UpdateVehicleRequest.typeId`; mã lỗi `VEHICLE_INCOMPLETE`; `/client/content.customVehicles`. **Web phải lọc ô chọn xe theo `drivable`** (trước lọc theo category) trước khi có phương tiện mới trên máy chủ. Unity cũ không bị ảnh hưởng.
 - [ ] **contract.53 — khoá học (hội đồng 12/12):** tag `Courses`: `GET/POST /courses`, `GET/PUT /courses/{id}`, `POST /courses/{id}/end`, `/reopen` (tạo / sửa / kết thúc / mở lại chỉ Training Manager), `GET /courses/{id}/report` (`CourseReport`). `ClassInput.courseId` (bắt buộc khi tạo), `TrainingClass.courseId / courseCode / courseName`, `GET /classes?courseId=`, `ClassInfo.courseId / courseName`, `ClientExercise.courseName` (bài giao). Web: trang Khoá học (TM), chọn khoá khi tạo lớp, báo cáo khoá. Unity: Bài được giao nhóm theo khoá → lớp.
 
 - [ ] **contract.52 — trọng số chấm điểm (hội đồng 12/12):** `ScoringSettings.groups` (`MistakeGroupWeight`: hệ số nhóm SAFETY / PROCEDURE / DRIVING / TIME, 0,5 – 2, bước 0,1) + `stageWeight` (mặc định / khoảng trọng số giai đoạn) ở `GET/PUT /score-rules`; `ScoringSettings.rules[].group`; `ExerciseStageInput.weight` (ngoài khoảng → 422 `stages[i].weight`); `ExerciseVersion.groupWeights`; `EvaluationRule.group`, `weightedPenalty`; `SessionDetail.groupWeights`, `plannedStages[].weight`. Điểm trừ thật = điểm trừ × hệ số nhóm; điểm bài = trung bình có trọng số. Web: W-06, W-08, W-13. Unity: điểm tạm dùng `weightedPenalty` + trọng số giai đoạn.
@@ -147,6 +148,20 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-14 · BE-VEHICLE-CRUD · Thêm phương tiện mới bằng dữ liệu: model GLB, cây bộ phận, hoạt động (contract.54)
+
+**Đã làm** (nhánh `feature/BE-VEHICLE-CRUD-phuong-tien`; nhận xét hội đồng 12/12 điểm 2: component → sub component → action (param), ERD động; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 1; Duy 14/12: xe mới không cần lái, giữ model cũ trong bản Unity, đếm cả bộ phận con, cây 3 cấp, chưa vào cabin, Training Manager tự đưa vào sử dụng):
+- 6 bảng mới + cột mới (migration `VehicleAuthoring`: chỉ thêm, nới `vehicles.code` 16 → 32; lùi migration thì xoá phương tiện tự thêm). Seed 6 loại phương tiện, 8 kiểu chuyển động kèm định nghĩa tham số (khớp `MotionAction` của Unity; thêm `CLIP` chạy animation có sẵn trong GLB).
+- `Modules/Vehicles`: `GlbReader` (kiểm và đọc GLB), `VehicleRules` (luật cây, mảnh, điều kiện sử dụng), `MotionParams` (kiểm tham số theo định nghĩa), `VehicleAuthoringService`, kho file `LocalVehicleModelStorage`. `CatalogService` nhận bộ phận con + mảnh cho phương tiện tải lên; 5 phương tiện có sẵn giữ luật cũ.
+- Thay model: bản sau không tự dùng ngay; thiếu mảnh đang dùng thì phải gán lại tên (`renames`), học viên vẫn dùng bản cũ tới lúc đó.
+- `/client/content.customVehicles` nằm trong hash; đưa vào sử dụng / sửa thì báo SSE `catalog`.
+- Triển khai: volume `vehicle-models-data`, README cách sao lưu.
+**Phát hiện**: F16D vẽ 352.226 tam giác (giai đoạn 0 ghi 325.146 vì đếm mỗi lưới một lần) nên giới hạn là 400.000, không phải 350.000.
+**Kiểm tra**: build 0 warning; test 468/468 (27 mới); format sạch. Postgres (bản sao CSDL dev): migration chạy, 42 phép kiểm gọi API thật (cả CSDL trống), lùi rồi tiến migration: giảng viên 403, không token 401, nháp ẩn với giảng viên / học viên, WebP và file 51 MB / 70 MB 400, moóc Draco 151 KB 0,1 giây, F16D 39 MB 0,6 giây, Unity nhận sự kiện khi đưa vào sử dụng, học viên tải GLB khớp SHA-256, Range 206, ETag 304, sửa đè 409, thay model thiếu mảnh 422, xoá nháp đủ dữ liệu 204, 2 xe + 3 thiết bị + 31 kịch bản cũ giữ nguyên.
+**Còn lại**: Web (giai đoạn 2), Unity (giai đoạn 3), chuyển 5 phương tiện cũ sang dữ liệu (giai đoạn 4).
+**Thay đổi hợp đồng API**: contract.54.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-14 · BE-COURSES · Thực thể Khoá học, lớp bắt buộc thuộc khoá, báo cáo khoá (contract.53)
 

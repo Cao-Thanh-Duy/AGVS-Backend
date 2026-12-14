@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IResultRepository, IReleaseRepository, IUnitOfWork
+public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IResultRepository, IReleaseRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -135,7 +135,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
         Task.FromResult(Vehicles.Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToList());
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
@@ -146,7 +146,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     }
 
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        Task.FromResult(Vehicles.Count(v => v.Status == CatalogStatus.Active && v.Category.IsDrivable()));
+        Task.FromResult(Vehicles.Count(v => v.Status == VehicleStatus.Active && v.Category.IsDrivable()));
 
     public Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
         Task.FromResult(Scenarios.GroupBy(s => s.VehicleId).ToDictionary(g => g.Key, g => Syllabi.First(y => y.Id == g.First().SyllabusId).Code));

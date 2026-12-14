@@ -52,12 +52,12 @@ public class ResultServiceTests
         _pushback.Objectives.Add(objective);
 
         var audit = new AuditTrail(_store, new FixedClock(Now));
-        var catalog = new CatalogService(_store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
+        var catalog = new CatalogService(_store, _store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
             new UpdateScenarioRequestValidator(), new FixedClock(Now));
         var settings = new SettingsService(_store, _store, _store, _store, audit, new WeatherPresetInputValidator(), new ScoringSettingsValidator(),
             new SpeedLimitSettingsValidator(), new FixedClock(Now));
         var assignments = new AssignmentService(_store, _store, _store, _store, audit, new FixedClock(Now));
-        var client = new ClientContentService(catalog, settings, _store, _store, assignments, _store, new FixedClock(Now));
+        var client = new ClientContentService(catalog, VehicleAuthoringSut.Create(_store), settings, _store, _store, assignments, _store, new FixedClock(Now));
         _sut = new ResultService(_store, _store, client, audit, _store, new CommentSessionRequestValidator(), new FixedClock(Now));
 
         // Lớp A của _ins: t1, t2. Lớp B của _ins2: t3. Hai bài giao cho lớp A, một bài cho lớp B.
