@@ -95,9 +95,9 @@ public sealed class VehicleAuthoringService(
     {
         await createValidator.EnsureValidAsync(request, ct);
         var actor = await LoadActor(actorId, ct);
-        var type = await repo.GetTypeAsync(request.TypeId, ct) ?? throw Invalid("typeId", "Chọn loại phương tiện trong danh sách");
+        var type = await repo.GetTypeAsync(request.TypeId, ct) ?? throw Invalid("typeId", "Chọn loại trong danh sách");
         var code = request.Code.Trim().ToUpperInvariant();
-        if (await repo.VehicleCodeInUseAsync(code, ct)) throw Duplicate("code", $"Mã {code} đã dùng cho phương tiện khác");
+        if (await repo.VehicleCodeInUseAsync(code, ct)) throw Duplicate("code", $"Mã {code} đã dùng cho xe hoặc thiết bị khác");
         var vehicle = new Vehicle
         {
             Code = code,
@@ -121,7 +121,7 @@ public sealed class VehicleAuthoringService(
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadUploaded(vehicleId, ct);
         if (vehicle.Status != VehicleStatus.Draft)
-            throw new AppException(ErrorCodes.InvalidState, "Chỉ xoá được bản nháp. Phương tiện đã đưa vào sử dụng thì chọn Ngừng dùng", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá được bản nháp. {VehicleRules.NounOf(vehicle)} đã đưa vào sử dụng thì chọn Ngừng dùng", AppErrorKind.BusinessRule);
         if (vehicle.CurrentModel is not null)
         {
             // vehicles và vehicle_models trỏ lẫn nhau: gỡ một chiều trước thì EF mới xếp được thứ tự xoá
@@ -145,7 +145,7 @@ public sealed class VehicleAuthoringService(
     {
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadUploaded(vehicleId, ct);
-        if (vehicle.Status == VehicleStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Phương tiện đang được sử dụng", AppErrorKind.BusinessRule);
+        if (vehicle.Status == VehicleStatus.Active) throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} đang được sử dụng", AppErrorKind.BusinessRule);
         VehicleRules.EnsureComplete(VehicleRules.Issues(vehicle));
         vehicle.Status = VehicleStatus.Active;
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, Status = vehicle.Status.ToString() });
@@ -580,9 +580,9 @@ public sealed class VehicleAuthoringService(
 
     private async Task<Vehicle> LoadUploaded(Guid id, CancellationToken ct)
     {
-        var vehicle = await repo.GetFullAsync(id, ct) ?? throw NotFound("Không tìm thấy phương tiện");
+        var vehicle = await repo.GetFullAsync(id, ct) ?? throw NotFound("Không tìm thấy xe hoặc thiết bị");
         return vehicle.ModelSource == ModelSource.Uploaded ? vehicle
-            : throw new AppException(ErrorCodes.InvalidState, "Model và hoạt động của phương tiện này nằm sẵn trong bản mô phỏng, không sửa được trên Portal", AppErrorKind.BusinessRule);
+            : throw new AppException(ErrorCodes.InvalidState, $"Model và hoạt động của {VehicleRules.NounOf(vehicle).ToLowerInvariant()} này nằm sẵn trong bản mô phỏng, không sửa được trên Portal", AppErrorKind.BusinessRule);
     }
 
     private async Task<VehicleModel> LoadModel(Guid vehicleId, Guid modelId, CancellationToken ct) =>

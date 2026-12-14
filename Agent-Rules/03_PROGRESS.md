@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.55 — soạn bộ phận nhanh (Duy 15/12):** `VehicleComponentInput.location`, `function` để chuỗi rỗng được khi xe / thiết bị tự thêm còn là bản nháp hoặc đang ngừng dùng; đang dùng hoặc có sẵn thì vẫn 400. `readiness` và `publish` báo bộ phận còn thiếu ("Cửa trượt trái: chưa có vị trí, chức năng").
 - [ ] **contract.54 — thêm phương tiện mới (hội đồng 12/12):** `GET/POST /vehicle-types`, `GET /action-types`, `POST /vehicles`, `DELETE /vehicles/{id}` (chỉ nháp), `GET …/readiness`, `POST …/publish`, `GET/POST …/models`, `POST …/models/{modelId}/activate`, `DELETE …/models/{modelId}`, `GET …/models/{modelId}/file` (mọi người đăng nhập, Range, ETag), `GET/PUT …/thumbnail`, `PUT …/components/tree`, `GET …/actions`, `POST …/components/{componentId}/actions`, `PUT/DELETE …/actions/{actionId}`, `PUT …/actions/{actionId}/status`. `Vehicle` thêm `type`, `modelSource`, `drivable`, `thumbnailPath`, `status` thêm `DRAFT`; `VehicleCategory` thêm `CUSTOM`; `VehicleComponent` thêm `parentId`, `nodes`; `VehicleComponentInput.highlightKey` để trống được với phương tiện tải lên; `VehicleDetail.currentModelId`, `UpdateVehicleRequest.typeId`; mã lỗi `VEHICLE_INCOMPLETE`; `/client/content.customVehicles`. **Web phải lọc ô chọn xe theo `drivable`** (trước lọc theo category) trước khi có phương tiện mới trên máy chủ. Unity cũ không bị ảnh hưởng.
 - [ ] **contract.53 — khoá học (hội đồng 12/12):** tag `Courses`: `GET/POST /courses`, `GET/PUT /courses/{id}`, `POST /courses/{id}/end`, `/reopen` (tạo / sửa / kết thúc / mở lại chỉ Training Manager), `GET /courses/{id}/report` (`CourseReport`). `ClassInput.courseId` (bắt buộc khi tạo), `TrainingClass.courseId / courseCode / courseName`, `GET /classes?courseId=`, `ClassInfo.courseId / courseName`, `ClientExercise.courseName` (bài giao). Web: trang Khoá học (TM), chọn khoá khi tạo lớp, báo cáo khoá. Unity: Bài được giao nhóm theo khoá → lớp.
 
@@ -148,6 +149,15 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-15 · BE-VEHICLE-DRAFT · Bản nháp để trống vị trí, chức năng; câu báo lỗi gọi đúng "xe" / "thiết bị" (contract.55)
+
+**Đã làm** (nhánh `feature/BE-VEHICLE-DRAFT-ten-goi`; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn A và phần Backend của C; Duy chốt 15/12):
+- `VehicleRules.EnsureTexts`: vị trí, chức năng của bộ phận chỉ bắt buộc khi đang dùng hoặc có sẵn; `ComponentIssues` kiểm lại lúc đưa vào sử dụng / dùng lại.
+- `VehicleRules.NounOf`: "Xe" hay "Thiết bị" theo nhóm của loại. Không còn gọi dolly, moóc là "phương tiện" trong câu báo lỗi; trích dẫn giáo trình giữ nguyên văn.
+**Kiểm tra**: test 470/470 (2 mới); format sạch. Không có migration.
+**Thay đổi hợp đồng API**: contract.55.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-14 · BE-VEHICLE-CRUD · Thêm phương tiện mới bằng dữ liệu: model GLB, cây bộ phận, hoạt động (contract.54)
 
