@@ -5,6 +5,7 @@ using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Validators;
 using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Courses;
 using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Results.Dtos;
 using AGVS.BLL.Modules.Results.Validators;
@@ -51,12 +52,12 @@ public class ResultServiceTests
         _pushback.Objectives.Add(objective);
 
         var audit = new AuditTrail(_store, new FixedClock(Now));
-        var catalog = new CatalogService(_store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
+        var catalog = new CatalogService(_store, _store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
             new UpdateScenarioRequestValidator(), new FixedClock(Now));
         var settings = new SettingsService(_store, _store, _store, _store, audit, new WeatherPresetInputValidator(), new ScoringSettingsValidator(),
             new SpeedLimitSettingsValidator(), new FixedClock(Now));
         var assignments = new AssignmentService(_store, _store, _store, _store, audit, new FixedClock(Now));
-        var client = new ClientContentService(catalog, settings, _store, _store, assignments, _store, new FixedClock(Now));
+        var client = new ClientContentService(catalog, VehicleAuthoringSut.Create(_store), settings, _store, _store, assignments, _store, new FixedClock(Now));
         _sut = new ResultService(_store, _store, client, audit, _store, new CommentSessionRequestValidator(), new FixedClock(Now));
 
         // Lớp A của _ins: t1, t2. Lớp B của _ins2: t3. Hai bài giao cho lớp A, một bài cho lớp B.
@@ -204,6 +205,137 @@ public class ResultServiceTests
         var practice = Enrollment(_t1, _pushVersion, EnrollmentType.Practice, EnrollmentStatus.Passed, 3, 100, Now.AddDays(-1));
         Session(practice, Now.AddDays(-1), 100, SessionOutcome.Passed, "COLLISION");
         return (s1, s3);
+    }
+
+    // ───────────────────────────── báo cáo khoá học (contract.53, hội đồng 12/12: báo cáo tổng kết cấp khoá học, lớp học)
+
+    private CourseService Courses() =>
+        new(_store, _store, _sut, _store, new AuditTrail(_store, new FixedClock(Now)), new CourseInputValidator(), new FixedClock(Now));
+
+    [Fact]
+    public async Task Bao_cao_khoa_hoc_tong_hop_tung_lop_va_ca_khoa_giang_vien_chi_thay_lop_minh()
+    {
+        Seed();
+        var course = await Courses().CreateAsync(_mgr.Id, new CourseInput("k18", "Khoá K18", null, null, null, null));
+        Assert.Equal("K18", course.Code);
+        _classA.CourseId = course.Id;
+        _classB.CourseId = course.Id;
+
+        var all = await Courses().ReportAsync(_mgr.Id, course.Id);
+        Assert.Equal(2, all.ClassCount);
+        Assert.Equal(3, all.TraineeCount);
+        Assert.Equal(3, all.AssignmentCount);
+        // lớp A: 2 học viên × 2 bài = 4 ô, làm 2 (t1, t2 bài đẩy lùi), đạt 1; lớp B: t3 × 1 bài đạt 100
+        var a = all.Classes.Single(c => c.ClassId == _classA.Id);
+        Assert.Equal((4, 2, 1, 75m, 0), (a.CellCount, a.AttemptedCount, a.PassedCount, a.AverageScore!.Value, a.TraineesAllPassed));
+        var b = all.Classes.Single(c => c.ClassId == _classB.Id);
+        Assert.Equal((1, 1, 1, 100m, 1), (b.CellCount, b.AttemptedCount, b.PassedCount, b.AverageScore!.Value, b.TraineesAllPassed));
+        Assert.Equal((5, 3, 2), (all.CellCount, all.AttemptedCount, all.PassedCount));
+        Assert.Equal(83.3m, all.AverageScore);
+        Assert.Equal(1, all.TraineesAllPassed);
+
+        var mine = await Courses().ReportAsync(_ins.Id, course.Id);
+        Assert.Equal([_classA.Id], mine.Classes.Select(c => c.ClassId));
+        Assert.Equal(2, mine.TraineeCount);
+
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => Courses().ReportAsync(_t1.Id, course.Id))).Kind);
+        Assert.Equal(AppErrorKind.NotFound, (await Fails(() => Courses().ReportAsync(_mgr.Id, Guid.NewGuid()))).Kind);
+    }
+
+    [Fact]
+    public async Task Chi_Training_Manager_quan_ly_khoa_hoc_trung_ma_ket_thuc_mo_lai()
+    {
+        var svc = Courses();
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => svc.CreateAsync(_ins.Id, new CourseInput("K19", "Khoá K19", null, null, null, null)))).Kind);
+        var k19 = await svc.CreateAsync(_mgr.Id, new CourseInput("K19", "Khoá K19", "Mô tả", new DateOnly(2027, 1, 4), new DateOnly(2027, 3, 26), null));
+        Assert.Equal(AppErrorKind.Conflict, (await Fails(() => svc.CreateAsync(_mgr.Id, new CourseInput("k19", "Khác", null, null, null, null)))).Kind);
+        Assert.Equal(AppErrorKind.Conflict, (await Fails(() => svc.CreateAsync(_mgr.Id, new CourseInput("K20", "khoá k19", null, null, null, null)))).Kind);
+        // ngày kết thúc trước ngày bắt đầu
+        Assert.Equal(ErrorCodes.ValidationFailed, (await Fails(() => svc.CreateAsync(_mgr.Id,
+            new CourseInput("K20", "Khoá K20", null, new DateOnly(2027, 3, 1), new DateOnly(2027, 2, 1), null)))).Code);
+
+        var ended = await svc.EndAsync(_mgr.Id, k19.Id);
+        Assert.Equal(CourseStatus.Ended, ended.Status);
+        Assert.Equal(AppErrorKind.BusinessRule, (await Fails(() => svc.EndAsync(_mgr.Id, k19.Id))).Kind);
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => svc.ReopenAsync(_ins.Id, k19.Id))).Kind);
+        Assert.Equal(CourseStatus.Active, (await svc.ReopenAsync(_mgr.Id, k19.Id)).Status);
+
+        // Khoá chung không đổi mã được (lớp cũ gom vào theo mã này)
+        Assert.Equal(AppErrorKind.BusinessRule, (await Fails(() => svc.UpdateAsync(_mgr.Id, ReferenceData.DefaultCourseId,
+            new CourseInput("KHAC", "Khoá chung", null, null, null, null)))).Kind);
+        var list = await svc.ListAsync(new ListCoursesRequest());
+        var chung = list.Single(c => c.Id == ReferenceData.DefaultCourseId);
+        Assert.Equal(2, chung.ClassCount); // lớp A, B tạo trong test chưa gán khoá → Khoá chung
+        Assert.Equal(3, chung.TraineeCount);
+    }
+
+    // ───────────────────────────── tiến độ lớp (contract.51, hội đồng 12/12: giảng viên thấy học viên làm bài nào, tổng bao nhiêu)
+
+    [Fact]
+    public async Task Tien_do_lop_hoc_vien_nhan_bai_giao_kem_tong_da_lam_dat_va_tu_luyen()
+    {
+        Seed();
+
+        var p = await _sut.GetClassProgressAsync(_ins.Id, _classA.Id);
+
+        Assert.Equal("Lớp A", p.ClassName);
+        // cột: hai bài giao của lớp A (giao cùng lúc nên tìm theo tên); hàng theo họ tên: Lê Thị Bảo (t2), Nguyễn Văn An (t1)
+        Assert.Equal(["Kéo tiến A320", "Đẩy lùi A320"], p.Exercises.Select(e => e.ExerciseName).Order(StringComparer.Ordinal));
+        var pushAt = p.Exercises.ToList().FindIndex(e => e.ExerciseName == "Đẩy lùi A320");
+        var otherAt = 1 - pushAt;
+        Assert.Equal([_t2.Id, _t1.Id], p.Trainees.Select(t => t.TraineeId));
+        var t1 = p.Trainees.Single(t => t.TraineeId == _t1.Id);
+        Assert.Equal(2, t1.AssignedCount);
+        Assert.Equal(1, t1.AttemptedCount);
+        Assert.Equal(1, t1.PassedCount);
+        Assert.Equal(90m, t1.AverageScore);
+        var push = t1.Cells[pushAt];
+        Assert.Equal(EnrollmentStatus.Passed, push.Status);
+        Assert.Equal(2, push.AttemptCount);
+        Assert.Equal(90, push.Score);
+        Assert.NotNull(push.BestSessionId);
+        Assert.Equal(EnrollmentStatus.NotStarted, t1.Cells[otherAt].Status);
+        Assert.Null(t1.Cells[otherAt].Score);
+        // lượt luyện tập ngoài lớp chỉ đếm số bài, không vào ô bài giao
+        Assert.Equal(1, t1.SelfPracticeCount);
+        Assert.Equal(0, t1.SelfLearnCount);
+        var t2 = p.Trainees.Single(t => t.TraineeId == _t2.Id);
+        Assert.Equal(EnrollmentStatus.NotPassed, t2.Cells[pushAt].Status);
+        Assert.Equal(0, t2.PassedCount);
+        // tổng theo cột: bài đẩy lùi có 2 học viên làm, 1 đạt, điểm trung bình (90 + 60) / 2
+        var col = p.Exercises[pushAt];
+        Assert.Equal(2, col.AttemptedCount);
+        Assert.Equal(1, col.PassedCount);
+        Assert.Equal(75m, col.AverageScore);
+        Assert.Equal(0, p.Exercises[otherAt].AttemptedCount);
+        Assert.Null(p.Exercises[otherAt].AverageScore);
+    }
+
+    [Fact]
+    public async Task Tien_do_lop_giang_vien_chi_xem_lop_minh_Training_Manager_xem_moi_lop()
+    {
+        Seed();
+
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => _sut.GetClassProgressAsync(_ins.Id, _classB.Id))).Kind);
+        Assert.Equal(AppErrorKind.NotFound, (await Fails(() => _sut.GetClassProgressAsync(_mgr.Id, Guid.NewGuid()))).Kind);
+        var b = await _sut.GetClassProgressAsync(_mgr.Id, _classB.Id);
+        var t3 = Assert.Single(b.Trainees);
+        Assert.Equal(_t3.Id, t3.TraineeId);
+        Assert.Equal(100, Assert.Single(t3.Cells).Score);
+    }
+
+    [Fact]
+    public async Task Tien_do_lop_chua_giao_bai_van_liet_ke_hoc_vien()
+    {
+        var empty = Class("K18C01", "Lớp C", _ins, _t1);
+
+        var p = await _sut.GetClassProgressAsync(_ins.Id, empty.Id);
+
+        Assert.Empty(p.Exercises);
+        var t = Assert.Single(p.Trainees);
+        Assert.Equal(0, t.AssignedCount);
+        Assert.Empty(t.Cells);
+        Assert.Null(t.AverageScore);
     }
 
     // ───────────────────────────── tự luyện ngoài lớp (Duy 26/11: W-12 hiện mọi kết quả, lọc lớp mới thu hẹp)

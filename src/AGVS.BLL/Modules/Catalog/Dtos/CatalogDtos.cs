@@ -7,31 +7,57 @@ namespace AGVS.BLL.Modules.Catalog.Dtos;
 // Schema Vehicle, VehicleDetail, VehicleComponent… của docs/api/openapi.yaml (W-04, P-08, SRS 3.4.1 – 3.4.2)
 
 public sealed record VehicleDto(
-    Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, CatalogStatus Status);
+    Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, VehicleStatus Status)
+{
+    /// <summary>contract.54: loại phương tiện (dữ liệu, thay phân loại theo <see cref="Category"/>).</summary>
+    public VehicleTypeDto? Type { get; init; }
+    public ModelSource ModelSource { get; init; }
+    /// <summary>Lái được = có kịch bản, bài tập, giới hạn tốc độ. Web lọc ô chọn xe theo trường này.</summary>
+    public bool Drivable { get; init; }
+    /// <summary>Bản model đang dùng có ảnh đại diện thì mới có.</summary>
+    public string? ThumbnailPath { get; init; }
+}
+
+public sealed record VehicleTypeDto(Guid Id, string Code, string Name, VehicleGroup Group, int DisplayOrder)
+{
+    public static VehicleTypeDto From(VehicleType t) => new(t.Id, t.Code, t.Name, t.Group, t.DisplayOrder);
+}
 
 public sealed record SpecificationItemDto(string Label, string Value, string? ManualSection);
 
 public sealed record VehicleComponentDto(
     Guid Id, string? Code, string Name, string Location, string Zone, string Function, string? Operation, string? Inspection,
-    string? SafetyNote, string HighlightKey, int DisplayOrder, CatalogStatus Status);
+    string? SafetyNote, string HighlightKey, int DisplayOrder, CatalogStatus Status)
+{
+    /// <summary>contract.54: bộ phận cha (tối đa 3 cấp) và các mảnh trong GLB; chỉ phương tiện tải lên.</summary>
+    public Guid? ParentId { get; init; }
+    public IReadOnlyList<string> Nodes { get; init; } = [];
+}
 
 public sealed record VehicleDetailDto(
-    Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, CatalogStatus Status,
+    Guid Id, string Code, string Name, VehicleKind Category, string? Manufacturer, string ModelAssetKey, string? SyllabusCode, VehicleStatus Status,
     IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, IReadOnlyList<VehicleComponentDto> Components, string RowVersion,
-    VehicleOverviewDto? Overview = null);
+    VehicleOverviewDto? Overview = null)
+{
+    public VehicleTypeDto? Type { get; init; }
+    public ModelSource ModelSource { get; init; }
+    public bool Drivable { get; init; }
+    public Guid? CurrentModelId { get; init; }
+    public string? ThumbnailPath { get; init; }
+}
 
 /// <summary>5 mục chữ bảng Tổng quan của xe / thiết bị ở màn Tìm hiểu xe (Duy 09/12, contract.46); trường null = Unity dùng chữ có sẵn.</summary>
 public sealed record VehicleOverviewDto(string? Summary, string? Location, string? Usage, string? Inspection, string? SafetyNote);
 
 public sealed record UpdateVehicleRequest(
     string Name, string? Manufacturer, IReadOnlyList<SpecificationItemDto> Specifications, string? Guidelines, string RowVersion,
-    VehicleOverviewDto? Overview = null);
+    VehicleOverviewDto? Overview = null, Guid? TypeId = null);
 
 public sealed record SetActiveStatusRequest(CatalogStatus Status);
 
 public sealed record VehicleComponentInput(
     string? Code, string Name, string Location, string Zone, string Function, string? Operation, string? Inspection,
-    string? SafetyNote, string HighlightKey, int DisplayOrder);
+    string? SafetyNote, string HighlightKey, int DisplayOrder, Guid? ParentId = null, IReadOnlyList<string>? Nodes = null);
 
 // Giáo trình, bản đồ (chỉ đọc)
 

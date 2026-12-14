@@ -50,7 +50,7 @@ public sealed class ClassService(
         var size = Math.Clamp(request.PageSize, 1, 100);
         // BR-12: Instructor thấy lớp của mình; Training Manager thấy mọi lớp
         var owner = actor.Role == UserRole.TrainingManager ? (Guid?)null : actor.Id;
-        var (items, total) = await classes.ListClassesAsync(owner, request.Status, request.Q, page, size, ct);
+        var (items, total) = await classes.ListClassesAsync(owner, request.Status, request.Q, page, size, ct, request.CourseId);
         var counts = await classes.ClassCountsAsync([.. items.Select(c => c.Id)], ct);
         return new ClassPageDto([.. items.Select(c => ToDto(c, counts.GetValueOrDefault(c.Id, new ClassCounts(0, 0))))], total, page, size);
     }
@@ -66,6 +66,8 @@ public sealed class ClassService(
         await inputValidator.EnsureValidAsync(input, ct);
         var actor = await LoadActor(actorId, ct);
         var name = input.Name.Trim();
+        // Hội đồng 12/12: lớp bắt buộc thuộc một khoá học đang mở
+        var course = await LoadOpenCourse(input.CourseId, ct);
         await EnsureNameFree(actor.Id, name, null, ct);
 
         var cls = new TrainingClass
@@ -78,6 +80,8 @@ public sealed class ClassService(
             Status = ClassStatus.Active,
             InstructorId = actor.Id,
             Instructor = actor,
+            CourseId = course.Id,
+            Course = course,
             CreatedAt = clock.GetUtcNow(),
         };
         classes.Add(cls);
@@ -96,10 +100,16 @@ public sealed class ClassService(
         var name = input.Name.Trim();
         await EnsureNameFree(cls.InstructorId, name, cls.Id, ct);
 
+        if (input.CourseId is { } courseId && courseId != cls.CourseId)
+        {
+            var course = await LoadOpenCourse(courseId, ct);
+            cls.CourseId = course.Id;
+            cls.Course = course;
+        }
         cls.Name = name;
         cls.Description = Blank(input.Description);
         cls.JoiningOpen = input.JoiningOpen;
-        audit.Record(actor, AuditActions.ClassSaved, "CLASS", cls.Id.ToString(), new { cls.Name, cls.JoiningOpen });
+        audit.Record(actor, AuditActions.ClassSaved, "CLASS", cls.Id.ToString(), new { cls.Name, cls.JoiningOpen, cls.CourseId });
         await Save(ct);
         return await ToDtoAsync(cls, ct);
     }
@@ -188,13 +198,14 @@ public sealed class ClassService(
     // ───────────────────────────── học viên vào lớp bằng mã (3.7.3, BR-40)
 
     public async Task<IReadOnlyList<ClassInfoDto>> ListMyClassesAsync(Guid userId, CancellationToken ct = default) =>
-        [.. (await classes.ListMembershipsAsync(userId, ct)).Select(m => new ClassInfoDto(m.ClassId, m.Class.Name, m.Class.Instructor.FullName, m.JoinedAt))];
+        [.. (await classes.ListMembershipsAsync(userId, ct)).Select(m =>
+            new ClassInfoDto(m.ClassId, m.Class.Name, m.Class.Instructor.FullName, m.JoinedAt, m.Class.CourseId, m.Class.Course?.Name))];
 
     public async Task<ClassInfoDto> LookupAsync(Guid userId, ClassCodeRequest request, CancellationToken ct = default)
     {
         var cls = await FindJoinable(request.ClassCode, ct);
         var member = await classes.GetMemberAsync(cls.Id, userId, ct);
-        return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, member?.JoinedAt);
+        return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, member?.JoinedAt, cls.CourseId, cls.Course?.Name);
     }
 
     public async Task<ClassInfoDto> JoinAsync(Guid userId, ClassCodeRequest request, CancellationToken ct = default)
@@ -211,7 +222,7 @@ public sealed class ClassService(
         audit.Record(user, AuditActions.ClassJoined, "CLASS", cls.Id.ToString(), new { cls.Name });
         // Hai yêu cầu vào lớp cùng lúc: bản sau vấp khoá (lớp, học viên) → báo đã là thành viên như MSG-78, không 500
         await Save(ct, () => new AppException(ErrorCodes.AlreadyMember, "Bạn đã là thành viên của lớp này", AppErrorKind.BusinessRule));
-        return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, now);
+        return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, now, cls.CourseId, cls.Course?.Name);
     }
 
     /// <summary>Lớp ACTIVE đang mở tham gia khớp mã; mã sai dạng, không có, đã đóng hoặc đã archive đều cùng một lỗi MSG-77 (không lộ thông tin lớp).</summary>
@@ -250,7 +261,8 @@ public sealed class ClassService(
     }
 
     private static TrainingClassDto ToDto(TrainingClass c, ClassCounts counts) =>
-        new(c.Id, c.Name, c.Description, c.Code, c.JoiningOpen, c.Status, c.Instructor.Username, c.Instructor.FullName, counts.Members, counts.OpenAssignments, c.CreatedAt, RowVersionOf(c));
+        new(c.Id, c.Name, c.Description, c.Code, c.JoiningOpen, c.Status, c.Instructor.Username, c.Instructor.FullName, counts.Members, counts.OpenAssignments, c.CreatedAt, RowVersionOf(c),
+            c.CourseId, c.Course?.Code ?? "", c.Course?.Name ?? "");
 
     private static string RowVersionOf(TrainingClass c) => c.RowVersion.ToString(CultureInfo.InvariantCulture);
 
@@ -277,6 +289,17 @@ public sealed class ClassService(
         var cls = await classes.GetClassAsync(classId, ct) ?? throw NotFound("Không tìm thấy lớp");
         ClassSupport.EnsureCanView(actor, cls);
         return (actor, cls);
+    }
+
+    private async Task<Course> LoadOpenCourse(Guid? courseId, CancellationToken ct)
+    {
+        if (courseId is not { } id || id == Guid.Empty)
+            throw new AppException(ErrorCodes.ValidationFailed, "Chọn khoá học của lớp") { Details = [new ErrorDetail("courseId", "Chọn khoá học")] };
+        var course = await classes.GetCourseAsync(id, ct)
+            ?? throw new AppException(ErrorCodes.ValidationFailed, "Khoá học không tồn tại") { Details = [new ErrorDetail("courseId", "Khoá học không tồn tại")] };
+        if (course.Status != CourseStatus.Active)
+            throw new AppException(ErrorCodes.InvalidState, $"Khoá học {course.Name} đã kết thúc, không thêm lớp được", AppErrorKind.BusinessRule);
+        return course;
     }
 
     private async Task<User> LoadActor(Guid id, CancellationToken ct) =>

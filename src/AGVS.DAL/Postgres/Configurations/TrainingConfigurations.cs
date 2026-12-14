@@ -47,9 +47,12 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     {
         b.Property(x => x.Id).HasColumnName("vehicle_id");
         b.UseRowVersion(x => x.RowVersion);
-        b.Property(x => x.Code).HasMaxLength(16);
+        b.Property(x => x.Code).HasMaxLength(32);
         b.HasIndex(x => x.Code).IsUnique();
         b.Property(x => x.Name).HasMaxLength(100);
+        b.Property(x => x.ModelSource).HasMaxLength(16);
+        b.HasOne(x => x.Type).WithMany().HasForeignKey(x => x.TypeId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.CurrentModel).WithMany().HasForeignKey(x => x.CurrentModelId).OnDelete(DeleteBehavior.SetNull);
         b.Property(x => x.Manufacturer).HasMaxLength(100);
         b.Property(x => x.Specifications).HasColumnType("jsonb");
         b.Property(x => x.Overview).HasColumnType("jsonb");
@@ -71,7 +74,9 @@ internal sealed class VehicleComponentConfiguration : IEntityTypeConfiguration<V
         b.Property(x => x.Location).HasMaxLength(500);
         b.Property(x => x.HighlightKey).HasMaxLength(100);
         b.Property(x => x.Status).HasMaxLength(16);
+        b.Property(x => x.Nodes).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
         b.HasIndex(x => new { x.VehicleId, x.HighlightKey }).IsUnique();
+        b.HasOne(x => x.Parent).WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Vehicle).WithMany(v => v.Components).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);
     }
 }
@@ -158,7 +163,25 @@ internal sealed class ScoreRuleConfiguration : IEntityTypeConfiguration<ScoreRul
         b.Property(x => x.Id).HasColumnName("score_rule_id");
         b.Property(x => x.RuleKey).HasMaxLength(32);
         b.HasIndex(x => x.RuleKey).IsUnique();
+        b.Property(x => x.GroupKey).HasMaxLength(16);
         b.HasData(ReferenceData.ScoreRules);
+    }
+}
+
+internal sealed class ScoringWeightConfiguration : IEntityTypeConfiguration<ScoringWeight>
+{
+    public void Configure(EntityTypeBuilder<ScoringWeight> b)
+    {
+        b.ToTable("scoring_weights", t =>
+            t.HasCheckConstraint("ck_scoring_weights_range", "min_value <= value AND value <= max_value"));
+        b.Property(x => x.Id).HasColumnName("scoring_weight_id");
+        b.Property(x => x.Key).HasMaxLength(16);
+        b.HasIndex(x => x.Key).IsUnique();
+        b.Property(x => x.Label).HasMaxLength(64);
+        b.Property(x => x.Value).HasPrecision(4, 2);
+        b.Property(x => x.MinValue).HasPrecision(4, 2);
+        b.Property(x => x.MaxValue).HasPrecision(4, 2);
+        b.HasData(ReferenceData.ScoringWeights);
     }
 }
 
@@ -193,6 +216,7 @@ internal sealed class ExerciseVersionConfiguration : IEntityTypeConfiguration<Ex
         b.Property(x => x.ReferenceProcedure).HasMaxLength(200);
         b.Property(x => x.TimeOfDay).HasMaxLength(8);
         b.Property(x => x.SpeedLimitKmh).HasPrecision(4, 1);
+        b.Property(x => x.GroupWeights).HasColumnType("jsonb").HasDefaultValue("{}");
         b.Property(x => x.Status).HasMaxLength(16);
         b.HasIndex(x => x.Status);
         b.HasOne(x => x.Exercise).WithMany(e => e.Versions).HasForeignKey(x => x.ExerciseId).OnDelete(DeleteBehavior.Cascade);
@@ -218,6 +242,7 @@ internal sealed class ExerciseStageConfiguration : IEntityTypeConfiguration<Exer
         b.Property(x => x.WeatherChangeTrigger).HasColumnType("jsonb");
         b.Property(x => x.CompletionConditions).HasColumnType("jsonb");
         b.Property(x => x.Branch).HasMaxLength(48);
+        b.Property(x => x.Weight).HasDefaultValue((short)1);
         b.HasOne(x => x.Version).WithMany(v => v.Stages).HasForeignKey(x => x.VersionId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Scenario).WithMany().HasForeignKey(x => x.ScenarioId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.StartWeatherPreset).WithMany().HasForeignKey(x => x.StartWeatherPresetId).OnDelete(DeleteBehavior.Restrict);

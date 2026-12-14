@@ -492,10 +492,12 @@ editable .drawio). Tables with a dashed border are technical tables.
                                                                                                                 13 | Page
 Figure 6. Conceptual entity relationship diagram of the AGVS database
                                                                                                                            14 | Page
-Figure 7. Logical entity relationship diagram of the AGVS database
+            Figure 7. Logical entity relationship diagram of the AGVS database
+Full-size diagram: https://drive.google.com/file/d/1gQEbGsjIxR5ov0Ae7R8CZjrCSNwb64pP/view
 
-                                                                    15 | Page
+                                                                                           15 | Page
                                                       Figure 8. Physical entity relationship diagram of the AGVS database (PostgreSQL 17)
+                                                      Full-size diagram: https://drive.google.com/drive/u/0/folders/1xogGcIkdi9rwUCo9JuEZ8xA052358W0d
 Notation: PK is a primary key, FK a foreign key, UK a unique key and U a member of a composite unique key; NN is NOT NULL. A crow's foot marks the many
 end of a relationship and a circle an optional end.
 
@@ -1154,25 +1156,27 @@ enrollments.
 
 Table 13. Class specifications of Class Management
 
-No  Class                      Layer                    Responsibility                Status
-                             API                                                     Impleme
-01 ClassEndpoints            BLL      Routes of /classes, /me/classes and            nted
-                                      /assignments.                                  Impleme
-02 ClassService              BLL                                                     nted
+No  Class                      Layer                    Responsibility                   Status
+                             API                                                        Impleme
+01 ClassEndpoints            BLL      Routes of /classes, /me/classes and               nted
+                                      /assignments.                                     Impleme
+02 ClassService              BLL                                                        nted
                                       Creates and edits classes; only the creator
-03 AssignmentService         BLL      changes a class, the Training Manager can      Impleme
-                             BLL      view every class (BR-12); members, class code  nted
+03 AssignmentService         BLL      changes a class, the Training Manager can         Impleme
+                             BLL      view every class (BR-12); members, class code     nted
 04 ClassSupport,             DAL      (BR-40), lookup and join by code (MSG-77,
-        IClassCodeGenerator  Entity   MSG-78).                                       Impleme
-                                                                                     nted
-05 AttemptStats                       Assigns a READY or PUBLISHED exercise to a
-                                      class the caller created, with due date,       Impleme
-06 IClassRepository                   attempts, scoring method and late submission;  nted
-                                      updates and cancels assignments; lists the     Impleme
-07 TrainingClass,                     trainee's open assignments.                    nted
-        ClassMember,                                                                 Impleme
-        ClassExercise,                Permission checks and the creation of missing  nted
-        ExerciseEnrollment            ASSIGNED enrollments for members (BR-25);
+        IClassCodeGenerator  Entity   MSG-78).                                          Impleme
+                                                                                        nted
+05 AttemptStats                       Assigns a READY or PUBLISHED version of an
+                                      exercise (the current one or a chosen earlier     Impleme
+06 IClassRepository                   approved version) to a class the caller created,  nted
+                                      with due date, attempts, scoring method and       Impleme
+07 TrainingClass,                     late submission; updates and cancels              nted
+        ClassMember,                  assignments; lists the trainee's open             Impleme
+        ClassExercise,                assignments.                                      nted
+        ExerciseEnrollment
+                                      Permission checks and the creation of missing
+                                      ASSIGNED enrollments for members (BR-25);
                                       generation of the class code.
 
                                       Counts the attempts of one assignment and
@@ -1193,7 +1197,7 @@ Release 1.0 update: an assignment carries max_attempts, scoring_method and allow
 start checks them and refuses with ATTEMPTS_EXHAUSTED or ASSIGNMENT_OVERDUE, and the
 enrollment result follows the scoring method (best, latest, average or first attempt).
 
-                                                                                     44 | Page
+                                                                                        44 | Page
                                        Figure 24. Sequence diagram of Assign Exercise
 3.6.4 Join Class
 Runs in the simulation client on P-15, which is the screen the SRS assigns to it.
@@ -1786,10 +1790,11 @@ management. Entity: Exercise Version (Figure 52). Design: section 3.5, Figures 2
 The instructor creates a class and the system generates its class code. Each trainee joins with the code;
 the system accepts only a valid code of an active class that is open for joining (BR-40) and otherwise
 refuses it with MSG-77. The instructor assigns an exercise; only a READY or PUBLISHED version can be
-assigned (BR-26), and the system then creates one ASSIGNED enrollment for every member, so that
-the trainee sees it in the assigned list and the instructor follows the results. Actors: Instructor, Trainee.
-Features: F-09 Class management, F-10 Training results, F-11 Account management. Entities: Class,
-Class Exercise, Exercise Enrollment (Figures 54 to 56). Design: section 3.6, Figures 24 and 25.
+assigned (BR-26), the current one or an earlier approved one, and the system then creates one
+ASSIGNED enrollment for every member, so that the trainee sees it in the assigned list and the
+instructor follows the results. Actors: Instructor, Trainee. Features: F-09 Class management, F-10
+Training results, F-11 Account management. Entities: Class, Class Exercise, Exercise Enrollment (Figures
+54 to 56). Design: section 3.6, Figures 24 and 25.
 
                                                                                                                 81 | Page
                         Figure 50. Activity diagram of WF-03 Run a Class and Assign an Exercise
@@ -1859,10 +1864,11 @@ so PASSED is never lowered.
 
 6.4 Class Exercise
 
-An assignment is OPEN from the moment the current READY or PUBLISHED version is assigned to a
-class; its due date, attempts, scoring method and late submission can be changed. Cancelling it
-removes the exercise from the members' assigned list while their sessions are kept, and assigning the
-same version again reopens it. Retiring the exercise version closes its open assignments (CLOSED).
+An assignment is OPEN from the moment a READY or PUBLISHED version (the current one or an earlier
+approved one) is assigned to a class; its due date, attempts, scoring method and late submission can
+be changed. Cancelling it removes the exercise from the members' assigned list while their sessions
+are kept, and assigning the same version again reopens it. Retiring the exercise version closes its open
+assignments (CLOSED).
 
                                          Figure 55. State machine of a Class Exercise
 

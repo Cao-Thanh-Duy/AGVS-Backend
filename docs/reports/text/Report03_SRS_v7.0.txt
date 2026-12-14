@@ -1024,9 +1024,10 @@ only by the Training Manager. Authorisation per screen is given in Table 7.
                                                                                                                 24 | Page
 The third diagram shows the life cycle of an exercise version from its creation by an instructor to its
 use by trainees. It is the single reference for the approval rules used in sections 3.6 and 3.7: only a
-READY or PUBLISHED version can be assigned, a returned version is kept as it is and its corrections
-are saved as the next version, which is submitted again, and editing an approved exercise creates a
-new DRAFT version while the approved one stays in use for the assignments that already refer to it.
+READY or PUBLISHED version can be assigned (the current one or an earlier approved one), a
+returned version is kept as it is and its corrections are saved as the next version, which is submitted
+again, and editing an approved exercise creates a new DRAFT version while the approved one stays
+in use for the assignments that already refer to it.
 
                                            Figure 5. Life cycle of an exercise version
 
@@ -2284,14 +2285,17 @@ Functions of the web portal with which instructors build exercises from the pred
 the training manager approves them before they can be assigned (W-07 to W-09, P-10). Every
 exercise is grounded in the training manuals: it names its learning objective and reference procedure
 and has completion criteria that can be checked in the simulation. Figure 5 gives the life cycle of an
-exercise version.
+exercise version. W-07 shows the version of each exercise (for example v2) and, when the latest
+version is not approved yet, the approved version that can still be assigned; W-08 shows the version
+on screen and lists every version of the exercise (Các phiên bn) with its status, reviewer and return
+reason, and an earlier version opens read only.
 
-3.6.1 Manage Exercise
+                   59 | Page
+3.6.1 Manage Exercise
 Function trigger: An instructor or the training manager opens W-07 and presses New, Duplicate or
 Edit, which opens W-08.
 
-                   59 | Page
-Function description: Creates and edits an exercise from one or more predefined scenarios (UC-11
+Function description: Creates and edits an exercise from one or more predefined scenarios (UC-11
 to UC-16). The instructor does not build a scenario: the apron area, routes, start points, procedure
 steps, participating entities and fault options of every scenario are predefined by the training
 manager (3.4.3), thirty-one in Release 1.0 (Table 26). Creating an exercise is therefore three
@@ -2367,8 +2371,8 @@ Output          change (preset and trigger, optional); time of day (DAY, NIGHT, 
 
                 BR-12 an instructor edits only the instructor's own DRAFT versions; the training
                 manager may edit any. BR-20 editing a RETURNED, READY or PUBLISHED
-                exercise creates a new DRAFT version (MSG-53) and the approved version stays
-                assignable until the new one is approved. BR-37 one or more stages, all on
+                exercise creates a new DRAFT version (MSG-53) and the approved versions stay
+                assignable, also after the new one is approved. BR-37 one or more stages, all on
                 scenarios of the selected vehicle (MSG-71). BR-10 at most one fault option per
                 stage, chosen from that stage's scenario. BR-21 the time of day is fixed for the
                 exercise; each stage starts in its own weather preset and may change once to
@@ -2502,10 +2506,10 @@ Business rules
                 BR-19 transitions: PENDING to READY or RETURNED; READY to PUBLISHED and
 Normal flow     PUBLISHED back to READY (the training manager who wrote the exercise);
                 READY or PUBLISHED to RETIRED. BR-20 approving a new version makes it the
-Abnormal cases  current one for new assignments; existing assignments keep their version. BR-34
-Output          every decision is recorded with reviewer, time and reason and the author is
-                notified. Retiring an exercise with open assignments asks for confirmation (MSG-
-                61) and closes them.
+Abnormal cases  current one, preselected for new assignments; earlier approved versions stay
+Output          assignable and existing assignments keep their version. BR-34 every decision is
+                recorded with reviewer, time and reason and the author is notified. Retiring an
+                exercise with open assignments asks for confirmation (MSG-61) and closes them.
 
                 1. Training manager opens P-10. 2. Checks the exercise against the cited manual
                 sections. 3. Presses Approve, or Return and enters the reason. 4. API records the
@@ -2584,24 +2588,28 @@ Screen layout:
                    Figure 40. W-11 Assignments - Assigned tab (screenshot)
 
 Function details:          Figure 41. P-12 Assign Exercise (screenshot)
-
-            Item                                                Detail
-  Input data       Exercise (READY or PUBLISHED current version), class (one of the instructor's
-                   classes), due date (optional, after now).
-  Validation       Exercise and class required (MSG-06); due date in the future (MSG-31).
+            Item
+                                                                Detail
+  Input data       Exercise and one of its READY or PUBLISHED versions (the current one by
+                   default, or an earlier approved one), class (one of the instructor's classes), due
+  Validation       date (optional, after now).
+                   Exercise and class required (MSG-06); due date in the future (MSG-31).
 
                                                                                                      71 | Page
          Item                                                Detail
 Business rules
-                BR-26 only a READY or PUBLISHED version can be assigned (MSG-55) and the
-Normal flow     assignment keeps that version; a trainee gets one ASSIGNED exercise enrollment
-                per class exercise; cancelling hides the assignment from trainees and keeps the
-Abnormal cases  recorded sessions.
-Output
+                BR-26 only a READY or PUBLISHED version can be assigned (MSG-55), the current
+Normal flow     one or an earlier approved one, and the assignment keeps that version; a
+                returned, draft, pending or retired version is not offered, and an instructor
+Abnormal cases  assigns another author's exercise only in a PUBLISHED version; a trainee gets one
+Output          ASSIGNED exercise enrollment per class exercise; cancelling hides the
+                assignment from trainees and keeps the recorded sessions.
+
                 1. P-12 opens with the approved exercises. 2. Instructor chooses the exercise,
-                the class and the due date. 3. Assign. 4. API creates the Class Exercise and an
-                ASSIGNED Exercise Enrollment for every trainee of the class. 5. MSG-56; audit
-                record EXERCISE_ASSIGNED.
+                one of its approved versions (the current one is preselected), the class and the
+                due date. 3. Assign. 4. API creates the Class Exercise and an ASSIGNED Exercise
+                Enrollment for every trainee of the class. 5. MSG-56; audit record
+                EXERCISE_ASSIGNED.
 
                 Exercise retired meanwhile: MSG-55. No trainee in the class: MSG-18.
 
@@ -2619,7 +2627,8 @@ belongs to are listed in P-15.
 Screen layout:
 
                 Figure 42. S-01 Main Menu (screenshot)
-                                                                                        72 | Page
+
+                                                        72 | Page
 Function details:              Figure 43. P-15 Join Class (screenshot)
             Item
                                                                 Detail
@@ -4143,9 +4152,9 @@ BR-22   of it and counts down once it is crossed). A CRITICAL mistake costs 100 
 
         A READY or PUBLISHED exercise version is immutable and keeps a snapshot of the scenario
         configuration, environment, fault and rules it was approved with. Editing an approved exercise
-        creates a new DRAFT version; the approved version remains the current one for new
-        assignments until the new version is approved. Assignments and sessions always refer to the
-        version used.
+        creates a new DRAFT version; the approved version remains the current one until the new
+        version is approved, and every READY or PUBLISHED version can still be chosen for a new
+        assignment. Assignments and sessions always refer to the version used.
 
         The time of day (day or night) is set per exercise version and fixed for the whole session. The
         weather is separate: each stage starts in its own weather preset and may change once to
@@ -4160,16 +4169,16 @@ BR-22   of it and counts down once it is crossed). A CRITICAL mistake costs 100 
    ID                                                Rule Definition
 BR-23
 BR-24  An exercise can be submitted only when it has a learning objective, a reference procedure
-       with manual section, one or more stages on scenarios of one vehicle and, in every stage, a
-BR-25  start condition, at least one required step, at least one evaluation rule, at least one
-BR-26  completion condition and a feedback message for every rule and condition.
-BR-27
-BR-28  Every evaluation rule has a trigger event, a detection method, a severity (MINOR, MAJOR,
-BR-29  CRITICAL), a penalty within the range of the scoring rules, a feedback message and a source:
+BR-25  with manual section, one or more stages on scenarios of one vehicle and, in every stage, a
+BR-26  start condition, at least one required step, at least one evaluation rule, at least one
+BR-27  completion condition and a feedback message for every rule and condition.
+BR-28
+BR-29  Every evaluation rule has a trigger event, a detection method, a severity (MINOR, MAJOR,
+BR-30  CRITICAL), a penalty within the range of the scoring rules, a feedback message and a source:
        the manual section when the value comes from the training manual, or "prototype value"
-BR-30  when it is proposed by the team. The speed limit of an exercise cannot exceed the scenario
+BR-31  when it is proposed by the team. The speed limit of an exercise cannot exceed the scenario
        and system limit, and its time limit and pass threshold must be within the ranges of the
-BR-31  scoring rules.
+       scoring rules.
 
        A class is a named list of trainees owned by one instructor, with a class code with which
        trainees join it (BR-40). A trainee may belong to several classes. A trainee added to a class
@@ -4177,9 +4186,11 @@ BR-31  scoring rules.
        recorded. A class is archived, never deleted.
 
        Only a READY or PUBLISHED exercise version can be assigned, to a class, with an optional due
-       date (Class Exercise). Every trainee of the class receives one Exercise Enrollment of type
-       ASSIGNED per class exercise, including a trainee who joins the class later. A cancelled
-       assignment disappears from S-04 and keeps its recorded sessions.
+       date (Class Exercise); the instructor may choose an earlier approved version instead of the
+       current one, while a returned, draft, pending or retired version is never offered. Every trainee
+       of the class receives one Exercise Enrollment of type ASSIGNED per class exercise, including a
+       trainee who joins the class later. A cancelled assignment disappears from S-04 and keeps its
+       recorded sessions.
 
        A trainee may attempt an assigned exercise any number of times; every attempt is a new
        session and is kept, and the assignment shows the best score and whether it was passed.

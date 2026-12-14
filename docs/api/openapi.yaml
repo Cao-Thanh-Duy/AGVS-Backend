@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.50
+  version: 1.0.0-contract.54
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -55,6 +55,8 @@ tags:
     description: Ảnh trang giáo trình M-095 / M-096, mục lục, tham chiếu giáo trình của bài tập (contract.22)
   - name: Classes
     description: Lớp, mã lớp, thành viên (SRS 3.7.1, 3.7.3)
+  - name: Courses
+    description: Khoá học gom các lớp, báo cáo tổng kết khoá (contract.53, hội đồng 12/12)
   - name: Assignments
     description: Giao bài cho lớp (SRS 3.7.2)
   - name: ClientContent
@@ -591,10 +593,11 @@ paths:
     get:
       tags: [Vehicles]
       operationId: listVehicles
-      summary: Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08)
+      summary: Danh sách phương tiện (W-04, cũng dùng cho bộ lọc W-07/W-08)
+      description: contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy.
       x-permission: PORTAL_ACCESS
       parameters:
-        - { name: status, in: query, schema: { $ref: '#/components/schemas/ActiveStatus' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/VehicleStatus' } }
       responses:
         '200':
           description: OK
@@ -603,6 +606,25 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Vehicle' }
+    post:
+      tags: [Vehicles]
+      operationId: createVehicle
+      summary: Tạo phương tiện mới ở trạng thái nháp (contract.54)
+      description: 'Chỉ để Tìm hiểu xe: không lái, không kịch bản. Mã duy nhất, lưu chữ hoa.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateVehicleRequest' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleDetail' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /vehicles/{vehicleId}:
     parameters: [{ $ref: '#/components/parameters/VehicleId' }]
     get:
@@ -621,7 +643,7 @@ paths:
       tags: [Vehicles]
       operationId: updateVehicle
       summary: Sửa thông tin xe (SRS 3.4.1)
-      description: Mã, nhóm xe và asset 3D do nhóm phát triển đặt, chỉ đọc. Không có thao tác thêm xe.
+      description: Mã chỉ đọc. Loại đổi được bằng `typeId` với phương tiện tải lên (contract.54); phương tiện có sẵn thì bỏ qua.
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -636,13 +658,23 @@ paths:
               schema: { $ref: '#/components/schemas/VehicleDetail' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Vehicles]
+      operationId: deleteVehicle
+      summary: Xoá bản nháp kèm model, bộ phận, hoạt động (contract.54)
+      description: 'Chỉ bản DRAFT; phương tiện đã đưa vào sử dụng thì 422 INVALID_STATE (dùng Ngừng dùng).'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '204': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
   /vehicles/{vehicleId}/status:
     parameters: [{ $ref: '#/components/parameters/VehicleId' }]
     put:
       tags: [Vehicles]
       operationId: setVehicleStatus
       summary: Ngừng dùng / dùng lại xe
-      description: Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy không tính.
+      description: Phải còn ít nhất một xe lái được ACTIVE (`LAST_ACTIVE_VEHICLE`, MSG-27); thiết bị kéo đẩy và phương tiện tự thêm không tính. Bản nháp → 422 `INVALID_STATE` (dùng /publish).
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -684,7 +716,7 @@ paths:
       tags: [Vehicles]
       operationId: updateVehicleComponent
       summary: Sửa bộ phận
-      description: 'contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua.'
+      description: 'contract.31 — chỉ đổi phần chữ (name, location, function, operation, inspection, safetyNote); code, zone, highlightKey, displayOrder gắn với mô hình / danh mục Unity nên giữ nguyên, giá trị gửi lên bị bỏ qua. contract.54 — phương tiện tải lên đổi được thêm code, zone, nodes (nodes null = giữ); parentId, displayOrder đổi ở /components/tree.'
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -702,6 +734,7 @@ paths:
       tags: [Vehicles]
       operationId: deleteVehicleComponent
       summary: Xoá bộ phận
+      description: contract.54 — còn bộ phận con thì 422 `IN_USE`.
       x-permission: VEHICLE_MANAGE
       responses:
         '204': { description: Đã xoá }
@@ -727,6 +760,326 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VehicleComponent' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  # --------------------------------------------------------------------- phương tiện tự thêm (contract.54)
+  /vehicle-types:
+    get:
+      tags: [Vehicles]
+      operationId: listVehicleTypes
+      summary: Loại phương tiện
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/VehicleType' } }
+    post:
+      tags: [Vehicles]
+      operationId: createVehicleType
+      summary: Thêm loại phương tiện
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VehicleTypeInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleType' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /action-types:
+    get:
+      tags: [Vehicles]
+      operationId: listActionTypes
+      summary: Kiểu chuyển động kèm định nghĩa tham số — Web sinh ô nhập từ đây
+      x-permission: PORTAL_ACCESS
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ActionType' } }
+  /vehicles/{vehicleId}/readiness:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    get:
+      tags: [Vehicles]
+      operationId: getVehicleReadiness
+      summary: Còn thiếu gì để đưa vào sử dụng
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleReadiness' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/publish:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    post:
+      tags: [Vehicles]
+      operationId: publishVehicle
+      summary: Đưa vào sử dụng
+      description: 'Unity đang mở nhận sự kiện content-changed ngay. Thiếu model / bộ phận / mảnh → 422 VEHICLE_INCOMPLETE, details liệt kê từng phần.'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/models:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    get:
+      tags: [Vehicles]
+      operationId: listVehicleModels
+      summary: Các bản model, mới trước
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/VehicleModel' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+    post:
+      tags: [Vehicles]
+      operationId: uploadVehicleModel
+      summary: Tải model GLB 2.0
+      description: 'Tối đa 50 MB, 400.000 tam giác (đếm cả lưới dùng lại), ảnh PNG / JPEG ≤ 2048, nhận nén Draco; từ chối WebP, KTX2, Meshopt, file trỏ ra ngoài, mảnh không tên hoặc trùng tên. Bản đầu tiên dùng luôn; bản sau phải gọi /activate.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: File .glb }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleModel' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/models/{modelId}:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: modelId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [Vehicles]
+      operationId: deleteVehicleModel
+      summary: Xoá bản model không còn dùng
+      description: 'Bản đang dùng → 422 IN_USE.'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '204': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/models/{modelId}/activate:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: modelId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Vehicles]
+      operationId: activateVehicleModel
+      summary: Chuyển sang dùng bản model này
+      description: 'Phương tiện đã đưa vào sử dụng mà bản mới thiếu mảnh / animation đang dùng thì phải gán lại hết bằng renames, không thì 422 VEHICLE_INCOMPLETE. Bản nháp cho chuyển dù thiếu.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivateModelRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleModel' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/models/{modelId}/file:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: modelId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Vehicles]
+      operationId: downloadVehicleModel
+      summary: File GLB (Range, ETag = SHA-256)
+      description: 'Mọi người đã đăng nhập, Unity dùng token simulator. File của bản nháp chỉ Training Manager (người khác 404).'
+      x-permission: AUTHENTICATED
+      responses:
+        '200':
+          description: OK
+          content:
+            model/gltf-binary:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /vehicles/{vehicleId}/models/{modelId}/thumbnail:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: modelId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Vehicles]
+      operationId: getVehicleThumbnail
+      summary: Ảnh đại diện
+      x-permission: AUTHENTICATED
+      responses:
+        '200':
+          description: OK
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Vehicles]
+      operationId: setVehicleThumbnail
+      summary: Đặt ảnh đại diện (Web chụp từ khung 3D)
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: 'PNG / JPEG ≤ 1 MB, mỗi cạnh 16 – 1024 điểm ảnh' }
+      responses:
+        '204': { description: OK }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /vehicles/{vehicleId}/components/tree:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    put:
+      tags: [Vehicles]
+      operationId: moveVehicleComponents
+      summary: Sắp lại cây bộ phận
+      description: 'Gửi đủ mọi bộ phận; thiếu hoặc thừa (người khác vừa sửa) → 409 CONCURRENT_EDIT. Tối đa 3 cấp.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentTreeRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleDetail' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /vehicles/{vehicleId}/actions:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    get:
+      tags: [Vehicles]
+      operationId: listVehicleActions
+      summary: Mọi hoạt động của phương tiện kèm bước, chuyển động
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ComponentAction' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/components/{componentId}/actions:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: componentId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Vehicles]
+      operationId: createComponentAction
+      summary: Thêm hoạt động cho bộ phận
+      description: 'Lưu trọn các bước trong một lần. Tham số kiểm theo params của ActionType, lỗi ở details steps[i].motions[j].params.<key>.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentActionInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComponentAction' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/actions/{actionId}:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Vehicles]
+      operationId: updateComponentAction
+      summary: Sửa hoạt động (thay trọn các bước, cần rowVersion)
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentActionInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComponentAction' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Vehicles]
+      operationId: deleteComponentAction
+      summary: Xoá hoạt động
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '204': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /vehicles/{vehicleId}/actions/{actionId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Vehicles]
+      operationId: setComponentActionStatus
+      summary: Ngừng dùng / dùng lại hoạt động
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetActiveStatusRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComponentAction' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ===================================================================== Scenarios
@@ -1390,6 +1743,7 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - { name: status, in: query, schema: { $ref: '#/components/schemas/ClassStatus' } }
+        - { name: courseId, in: query, schema: { type: string, format: uuid }, description: 'contract.53 — chỉ lớp của khoá học này' }
       responses:
         '200':
           description: OK
@@ -1414,6 +1768,123 @@ paths:
               schema: { $ref: '#/components/schemas/TrainingClass' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Duplicate' }
+  /courses:
+    get:
+      tags: [Courses]
+      operationId: listCourses
+      summary: Danh sách khoá học, khoá đang mở trước (contract.53)
+      x-permission: CLASS_MANAGE_OWN
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/CourseStatus' } }
+        - $ref: '#/components/parameters/Q'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Course' } }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [Courses]
+      operationId: createCourse
+      summary: Tạo khoá học — chỉ Training Manager (contract.53)
+      x-permission: COURSE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /courses/{courseId}:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    get:
+      tags: [Courses]
+      operationId: getCourse
+      summary: Chi tiết khoá học
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Courses]
+      operationId: updateCourse
+      summary: Sửa khoá học — chỉ Training Manager; Khoá chung (CHUNG) không đổi mã được (422 INVALID_STATE)
+      x-permission: COURSE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/end:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    post:
+      tags: [Courses]
+      operationId: endCourse
+      summary: Kết thúc khoá học — không nhận lớp mới, lớp cũ giữ nguyên (Training Manager)
+      x-permission: COURSE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/reopen:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    post:
+      tags: [Courses]
+      operationId: reopenCourse
+      summary: Mở lại khoá học đã kết thúc (Training Manager)
+      x-permission: COURSE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/report:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    get:
+      tags: [Courses]
+      operationId: getCourseReport
+      summary: Báo cáo tổng kết khoá học — từng lớp và cả khoá; giảng viên chỉ thấy lớp của mình (contract.53)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /classes/{classId}:
     parameters: [{ $ref: '#/components/parameters/ClassId' }]
     get:
@@ -1930,6 +2401,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TraineeResultPage' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
+  /classes/{classId}/progress:
+    get:
+      tags: [Results]
+      operationId: getClassProgress
+      summary: Tiến độ lớp — học viên × bài giao (contract.51)
+      description: |
+        Ma trận học viên × bài giao của một lớp (bỏ bài đã huỷ). Ô tính như W-12: lượt của bài giao, điểm theo cách lấy điểm của bài giao.
+        Mỗi học viên có tổng đã làm / đạt trên số bài giao và số bài học / luyện tập tự làm ngoài lớp (chỉ đếm). Giảng viên chỉ xem lớp mình
+        (403), Training Manager mọi lớp.
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassProgress' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /results/summary:
     get:
       tags: [Results]
@@ -2012,6 +2503,7 @@ components:
     VersionId: { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
     SyllabusId: { name: syllabusId, in: path, required: true, schema: { type: string, format: uuid } }
     ClassId: { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+    CourseId: { name: courseId, in: path, required: true, schema: { type: string, format: uuid } }
     AssignmentId: { name: assignmentId, in: path, required: true, schema: { type: string, format: uuid } }
     SessionId: { name: sessionId, in: path, required: true, description: UUID do client sinh, schema: { type: string, format: uuid } }
 
@@ -2122,6 +2614,7 @@ components:
       enum:
         - LAST_ADMIN                 # BR-07, MSG-25
         - LAST_ACTIVE_VEHICLE        # MSG-27
+        - VEHICLE_INCOMPLETE         # contract.54 — phương tiện tự thêm thiếu model / bộ phận / mảnh
         - VERSION_NOT_GREATER        # MSG-29
         - NO_PREVIOUS_RELEASE        # rollback khi không có bản trước
         - IN_USE                     # MSG-65, MSG-66 (preset/kịch bản dùng trong bài READY/PUBLISHED)
@@ -2401,11 +2894,32 @@ components:
     # ------------------------------------------------------------------ vehicles
     VehicleCategory:
       type: string
-      enum: [BAGGAGE_TRACTOR, TOWBAR_TUG, TOWBAR, DOLLY]
+      enum: [BAGGAGE_TRACTOR, TOWBAR_TUG, TOWBAR, DOLLY, CUSTOM]
       description: >-
         BAGGAGE_TRACTOR (F4D), TOWBAR_TUG (F16D) là xe lái được. TOWBAR (cần kéo đẩy AERO 2011067, HYDRO TOWA320S20RH1), DOLLY
         (dolly 5 feet) là thiết bị kéo đẩy: có bộ phận + thông số như xe, không có kịch bản / giới hạn tốc độ, không tính vào
-        LAST_ACTIVE_VEHICLE và không có trong gói nội dung client.
+        LAST_ACTIVE_VEHICLE. CUSTOM (contract.54) là phương tiện tự thêm trên Portal, loại thật ở `type`.
+    VehicleStatus:
+      type: string
+      enum: [DRAFT, ACTIVE, RETIRED]
+      description: contract.54 — DRAFT = đang soạn, chỉ Training Manager thấy, không gửi cho Unity
+    VehicleGroup: { type: string, enum: [VEHICLE, EQUIPMENT], description: Tab ở màn chọn phương tiện của Unity (S-02) }
+    VehicleType:
+      type: object
+      required: [id, code, name, group, displayOrder]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: CART }
+        name: { type: string, example: Moóc hàng }
+        group: { $ref: '#/components/schemas/VehicleGroup' }
+        displayOrder: { type: integer }
+    VehicleTypeInput:
+      type: object
+      required: [code, name, group]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_]{1,31}$' }
+        name: { type: string, maxLength: 100 }
+        group: { $ref: '#/components/schemas/VehicleGroup' }
     Vehicle:
       type: object
       required: [id, code, name, category, modelAssetKey, status]
@@ -2417,7 +2931,11 @@ components:
         manufacturer: { type: string, nullable: true, example: BLISS-FOX }
         modelAssetKey: { type: string, description: Khoá asset 3D trong client (chỉ đọc), example: vehicles/f16d }
         syllabusCode: { type: string, example: VJC-VJAA-M-096 }
-        status: { $ref: '#/components/schemas/ActiveStatus' }
+        status: { $ref: '#/components/schemas/VehicleStatus' }
+        type: { allOf: [{ $ref: '#/components/schemas/VehicleType' }], nullable: true, description: contract.54 }
+        modelSource: { type: string, enum: [BUILT_IN, UPLOADED], description: contract.54 — model có sẵn trong bản Unity hay GLB tải lên }
+        drivable: { type: boolean, description: contract.54 — có kịch bản / bài tập / giới hạn tốc độ; ô chọn xe lọc theo trường này }
+        thumbnailPath: { type: string, nullable: true, description: 'contract.54 — đường dẫn sau /api/v1, cần token' }
     SpecificationItem:
       type: object
       required: [label, value]
@@ -2437,7 +2955,7 @@ components:
               description: RETIRED = ngừng dùng, không có trong gói nội dung client (contract.17)
     VehicleComponentInput:
       type: object
-      required: [name, location, function, highlightKey, zone, displayOrder]
+      required: [name, location, function, zone, displayOrder]
       properties:
         code: { type: string, nullable: true, example: F16D-009 }
         name: { type: string, example: Bánh xe & lốp }
@@ -2447,8 +2965,10 @@ components:
         operation: { type: string, nullable: true, description: Cách dùng (rich text) }
         inspection: { type: string, nullable: true, description: Kiểm tra trước ca }
         safetyNote: { type: string, nullable: true }
-        highlightKey: { type: string, description: Tên mesh trong model; duy nhất trong một xe, example: Part_banh_xe }
+        highlightKey: { type: string, description: 'Khoá bộ phận, duy nhất trong một xe, không đổi sau khi tạo. contract.54 — phương tiện tải lên để trống thì máy chủ tự sinh', example: Part_banh_xe }
         displayOrder: { type: integer }
+        parentId: { type: string, format: uuid, nullable: true, description: 'contract.54 — bộ phận cha (tối đa 3 cấp), chỉ phương tiện tải lên' }
+        nodes: { type: array, items: { type: string }, nullable: true, description: 'contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận' }
     VehicleDetail:
       allOf:
         - $ref: '#/components/schemas/Vehicle'
@@ -2459,6 +2979,7 @@ components:
             guidelines: { type: string, nullable: true }
             components: { type: array, items: { $ref: '#/components/schemas/VehicleComponent' } }
             rowVersion: { type: string }
+            currentModelId: { type: string, format: uuid, nullable: true, description: contract.54 }
             overview: { allOf: [{ $ref: '#/components/schemas/VehicleOverview' }], nullable: true, description: "contract.46 — 5 mục chữ bảng Tổng quan ở màn Tìm hiểu xe của Unity; null = Unity dùng chữ có sẵn" }
     VehicleOverview:
       type: object
@@ -2479,6 +3000,184 @@ components:
         guidelines: { type: string, nullable: true }
         rowVersion: { type: string }
         overview: { allOf: [{ $ref: '#/components/schemas/VehicleOverview' }], nullable: true, description: "contract.46 — không gửi = giữ nguyên" }
+        typeId: { type: string, format: uuid, nullable: true, description: contract.54 — đổi loại của phương tiện tải lên; không gửi = giữ nguyên }
+    CreateVehicleRequest:
+      type: object
+      required: [code, name, typeId]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$', example: MOOC_HANG }
+        name: { type: string, maxLength: 100, example: Moóc hàng có mái che }
+        typeId: { type: string, format: uuid }
+        manufacturer: { type: string, nullable: true, maxLength: 100 }
+    VehicleReadiness:
+      type: object
+      required: [ready, issues]
+      properties:
+        ready: { type: boolean }
+        issues:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string, description: 'model, components, components.<id> hoặc actions.<id>' }
+              message: { type: string }
+    Vector3: { type: array, minItems: 3, maxItems: 3, items: { type: number }, description: '[x, y, z] theo hệ toạ độ của GLB: mét, Y hướng lên, +Z đầu xe. Unity đổi sang hệ của mình (đảo X)' }
+    ModelBounds:
+      type: object
+      required: [min, max]
+      properties:
+        min: { $ref: '#/components/schemas/Vector3' }
+        max: { $ref: '#/components/schemas/Vector3' }
+    VehicleModel:
+      type: object
+      required: [id, version, current, fileName, sizeBytes, sha256, triangleCount, nodes, clips, bounds, warnings, hasThumbnail, uploadedAt, uploadedBy, missing]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        current: { type: boolean }
+        fileName: { type: string }
+        sizeBytes: { type: integer, format: int64 }
+        sha256: { type: string }
+        triangleCount: { type: integer }
+        nodes:
+          type: array
+          description: Mảnh trong GLB (tên gốc; three.js đổi ký tự đặc biệt trong node.name, so bằng userData.name)
+          items:
+            type: object
+            required: [name, hasMesh]
+            properties:
+              name: { type: string }
+              parent: { type: string, nullable: true }
+              hasMesh: { type: boolean }
+        clips:
+          type: array
+          items:
+            type: object
+            required: [name, durationSec]
+            properties:
+              name: { type: string }
+              durationSec: { type: number }
+        bounds: { $ref: '#/components/schemas/ModelBounds' }
+        warnings: { type: array, items: { type: string }, description: 'Không chặn (model một khối, kích thước lạ)' }
+        hasThumbnail: { type: boolean }
+        uploadedAt: { type: string, format: date-time }
+        uploadedBy: { type: string }
+        missing:
+          type: array
+          description: Mảnh / animation dữ liệu đang trỏ tới mà bản này không có
+          items:
+            type: object
+            required: [kind, name, usedBy]
+            properties:
+              kind: { $ref: '#/components/schemas/ModelReferenceKind' }
+              name: { type: string }
+              usedBy: { type: array, items: { type: string } }
+    ModelReferenceKind: { type: string, enum: [NODE, CLIP] }
+    ActivateModelRequest:
+      type: object
+      properties:
+        renames:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [kind, from, to]
+            properties:
+              kind: { $ref: '#/components/schemas/ModelReferenceKind' }
+              from: { type: string }
+              to: { type: string }
+    ComponentTreeRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [componentId, displayOrder]
+            properties:
+              componentId: { type: string, format: uuid }
+              parentId: { type: string, format: uuid, nullable: true }
+              displayOrder: { type: integer }
+    ActionParam:
+      type: object
+      required: [key, label, type, required]
+      properties:
+        key: { type: string, example: toDeg }
+        label: { type: string, example: Tới góc }
+        type: { type: string, enum: [NUMBER, VECTOR3, BOOLEAN, CHOICE, TEXT, COLOR, CLIP] }
+        required: { type: boolean }
+        min: { type: number, nullable: true }
+        max: { type: number, nullable: true, description: 'NUMBER: giá trị lớn nhất; TEXT: số ký tự' }
+        unit: { type: string, nullable: true, example: độ }
+        options:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [value, label]
+            properties:
+              value: { type: string }
+              label: { type: string }
+        defaultValue: { type: string, nullable: true }
+    ActionType:
+      type: object
+      required: [id, code, name, requiresNodes, params]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: ROTATE, description: 'ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB)' }
+        name: { type: string, example: Xoay }
+        requiresNodes: { type: boolean }
+        params: { type: array, items: { $ref: '#/components/schemas/ActionParam' } }
+        minClientVersion: { type: string, nullable: true }
+    MotionRole: { type: string, enum: [PRIMARY, SECONDARY] }
+    StepCamera:
+      type: object
+      required: [position, target]
+      properties:
+        position: { $ref: '#/components/schemas/Vector3' }
+        target: { $ref: '#/components/schemas/Vector3' }
+    StepMotion:
+      type: object
+      required: [typeCode, delaySec, durationSec]
+      properties:
+        typeCode: { type: string }
+        nodes: { type: array, items: { type: string } }
+        params: { type: object, additionalProperties: true, description: 'Theo ActionType.params; khoá lạ → 400' }
+        delaySec: { type: number, minimum: 0, maximum: 60 }
+        durationSec: { type: number, minimum: 0, maximum: 120, description: CLIP thì máy chủ tính từ file và tốc độ }
+        role: { $ref: '#/components/schemas/MotionRole' }
+    ActionStep:
+      type: object
+      required: [caption]
+      properties:
+        caption: { type: string, maxLength: 500 }
+        source: { type: string, nullable: true, maxLength: 200 }
+        note: { type: string, nullable: true, maxLength: 500 }
+        camera: { allOf: [{ $ref: '#/components/schemas/StepCamera' }], nullable: true }
+        holdSec: { type: number, minimum: 0, maximum: 60, default: 0.8 }
+        minDurationSec: { type: number, minimum: 0, maximum: 120, default: 1.5 }
+        motions: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/StepMotion' } }
+    ComponentActionInput:
+      type: object
+      required: [title, displayOrder, steps]
+      properties:
+        title: { type: string, maxLength: 100, example: Mở cửa }
+        source: { type: string, nullable: true, maxLength: 200 }
+        dataNote: { type: string, nullable: true, maxLength: 500 }
+        displayOrder: { type: integer }
+        steps: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/ActionStep' } }
+        rowVersion: { type: string, nullable: true, description: Bắt buộc khi sửa }
+    ComponentAction:
+      allOf:
+        - $ref: '#/components/schemas/ComponentActionInput'
+        - type: object
+          required: [id, componentId, status, rowVersion]
+          properties:
+            id: { type: string, format: uuid }
+            componentId: { type: string, format: uuid }
+            status: { $ref: '#/components/schemas/ActiveStatus' }
     SetActiveStatusRequest:
       type: object
       required: [status]
@@ -2957,6 +3656,7 @@ components:
               minPenalty: { type: integer, minimum: 0, maximum: 100, example: 5 }
               maxPenalty: { type: integer, minimum: 0, maximum: 100, example: 30 }
               critical: { type: boolean, example: false }
+              group: { type: string, nullable: true, readOnly: true, enum: [SAFETY, PROCEDURE, DRIVING, TIME], description: 'contract.52 — nhóm lỗi (chỉ đọc)' }
         passThreshold:
           type: object
           required: [default, min, max]
@@ -2971,6 +3671,29 @@ components:
             default: { type: integer, example: 15 }
             min: { type: integer, example: 1 }
             max: { type: integer, example: 120 }
+        groups:
+          type: array
+          nullable: true
+          description: 'contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20)'
+          items: { $ref: '#/components/schemas/MistakeGroupWeight' }
+        stageWeight:
+          type: object
+          nullable: true
+          description: 'contract.52 — trọng số giai đoạn: default = mặc định khi người soạn không chọn, [min, max] = khoảng người soạn được chọn (số nguyên, 1 ≤ min ≤ default ≤ max ≤ 10). Bỏ trống khi lưu = giữ nguyên'
+          required: [default, min, max]
+          properties:
+            default: { type: integer, example: 1 }
+            min: { type: integer, example: 1 }
+            max: { type: integer, example: 5 }
+    MistakeGroupWeight:
+      type: object
+      required: [group, label, weight, min, max]
+      properties:
+        group: { type: string, enum: [SAFETY, PROCEDURE, DRIVING, TIME] }
+        label: { type: string, example: An toàn }
+        weight: { type: number, example: 1.5 }
+        min: { type: number, readOnly: true, example: 0.5 }
+        max: { type: number, readOnly: true, example: 2 }
     SpeedLimitSettings:
       type: object
       required: [limits, overspeedToleranceSec]
@@ -3025,6 +3748,8 @@ components:
         stepOrder: { type: integer, nullable: true }
         severity: { $ref: '#/components/schemas/Severity' }
         penalty: { type: integer, minimum: 0, maximum: 100, example: 10 }
+        weightedPenalty: { type: integer, nullable: true, readOnly: true, description: 'contract.52 — điểm trừ thật Backend chấm = penalty × hệ số nhóm lỗi của phiên bản; Unity dùng cho điểm tạm' }
+        group: { type: string, nullable: true, readOnly: true, enum: [SAFETY, PROCEDURE, DRIVING, TIME], description: 'contract.52 — nhóm lỗi của mistakeType' }
         feedbackMessage: { type: string, example: Vượt quá 5 km/h khi tiếp cận tàu bay }
         source: { type: string, description: 'Mục giáo trình hoặc "prototype value" (BR-24)', example: M-096 7.2 }
     CompletionCondition:
@@ -3066,6 +3791,7 @@ components:
         rules: { type: array, items: { $ref: '#/components/schemas/EvaluationRule' } }
         completionConditions: { type: array, items: { $ref: '#/components/schemas/CompletionCondition' } }
         branch: { type: string, nullable: true, maxLength: 48, description: 'contract.35 — nhánh của kịch bản (một giá trị của Scenario.stateVariants[].branch); null = Unity chọn theo giai đoạn trước. Không thuộc kịch bản → 400 stages[i].branch' }
+        weight: { type: integer, nullable: true, description: 'contract.52 — trọng số của giai đoạn trong điểm bài (điểm bài = trung bình có trọng số). Bỏ trống = mặc định của Training Manager; ngoài khoảng → 422 OUT_OF_RANGE stages[i].weight' }
     ExerciseVersionInput:
       type: object
       description: 'Không có vehicleId: xe của bài = xe của kịch bản các stage, mọi stage phải cùng xe (BR-37, 422 STAGES_VEHICLE_MISMATCH).'
@@ -3103,6 +3829,7 @@ components:
           properties:
             continuity: { type: array, items: { $ref: '#/components/schemas/StageContinuity' }, description: 'contract.35 — cảnh báo liền mạch từng cặp giai đoạn liền nhau' }
             authorName: { type: string, nullable: true, description: 'contract.39 — họ tên người soạn bài (Portal ghi dưới tên bài ở trình soạn / duyệt bài)' }
+            groupWeights: { type: object, nullable: true, additionalProperties: { type: number }, description: 'contract.52 — hệ số nhóm lỗi chụp lúc lưu phiên bản, vd. {"SAFETY":1.5}; thiếu nhóm = 1', example: { SAFETY: 1.5, PROCEDURE: 1, DRIVING: 1, TIME: 1 } }
     ExerciseVersionPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3168,9 +3895,73 @@ components:
         description: { type: string, nullable: true, maxLength: 500 }
         joiningOpen: { type: boolean, default: true }
         rowVersion: { type: string, nullable: true }
+        courseId: { type: string, format: uuid, nullable: true, description: 'contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ' }
+    CourseStatus: { type: string, enum: [ACTIVE, ENDED], description: 'ENDED: không nhận lớp mới, lớp cũ giữ nguyên' }
+    CourseInput:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, maxLength: 16, pattern: '^[A-Za-z0-9._-]+$', description: 'Lưu chữ hoa, duy nhất (409)', example: K18 }
+        name: { type: string, maxLength: 100, description: Duy nhất không phân biệt hoa thường (409), example: Khoá K18 }
+        description: { type: string, nullable: true, maxLength: 500 }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true, description: Không trước startsOn (400) }
+        rowVersion: { type: string, nullable: true }
+    Course:
+      type: object
+      required: [id, code, name, status, classCount, activeClassCount, traineeCount, createdAt, rowVersion]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true }
+        status: { $ref: '#/components/schemas/CourseStatus' }
+        classCount: { type: integer }
+        activeClassCount: { type: integer }
+        traineeCount: { type: integer, description: Học viên khác nhau trong các lớp của khoá }
+        createdAt: { type: string, format: date-time }
+        rowVersion: { type: string }
+    CourseReport:
+      type: object
+      description: 'contract.53 — ô = học viên × bài giao của lớp, điểm theo cách lấy điểm của bài giao (như ClassProgress); averageScore trên các ô có điểm; traineesAllPassed = học viên đạt mọi bài được giao'
+      required: [courseId, code, name, status, classCount, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed, classes]
+      properties:
+        courseId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/CourseStatus' }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true }
+        classCount: { type: integer }
+        traineeCount: { type: integer }
+        assignmentCount: { type: integer }
+        cellCount: { type: integer }
+        attemptedCount: { type: integer }
+        passedCount: { type: integer }
+        averageScore: { type: number, nullable: true }
+        traineesAllPassed: { type: integer }
+        classes:
+          type: array
+          items:
+            type: object
+            required: [classId, name, instructorName, status, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed]
+            properties:
+              classId: { type: string, format: uuid }
+              name: { type: string }
+              instructorName: { type: string }
+              status: { $ref: '#/components/schemas/ClassStatus' }
+              traineeCount: { type: integer }
+              assignmentCount: { type: integer }
+              cellCount: { type: integer }
+              attemptedCount: { type: integer }
+              passedCount: { type: integer }
+              averageScore: { type: number, nullable: true }
+              traineesAllPassed: { type: integer }
     TrainingClass:
       type: object
-      required: [id, name, classCode, joiningOpen, status, instructorUsername, instructorName, memberCount, openAssignmentCount, createdAt, rowVersion]
+      required: [id, name, classCode, joiningOpen, status, instructorUsername, instructorName, memberCount, openAssignmentCount, createdAt, rowVersion, courseId, courseCode, courseName]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -3184,6 +3975,9 @@ components:
         openAssignmentCount: { type: integer }
         createdAt: { type: string, format: date-time }
         rowVersion: { type: string }
+        courseId: { type: string, format: uuid, description: contract.53 }
+        courseCode: { type: string, description: contract.53 }
+        courseName: { type: string, description: contract.53 }
     ClassPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3219,6 +4013,8 @@ components:
         name: { type: string }
         instructorName: { type: string }
         joinedAt: { type: string, format: date-time, nullable: true }
+        courseId: { type: string, format: uuid, nullable: true, description: contract.53 }
+        courseName: { type: string, nullable: true, description: 'contract.53 — Unity nhóm lớp theo khoá' }
     AssignmentStatus: { type: string, enum: [OPEN, CANCELLED, CLOSED], description: 'CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)' }
     ScoringMethod:
       type: string
@@ -3263,6 +4059,7 @@ components:
         generatedAt: { type: string, format: date-time }
         vehicles: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' }, description: 'Xe lái được (F16D, F4D). contract.31 — components có cả bộ phận RETIRED kèm status (Unity ẩn khỏi màn tìm hiểu); Unity phủ name / location / function / operation / inspection / safetyNote lên danh mục có sẵn theo highlightKey, thông số xe lên mục Tổng quan' }
         equipment: { type: array, items: { $ref: '#/components/schemas/VehicleDetail' }, description: 'contract.31 — thiết bị kéo đẩy (TOWBAR, DOLLY) ACTIVE, cùng dạng vehicles' }
+        customVehicles: { type: array, items: { $ref: '#/components/schemas/ClientCustomVehicle' }, description: 'contract.54 — phương tiện tự thêm trên Portal, đang dùng. Danh sách riêng để bản Unity cũ không bị ảnh hưởng' }
         maps: { type: array, items: { $ref: '#/components/schemas/ApronMap' } }
         syllabi: { type: array, items: { $ref: '#/components/schemas/Syllabus' } }
         scenarios: { type: array, items: { $ref: '#/components/schemas/Scenario' } }
@@ -3270,6 +4067,95 @@ components:
         scoring: { $ref: '#/components/schemas/ScoringSettings' }
         speedLimits: { $ref: '#/components/schemas/SpeedLimitSettings' }
         faults: { type: array, items: { $ref: '#/components/schemas/FaultDefinition' } }
+    ClientCustomVehicle:
+      type: object
+      description: contract.54 — chỉ danh sách và trường có kiểu (JsonUtility). Chuỗi rỗng = không có
+      required: [id, code, name, typeName, group, specifications, minClientVersion, model, components]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        typeName: { type: string }
+        group: { $ref: '#/components/schemas/VehicleGroup' }
+        manufacturer: { type: string, nullable: true }
+        specifications: { type: array, items: { $ref: '#/components/schemas/SpecificationItem' } }
+        overview: { allOf: [{ $ref: '#/components/schemas/VehicleOverview' }], nullable: true }
+        minClientVersion: { type: string, description: Bản Unity thấp nhất mở được; rỗng = không yêu cầu }
+        model:
+          type: object
+          required: [id, version, sha256, sizeBytes, triangleCount, filePath, thumbnailPath, thumbnailSha256, bounds]
+          properties:
+            id: { type: string, format: uuid }
+            version: { type: integer }
+            sha256: { type: string, description: Kiểm file sau khi tải và so bản đã lưu trên máy }
+            sizeBytes: { type: integer, format: int64 }
+            triangleCount: { type: integer }
+            filePath: { type: string, description: Đường dẫn sau /api/v1 }
+            thumbnailPath: { type: string }
+            thumbnailSha256: { type: string }
+            bounds: { $ref: '#/components/schemas/ModelBounds' }
+        components:
+          type: array
+          description: Chỉ bộ phận đang dùng; cha đứng trước con
+          items:
+            type: object
+            required: [key, parentKey, name, location, zone, function, nodes, actions]
+            properties:
+              key: { type: string, description: 'Khoá lưu tiến độ khám phá, không đổi khi sửa tên' }
+              parentKey: { type: string, description: Rỗng = cấp 1 }
+              name: { type: string }
+              location: { type: string }
+              zone: { type: string, enum: [EXTERIOR, CABIN, EXTERNAL_EQUIPMENT] }
+              function: { type: string }
+              operation: { type: string, nullable: true }
+              inspection: { type: string, nullable: true }
+              safetyNote: { type: string, nullable: true }
+              nodes: { type: array, items: { type: string } }
+              actions: { type: array, items: { $ref: '#/components/schemas/ClientComponentAction' } }
+    ClientComponentAction:
+      type: object
+      required: [id, title, steps]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        source: { type: string, nullable: true }
+        dataNote: { type: string, nullable: true }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [caption, hasCamera, camera, holdSec, minDurationSec, motions]
+            properties:
+              caption: { type: string }
+              source: { type: string, nullable: true }
+              note: { type: string, nullable: true }
+              hasCamera: { type: boolean }
+              camera: { $ref: '#/components/schemas/StepCamera' }
+              holdSec: { type: number }
+              minDurationSec: { type: number }
+              motions:
+                type: array
+                items:
+                  type: object
+                  required: [typeCode, nodes, params, delaySec, durationSec, role]
+                  properties:
+                    typeCode: { type: string }
+                    nodes: { type: array, items: { type: string } }
+                    params:
+                      type: array
+                      items:
+                        type: object
+                        required: [key, number, text, flag, vector]
+                        description: Trường dùng theo kiểu tham số (NUMBER → number, VECTOR3 → vector, BOOLEAN → flag, còn lại → text)
+                        properties:
+                          key: { type: string }
+                          number: { type: number }
+                          text: { type: string }
+                          flag: { type: boolean }
+                          vector: { type: array, items: { type: number } }
+                    delaySec: { type: number }
+                    durationSec: { type: number }
+                    role: { $ref: '#/components/schemas/MotionRole' }
     EnrollmentType: { type: string, enum: [LEARN, PRACTICE, ASSIGNED, TEST_RUN, DEMO] }
     ExercisePurpose:
       type: string
@@ -3296,6 +4182,7 @@ components:
         exerciseName: { type: string }
         assignmentId: { type: string, format: uuid, nullable: true }
         className: { type: string, nullable: true }
+        courseName: { type: string, nullable: true, description: 'contract.53 — chỉ bài giao: khoá học của lớp (Unity nhóm Bài được giao theo khoá → lớp)' }
         dueAt: { type: string, format: date-time, nullable: true }
         version: { $ref: '#/components/schemas/ExerciseVersion' }
         enrollment: { $ref: '#/components/schemas/EnrollmentInfo' }
@@ -3503,6 +4390,8 @@ components:
                 properties:
                   stageNumber: { type: integer }
                   scenarioCode: { type: string, nullable: true }
+                  weight: { type: integer, description: 'contract.52 — trọng số giai đoạn (điểm bài = trung bình có trọng số)' }
+            groupWeights: { type: object, nullable: true, additionalProperties: { type: number }, description: 'contract.52 — hệ số nhóm lỗi của phiên bản bài khi chấm lượt này' }
             stages:
               type: array
               items:
@@ -3604,6 +4493,64 @@ components:
           required: [items]
           properties:
             items: { type: array, items: { $ref: '#/components/schemas/TraineeResult' } }
+    ClassProgress:
+      type: object
+      description: contract.51 — tiến độ lớp, học viên × bài giao
+      required: [classId, className, exercises, trainees]
+      properties:
+        classId: { type: string, format: uuid }
+        className: { type: string }
+        exercises:
+          type: array
+          description: Cột — bài giao của lớp, cũ trước
+          items: { $ref: '#/components/schemas/ProgressExercise' }
+        trainees:
+          type: array
+          description: Hàng — học viên của lớp; cells cùng thứ tự với exercises
+          items: { $ref: '#/components/schemas/ProgressTrainee' }
+    ProgressExercise:
+      type: object
+      required: [assignmentId, exerciseId, exerciseName, versionNumber, dueAt, status, assignedAt, attemptedCount, passedCount, averageScore]
+      properties:
+        assignmentId: { type: string, format: uuid }
+        exerciseId: { type: string, format: uuid }
+        exerciseName: { type: string }
+        versionNumber: { type: integer }
+        dueAt: { type: string, format: date-time, nullable: true }
+        status: { $ref: '#/components/schemas/AssignmentStatus' }
+        assignedAt: { type: string, format: date-time }
+        attemptedCount: { type: integer, description: Số học viên đã làm ít nhất một lượt }
+        passedCount: { type: integer, description: Số học viên đạt }
+        averageScore: { type: number, nullable: true, description: Trung bình điểm của học viên đã có điểm }
+    ProgressTrainee:
+      type: object
+      required: [traineeId, username, fullName, assignedCount, attemptedCount, passedCount, averageScore, lastAttemptAt, selfLearnCount, selfPracticeCount, cells]
+      properties:
+        traineeId: { type: string, format: uuid }
+        username: { type: string }
+        fullName: { type: string }
+        assignedCount: { type: integer, description: Số bài giao của lớp }
+        attemptedCount: { type: integer, description: Số bài giao đã làm ít nhất một lượt }
+        passedCount: { type: integer }
+        averageScore: { type: number, nullable: true }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        selfLearnCount: { type: integer, description: Số bài học (Học quy trình) đã tự làm ngoài lớp }
+        selfPracticeCount: { type: integer, description: Số bài luyện tập đã tự làm ngoài lớp }
+        cells:
+          type: array
+          items: { $ref: '#/components/schemas/ProgressCell' }
+    ProgressCell:
+      type: object
+      required: [assignmentId, status, attemptCount, score, late, lastAttemptAt, bestSessionId, lastSessionId]
+      properties:
+        assignmentId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/EnrollmentStatus' }
+        attemptCount: { type: integer }
+        score: { type: integer, nullable: true, description: Điểm theo cách lấy điểm của bài giao }
+        late: { type: boolean }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        bestSessionId: { type: string, format: uuid, nullable: true, description: Lượt tính điểm, mở W-13 }
+        lastSessionId: { type: string, format: uuid, nullable: true }
     ResultSummary:
       type: object
       required: [traineeCount, averageScore, passRateByExercise, frequentMistakes]

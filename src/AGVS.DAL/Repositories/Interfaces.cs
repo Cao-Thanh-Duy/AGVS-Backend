@@ -43,8 +43,8 @@ public sealed record AuditQuery(DateTimeOffset From, DateTimeOffset To, Guid? Us
 /// <summary>Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3).</summary>
 public interface ICatalogRepository
 {
-    Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default);
-    /// <summary>Xe (đang theo dõi để sửa), kèm bộ phận nếu cần.</summary>
+    Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default);
+    /// <summary>Xe (đang theo dõi để sửa) kèm loại và model hiện hành, kèm bộ phận nếu cần.</summary>
     Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default);
     Task<int> CountActiveVehiclesAsync(CancellationToken ct = default);
     /// <summary>Mã giáo trình của từng xe, suy từ kịch bản của xe (bảng vehicles không có cột giáo trình).</summary>
@@ -78,6 +78,8 @@ public interface ISettingsRepository
 
     /// <summary>Mọi dòng score_rules (đang theo dõi để sửa).</summary>
     Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default);
+    /// <summary>Trọng số chấm điểm (nhóm lỗi + giai đoạn), đang theo dõi để sửa.</summary>
+    Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default);
     /// <summary>Bản đồ (đang theo dõi) — speed_zones là giới hạn hệ thống.</summary>
     Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default);
     /// <summary>Kịch bản ACTIVE (đang theo dõi) kèm xe — để hạ vùng tốc độ riêng khi hạ giới hạn hệ thống.</summary>
@@ -119,6 +121,9 @@ public interface IExerciseRepository
 
 /// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>
 public sealed record ClassCounts(int Members, int OpenAssignments);
+
+/// <summary>Số lớp (mọi trạng thái), lớp đang hoạt động và học viên khác nhau của một khoá học.</summary>
+public sealed record CourseCounts(int Classes, int ActiveClasses, int Trainees);
 
 /// <summary>Lớp, thành viên, bài giao, enrollment ASSIGNED (SRS 3.7.1 – 3.7.3).</summary>
 /// <summary>Phiên tập, enrollment, telemetry (SRS 3.12.10, BR-17, BR-18a, BR-41).</summary>
@@ -198,6 +203,8 @@ public interface IResultRepository
     Task<int> CountTraineeSessionsAsync(IReadOnlyCollection<Guid>? userIds, SessionOutcome outcome, EnrollmentType? mode = null, CancellationToken ct = default);
     /// <summary>Giảng viên phụ trách lớp; null = không có lớp.</summary>
     Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default);
+    /// <summary>Tên lớp (mọi trạng thái); null = không có lớp.</summary>
+    Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default);
     /// <summary>Enrollment của người dùng kèm phiên bản, bài và kịch bản các stage.</summary>
     Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default);
 
@@ -217,12 +224,23 @@ public interface IClassRepository
     /// <summary>Lớp (đang theo dõi) kèm giảng viên.</summary>
     Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default);
     Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
-        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default);
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default, Guid? courseId = null);
     Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
     /// <summary>Mã đã có ở bất kỳ lớp nào (kể cả đã archive — cột class_code là duy nhất toàn bảng).</summary>
     Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default);
     Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default);
     void Add(TrainingClass trainingClass);
+
+    // ───────────── khoá học (hội đồng 12/12)
+    Task<Course?> GetCourseAsync(Guid courseId, CancellationToken ct = default);
+    /// <summary>Khoá học theo trạng thái / tên hoặc mã chứa <paramref name="q"/>; khoá đang mở trước, mới tạo trước.</summary>
+    Task<List<Course>> ListCoursesAsync(CourseStatus? status, string? q, CancellationToken ct = default);
+    Task<bool> CourseCodeInUseAsync(string code, Guid? exceptCourseId, CancellationToken ct = default);
+    Task<bool> CourseNameInUseAsync(string name, Guid? exceptCourseId, CancellationToken ct = default);
+    Task<Dictionary<Guid, CourseCounts>> CourseCountsAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken ct = default);
+    /// <summary>Lớp của khoá (kèm giảng viên), <paramref name="instructorId"/> khác null thì chỉ lớp của giảng viên đó.</summary>
+    Task<List<TrainingClass>> ListCourseClassesAsync(Guid courseId, Guid? instructorId, CancellationToken ct = default);
+    void Add(Course course);
 
     Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default);
     Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default);

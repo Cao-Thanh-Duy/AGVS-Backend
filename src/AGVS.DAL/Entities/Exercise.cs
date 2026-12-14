@@ -38,6 +38,8 @@ public class ExerciseVersion : Entity
     public short TimeLimitMin { get; set; }
     public decimal SpeedLimitKmh { get; set; }
     public short PassThreshold { get; set; } = 80;
+    /// <summary>Bản chụp hệ số nhóm lỗi lúc lưu bản nháp, vd. {"SAFETY":1.5} (thiếu = 1); bản đã duyệt giữ nguyên (BR-20). Lệch ERD có chủ ý.</summary>
+    public string GroupWeights { get; set; } = "{}";
     public VersionStatus Status { get; set; } = VersionStatus.Draft;
     public DateTimeOffset? SubmittedAt { get; set; }
     public DateTimeOffset? ReviewedAt { get; set; }
@@ -73,6 +75,8 @@ public class ExerciseStage : Entity
     public string CompletionConditions { get; set; } = "[]";
     /// <summary>Nhánh của kịch bản (vd. "TIẾN · có ULD", "THÁO"); null = Unity chọn theo giai đoạn trước (lệch ERD có chủ ý).</summary>
     public string? Branch { get; set; }
+    /// <summary>Trọng số của giai đoạn trong điểm bài (điểm bài = trung bình có trọng số); khoảng do Training Manager đặt. Lệch ERD có chủ ý.</summary>
+    public short Weight { get; set; } = 1;
 
     public ICollection<EvaluationRule> Rules { get; set; } = [];
 }

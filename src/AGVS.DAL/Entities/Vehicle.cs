@@ -1,8 +1,9 @@
 namespace AGVS.DAL.Entities;
 
 /// <summary>
-/// Phương tiện mô phỏng (vehicles): BLISS-FOX F16D, F4D. Mã, loại, model 3D do đội phát triển đặt (seed);
-/// Training Manager sửa tên, hãng, thông số, hướng dẫn và retire/reactivate (SRS 3.4.1).
+/// Phương tiện mô phỏng (vehicles). Có sẵn (BuiltIn: F16D, F4D, 3 thiết bị): mã, loại, model do đội phát triển đặt (seed), Training Manager
+/// sửa chữ và retire/reactivate (SRS 3.4.1). Tải lên (Uploaded, contract.54): Training Manager tạo, tải GLB, tự soạn bộ phận + hoạt động;
+/// chỉ để Tìm hiểu xe, không lái, không kịch bản.
 /// </summary>
 public class Vehicle : Entity
 {
@@ -10,6 +11,12 @@ public class Vehicle : Entity
     public required string Code { get; set; }
     public required string Name { get; set; }
     public VehicleKind Category { get; set; }
+    public Guid TypeId { get; set; }
+    public VehicleType Type { get; set; } = null!;
+    public ModelSource ModelSource { get; set; } = ModelSource.BuiltIn;
+    /// <summary>Bản GLB đang dùng; chỉ phương tiện Uploaded.</summary>
+    public Guid? CurrentModelId { get; set; }
+    public VehicleModel? CurrentModel { get; set; }
     public string? Manufacturer { get; set; }
     /// <summary>jsonb: danh sách { key, value (kèm đơn vị), manualSection }.</summary>
     public string Specifications { get; set; } = "[]";
@@ -21,11 +28,12 @@ public class Vehicle : Entity
     public string? Overview { get; set; }
     /// <summary>Khoá asset model trong bản build Unity.</summary>
     public required string ModelAssetKey { get; set; }
-    public CatalogStatus Status { get; set; } = CatalogStatus.Active;
+    public VehicleStatus Status { get; set; } = VehicleStatus.Active;
     public uint RowVersion { get; set; }
 
     public ICollection<Scenario> Scenarios { get; set; } = [];
     public ICollection<VehicleComponent> Components { get; set; } = [];
+    public ICollection<VehicleModel> Models { get; set; } = [];
 }
 
 /// <summary>Bộ phận / điều khiển của xe, được tô sáng khi khám phá 360° và khi học (SRS 3.4.2).</summary>
@@ -33,6 +41,9 @@ public class VehicleComponent : Entity
 {
     public Guid VehicleId { get; set; }
     public Vehicle Vehicle { get; set; } = null!;
+    /// <summary>Bộ phận cha (cây tối đa 3 cấp); null = cấp 1. Phương tiện có sẵn chưa dùng.</summary>
+    public Guid? ParentId { get; set; }
+    public VehicleComponent? Parent { get; set; }
     public string? Code { get; set; }
     public required string Name { get; set; }
     /// <summary>EXTERIOR, CAB, ENGINE_BAY, EQUIPMENT…</summary>
@@ -47,4 +58,7 @@ public class VehicleComponent : Entity
     public short DisplayOrder { get; set; }
     /// <summary>Ngừng dùng thì ẩn khỏi gói nội dung client, vẫn giữ để dùng lại (lệch ERD v7.0 có chủ ý).</summary>
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;
+    /// <summary>jsonb: tên các mảnh (node) trong GLB thuộc bộ phận — khoá nối hình với dữ liệu. Phương tiện có sẵn để rỗng.</summary>
+    public string Nodes { get; set; } = "[]";
+    public ICollection<ComponentAction> Actions { get; set; } = [];
 }

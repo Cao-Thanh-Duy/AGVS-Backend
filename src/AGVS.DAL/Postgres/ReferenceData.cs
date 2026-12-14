@@ -17,6 +17,11 @@ public static partial class ReferenceData
     public static readonly Guid TowbarHydroId = Guid.Parse("0199e5a0-0000-7000-8000-000000000102");
     public static readonly Guid DollyId = Guid.Parse("0199e5a0-0000-7000-8000-000000000103");
 
+    /// <summary>Khoá học "Khoá chung" (hội đồng 12/12): lớp có từ trước khi có khoá học được gom vào đây.</summary>
+    public static readonly Guid DefaultCourseId = Guid.Parse("0199e5a0-0000-7000-8003-000000000001");
+    public const string DefaultCourseCode = "CHUNG";
+    public static readonly DateTimeOffset CourseSeeded = new(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+
     public static readonly Guid M095Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000095");
     public static readonly Guid M096Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000096");
     public static readonly Guid TsnApronMapId = Guid.Parse("0199e5a0-0000-7000-8002-000000000001");
@@ -32,6 +37,7 @@ public static partial class ReferenceData
             Code = "F16D",
             Name = "BLISS-FOX F16D",
             Category = VehicleKind.TowbarTug,
+            TypeId = TowbarTugTypeId,
             Manufacturer = "BLISS-FOX",
             Guidelines = "Xe kéo đẩy tàu bay dùng towbar (A320, A321). Giáo trình M-096.",
             ModelAssetKey = "F16D",
@@ -42,6 +48,7 @@ public static partial class ReferenceData
             Code = "F4D",
             Name = "BLISS-FOX F4D",
             Category = VehicleKind.BaggageTractor,
+            TypeId = BaggageTractorTypeId,
             Manufacturer = "BLISS-FOX",
             Guidelines = "Xe đầu kéo dolly hành lý, hàng hoá, rơ-moóc GPU. Giáo trình M-095.",
             ModelAssetKey = "F4D",
@@ -54,6 +61,7 @@ public static partial class ReferenceData
             Code = "TOWBAR_AERO",
             Name = "AERO SPECIALTIES 2011067",
             Category = VehicleKind.Towbar,
+            TypeId = TowbarTypeId,
             Manufacturer = "AERO Specialties",
             Guidelines = "Cần kéo đẩy tàu bay thân ống sơn vàng, vòng móc Ø trong 76 mm, bơm tay thuỷ lực nâng hạ. Dùng với xe F16D. Giáo trình M-096 trang 229, Phụ lục 3 §12.3 – 12.6.",
             ModelAssetKey = "Towbar_Aero2011067",
@@ -64,6 +72,7 @@ public static partial class ReferenceData
             Code = "TOWBAR_HYDRO",
             Name = "HYDRO TOWA320S20RH1",
             Category = VehicleKind.Towbar,
+            TypeId = TowbarTypeId,
             Manufacturer = "HYDRO",
             Guidelines = "Cần kéo đẩy nối xe F16D với càng trước tàu bay họ A318 – A321. Giáo trình M-096 Phụ lục 3 §12.3, §12.6.",
             ModelAssetKey = "Towbar",
@@ -74,6 +83,7 @@ public static partial class ReferenceData
             Code = "DOLLY_5FT",
             Name = "DOLLY 5 FEET",
             Category = VehicleKind.Dolly,
+            TypeId = DollyTypeId,
             Guidelines = "Rơ-moóc chở container hành lý LD1 – LD3, sàn con lăn quay 360°, nối thành đoàn sau xe F4D. Giáo trình M-095 Phụ lục 2.",
             ModelAssetKey = "Dolly",
         },
@@ -198,7 +208,23 @@ public static partial class ReferenceData
         ["COLLISION_CRITICAL", OutOfBoundsRule, "TOW_ANGLE_LIMIT", "CHAIN_JACKKNIFE", "UNDER_AIRCRAFT", "HITCH_PIN_MISSING", "STOP_POSITION_FAIL", "LEAVE_SEAT_RUNNING", "UNSAFE_OPERATION"];
 
     private static ScoreRule Rule(int n, string key, short def, short min, short max, bool critical = false) =>
-        new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, UpdatedAt = Seeded };
+        new() { Id = Id(4, n), RuleKey = key, DefaultValue = def, MinValue = min, MaxValue = max, Critical = critical, GroupKey = MistakeGroups.Of(key), UpdatedAt = Seeded };
+
+    /// <summary>
+    /// Trọng số chấm điểm mặc định (nhận xét hội đồng 12/12): hệ số 4 nhóm lỗi = 1 (chưa nghiêng nhóm nào), khoảng 0,5 – 2;
+    /// trọng số giai đoạn mặc định 1, người soạn chọn 1 – 5. Mặc định cho điểm giống trước khi có trọng số.
+    /// </summary>
+    public static readonly ScoringWeight[] ScoringWeights =
+    [
+        Weight(1, MistakeGroups.Safety, "An toàn", 1m, 0.5m, 2m),
+        Weight(2, MistakeGroups.Procedure, "Quy trình", 1m, 0.5m, 2m),
+        Weight(3, MistakeGroups.Driving, "Kỹ năng lái", 1m, 0.5m, 2m),
+        Weight(4, MistakeGroups.Time, "Thời gian", 1m, 0.5m, 2m),
+        Weight(5, MistakeGroups.Stage, "Trọng số giai đoạn", 1m, 1m, 5m),
+    ];
+
+    private static ScoringWeight Weight(int n, string key, string label, decimal value, decimal min, decimal max) =>
+        new() { Id = Id(17, n), Key = key, Label = label, Value = value, MinValue = min, MaxValue = max, DisplayOrder = (short)n, UpdatedAt = Seeded };
 
     // Danh mục sự cố cố định (SRS 3.12.8, BR-10); kịch bản chỉ liệt kê sự cố được phép chèn + trigger mặc định
     /// <summary>Danh mục sự cố cố định của Simulation Client (SRS Table 26/27); fault_options chỉ chọn trong danh mục này (BR-10).</summary>

@@ -4,6 +4,7 @@ using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Courses;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Manuals;
 using AGVS.BLL.Modules.Releases;
@@ -12,6 +13,7 @@ using AGVS.BLL.Modules.Seed;
 using AGVS.BLL.Modules.Sessions;
 using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Users;
+using AGVS.BLL.Modules.Vehicles;
 using AGVS.DAL;
 
 using FluentValidation;
@@ -38,6 +40,8 @@ public static class BllServiceCollection
         services.AddSingleton<IReleaseStorage, LocalReleaseStorage>();
         services.Configure<ManualStorageOptions>(configuration.GetSection(ManualStorageOptions.Section));
         services.AddSingleton<IManualStorage, LocalManualStorage>();
+        services.Configure<VehicleModelOptions>(configuration.GetSection(VehicleModelOptions.Section));
+        services.AddSingleton<IVehicleModelStorage, LocalVehicleModelStorage>();
 
         services.AddSingleton(TimeProvider.System);
         // Duy 09/12: đẩy thông báo đổi nội dung cho Unity đang mở (SSE /client/events)
@@ -54,10 +58,12 @@ public static class BllServiceCollection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserImportService, UserImportService>();
         services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IVehicleAuthoringService, VehicleAuthoringService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IExerciseService, ExerciseService>();
         services.AddSingleton<IClassCodeGenerator, RandomClassCodeGenerator>();
         services.AddScoped<IClassService, ClassService>();
+        services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IClientContentService, ClientContentService>();

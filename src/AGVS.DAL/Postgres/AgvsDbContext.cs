@@ -13,6 +13,7 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<User> Users => Set<User>();
     public DbSet<RoleDefinition> Roles => Set<RoleDefinition>();
     public DbSet<TrainingClass> Classes => Set<TrainingClass>();
+    public DbSet<Course> Courses => Set<Course>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<LaunchTicket> LaunchTickets => Set<LaunchTicket>();
     public DbSet<Release> Releases => Set<Release>();
@@ -23,11 +24,18 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<ApronMap> Maps => Set<ApronMap>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleComponent> VehicleComponents => Set<VehicleComponent>();
+    public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
+    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
+    public DbSet<ActionType> ActionTypes => Set<ActionType>();
+    public DbSet<ComponentAction> ComponentActions => Set<ComponentAction>();
+    public DbSet<ActionStep> ActionSteps => Set<ActionStep>();
+    public DbSet<StepMotion> StepMotions => Set<StepMotion>();
     public DbSet<Scenario> Scenarios => Set<Scenario>();
     public DbSet<ScenarioObjective> ScenarioObjectives => Set<ScenarioObjective>();
     public DbSet<ScenarioStep> ScenarioSteps => Set<ScenarioStep>();
     public DbSet<WeatherPreset> WeatherPresets => Set<WeatherPreset>();
     public DbSet<ScoreRule> ScoreRules => Set<ScoreRule>();
+    public DbSet<ScoringWeight> ScoringWeights => Set<ScoringWeight>();
     public DbSet<ManualEdition> ManualEditions => Set<ManualEdition>();
     public DbSet<ManualPage> ManualPages => Set<ManualPage>();
     public DbSet<ManualSection> ManualSections => Set<ManualSection>();

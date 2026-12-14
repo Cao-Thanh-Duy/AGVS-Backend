@@ -4,7 +4,7 @@ using AGVS.DAL.Repositories;
 namespace AGVS.BLL.Tests.Fakes;
 
 /// <summary>Kho giả trong bộ nhớ thay cho DAL — test BLL không cần CSDL. Dùng chung cho mọi test service.</summary>
-public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IResultRepository, IReleaseRepository, IUnitOfWork
+public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenRepository, ILaunchTicketRepository, IAuditLogRepository, ICatalogRepository, ISettingsRepository, IExerciseRepository, IClassRepository, ISessionRepository, IResultRepository, IReleaseRepository, IUnitOfWork
 {
     public List<User> Users { get; } = [];
     public List<RefreshToken> Tokens { get; } = [];
@@ -19,10 +19,16 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public List<ExerciseStage> Stages { get; } = [];
     public List<WeatherPreset> Presets { get; } = [];
     public List<ScoreRule> ScoreRules { get; } = [];
+    public List<ScoringWeight> ScoringWeights { get; } = [];
     public List<Exercise> Exercises { get; } = [];
     public List<ExerciseVersion> Versions { get; } = [];
     public List<ClassExercise> ClassExercises { get; } = [];
     public List<TrainingClass> Classes { get; } = [];
+    /// <summary>Khoá học; có sẵn "Khoá chung" như migration (lớp tạo trong test không gán khoá thuộc khoá này).</summary>
+    public List<Course> Courses { get; } =
+    [
+        new Course { Id = AGVS.DAL.Postgres.ReferenceData.DefaultCourseId, Code = AGVS.DAL.Postgres.ReferenceData.DefaultCourseCode, Name = "Khoá chung" },
+    ];
     public List<ClassMember> Members { get; } = [];
     public List<ExerciseEnrollment> Enrollments { get; } = [];
     public List<TrainingSession> Sessions { get; } = [];
@@ -129,7 +135,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
         Task.FromResult(Vehicles.Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToList());
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
@@ -140,7 +146,7 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     }
 
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        Task.FromResult(Vehicles.Count(v => v.Status == CatalogStatus.Active && v.Category.IsDrivable()));
+        Task.FromResult(Vehicles.Count(v => v.Status == VehicleStatus.Active && v.Category.IsDrivable()));
 
     public Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
         Task.FromResult(Scenarios.GroupBy(s => s.VehicleId).ToDictionary(g => g.Key, g => Syllabi.First(y => y.Id == g.First().SyllabusId).Code));
@@ -199,6 +205,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
             .Select(st => st.Version).Distinct().Count());
 
     public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) => Task.FromResult(ScoreRules.ToList());
+    public Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default) =>
+        Task.FromResult(ScoringWeights.OrderBy(w => w.DisplayOrder).ToList());
 
     public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) => Task.FromResult(Maps.ToList());
 
@@ -298,6 +306,8 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     private TrainingClass LinkClass(TrainingClass c)
     {
         c.Instructor = Users.First(u => u.Id == c.InstructorId);
+        if (c.CourseId == Guid.Empty) c.CourseId = AGVS.DAL.Postgres.ReferenceData.DefaultCourseId; // như giá trị mặc định của cột
+        c.Course = Courses.First(x => x.Id == c.CourseId);
         return c;
     }
 
@@ -316,9 +326,10 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
     public Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default) =>
         Task.FromResult(Classes.Where(c => c.Id == classId).Select(LinkClass).FirstOrDefault());
 
-    public Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default)
+    public Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default, Guid? courseId = null)
     {
-        var rows = Classes.Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status)
+        var rows = Classes.Select(LinkClass).Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status)
+                && (courseId == null || c.CourseId == courseId)
                 && (string.IsNullOrWhiteSpace(q) || c.Name.Contains(q.Trim(), StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id).Select(LinkClass).ToList();
         IReadOnlyList<TrainingClass> items = [.. rows.Skip((page - 1) * pageSize).Take(pageSize)];
@@ -336,6 +347,36 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
         Task.FromResult(Classes.Any(c => c.InstructorId == instructorId && c.Id != exceptClassId && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)));
 
     public void Add(TrainingClass trainingClass) => Classes.Add(trainingClass);
+
+    public Task<Course?> GetCourseAsync(Guid courseId, CancellationToken ct = default) => Task.FromResult(Courses.FirstOrDefault(c => c.Id == courseId));
+
+    public Task<List<Course>> ListCoursesAsync(CourseStatus? status, string? q, CancellationToken ct = default) =>
+        Task.FromResult(Courses.Where(c => (status == null || c.Status == status) && (string.IsNullOrWhiteSpace(q)
+                || c.Name.Contains(q.Trim(), StringComparison.OrdinalIgnoreCase) || c.Code.Contains(q.Trim(), StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(c => c.Status).ThenByDescending(c => c.CreatedAt).ToList());
+
+    public Task<bool> CourseCodeInUseAsync(string code, Guid? exceptCourseId, CancellationToken ct = default) =>
+        Task.FromResult(Courses.Any(c => c.Id != exceptCourseId && c.Code == code));
+
+    public Task<bool> CourseNameInUseAsync(string name, Guid? exceptCourseId, CancellationToken ct = default) =>
+        Task.FromResult(Courses.Any(c => c.Id != exceptCourseId && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+    public Task<Dictionary<Guid, CourseCounts>> CourseCountsAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken ct = default)
+    {
+        foreach (var c in Classes) LinkClass(c);
+        return Task.FromResult(courseIds.ToDictionary(id => id, id =>
+        {
+            var list = Classes.Where(c => c.CourseId == id).ToList();
+            var trainees = Members.Where(m => list.Any(c => c.Id == m.ClassId)).Select(m => m.UserId).Distinct().Count();
+            return new CourseCounts(list.Count, list.Count(c => c.Status == ClassStatus.Active), trainees);
+        }));
+    }
+
+    public Task<List<TrainingClass>> ListCourseClassesAsync(Guid courseId, Guid? instructorId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Select(LinkClass).Where(c => c.CourseId == courseId && (instructorId == null || c.InstructorId == instructorId))
+            .OrderBy(c => c.Status).ThenBy(c => c.Name).ToList());
+
+    public void Add(Course course) => Courses.Add(course);
 
     public Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default)
     {
@@ -564,6 +605,9 @@ public sealed class InMemoryStore : IUserRepository, IRefreshTokenRepository, IL
 
     public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
         Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefault());
+
+    public Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default) =>
+        Task.FromResult(Classes.Where(c => c.Id == classId).Select(c => c.Name).FirstOrDefault());
 
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default)
     {

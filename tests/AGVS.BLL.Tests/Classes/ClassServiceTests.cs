@@ -6,6 +6,7 @@ using AGVS.BLL.Modules.Classes.Dtos;
 using AGVS.BLL.Modules.Classes.Validators;
 using AGVS.BLL.Tests.Fakes;
 using AGVS.DAL.Entities;
+using AGVS.DAL.Postgres;
 
 namespace AGVS.BLL.Tests.Classes;
 
@@ -38,7 +39,7 @@ public class ClassServiceTests
     private static async Task<AppException> Fails(Func<Task> act) => await Assert.ThrowsAsync<AppException>(act);
 
     private static ClassInput Input(string name = "K18 - F16D - Ca sáng", bool joiningOpen = true, string? rowVersion = null) =>
-        new(name, "Lớp học viên K18", joiningOpen, rowVersion);
+        new(name, "Lớp học viên K18", joiningOpen, rowVersion, AGVS.DAL.Postgres.ReferenceData.DefaultCourseId);
 
     private async Task<TrainingClassDto> NewClass(User owner, string name = "K18 - F16D - Ca sáng") =>
         await _classes.CreateAsync(owner.Id, Input(name));
@@ -86,6 +87,33 @@ public class ClassServiceTests
         Assert.Equal(0, cls.MemberCount);
         Assert.Equal(0, cls.OpenAssignmentCount);
         Assert.Contains(_store.Audit, a => a.Action == "CLASS_SAVED" && a.TargetId == cls.Id.ToString());
+    }
+
+    // Hội đồng 12/12: lớp bắt buộc thuộc một khoá học; khoá đã kết thúc không nhận lớp mới
+    [Fact]
+    public async Task Lop_bat_buoc_thuoc_khoa_hoc_dang_mo_doi_khoa_khi_sua()
+    {
+        var missing = await Fails(() => _classes.CreateAsync(_instructor.Id, new ClassInput("Không khoá", null, true, null)));
+        Assert.Equal(ErrorCodes.ValidationFailed, missing.Code);
+        Assert.Contains(missing.Details, d => d.Field == "courseId");
+        Assert.Equal(ErrorCodes.ValidationFailed,
+            (await Fails(() => _classes.CreateAsync(_instructor.Id, new ClassInput("Khoá lạ", null, true, null, Guid.NewGuid())))).Code);
+
+        var k18 = new Course { Code = "K18", Name = "Khoá K18" };
+        var k17 = new Course { Code = "K17", Name = "Khoá K17", Status = CourseStatus.Ended };
+        _store.Courses.AddRange([k18, k17]);
+        Assert.Equal(AppErrorKind.BusinessRule,
+            (await Fails(() => _classes.CreateAsync(_instructor.Id, new ClassInput("Lớp K17", null, true, null, k17.Id)))).Kind);
+
+        var cls = await _classes.CreateAsync(_instructor.Id, new ClassInput("Lớp K18", null, true, null, k18.Id));
+        Assert.Equal((k18.Id, "K18", "Khoá K18"), (cls.CourseId, cls.CourseCode, cls.CourseName));
+        // sửa không gửi khoá → giữ khoá cũ; gửi khoá khác → chuyển khoá
+        var kept = await _classes.UpdateAsync(_instructor.Id, cls.Id, new ClassInput("Lớp K18 đổi tên", null, true, null));
+        Assert.Equal(k18.Id, kept.CourseId);
+        var moved = await _classes.UpdateAsync(_instructor.Id, cls.Id, new ClassInput("Lớp K18 đổi tên", null, true, null, ReferenceData.DefaultCourseId));
+        Assert.Equal("Khoá chung", moved.CourseName);
+        var page = await _classes.ListAsync(_instructor.Id, new ListClassesRequest(CourseId: ReferenceData.DefaultCourseId));
+        Assert.Equal([cls.Id], page.Items.Select(c => c.Id));
     }
 
     [Fact]

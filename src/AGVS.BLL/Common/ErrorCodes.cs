@@ -29,6 +29,8 @@ public static class ErrorCodes
     public const string LastAdmin = "LAST_ADMIN";
     public const string InvalidState = "INVALID_STATE";
     public const string LastActiveVehicle = "LAST_ACTIVE_VEHICLE";
+    /// <summary>Phương tiện tự thêm chưa đủ model / bộ phận / mảnh để học viên mở được (contract.54).</summary>
+    public const string VehicleIncomplete = "VEHICLE_INCOMPLETE";
     public const string InUse = "IN_USE";
     public const string ExportTooLarge = "EXPORT_TOO_LARGE";
     public const string ClassCodeInvalid = "CLASS_CODE_INVALID";

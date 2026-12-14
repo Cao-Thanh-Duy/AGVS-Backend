@@ -14,6 +14,7 @@ using AGVS.BLL.Modules.Results;
 using AGVS.BLL.Modules.Sessions.Dtos;
 using AGVS.BLL.Modules.Settings;
 using AGVS.BLL.Modules.Settings.Dtos;
+using AGVS.BLL.Modules.Vehicles;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
 
@@ -25,7 +26,11 @@ namespace AGVS.BLL.Modules.Client;
 public sealed record ClientContentPackageDto(
     string ContentVersion, DateTimeOffset GeneratedAt, IReadOnlyList<VehicleDetailDto> Vehicles, IReadOnlyList<VehicleDetailDto> Equipment, IReadOnlyList<ApronMapDto> Maps,
     IReadOnlyList<SyllabusDto> Syllabi, IReadOnlyList<ScenarioDto> Scenarios, IReadOnlyList<WeatherPresetDto> WeatherPresets,
-    ScoringSettingsDto Scoring, SpeedLimitSettingsDto SpeedLimits, IReadOnlyList<FaultDefinitionDto> Faults);
+    ScoringSettingsDto Scoring, SpeedLimitSettingsDto SpeedLimits, IReadOnlyList<FaultDefinitionDto> Faults)
+{
+    /// <summary>contract.54: phương tiện tự thêm trên Portal. Danh sách riêng nên bản Unity chưa biết phần này vẫn chạy như cũ.</summary>
+    public IReadOnlyList<ClientCustomVehicleDto> CustomVehicles { get; init; } = [];
+}
 
 /// <summary>Package = null nghĩa là bản client đã lưu còn mới (HTTP 304).</summary>
 public sealed record ClientContentResult(string ContentVersion, ClientContentPackageDto? Package);
@@ -56,6 +61,9 @@ public sealed record ClientExerciseDto(
 
     /// <summary>Chỉ bài giao (contract.47): lúc lớp giao bài.</summary>
     public DateTimeOffset? AssignedAt { get; init; }
+
+    /// <summary>Chỉ bài giao (contract.53): khoá học của lớp — Unity nhóm Bài được giao theo khoá → lớp.</summary>
+    public string? CourseName { get; init; }
 }
 
 public sealed record ClientExerciseDeliveryDto(
@@ -76,6 +84,7 @@ public interface IClientContentService
 
 public sealed class ClientContentService(
     ICatalogService catalog,
+    IVehicleAuthoringService authoring,
     ISettingsService settings,
     IExerciseRepository exercises,
     ISessionRepository sessions,
@@ -94,8 +103,9 @@ public sealed class ClientContentService(
         // có sẵn trong bản build (khớp theo highlight key), nên gói có cả bộ phận RETIRED kèm status để Unity ẩn đi.
         var vehicles = new List<VehicleDetailDto>();
         var equipment = new List<VehicleDetailDto>();
-        foreach (var v in (await catalog.ListVehiclesAsync(CatalogStatus.Active, ct)).OrderBy(v => v.Code, StringComparer.Ordinal))
+        foreach (var v in (await catalog.ListVehiclesAsync(VehicleStatus.Active, ct)).Where(v => v.ModelSource == ModelSource.BuiltIn).OrderBy(v => v.Code, StringComparer.Ordinal))
             (v.Category.IsDrivable() ? vehicles : equipment).Add(await catalog.GetVehicleAsync(v.Id, ct));
+        var custom = await authoring.ListForClientAsync(ct);
         var vehicleIds = vehicles.Select(v => v.Id).ToHashSet();
 
         var scenarios = new List<ScenarioDto>();
@@ -110,12 +120,15 @@ public sealed class ClientContentService(
         var faults = await settings.ListFaultsAsync(ct);
 
         // Mã phiên bản = hash nội dung (không gồm thời điểm tạo): chỉ đổi khi dữ liệu đổi nên client chỉ tải lại khi cần
-        var json = JsonSerializer.SerializeToUtf8Bytes(new object[] { vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults }, HashJson);
+        var json = JsonSerializer.SerializeToUtf8Bytes(new object[] { vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults, custom }, HashJson);
         var version = "c-" + Convert.ToHexStringLower(SHA256.HashData(json))[..16];
         if (Matches(ifNoneMatch, version)) return new ClientContentResult(version, null);
 
         return new ClientContentResult(version, new ClientContentPackageDto(
-            version, clock.GetUtcNow(), vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults));
+            version, clock.GetUtcNow(), vehicles, equipment, maps, syllabi, scenarios, presets, scoring, speed, faults)
+        {
+            CustomVehicles = custom,
+        });
     }
 
     /// <summary>If-None-Match có thể là mã trần (Unity lưu contentVersion), ETag có ngoặc kép, ETag yếu W/"…" hoặc danh sách; "*" khớp mọi bản.</summary>
@@ -138,7 +151,7 @@ public sealed class ClientContentService(
             ?? throw new AppException(ErrorCodes.AuthRequired, "Phiên đăng nhập không hợp lệ", AppErrorKind.Unauthorized);
 
         // Bài chỉ giao cho client khi mọi kịch bản của nó còn trong gói nội dung (xe và kịch bản ACTIVE)
-        var activeVehicles = (await catalog.ListVehiclesAsync(CatalogStatus.Active, ct)).Select(v => v.Id).ToHashSet();
+        var activeVehicles = (await catalog.ListVehiclesAsync(VehicleStatus.Active, ct)).Select(v => v.Id).ToHashSet();
         var scenarioIds = (await catalog.ListScenariosAsync(new ListScenariosRequest(Status: CatalogStatus.Active), ct))
             .Where(s => activeVehicles.Contains(s.VehicleId)).Select(s => s.Id).ToHashSet();
         var all = (await exercises.ListForClientAsync(ct)).Where(e => e.Status == ExerciseStatus.Active && e.Versions.Count > 0).ToList();
@@ -152,7 +165,7 @@ public sealed class ClientContentService(
         ClientExerciseDto Make(Exercise ex, ExerciseVersion v, EnrollmentType type, TraineeAssignmentDto? assignment = null) =>
             new(ex.Id, ex.Name, assignment?.AssignmentId, assignment?.ClassName, assignment?.DueAt, ExerciseService.ToVersionDto(v),
                 assignment?.Attempts is { } s ? AssignedInfo(v, s) : Info(v, type))
-            { OwnerName = ex.Owner?.FullName, CreatedAt = ex.CreatedAt, UpdatedAt = ex.UpdatedAt, AssignedAt = assignment?.AssignedAt };
+            { OwnerName = ex.Owner?.FullName, CreatedAt = ex.CreatedAt, UpdatedAt = ex.UpdatedAt, AssignedAt = assignment?.AssignedAt, CourseName = assignment?.CourseName };
         // Bài giao: số liệu chỉ tính lượt từ lúc giao (enrollment ASSIGNED dùng chung giữa các lớp)
         EnrollmentInfoDto AssignedInfo(ExerciseVersion v, AttemptStats s)
         {

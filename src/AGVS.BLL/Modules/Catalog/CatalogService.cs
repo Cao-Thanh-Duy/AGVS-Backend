@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Catalog.Dtos;
 using AGVS.BLL.Modules.Client;
+using AGVS.BLL.Modules.Vehicles;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
 using AGVS.DAL.Repositories;
@@ -14,13 +15,13 @@ using FluentValidation;
 namespace AGVS.BLL.Modules.Catalog;
 
 /// <summary>
-/// Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3, UC-06, UC-08). Không có thêm xe / thêm kịch bản:
-/// đội phát triển seed cùng bản client (BR-09); thực thể tham gia chỉ đọc (BR-35).
+/// Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3, UC-06, UC-08). Không có thêm kịch bản:
+/// đội phát triển seed cùng bản client (BR-09); thực thể tham gia chỉ đọc (BR-35). Thêm phương tiện mới ở VehicleAuthoringService (contract.54).
 /// </summary>
 public interface ICatalogService
 {
-    Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default);
-    Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default);
+    Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true);
+    Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default, bool includeDrafts = true);
     Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default);
     Task<VehicleDto> SetVehicleStatusAsync(Guid actorId, Guid vehicleId, SetActiveStatusRequest request, CancellationToken ct = default);
     Task<VehicleComponentDto> CreateComponentAsync(Guid actorId, Guid vehicleId, VehicleComponentInput input, CancellationToken ct = default);
@@ -40,6 +41,7 @@ public interface ICatalogService
 
 public sealed class CatalogService(
     ICatalogRepository catalog,
+    IVehicleAuthoringRepository authoring,
     IUserRepository users,
     ISettingsRepository settings,
     IUnitOfWork uow,
@@ -54,14 +56,17 @@ public sealed class CatalogService(
 
     // ───────────────────────────── xe (3.4.1)
 
-    public async Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default)
+    public async Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true)
     {
         var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
-        return [.. (await catalog.ListVehiclesAsync(status, ct)).Select(v => ToDto(v, syllabi.GetValueOrDefault(v.Id)))];
+        return [.. (await catalog.ListVehiclesAsync(status, ct)).Where(v => includeDrafts || v.Status != VehicleStatus.Draft).Select(v => ToDto(v, syllabi.GetValueOrDefault(v.Id)))];
     }
 
-    public async Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default) =>
-        await ToDetailAsync(await LoadVehicle(vehicleId, true, ct), ct);
+    public async Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default, bool includeDrafts = true)
+    {
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        return includeDrafts || vehicle.Status != VehicleStatus.Draft ? await ToDetailAsync(vehicle, ct) : throw NotFound("Không tìm thấy xe");
+    }
 
     public async Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default)
     {
@@ -70,7 +75,13 @@ public sealed class CatalogService(
         var vehicle = await LoadVehicle(vehicleId, true, ct);
         EnsureRowVersion(vehicle.RowVersion, request.RowVersion, "Xe");
 
-        // Mã, loại, asset 3D chỉ đọc — không nhận từ request
+        // Mã, loại, asset 3D của phương tiện có sẵn chỉ đọc. Phương tiện tải lên đổi được loại
+        if (request.TypeId is { } typeId && vehicle.ModelSource == ModelSource.Uploaded && typeId != vehicle.TypeId)
+        {
+            vehicle.Type = await authoring.GetTypeAsync(typeId, ct)
+                ?? throw new AppException(ErrorCodes.ValidationFailed, "Chọn loại phương tiện trong danh sách") { Details = [new ErrorDetail("typeId", "Chọn loại phương tiện trong danh sách")] };
+            vehicle.TypeId = typeId;
+        }
         vehicle.Name = request.Name.Trim();
         vehicle.Manufacturer = Blank(request.Manufacturer);
         vehicle.Specifications = JsonSerializer.Serialize(
@@ -88,13 +99,17 @@ public sealed class CatalogService(
     public async Task<VehicleDto> SetVehicleStatusAsync(Guid actorId, Guid vehicleId, SetActiveStatusRequest request, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
-        var vehicle = await LoadVehicle(vehicleId, false, ct);
-        if (vehicle.Status != request.Status)
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        if (vehicle.Status == VehicleStatus.Draft)
+            throw new AppException(ErrorCodes.InvalidState, "Phương tiện còn là bản nháp, chọn Đưa vào sử dụng", AppErrorKind.BusinessRule);
+        var status = request.Status == CatalogStatus.Active ? VehicleStatus.Active : VehicleStatus.Retired;
+        if (vehicle.Status != status)
         {
             // MSG-27: phải còn ít nhất một xe lái được ACTIVE; thiết bị kéo đẩy (Towbar, Dolly) ngừng dùng thoải mái
             if (request.Status == CatalogStatus.Retired && vehicle.Category.IsDrivable() && await catalog.CountActiveVehiclesAsync(ct) <= 1)
                 throw new AppException(ErrorCodes.LastActiveVehicle, "Phải còn ít nhất một xe đang dùng", AppErrorKind.BusinessRule);
-            vehicle.Status = request.Status;
+            vehicle.Status = status;
+            VehicleRules.EnsureStillUsable(vehicle); // lúc ngừng dùng sửa bộ phận tự do nên dùng lại phải kiểm lại
             audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, Status = vehicle.Status.ToString() });
             await Save("Xe", ct);
         }
@@ -108,13 +123,28 @@ public sealed class CatalogService(
     {
         await componentValidator.EnsureValidAsync(input, ct);
         var actor = await LoadActor(actorId, ct);
-        var vehicle = await LoadVehicle(vehicleId, false, ct);
-        var key = input.HighlightKey.Trim();
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        var id = Guid.CreateVersion7();
+        var uploaded = vehicle.ModelSource == ModelSource.Uploaded;
+        if (!uploaded && (input.ParentId is not null || input.Nodes is { Count: > 0 }))
+            throw new AppException(ErrorCodes.InvalidState, "Phương tiện có sẵn chưa hỗ trợ bộ phận con và gán mảnh 3D", AppErrorKind.BusinessRule);
+        // Khoá bộ phận của phương tiện tải lên: máy chủ sinh và giữ nguyên mãi, Unity lưu tiến độ khám phá theo khoá này nên đổi tên không mất
+        var key = (input.HighlightKey ?? "").Trim() is { Length: > 0 } given ? given : uploaded ? $"part_{id.ToString("N")[^12..]}"
+            : throw new AppException(ErrorCodes.ValidationFailed, "Nhập highlight key") { Details = [new ErrorDetail("highlightKey", "Nhập highlight key")] };
         await EnsureHighlightKeyFree(vehicle.Id, key, null, ct);
+        var nodes = uploaded ? VehicleRules.CheckNodes(vehicle, input.Nodes, null) : [];
+        if (uploaded)
+        {
+            if (vehicle.Components.Count >= VehicleRules.MaxComponents)
+                throw new AppException(ErrorCodes.OutOfRange, $"Mỗi phương tiện tối đa {VehicleRules.MaxComponents} bộ phận", AppErrorKind.BusinessRule);
+            var parents = vehicle.Components.ToDictionary(c => c.Id, c => c.ParentId);
+            parents[id] = input.ParentId;
+            VehicleRules.CheckTree(parents, _ => "parentId");
+        }
 
         var component = new VehicleComponent
         {
-            Id = Guid.CreateVersion7(),
+            Id = id,
             VehicleId = vehicle.Id,
             Name = input.Name.Trim(),
             Zone = input.Zone,
@@ -123,7 +153,12 @@ public sealed class CatalogService(
             HighlightKey = key,
         };
         Apply(component, input);
+        component.HighlightKey = key;
+        component.ParentId = input.ParentId;
+        component.Nodes = VehicleRules.WriteNodes(nodes);
         catalog.Add(component);
+        if (!vehicle.Components.Contains(component)) vehicle.Components.Add(component);
+        VehicleRules.EnsureStillUsable(vehicle);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, ComponentAdded = component.Name, component.HighlightKey });
         await Save("Bộ phận", ct);
         return ToDto(component);
@@ -137,6 +172,15 @@ public sealed class CatalogService(
         // Duy 28/11: mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity (Unity khớp bộ phận theo highlight key)
         // nên không đổi khi sửa; chỉ nhận phần chữ hiện cho học viên. Giá trị gửi lên ở các trường đó bị bỏ qua.
         ApplyText(component, input);
+        // Phương tiện tải lên: khu vực, mã, mảnh do người soạn đặt nên sửa được; vị trí trong cây đổi ở /components/tree; null = giữ mảnh cũ
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        if (vehicle.ModelSource == ModelSource.Uploaded)
+        {
+            component.Code = Blank(input.Code);
+            component.Zone = input.Zone;
+            if (input.Nodes is not null) component.Nodes = VehicleRules.WriteNodes(VehicleRules.CheckNodes(vehicle, input.Nodes, component.Id));
+            VehicleRules.EnsureStillUsable(vehicle);
+        }
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentUpdated = component.Name, component.HighlightKey });
         await Save("Bộ phận", ct);
         return ToDto(component);
@@ -146,7 +190,12 @@ public sealed class CatalogService(
     {
         var actor = await LoadActor(actorId, ct);
         var component = await LoadComponent(vehicleId, componentId, ct);
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        if (vehicle.Components.Any(c => c.ParentId == component.Id))
+            throw new AppException(ErrorCodes.InUse, "Bộ phận còn bộ phận con, chuyển hoặc xoá bộ phận con trước", AppErrorKind.BusinessRule);
         catalog.Remove(component);
+        vehicle.Components.Remove(component);
+        VehicleRules.EnsureStillUsable(vehicle);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(), new { ComponentDeleted = component.Name, component.HighlightKey });
         await Save("Bộ phận", ct);
     }
@@ -157,6 +206,7 @@ public sealed class CatalogService(
         var component = await LoadComponent(vehicleId, componentId, ct);
         if (component.Status == request.Status) return ToDto(component);
         component.Status = request.Status;
+        VehicleRules.EnsureStillUsable(await LoadVehicle(vehicleId, true, ct));
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(),
             new { ComponentStatus = component.Name, component.HighlightKey, Status = request.Status.ToString() });
         await Save("Bộ phận", ct);
@@ -330,7 +380,16 @@ public sealed class CatalogService(
     // ───────────────────────────── ánh xạ
 
     private static VehicleDto ToDto(Vehicle v, string? syllabusCode) =>
-        new(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabusCode, v.Status);
+        new(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabusCode, v.Status)
+        {
+            Type = v.Type is null ? null : VehicleTypeDto.From(v.Type),
+            ModelSource = v.ModelSource,
+            Drivable = v.Category.IsDrivable(),
+            ThumbnailPath = ThumbnailOf(v),
+        };
+
+    private static string? ThumbnailOf(Vehicle v) =>
+        v.CurrentModel is { ThumbnailPath: not null } m ? $"/vehicles/{v.Id}/models/{m.Id}/thumbnail" : null;
 
     private async Task<VehicleDetailDto> ToDetailAsync(Vehicle v, CancellationToken ct)
     {
@@ -338,11 +397,22 @@ public sealed class CatalogService(
         return new VehicleDetailDto(v.Id, v.Code, v.Name, v.Category, v.Manufacturer, v.ModelAssetKey, syllabi.GetValueOrDefault(v.Id), v.Status,
             ReadList<SpecificationItemDto>(v.Specifications), v.Guidelines,
             [.. v.Components.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).Select(ToDto)], RowVersionOf(v.RowVersion),
-            string.IsNullOrWhiteSpace(v.Overview) ? null : JsonSerializer.Deserialize<VehicleOverviewDto>(v.Overview, Json));
+            string.IsNullOrWhiteSpace(v.Overview) ? null : JsonSerializer.Deserialize<VehicleOverviewDto>(v.Overview, Json))
+        {
+            Type = v.Type is null ? null : VehicleTypeDto.From(v.Type),
+            ModelSource = v.ModelSource,
+            Drivable = v.Category.IsDrivable(),
+            CurrentModelId = v.CurrentModelId,
+            ThumbnailPath = ThumbnailOf(v),
+        };
     }
 
     private static VehicleComponentDto ToDto(VehicleComponent c) =>
-        new(c.Id, c.Code, c.Name, c.Location, c.Zone, c.Function, c.Operation, c.Inspection, c.SafetyNote, c.HighlightKey, c.DisplayOrder, c.Status);
+        new(c.Id, c.Code, c.Name, c.Location, c.Zone, c.Function, c.Operation, c.Inspection, c.SafetyNote, c.HighlightKey, c.DisplayOrder, c.Status)
+        {
+            ParentId = c.ParentId,
+            Nodes = VehicleRules.NodesOf(c),
+        };
 
     private static ApronMapDto ToDto(ApronMap m)
     {
@@ -513,7 +583,6 @@ public sealed class CatalogService(
         c.Operation = Blank(input.Operation);
         c.Inspection = Blank(input.Inspection);
         c.SafetyNote = Blank(input.SafetyNote);
-        c.HighlightKey = input.HighlightKey.Trim();
         c.DisplayOrder = (short)input.DisplayOrder;
     }
 

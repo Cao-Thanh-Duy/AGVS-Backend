@@ -44,7 +44,7 @@ services:
       ReverseProxy__KnownNetworks__1: 10.0.0.0/8
       Serilog__WriteTo__1__Name: Seq
       Serilog__WriteTo__1__Args__serverUrl: http://seq:5341
-    volumes: [releases-data:/data/releases, manuals-data:/data/manuals]
+    volumes: [releases-data:/data/releases, manuals-data:/data/manuals, vehicle-models-data:/data/vehicle-models]
 
   nginx:
     image: nginx:1.27-alpine
@@ -77,4 +77,5 @@ volumes:
   postgres-data:
   releases-data:
   manuals-data:
+  vehicle-models-data:
   seq-data:

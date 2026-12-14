@@ -23,6 +23,37 @@ public enum VehicleKind
     BaggageTractor,
     Towbar,
     Dolly,
+    /// <summary>Phương tiện Training Manager tạo trên Portal (contract.54): loại thật nằm ở <see cref="VehicleType"/>, chỉ để Tìm hiểu xe.</summary>
+    Custom,
+}
+
+/// <summary>Trạng thái phương tiện: Draft = đang soạn trên Portal, chỉ Training Manager thấy, không gửi cho Unity.</summary>
+public enum VehicleStatus
+{
+    Draft,
+    Active,
+    Retired,
+}
+
+/// <summary>Model 3D có sẵn trong bản build Unity, hay file GLB tải lên từ Portal (Unity tải về lúc chạy).</summary>
+public enum ModelSource
+{
+    BuiltIn,
+    Uploaded,
+}
+
+/// <summary>Nhóm của loại phương tiện = tab ở màn chọn phương tiện của Unity (S-02).</summary>
+public enum VehicleGroup
+{
+    Vehicle,
+    Equipment,
+}
+
+/// <summary>Bộ phận chạy chính sáng màu chính, bộ phận chạy theo sáng màu phụ (MotionRole của Unity).</summary>
+public enum MotionRole
+{
+    Primary,
+    Secondary,
 }
 
 public static class VehicleKinds
@@ -56,6 +87,13 @@ public enum UserStatus
 {
     Active,
     Inactive,
+}
+
+/// <summary>Khoá học đang mở nhận lớp mới hay đã kết thúc (lớp cũ vẫn giữ nguyên).</summary>
+public enum CourseStatus
+{
+    Active,
+    Ended,
 }
 
 public enum ClassStatus

@@ -232,6 +232,35 @@ public class SessionServiceTests
     }
 
     [Fact]
+    public async Task Trong_so_giai_doan_diem_bai_la_trung_binh_co_trong_so_hoi_dong_1212()
+    {
+        // 90 · 70 · 80, trọng số 1 : 2 : 3 → (90 + 140 + 240) / 6 = 78,3 → 78, dưới ngưỡng 80 dù trung bình cộng là 80
+        var v = Version("Ba giai đoạn có trọng số", stages: 3);
+        foreach (var (stage, w) in v.Stages.OrderBy(st => st.StageNumber).Zip(new short[] { 1, 2, 3 })) stage.Weight = w;
+
+        var result = await Submit(_t1, v, [
+            Stage(1, violations: [V("OVERSPEED", 0)]),                         // 90
+            Stage(2, violations: [V("STOP_POSITION", 1), V("OVERSPEED", 0)]),  // 70
+            Stage(3, violations: [V("STOP_POSITION", 1)])]);                   // 80
+
+        Assert.Equal([90, 70, 80], result.Stages.Select(st => st.Score));
+        Assert.Equal((78, SessionOutcome.Failed), (result.Score, result.Outcome));
+    }
+
+    [Fact]
+    public async Task He_so_nhom_loi_cua_phien_ban_nhan_vao_diem_tru_hoi_dong_1212()
+    {
+        // An toàn × 1,5: quá tốc độ 10 → 15; đỗ sai (Kỹ năng lái, hệ số 1) giữ 20
+        var v = Version();
+        v.GroupWeights = """{"SAFETY":1.5}""";
+
+        var result = await Submit(_t1, v, [Stage(1, violations: [V("OVERSPEED", 0), V("STOP_POSITION", 1)])]);
+
+        Assert.Equal(65, result.Stages[0].Score);
+        Assert.Equal(65, result.Score);
+    }
+
+    [Fact]
     public async Task SES01_Loi_CRITICAL_o_bat_ky_stage_thi_ca_bai_0_diem_FAILED_BR17()
     {
         var v = Version();

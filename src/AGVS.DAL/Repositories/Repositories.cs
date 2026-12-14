@@ -117,19 +117,19 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
 {
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
-        db.Vehicles.AsNoTracking().Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
+        db.Vehicles.AsNoTracking().Include(v => v.Type).Include(v => v.CurrentModel).Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
     {
-        IQueryable<Vehicle> q = db.Vehicles;
+        IQueryable<Vehicle> q = db.Vehicles.Include(v => v.Type).Include(v => v.CurrentModel);
         if (withComponents) q = q.Include(v => v.Components);
         return q.FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
     }
 
     /// <summary>Số xe lái được (F16D, F4D) đang dùng — không tính thiết bị kéo đẩy.</summary>
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        db.Vehicles.CountAsync(v => v.Status == CatalogStatus.Active
+        db.Vehicles.CountAsync(v => v.Status == VehicleStatus.Active
             && (v.Category == VehicleKind.TowbarTug || v.Category == VehicleKind.BaggageTractor), ct);
 
     public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
@@ -192,6 +192,9 @@ internal sealed class SettingsRepository(AgvsDbContext db) : ISettingsRepository
 
     public Task<List<ScoreRule>> ListScoreRulesAsync(CancellationToken ct = default) =>
         db.ScoreRules.OrderBy(r => r.RuleKey).ToListAsync(ct);
+
+    public Task<List<ScoringWeight>> ListScoringWeightsAsync(CancellationToken ct = default) =>
+        db.ScoringWeights.OrderBy(w => w.DisplayOrder).ToListAsync(ct);
 
     public Task<List<ApronMap>> ListMapsForUpdateAsync(CancellationToken ct = default) =>
         db.Maps.OrderBy(m => m.Code).ToListAsync(ct);
@@ -339,22 +342,23 @@ internal sealed class SessionRepository(AgvsDbContext db) : ISessionRepository
 internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 {
     private IQueryable<ClassExercise> Assignments() =>
-        db.ClassExercises.Include(a => a.Class).Include(a => a.Version).ThenInclude(v => v.Exercise).Include(a => a.AssignedBy);
+        db.ClassExercises.Include(a => a.Class).ThenInclude(c => c.Course).Include(a => a.Version).ThenInclude(v => v.Exercise).Include(a => a.AssignedBy);
 
     public Task<TrainingClass?> GetByCodeAsync(string code, CancellationToken ct = default)
     {
         var normalized = code.Trim().ToUpperInvariant();
-        return db.Classes.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Code == normalized, ct);
+        return db.Classes.Include(c => c.Instructor).Include(c => c.Course).FirstOrDefaultAsync(c => c.Code == normalized, ct);
     }
 
     public Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default) =>
-        db.Classes.Include(c => c.Instructor).FirstOrDefaultAsync(c => c.Id == classId, ct);
+        db.Classes.Include(c => c.Instructor).Include(c => c.Course).FirstOrDefaultAsync(c => c.Id == classId, ct);
 
     public async Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
-        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default)
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default, Guid? courseId = null)
     {
-        var rows = db.Classes.AsNoTracking().Include(c => c.Instructor)
-            .Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status));
+        var rows = db.Classes.AsNoTracking().Include(c => c.Instructor).Include(c => c.Course)
+            .Where(c => (instructorId == null || c.InstructorId == instructorId) && (status == null || c.Status == status)
+                && (courseId == null || c.CourseId == courseId));
         if (!string.IsNullOrWhiteSpace(q)) rows = rows.Where(c => EF.Functions.ILike(c.Name, $"%{q.Trim()}%"));
         var total = await rows.CountAsync(ct);
         var items = await rows.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
@@ -381,6 +385,45 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
 
     public void Add(TrainingClass trainingClass) => db.Classes.Add(trainingClass);
 
+    public Task<Course?> GetCourseAsync(Guid courseId, CancellationToken ct = default) =>
+        db.Courses.FirstOrDefaultAsync(c => c.Id == courseId, ct);
+
+    public Task<List<Course>> ListCoursesAsync(CourseStatus? status, string? q, CancellationToken ct = default)
+    {
+        var rows = db.Courses.AsNoTracking().Where(c => status == null || c.Status == status);
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var like = $"%{q.Trim()}%";
+            rows = rows.Where(c => EF.Functions.ILike(c.Name, like) || EF.Functions.ILike(c.Code, like));
+        }
+        return rows.OrderBy(c => c.Status).ThenByDescending(c => c.CreatedAt).ThenBy(c => c.Id).ToListAsync(ct);
+    }
+
+    public Task<bool> CourseCodeInUseAsync(string code, Guid? exceptCourseId, CancellationToken ct = default) =>
+        db.Courses.AnyAsync(c => c.Id != exceptCourseId && c.Code == code, ct);
+
+    public Task<bool> CourseNameInUseAsync(string name, Guid? exceptCourseId, CancellationToken ct = default) =>
+        db.Courses.AnyAsync(c => c.Id != exceptCourseId && EF.Functions.ILike(c.Name, name), ct);
+
+    public async Task<Dictionary<Guid, CourseCounts>> CourseCountsAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken ct = default)
+    {
+        var classes = await db.Classes.Where(c => courseIds.Contains(c.CourseId)).GroupBy(c => c.CourseId)
+            .Select(g => new { g.Key, All = g.Count(), Active = g.Count(c => c.Status == ClassStatus.Active) })
+            .ToDictionaryAsync(x => x.Key, ct);
+        var trainees = await db.ClassMembers.Where(m => courseIds.Contains(m.Class.CourseId))
+            .Select(m => new { m.Class.CourseId, m.UserId }).Distinct().GroupBy(x => x.CourseId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        return courseIds.ToDictionary(id => id, id => new CourseCounts(
+            classes.TryGetValue(id, out var c) ? c.All : 0, c?.Active ?? 0, trainees.GetValueOrDefault(id)));
+    }
+
+    public Task<List<TrainingClass>> ListCourseClassesAsync(Guid courseId, Guid? instructorId, CancellationToken ct = default) =>
+        db.Classes.AsNoTracking().Include(c => c.Instructor)
+            .Where(c => c.CourseId == courseId && (instructorId == null || c.InstructorId == instructorId))
+            .OrderBy(c => c.Status).ThenBy(c => c.Name).ToListAsync(ct);
+
+    public void Add(Course course) => db.Courses.Add(course);
+
     public Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default) =>
         db.ClassMembers.Include(m => m.User).Include(m => m.AddedBy).Where(m => m.ClassId == classId)
             .OrderBy(m => m.JoinedAt).ThenBy(m => m.User.Username).ToListAsync(ct);
@@ -399,7 +442,7 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
     }
 
     public Task<List<ClassMember>> ListMembershipsAsync(Guid userId, CancellationToken ct = default) =>
-        db.ClassMembers.AsNoTracking().Include(m => m.Class).ThenInclude(c => c.Instructor)
+        db.ClassMembers.AsNoTracking().Include(m => m.Class).ThenInclude(c => c.Instructor).Include(m => m.Class).ThenInclude(c => c.Course)
             .Where(m => m.UserId == userId).OrderBy(m => m.JoinedAt).ToListAsync(ct);
 
     public Task<List<ClassExercise>> ListAssignmentsAsync(Guid classId, CancellationToken ct = default) =>
@@ -640,6 +683,9 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
 
     public Task<Guid?> GetClassInstructorIdAsync(Guid classId, CancellationToken ct = default) =>
         db.Classes.Where(c => c.Id == classId).Select(c => (Guid?)c.InstructorId).FirstOrDefaultAsync(ct);
+
+    public Task<string?> GetClassNameAsync(Guid classId, CancellationToken ct = default) =>
+        db.Classes.Where(c => c.Id == classId).Select(c => c.Name).FirstOrDefaultAsync(ct);
 
     public Task<List<ExerciseEnrollment>> ListEnrollmentsWithVersionAsync(Guid userId, CancellationToken ct = default) =>
         db.ExerciseEnrollments.AsNoTracking()

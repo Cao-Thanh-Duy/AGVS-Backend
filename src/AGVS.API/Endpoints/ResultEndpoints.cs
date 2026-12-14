@@ -76,6 +76,13 @@ public static class ResultEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
+        staff.MapGet("/classes/{classId:guid}/progress", (Guid classId, HttpContext http, IResultService service, CancellationToken ct) =>
+                service.GetClassProgressAsync(http.User.GetUserId(), classId, ct))
+            .WithSummary("Tiến độ lớp: học viên × bài giao, mỗi học viên đã làm / đạt bao nhiêu bài, số bài tự luyện ngoài lớp (contract.51)")
+            .Produces<ClassProgressDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+
         // Chi tiết + đường đi: học viên xem phiên của mình nên dùng CLIENT_ACCESS (mọi vai trò trừ Admin)
         var client = api.MapGroup("/sessions").WithTags("Results").RequireAuthorization(Policies.Client);
 

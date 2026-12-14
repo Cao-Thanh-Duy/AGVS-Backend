@@ -47,6 +47,11 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.54 — thêm phương tiện mới (hội đồng 12/12):** `GET/POST /vehicle-types`, `GET /action-types`, `POST /vehicles`, `DELETE /vehicles/{id}` (chỉ nháp), `GET …/readiness`, `POST …/publish`, `GET/POST …/models`, `POST …/models/{modelId}/activate`, `DELETE …/models/{modelId}`, `GET …/models/{modelId}/file` (mọi người đăng nhập, Range, ETag), `GET/PUT …/thumbnail`, `PUT …/components/tree`, `GET …/actions`, `POST …/components/{componentId}/actions`, `PUT/DELETE …/actions/{actionId}`, `PUT …/actions/{actionId}/status`. `Vehicle` thêm `type`, `modelSource`, `drivable`, `thumbnailPath`, `status` thêm `DRAFT`; `VehicleCategory` thêm `CUSTOM`; `VehicleComponent` thêm `parentId`, `nodes`; `VehicleComponentInput.highlightKey` để trống được với phương tiện tải lên; `VehicleDetail.currentModelId`, `UpdateVehicleRequest.typeId`; mã lỗi `VEHICLE_INCOMPLETE`; `/client/content.customVehicles`. **Web phải lọc ô chọn xe theo `drivable`** (trước lọc theo category) trước khi có phương tiện mới trên máy chủ. Unity cũ không bị ảnh hưởng.
+- [ ] **contract.53 — khoá học (hội đồng 12/12):** tag `Courses`: `GET/POST /courses`, `GET/PUT /courses/{id}`, `POST /courses/{id}/end`, `/reopen` (tạo / sửa / kết thúc / mở lại chỉ Training Manager), `GET /courses/{id}/report` (`CourseReport`). `ClassInput.courseId` (bắt buộc khi tạo), `TrainingClass.courseId / courseCode / courseName`, `GET /classes?courseId=`, `ClassInfo.courseId / courseName`, `ClientExercise.courseName` (bài giao). Web: trang Khoá học (TM), chọn khoá khi tạo lớp, báo cáo khoá. Unity: Bài được giao nhóm theo khoá → lớp.
+
+- [ ] **contract.52 — trọng số chấm điểm (hội đồng 12/12):** `ScoringSettings.groups` (`MistakeGroupWeight`: hệ số nhóm SAFETY / PROCEDURE / DRIVING / TIME, 0,5 – 2, bước 0,1) + `stageWeight` (mặc định / khoảng trọng số giai đoạn) ở `GET/PUT /score-rules`; `ScoringSettings.rules[].group`; `ExerciseStageInput.weight` (ngoài khoảng → 422 `stages[i].weight`); `ExerciseVersion.groupWeights`; `EvaluationRule.group`, `weightedPenalty`; `SessionDetail.groupWeights`, `plannedStages[].weight`. Điểm trừ thật = điểm trừ × hệ số nhóm; điểm bài = trung bình có trọng số. Web: W-06, W-08, W-13. Unity: điểm tạm dùng `weightedPenalty` + trọng số giai đoạn.
+- [ ] **contract.51 — tiến độ lớp:** `GET /classes/{classId}/progress` → `ClassProgress` (học viên × bài giao, mỗi học viên đã làm / đạt trên số bài giao, số bài tự học / tự luyện ngoài lớp, mỗi ô điểm theo cách lấy điểm của bài giao). Chỉ thêm endpoint. Web: trang Tiến độ lớp.
 - [ ] **contract.50 — số phiên bản ở danh sách bài:** `ExerciseSummary.versionNumber` (số của phiên bản đang hiện ở dòng, cùng với `status`) và `currentApprovedVersionNumber` (bản READY / PUBLISHED hiện hành, null khi chưa có). Web W-07 ghi số phiên bản. Unity không đổi.
 - [ ] **contract.49 — giao phiên bản cũ đã duyệt:** `AssignExerciseRequest.versionId` (tuỳ chọn) chọn một phiên bản READY / PUBLISHED của bài; bỏ trống = bản hiện hành như trước. Web W-11 thêm ô chọn phiên bản. Unity không đổi (bài giao vốn mang phiên bản cụ thể).
 
@@ -143,6 +148,51 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-14 · BE-VEHICLE-CRUD · Thêm phương tiện mới bằng dữ liệu: model GLB, cây bộ phận, hoạt động (contract.54)
+
+**Đã làm** (nhánh `feature/BE-VEHICLE-CRUD-phuong-tien`; nhận xét hội đồng 12/12 điểm 2: component → sub component → action (param), ERD động; plan `_handoff/Plan_CRUD_PhuongTien_Muc2.md` giai đoạn 1; Duy 14/12: xe mới không cần lái, giữ model cũ trong bản Unity, đếm cả bộ phận con, cây 3 cấp, chưa vào cabin, Training Manager tự đưa vào sử dụng):
+- 6 bảng mới + cột mới (migration `VehicleAuthoring`: chỉ thêm, nới `vehicles.code` 16 → 32; lùi migration thì xoá phương tiện tự thêm). Seed 6 loại phương tiện, 8 kiểu chuyển động kèm định nghĩa tham số (khớp `MotionAction` của Unity; thêm `CLIP` chạy animation có sẵn trong GLB).
+- `Modules/Vehicles`: `GlbReader` (kiểm và đọc GLB), `VehicleRules` (luật cây, mảnh, điều kiện sử dụng), `MotionParams` (kiểm tham số theo định nghĩa), `VehicleAuthoringService`, kho file `LocalVehicleModelStorage`. `CatalogService` nhận bộ phận con + mảnh cho phương tiện tải lên; 5 phương tiện có sẵn giữ luật cũ.
+- Thay model: bản sau không tự dùng ngay; thiếu mảnh đang dùng thì phải gán lại tên (`renames`), học viên vẫn dùng bản cũ tới lúc đó.
+- `/client/content.customVehicles` nằm trong hash; đưa vào sử dụng / sửa thì báo SSE `catalog`.
+- Triển khai: volume `vehicle-models-data`, README cách sao lưu.
+**Phát hiện**: F16D vẽ 352.226 tam giác (giai đoạn 0 ghi 325.146 vì đếm mỗi lưới một lần) nên giới hạn là 400.000, không phải 350.000.
+**Kiểm tra**: build 0 warning; test 468/468 (27 mới); format sạch. Postgres (bản sao CSDL dev): migration chạy, 42 phép kiểm gọi API thật (cả CSDL trống), lùi rồi tiến migration: giảng viên 403, không token 401, nháp ẩn với giảng viên / học viên, WebP và file 51 MB / 70 MB 400, moóc Draco 151 KB 0,1 giây, F16D 39 MB 0,6 giây, Unity nhận sự kiện khi đưa vào sử dụng, học viên tải GLB khớp SHA-256, Range 206, ETag 304, sửa đè 409, thay model thiếu mảnh 422, xoá nháp đủ dữ liệu 204, 2 xe + 3 thiết bị + 31 kịch bản cũ giữ nguyên.
+**Còn lại**: Web (giai đoạn 2), Unity (giai đoạn 3), chuyển 5 phương tiện cũ sang dữ liệu (giai đoạn 4).
+**Thay đổi hợp đồng API**: contract.54.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-12-14 · BE-COURSES · Thực thể Khoá học, lớp bắt buộc thuộc khoá, báo cáo khoá (contract.53)
+
+**Đã làm** (nhánh `feature/BE-COURSES-khoa-hoc`; nhận xét hội đồng 12/12 điểm 5 + 6; Duy 14/12: chỉ Training Manager quản lý khoá, khoá có thể gồm F4D và F16D, giảng viên vẫn giao từng bài, lớp bắt buộc thuộc một khoá, lớp cũ gom vào khoá chung):
+- Bảng `courses` + `classes.course_id` (migration `Courses`: thêm cột với giá trị mặc định = "Khoá chung" nên mọi lớp đang có tự vào khoá này, rồi mới gắn khoá ngoại). Entity `Course`, enum `CourseStatus`.
+- `CourseService`: danh sách (đếm lớp, lớp đang hoạt động, học viên khác nhau), tạo / sửa (mã chữ hoa, trùng mã / tên → 409, ngày kết thúc trước ngày bắt đầu → 400, Khoá chung không đổi mã), kết thúc / mở lại (đã ở trạng thái đó → 422), báo cáo khoá. Audit `COURSE_SAVED`.
+- Lớp: tạo bắt buộc `courseId` của khoá đang mở; sửa có thể chuyển khoá; danh sách lọc `courseId`; DTO lớp, `/me/classes`, `/client/exercises` (bài giao) có khoá.
+- Seed demo: K17 (kết thúc), K18, K19 — lớp demo vào khoá theo tên.
+**Kiểm tra**: build 0 warning; test 441/441 (3 mới: báo cáo khoá TM / giảng viên + số liệu, quản lý khoá chỉ TM + trùng + kết thúc / mở lại + Khoá chung, lớp bắt buộc khoá đang mở + chuyển khoá + lọc); format sạch; redocly không thêm lỗi. Postgres dev: migration chạy, 27 lớp cũ vào Khoá chung; giảng viên tạo khoá 403, TM tạo 201, trùng mã 409, lớp không khoá 400, khoá đã kết thúc 422, báo cáo Khoá chung 27 lớp 0,8 s, giảng viên chỉ thấy 24 lớp của mình. CSDL trống: seed demo tạo đủ 4 khoá (CHUNG 0 lớp, K17 kết thúc 1, K18 2, K19 2).
+**Thay đổi hợp đồng API**: contract.53.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
+### 2026-12-13 · BE-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi do Training Manager chỉnh (contract.52)
+
+**Đã làm** (nhánh `feature/BE-WEIGHTS`; nhận xét hội đồng 12/12: trọng số và điểm đánh giá theo giai đoạn, Training Manager chỉnh ảnh hưởng quy tắc chấm điểm; Duy 13/12 chọn hướng: Training Manager đặt khung, người soạn chọn trong khung, gắn vào phiên bản bài):
+- Bảng `scoring_weights` (lệch ERD có chủ ý, thêm dòng là thêm trọng số): hệ số 4 nhóm lỗi An toàn / Quy trình / Kỹ năng lái / Thời gian (mặc định 1, khoảng 0,5 – 2) + dòng STAGE (trọng số giai đoạn mặc định 1, khoảng 1 – 5). `score_rules.group_key` = nhóm của loại lỗi (`MistakeGroups.Of`). `exercise_stages.weight`, `exercise_versions.group_weights` (bản chụp hệ số nhóm lúc lưu). Migration `ScoringWeights` (chỉ thêm cột / bảng, ghi nhóm cho score_rules, không đụng điểm trừ đã chỉnh).
+- Chấm (`SessionScorer`): điểm trừ thật = điểm trừ của quy tắc × hệ số nhóm của phiên bản (làm tròn, tối đa 100); điểm bài = trung bình có trọng số các giai đoạn (giai đoạn chưa làm 0, lỗi Nguy hiểm → 0 như cũ). Mặc định mọi hệ số 1 → điểm giống trước.
+- Soạn bài: `stages[i].weight` trong khoảng của Training Manager (bỏ trống = mặc định); mức độ quy tắc tính từ điểm trừ thật; nhân bản giữ trọng số và bản chụp. API trả `weightedPenalty`, `group`, `groupWeights`.
+- `GET/PUT /score-rules` thêm `groups`, `stageWeight`; lưu hệ số nhóm thì bài định sẵn lên phiên bản mới ngay (`ContentSeedService.SeedAsync`), bài khác giữ phiên bản cũ (BR-20). So sánh bài định sẵn tính mức độ mong đợi theo hệ số hiện hành (không lên phiên bản thừa).
+- W-13: `SessionDetail.groupWeights`, `plannedStages[].weight`.
+- Đưa bài định sẵn lên phiên bản mới sau `PUT /score-rules` chạy với `CancellationToken.None`: trước đó trình duyệt ngắt ở giây 15 thì việc dừng giữa chừng (41 bài mất ~20 giây), phần còn lại dồn sang lần lưu sau.
+**Kiểm tra**: build Release 0 warning; test 438/438 (4 mới: trung bình có trọng số 90·70·80 với 1:2:3 = 78 chưa đạt, hệ số An toàn ×1,5, cài đặt lưu / từ chối ngoài khoảng, soạn bài trọng số + bản chụp); format sạch; redocly không thêm lỗi. Postgres dev: migration chạy, khởi động không tạo phiên bản thừa; `AGVS.CT-Duy` PUT An toàn 1,5 → 200, 41 bài định sẵn lên phiên bản mới, EX05-F16D quá tốc 10 → 15 Rất nặng; hệ số 3 → 400 `groups[0].weight`; đã trả hệ số về 1.
+**Thay đổi hợp đồng API**: contract.52.
+**Ảnh hưởng Agent-Rules**: 01 §8, 03.
+
+### 2026-12-12 · BE-CLASS-PROGRESS · Tiến độ lớp: học viên × bài giao (contract.51)
+
+**Đã làm** (nhánh `feature/BE-CLASS-PROGRESS`; nhận xét hội đồng 12/12: giảng viên chưa thấy học viên đã làm những bài nào, tổng bao nhiêu): `GET /classes/{classId}/progress` (`ResultService.GetClassProgressAsync`, quyền như W-12: giảng viên lớp mình, Training Manager mọi lớp). Cột = bài giao chưa huỷ của lớp (cũ trước) kèm số học viên đã làm / đạt, điểm trung bình; hàng = học viên của lớp (theo họ tên) kèm đã làm / đạt trên số bài giao, điểm trung bình, lần làm gần nhất, số bài học / luyện tập tự làm ngoài lớp (chỉ đếm, không lộ điểm); ô dùng lại `ClassRowsAsync` của W-12 (lượt của bài giao, điểm theo cách lấy điểm). Lớp chưa giao bài vẫn liệt kê học viên. Repo thêm `GetClassNameAsync`. Không đổi CSDL.
+**Kiểm tra**: build Release 0 warning; test 434/434 (3 mới: ma trận + tổng hàng / cột + tự luyện chỉ đếm, quyền 403 / 404, lớp chưa giao bài); format sạch. Postgres dev (dữ liệu demo): `AGVS.TM-Hoang` lớp K18-B → 200, 4 bài × 20 học viên; không token 401, lớp lạ 404.
+**Thay đổi hợp đồng API**: contract.51.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-10 · BE-SEED-FIX · Bài định sẵn không lên phiên bản mới mỗi lần khởi động
 

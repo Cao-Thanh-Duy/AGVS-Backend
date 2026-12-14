@@ -298,6 +298,11 @@ docker compose -f docker-compose.prod.yml start api
 
 Gói phát hành (W-15) nằm ở volume `agvs-prod_releases-data`, không có trong bản sao lưu CSDL; tải lại được từ bản build gốc.
 File PDF giáo trình nằm ở volume `agvs-prod_manuals-data`; mất thì nạp lại PDF ở trang Giáo trình của Portal (Training Manager), mục lục trong CSDL vẫn còn nhưng file trả 404 tới khi nạp lại.
+File model GLB của phương tiện tự thêm nằm ở volume `agvs-prod_vehicle-models-data`, cũng không có trong bản sao lưu CSDL. Giữ file nguồn (Blender / GLB) để tải lên lại; học viên đã tải model về máy vẫn mở được. Sao chép cả volume:
+
+```bash
+docker run --rm -v agvs-prod_vehicle-models-data:/data:ro -v "$PWD/backups":/out alpine tar czf /out/vehicle-models_$(date +%Y%m%d).tgz -C /data .
+```
 
 ## 11. Gặp lỗi
 
