@@ -47,9 +47,12 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     {
         b.Property(x => x.Id).HasColumnName("vehicle_id");
         b.UseRowVersion(x => x.RowVersion);
-        b.Property(x => x.Code).HasMaxLength(16);
+        b.Property(x => x.Code).HasMaxLength(32);
         b.HasIndex(x => x.Code).IsUnique();
         b.Property(x => x.Name).HasMaxLength(100);
+        b.Property(x => x.ModelSource).HasMaxLength(16);
+        b.HasOne(x => x.Type).WithMany().HasForeignKey(x => x.TypeId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.CurrentModel).WithMany().HasForeignKey(x => x.CurrentModelId).OnDelete(DeleteBehavior.SetNull);
         b.Property(x => x.Manufacturer).HasMaxLength(100);
         b.Property(x => x.Specifications).HasColumnType("jsonb");
         b.Property(x => x.Overview).HasColumnType("jsonb");
@@ -71,7 +74,9 @@ internal sealed class VehicleComponentConfiguration : IEntityTypeConfiguration<V
         b.Property(x => x.Location).HasMaxLength(500);
         b.Property(x => x.HighlightKey).HasMaxLength(100);
         b.Property(x => x.Status).HasMaxLength(16);
+        b.Property(x => x.Nodes).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
         b.HasIndex(x => new { x.VehicleId, x.HighlightKey }).IsUnique();
+        b.HasOne(x => x.Parent).WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Vehicle).WithMany(v => v.Components).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);
     }
 }

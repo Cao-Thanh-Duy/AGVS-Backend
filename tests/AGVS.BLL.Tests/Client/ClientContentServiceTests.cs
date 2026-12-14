@@ -36,12 +36,42 @@ public class ClientContentServiceTests
         _pushback.Objectives.Add(objective);
 
         var audit = new AuditTrail(_store, new FixedClock(Now));
-        _catalog = new CatalogService(_store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
+        _catalog = new CatalogService(_store, _store, _store, _store, _store, audit, new UpdateVehicleRequestValidator(), new VehicleComponentInputValidator(),
             new UpdateScenarioRequestValidator(), new FixedClock(Now));
         var settings = new SettingsService(_store, _store, _store, _store, audit, new WeatherPresetInputValidator(), new ScoringSettingsValidator(),
             new SpeedLimitSettingsValidator(), new FixedClock(Now));
         var assignments = new AssignmentService(_store, _store, _store, _store, audit, new FixedClock(Now));
-        _sut = new ClientContentService(_catalog, settings, _store, _store, assignments, _store, new FixedClock(Now));
+        _sut = new ClientContentService(_catalog, VehicleAuthoringSut.Create(_store), settings, _store, _store, assignments, _store, new FixedClock(Now));
+    }
+
+    [Fact]
+    public async Task Phuong_tien_tu_them_di_danh_sach_rieng_va_doi_ma_phien_ban()
+    {
+        var before = (await _sut.GetContentAsync(null)).Package!;
+        Assert.Empty(before.CustomVehicles);
+        var model = new VehicleModel { FileName = "a.glb", FilePath = "a/b/model.glb", Sha256 = "x", Version = 1, UploadedBy = _mgr };
+        var vehicle = new Vehicle
+        {
+            Code = "MOOC",
+            Name = "Moóc hàng",
+            Category = VehicleKind.Custom,
+            ModelAssetKey = "",
+            ModelSource = ModelSource.Uploaded,
+            Type = ReferenceData.VehicleTypes[4],
+            CurrentModel = model,
+            CurrentModelId = model.Id,
+            Status = VehicleStatus.Draft,
+        };
+        _store.Vehicles.Add(vehicle);
+        Assert.Equal(before.ContentVersion, (await _sut.GetContentAsync(null)).ContentVersion); // bản nháp không ảnh hưởng Unity
+
+        vehicle.Status = VehicleStatus.Active;
+        var after = (await _sut.GetContentAsync(null)).Package!;
+        Assert.Equal("MOOC", Assert.Single(after.CustomVehicles).Code);
+        Assert.NotEqual(before.ContentVersion, after.ContentVersion);
+        // Bản Unity cũ chỉ đọc vehicles / equipment: không được lẫn phương tiện nó không có prefab
+        Assert.Equal(before.Vehicles.Select(v => v.Code), after.Vehicles.Select(v => v.Code));
+        Assert.Equal(before.Equipment.Select(v => v.Code), after.Equipment.Select(v => v.Code));
     }
 
     // ───────────────────────────── dữ liệu mẫu

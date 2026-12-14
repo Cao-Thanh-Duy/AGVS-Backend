@@ -11,7 +11,7 @@ namespace AGVS.API.Endpoints;
 
 /// <summary>
 /// Danh mục W-04, W-05, P-08, P-09 (SRS 3.4.1 – 3.4.3). Đọc: PORTAL_ACCESS (bộ lọc W-07/W-08 của giảng viên cũng dùng);
-/// sửa: VEHICLE_MANAGE / SCENARIO_MANAGE của Training Manager. Không có thêm xe, thêm kịch bản (BR-09).
+/// sửa: VEHICLE_MANAGE / SCENARIO_MANAGE của Training Manager. Không có thêm kịch bản (BR-09); thêm phương tiện ở VehicleAuthoringEndpoints.
 /// </summary>
 public static class CatalogEndpoints
 {
@@ -24,14 +24,14 @@ public static class CatalogEndpoints
 
     private static void MapVehicles(RouteGroupBuilder vehicles)
     {
-        vehicles.MapGet("/", ([FromQuery] string? status, ICatalogService service, CancellationToken ct) =>
-                service.ListVehiclesAsync(QueryEnum.Parse<CatalogStatus>(status, "status"), ct))
+        vehicles.MapGet("/", ([FromQuery] string? status, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.ListVehiclesAsync(QueryEnum.Parse<VehicleStatus>(status, "status"), ct, includeDrafts: CanSeeDrafts(http)))
             .WithSummary("Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08)")
             .Produces<IReadOnlyList<VehicleDto>>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest);
 
-        vehicles.MapGet("/{vehicleId:guid}", (Guid vehicleId, ICatalogService service, CancellationToken ct) =>
-                service.GetVehicleAsync(vehicleId, ct))
+        vehicles.MapGet("/{vehicleId:guid}", (Guid vehicleId, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.GetVehicleAsync(vehicleId, ct, includeDrafts: CanSeeDrafts(http)))
             .WithSummary("Chi tiết xe kèm bộ phận")
             .Produces<VehicleDetailDto>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
@@ -92,6 +92,9 @@ public static class CatalogEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
     }
+
+    /// <summary>Bản nháp phương tiện chỉ người soạn (Training Manager) thấy.</summary>
+    private static bool CanSeeDrafts(HttpContext http) => http.User.IsInRole(nameof(UserRole.TrainingManager));
 
     private static void MapScenarios(RouteGroupBuilder api)
     {

@@ -117,19 +117,19 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
 {
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default) =>
-        db.Vehicles.AsNoTracking().Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
+        db.Vehicles.AsNoTracking().Include(v => v.Type).Include(v => v.CurrentModel).Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
     {
-        IQueryable<Vehicle> q = db.Vehicles;
+        IQueryable<Vehicle> q = db.Vehicles.Include(v => v.Type).Include(v => v.CurrentModel);
         if (withComponents) q = q.Include(v => v.Components);
         return q.FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
     }
 
     /// <summary>Số xe lái được (F16D, F4D) đang dùng — không tính thiết bị kéo đẩy.</summary>
     public Task<int> CountActiveVehiclesAsync(CancellationToken ct = default) =>
-        db.Vehicles.CountAsync(v => v.Status == CatalogStatus.Active
+        db.Vehicles.CountAsync(v => v.Status == VehicleStatus.Active
             && (v.Category == VehicleKind.TowbarTug || v.Category == VehicleKind.BaggageTractor), ct);
 
     public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>

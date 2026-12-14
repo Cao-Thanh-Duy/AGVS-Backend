@@ -43,8 +43,8 @@ public sealed record AuditQuery(DateTimeOffset From, DateTimeOffset To, Guid? Us
 /// <summary>Danh mục xe, bộ phận, giáo trình, bản đồ, kịch bản (SRS 3.4.1 – 3.4.3).</summary>
 public interface ICatalogRepository
 {
-    Task<List<Vehicle>> ListVehiclesAsync(CatalogStatus? status, CancellationToken ct = default);
-    /// <summary>Xe (đang theo dõi để sửa), kèm bộ phận nếu cần.</summary>
+    Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default);
+    /// <summary>Xe (đang theo dõi để sửa) kèm loại và model hiện hành, kèm bộ phận nếu cần.</summary>
     Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default);
     Task<int> CountActiveVehiclesAsync(CancellationToken ct = default);
     /// <summary>Mã giáo trình của từng xe, suy từ kịch bản của xe (bảng vehicles không có cột giáo trình).</summary>
