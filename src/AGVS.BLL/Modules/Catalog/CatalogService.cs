@@ -79,7 +79,7 @@ public sealed class CatalogService(
         if (request.TypeId is { } typeId && vehicle.ModelSource == ModelSource.Uploaded && typeId != vehicle.TypeId)
         {
             vehicle.Type = await authoring.GetTypeAsync(typeId, ct)
-                ?? throw new AppException(ErrorCodes.ValidationFailed, "Chọn loại phương tiện trong danh sách") { Details = [new ErrorDetail("typeId", "Chọn loại phương tiện trong danh sách")] };
+                ?? throw new AppException(ErrorCodes.ValidationFailed, "Chọn loại trong danh sách") { Details = [new ErrorDetail("typeId", "Chọn loại trong danh sách")] };
             vehicle.TypeId = typeId;
         }
         vehicle.Name = request.Name.Trim();
@@ -101,7 +101,7 @@ public sealed class CatalogService(
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadVehicle(vehicleId, true, ct);
         if (vehicle.Status == VehicleStatus.Draft)
-            throw new AppException(ErrorCodes.InvalidState, "Phương tiện còn là bản nháp, chọn Đưa vào sử dụng", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} còn là bản nháp, chọn Đưa vào sử dụng", AppErrorKind.BusinessRule);
         var status = request.Status == CatalogStatus.Active ? VehicleStatus.Active : VehicleStatus.Retired;
         if (vehicle.Status != status)
         {
@@ -127,7 +127,8 @@ public sealed class CatalogService(
         var id = Guid.CreateVersion7();
         var uploaded = vehicle.ModelSource == ModelSource.Uploaded;
         if (!uploaded && (input.ParentId is not null || input.Nodes is { Count: > 0 }))
-            throw new AppException(ErrorCodes.InvalidState, "Phương tiện có sẵn chưa hỗ trợ bộ phận con và gán mảnh 3D", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, "Xe và thiết bị có sẵn chưa hỗ trợ bộ phận con và gán mảnh 3D", AppErrorKind.BusinessRule);
+        VehicleRules.EnsureTexts(vehicle, input.Location, input.Function);
         // Khoá bộ phận của phương tiện tải lên: máy chủ sinh và giữ nguyên mãi, Unity lưu tiến độ khám phá theo khoá này nên đổi tên không mất
         var key = (input.HighlightKey ?? "").Trim() is { Length: > 0 } given ? given : uploaded ? $"part_{id.ToString("N")[^12..]}"
             : throw new AppException(ErrorCodes.ValidationFailed, "Nhập highlight key") { Details = [new ErrorDetail("highlightKey", "Nhập highlight key")] };
@@ -136,7 +137,7 @@ public sealed class CatalogService(
         if (uploaded)
         {
             if (vehicle.Components.Count >= VehicleRules.MaxComponents)
-                throw new AppException(ErrorCodes.OutOfRange, $"Mỗi phương tiện tối đa {VehicleRules.MaxComponents} bộ phận", AppErrorKind.BusinessRule);
+                throw new AppException(ErrorCodes.OutOfRange, $"{VehicleRules.NounOf(vehicle)} có tối đa {VehicleRules.MaxComponents} bộ phận", AppErrorKind.BusinessRule);
             var parents = vehicle.Components.ToDictionary(c => c.Id, c => c.ParentId);
             parents[id] = input.ParentId;
             VehicleRules.CheckTree(parents, _ => "parentId");
@@ -148,8 +149,8 @@ public sealed class CatalogService(
             VehicleId = vehicle.Id,
             Name = input.Name.Trim(),
             Zone = input.Zone,
-            Location = input.Location.Trim(),
-            Function = input.Function.Trim(),
+            Location = (input.Location ?? "").Trim(),
+            Function = (input.Function ?? "").Trim(),
             HighlightKey = key,
         };
         Apply(component, input);
@@ -169,11 +170,12 @@ public sealed class CatalogService(
         await componentValidator.EnsureValidAsync(input, ct);
         var actor = await LoadActor(actorId, ct);
         var component = await LoadComponent(vehicleId, componentId, ct);
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        VehicleRules.EnsureTexts(vehicle, input.Location, input.Function);
         // Duy 28/11: mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity (Unity khớp bộ phận theo highlight key)
         // nên không đổi khi sửa; chỉ nhận phần chữ hiện cho học viên. Giá trị gửi lên ở các trường đó bị bỏ qua.
         ApplyText(component, input);
         // Phương tiện tải lên: khu vực, mã, mảnh do người soạn đặt nên sửa được; vị trí trong cây đổi ở /components/tree; null = giữ mảnh cũ
-        var vehicle = await LoadVehicle(vehicleId, true, ct);
         if (vehicle.ModelSource == ModelSource.Uploaded)
         {
             component.Code = Blank(input.Code);
@@ -578,8 +580,8 @@ public sealed class CatalogService(
         c.Code = Blank(input.Code);
         c.Name = input.Name.Trim();
         c.Zone = input.Zone;
-        c.Location = input.Location.Trim();
-        c.Function = input.Function.Trim();
+        c.Location = (input.Location ?? "").Trim();
+        c.Function = (input.Function ?? "").Trim();
         c.Operation = Blank(input.Operation);
         c.Inspection = Blank(input.Inspection);
         c.SafetyNote = Blank(input.SafetyNote);
@@ -589,8 +591,8 @@ public sealed class CatalogService(
     private static void ApplyText(VehicleComponent c, VehicleComponentInput input)
     {
         c.Name = input.Name.Trim();
-        c.Location = input.Location.Trim();
-        c.Function = input.Function.Trim();
+        c.Location = (input.Location ?? "").Trim();
+        c.Function = (input.Function ?? "").Trim();
         c.Operation = Blank(input.Operation);
         c.Inspection = Blank(input.Inspection);
         c.SafetyNote = Blank(input.SafetyNote);

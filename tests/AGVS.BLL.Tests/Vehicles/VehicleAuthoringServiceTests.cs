@@ -66,6 +66,39 @@ public class VehicleAuthoringServiceTests
         return (id, door, handle, action);
     }
 
+    // ───────────────────────────── vị trí, chức năng để trống lúc soạn (contract.55)
+
+    private Task<VehicleComponentDto> BarePart(Guid vehicleId, string name, string node) =>
+        _catalog.CreateComponentAsync(_manager.Id, vehicleId, new VehicleComponentInput(null, name, "", "EXTERIOR", "", null, null, null, "", 1, null, [node]));
+
+    [Fact]
+    public async Task Ban_nhap_them_bo_phan_chi_can_ten_dua_vao_su_dung_thi_phai_du_chu()
+    {
+        var id = await Draft();
+        var part = await BarePart(id, "Cửa trượt trái", "Cua_L");
+
+        var issue = Assert.Single((await _sut.CheckAsync(id)).Issues);
+        Assert.Equal($"components.{part.Id}", issue.Field);
+        Assert.Equal("Cửa trượt trái: chưa có vị trí, chức năng", issue.Message);
+        Assert.Equal(ErrorCodes.VehicleIncomplete, (await Fails(() => _sut.PublishAsync(_manager.Id, id))).Code);
+
+        await _catalog.UpdateComponentAsync(_manager.Id, id, part.Id,
+            new VehicleComponentInput(null, "Cửa trượt trái", "Hông trái", "EXTERIOR", "Che hàng", null, null, null, "", 1));
+        Assert.True((await _sut.CheckAsync(id)).Ready);
+    }
+
+    [Fact]
+    public async Task Dang_dung_thi_bo_phan_khong_duoc_thieu_vi_tri_chuc_nang()
+    {
+        var (id, door, _, _) = await Published();
+        var add = await Fails(() => BarePart(id, "Thân", "Than"));
+        Assert.Equal(ErrorCodes.ValidationFailed, add.Code);
+        Assert.Equal(["location", "function"], add.Details!.Select(d => d.Field));
+        var edit = await Fails(() => _catalog.UpdateComponentAsync(_manager.Id, id, door.Id,
+            new VehicleComponentInput(null, "Cửa trượt trái", "Hông trái", "EXTERIOR", " ", null, null, null, "", 1)));
+        Assert.Equal("function", Assert.Single(edit.Details!).Field);
+    }
+
     // ───────────────────────────── vòng đời
 
     [Fact]
