@@ -2,6 +2,7 @@ using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Auth;
 using AGVS.BLL.Modules.Classes;
 using AGVS.BLL.Modules.Classes.Dtos;
+using AGVS.BLL.Modules.Courses;
 using AGVS.BLL.Modules.Exercises;
 using AGVS.BLL.Modules.Exercises.Dtos;
 using AGVS.BLL.Modules.Results;
@@ -332,6 +333,7 @@ public sealed class DemoDataService(
             new("K17 · Khoá thử nghiệm (đã kết thúc)", "Lớp thử nghiệm trước khi mở khoá K18.", Staff("TT-Binh"), "F4D", 6, -8, Archive: true),
         ];
 
+        var courses = await CreateCoursesAsync(ct);
         var team = pool.Take(2).ToList();
         var others = pool.Skip(2).ToList();
         var cursor = 0;
@@ -345,7 +347,7 @@ public sealed class DemoDataService(
             var assignments = Create<AssignmentService>(sp, clock, true);
             var instructorId = staff[plan.InstructorUsername];
 
-            var cls = await classes.CreateAsync(instructorId, new ClassInput(plan.Name, plan.Description, !plan.Archive, null), ct);
+            var cls = await classes.CreateAsync(instructorId, new ClassInput(plan.Name, plan.Description, !plan.Archive, null, courses[plan.Name[..3]]), ct);
             List<Trainee> members;
             if (plan.Archive)
                 members = [.. others.Skip(others.Count - plan.Size)];
@@ -378,6 +380,7 @@ public sealed class DemoDataService(
             }
             result.Add((plan, cls.Id, instructorId, members, list));
         }
+        await EndOldCourseAsync(courses["K17"], ct);
         return result;
     }
 
@@ -713,6 +716,40 @@ public sealed class DemoDataService(
         users.Add(fresh);
         audit.Record(admin, AuditActions.UserCreated, "USER", fresh.Id.ToString(), new { fresh.Username, Role = "Trainee" });
         await sp.GetRequiredService<IUnitOfWork>().SaveChangesAsync(ct);
+    }
+
+    /// <summary>Hội đồng 12/12: khoá K17 (đã kết thúc sau khi tạo lớp), K18, K19 — lớp demo vào khoá theo 3 ký tự đầu tên lớp.</summary>
+    private async Task<Dictionary<string, Guid>> CreateCoursesAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+        var manager = await sp.GetRequiredService<IUserRepository>().GetByUsernameAsync(DemoTeam.Manager, ct)
+            ?? throw new InvalidOperationException("Thiếu tài khoản Training Manager của nhóm");
+        var service = Create<CourseService>(sp, new DemoClock(At(-30, 9)), true);
+        var result = new Dictionary<string, Guid>();
+        (string Code, string Name, string Note, int StartDay, int Weeks)[] plans =
+        [
+            ("K17", "Khoá K17 — thử nghiệm", "Khoá thử nghiệm trước khi mở K18.", -40, 6),
+            ("K18", "Khoá K18 — Vận hành xe kéo đẩy", "Khoá chính thức đầu tiên: F4D kéo dolly và F16D kéo đẩy tàu bay.", 0, 10),
+            ("K19", "Khoá K19 — Xe kéo đẩy cơ bản", "Khoá tiếp theo, học F4D cơ bản và đẩy lùi F16D.", 6, 10),
+        ];
+        foreach (var c in plans)
+        {
+            var start = DateOnly.FromDateTime(At(c.StartDay, 8).UtcDateTime);
+            var dto = await service.CreateAsync(manager.Id, new CourseInput(c.Code, c.Name, c.Note, start, start.AddDays(c.Weeks * 7), null), ct);
+            result[c.Code] = dto.Id;
+        }
+        return result;
+    }
+
+    /// <summary>Kết thúc khoá K17 sau khi đã tạo lớp thử nghiệm của nó.</summary>
+    private async Task EndOldCourseAsync(Guid courseId, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+        var manager = await sp.GetRequiredService<IUserRepository>().GetByUsernameAsync(DemoTeam.Manager, ct);
+        if (manager is null) return;
+        await Create<CourseService>(sp, new DemoClock(At(-2, 9)), true).EndAsync(manager.Id, courseId, ct);
     }
 
     // ───────────────────────────── tiện ích
