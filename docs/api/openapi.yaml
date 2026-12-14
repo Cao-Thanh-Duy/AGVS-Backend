@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.54
+  version: 1.0.0-contract.55
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2956,6 +2956,7 @@ components:
     VehicleComponentInput:
       type: object
       required: [name, location, function, zone, displayOrder]
+      description: contract.55 — xe / thiết bị tự thêm còn là bản nháp (DRAFT) hoặc đang ngừng dùng thì location, function để chuỗi rỗng được; đang dùng hoặc có sẵn thì bắt buộc (400). Đưa vào sử dụng khi còn bộ phận thiếu thì 422 VEHICLE_INCOMPLETE.
       properties:
         code: { type: string, nullable: true, example: F16D-009 }
         name: { type: string, example: Bánh xe & lốp }

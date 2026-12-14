@@ -6,10 +6,10 @@ public sealed class CreateVehicleRequestValidator : AbstractValidator<CreateVehi
 {
     public CreateVehicleRequestValidator()
     {
-        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Nhập mã phương tiện")
+        RuleFor(x => x.Code).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("Nhập mã")
             .Matches("^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$").WithMessage("Mã gồm 2 đến 32 ký tự: chữ không dấu, số, gạch dưới, gạch nối");
-        RuleFor(x => x.Name).NotEmpty().WithMessage("Nhập tên phương tiện").MaximumLength(100);
-        RuleFor(x => x.TypeId).NotEmpty().WithMessage("Chọn loại phương tiện");
+        RuleFor(x => x.Name).NotEmpty().WithMessage("Nhập tên").MaximumLength(100);
+        RuleFor(x => x.TypeId).NotEmpty().WithMessage("Chọn loại");
         RuleFor(x => x.Manufacturer).MaximumLength(100);
     }
 }

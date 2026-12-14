@@ -12,6 +12,25 @@ public static class VehicleRules
     public const int MaxDepth = 3;
     public const int MaxComponents = 200;
 
+    /// <summary>"Xe" hay "Thiết bị" theo nhóm của loại (Duy 15/12) — hai tab ở Portal W-04 và Unity S-02.</summary>
+    public static string NounOf(Vehicle vehicle) => vehicle.Type?.Group == VehicleGroup.Equipment ? "Thiết bị" : "Xe";
+
+    private static string MissingTexts(string? location, string? function) =>
+        string.Join(", ", new[] { string.IsNullOrWhiteSpace(location) ? "vị trí" : null, string.IsNullOrWhiteSpace(function) ? "chức năng" : null }.OfType<string>());
+
+    /// <summary>
+    /// Vị trí, chức năng của bộ phận là chữ học viên đọc nên bắt buộc khi đang dùng. Bản nháp và lúc ngừng dùng để trống được cho soạn nhanh
+    /// (contract.55, Duy 15/12); lúc đưa vào sử dụng kiểm lại ở <see cref="ComponentIssues"/>.
+    /// </summary>
+    public static void EnsureTexts(Vehicle vehicle, string? location, string? function)
+    {
+        if (vehicle.ModelSource == ModelSource.Uploaded && vehicle.Status != VehicleStatus.Active) return;
+        var errors = new List<ErrorDetail>();
+        if (string.IsNullOrWhiteSpace(location)) errors.Add(new ErrorDetail("location", "Nhập vị trí"));
+        if (string.IsNullOrWhiteSpace(function)) errors.Add(new ErrorDetail("function", "Nhập chức năng"));
+        ThrowIfAny(errors);
+    }
+
     public static HashSet<string> NodeNames(VehicleModel? model) => [.. VehicleJson.ReadList<GlbNode>(model?.Nodes).Select(n => n.Name)];
 
     public static HashSet<string> ClipNames(VehicleModel? model) => [.. VehicleJson.ReadList<GlbClip>(model?.Clips).Select(c => c.Name)];
@@ -49,7 +68,7 @@ public static class VehicleRules
             var seen = new HashSet<Guid> { id };
             for (var parent = parents[id]; parent is { } p; parent = parents[p])
             {
-                var problem = !parents.ContainsKey(p) ? "Bộ phận cha không thuộc phương tiện này"
+                var problem = !parents.ContainsKey(p) ? "Bộ phận cha không thuộc xe hoặc thiết bị này"
                     : !seen.Add(p) ? "Bộ phận không thể nằm trong chính nó"
                     : ++depth > MaxDepth ? $"Cây bộ phận tối đa {MaxDepth} cấp" : null;
                 if (problem is null) continue;
@@ -77,7 +96,7 @@ public static class VehicleRules
         return [.. all.Values.Where(Shown).OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name, StringComparer.Ordinal)];
     }
 
-    /// <summary>Điều kiện để học viên mở được: có model, có bộ phận đang dùng, bộ phận nào cũng có hình (của mình hoặc của con).</summary>
+    /// <summary>Điều kiện để học viên mở được: có model, có bộ phận đang dùng, bộ phận nào cũng có vị trí, chức năng và có hình (của mình hoặc của con).</summary>
     public static List<ErrorDetail> ComponentIssues(Vehicle vehicle)
     {
         var issues = new List<ErrorDetail>();
@@ -91,6 +110,7 @@ public static class VehicleRules
             foreach (var parent in shown.Where(c => withShape.Contains(c.Id)).Select(c => c.ParentId).OfType<Guid>().ToList()) withShape.Add(parent);
         foreach (var c in shown)
         {
+            if (MissingTexts(c.Location, c.Function) is { Length: > 0 } missing) issues.Add(new ErrorDetail($"components.{c.Id}", $"{c.Name}: chưa có {missing}"));
             if (!withShape.Contains(c.Id)) issues.Add(new ErrorDetail($"components.{c.Id}", $"{c.Name}: chưa gán mảnh 3D"));
             if (vehicle.CurrentModel is null) continue;
             issues.AddRange(NodesOf(c).Where(n => !known.Contains(n)).Select(n => new ErrorDetail($"components.{c.Id}", $"{c.Name}: model đang dùng không có mảnh \"{n}\"")));
@@ -125,7 +145,7 @@ public static class VehicleRules
     public static void EnsureComplete(List<ErrorDetail> issues)
     {
         if (issues.Count > 0)
-            throw new AppException(ErrorCodes.VehicleIncomplete, "Phương tiện chưa đủ điều kiện sử dụng: " + issues[0].Message, AppErrorKind.BusinessRule) { Details = issues };
+            throw new AppException(ErrorCodes.VehicleIncomplete, "Chưa đủ điều kiện sử dụng: " + issues[0].Message, AppErrorKind.BusinessRule) { Details = issues };
     }
 
     /// <summary>Tên animation của chuyển động kiểu CLIP; kiểu khác trả null.</summary>
