@@ -24,9 +24,10 @@ public static class ClassEndpoints
 
     private static void MapClasses(RouteGroupBuilder g)
     {
-        g.MapGet("/", ([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? q, [FromQuery] string? status,
+        g.MapGet("/", ([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? q, [FromQuery] string? status, [FromQuery] Guid? courseId,
                 HttpContext http, IClassService service, CancellationToken ct) =>
-                service.ListAsync(http.User.GetUserId(), new ListClassesRequest(page ?? 1, pageSize ?? 20, q, QueryEnum.Parse<ClassStatus>(status, "status")), ct))
+                service.ListAsync(http.User.GetUserId(),
+                    new ListClassesRequest(page ?? 1, pageSize ?? 20, q, QueryEnum.Parse<ClassStatus>(status, "status"), courseId), ct))
             .WithSummary("Lớp của tôi — Training Manager thấy mọi lớp (W-10)")
             .Produces<ClassPageDto>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest);

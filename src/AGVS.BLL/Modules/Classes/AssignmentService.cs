@@ -163,7 +163,7 @@ public sealed class AssignmentService(
         {
             var stats = enrollments.TryGetValue(a.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], a) : AttemptStats.None;
             return new TraineeAssignmentDto(a.Id, a.ClassId, a.Class.Name, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId,
-                a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats, a.MaxAttempts, a.ScoringMethod, a.AllowLate);
+                a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats, a.MaxAttempts, a.ScoringMethod, a.AllowLate, a.Class.Course?.Name);
         })];
     }
 

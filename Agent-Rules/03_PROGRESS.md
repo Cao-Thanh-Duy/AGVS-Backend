@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.53 — khoá học (hội đồng 12/12):** tag `Courses`: `GET/POST /courses`, `GET/PUT /courses/{id}`, `POST /courses/{id}/end`, `/reopen` (tạo / sửa / kết thúc / mở lại chỉ Training Manager), `GET /courses/{id}/report` (`CourseReport`). `ClassInput.courseId` (bắt buộc khi tạo), `TrainingClass.courseId / courseCode / courseName`, `GET /classes?courseId=`, `ClassInfo.courseId / courseName`, `ClientExercise.courseName` (bài giao). Web: trang Khoá học (TM), chọn khoá khi tạo lớp, báo cáo khoá. Unity: Bài được giao nhóm theo khoá → lớp.
+
 - [ ] **contract.52 — trọng số chấm điểm (hội đồng 12/12):** `ScoringSettings.groups` (`MistakeGroupWeight`: hệ số nhóm SAFETY / PROCEDURE / DRIVING / TIME, 0,5 – 2, bước 0,1) + `stageWeight` (mặc định / khoảng trọng số giai đoạn) ở `GET/PUT /score-rules`; `ScoringSettings.rules[].group`; `ExerciseStageInput.weight` (ngoài khoảng → 422 `stages[i].weight`); `ExerciseVersion.groupWeights`; `EvaluationRule.group`, `weightedPenalty`; `SessionDetail.groupWeights`, `plannedStages[].weight`. Điểm trừ thật = điểm trừ × hệ số nhóm; điểm bài = trung bình có trọng số. Web: W-06, W-08, W-13. Unity: điểm tạm dùng `weightedPenalty` + trọng số giai đoạn.
 - [ ] **contract.51 — tiến độ lớp:** `GET /classes/{classId}/progress` → `ClassProgress` (học viên × bài giao, mỗi học viên đã làm / đạt trên số bài giao, số bài tự học / tự luyện ngoài lớp, mỗi ô điểm theo cách lấy điểm của bài giao). Chỉ thêm endpoint. Web: trang Tiến độ lớp.
 - [ ] **contract.50 — số phiên bản ở danh sách bài:** `ExerciseSummary.versionNumber` (số của phiên bản đang hiện ở dòng, cùng với `status`) và `currentApprovedVersionNumber` (bản READY / PUBLISHED hiện hành, null khi chưa có). Web W-07 ghi số phiên bản. Unity không đổi.
@@ -145,6 +147,17 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-14 · BE-COURSES · Thực thể Khoá học, lớp bắt buộc thuộc khoá, báo cáo khoá (contract.53)
+
+**Đã làm** (nhánh `feature/BE-COURSES-khoa-hoc`; nhận xét hội đồng 12/12 điểm 5 + 6; Duy 14/12: chỉ Training Manager quản lý khoá, khoá có thể gồm F4D và F16D, giảng viên vẫn giao từng bài, lớp bắt buộc thuộc một khoá, lớp cũ gom vào khoá chung):
+- Bảng `courses` + `classes.course_id` (migration `Courses`: thêm cột với giá trị mặc định = "Khoá chung" nên mọi lớp đang có tự vào khoá này, rồi mới gắn khoá ngoại). Entity `Course`, enum `CourseStatus`.
+- `CourseService`: danh sách (đếm lớp, lớp đang hoạt động, học viên khác nhau), tạo / sửa (mã chữ hoa, trùng mã / tên → 409, ngày kết thúc trước ngày bắt đầu → 400, Khoá chung không đổi mã), kết thúc / mở lại (đã ở trạng thái đó → 422), báo cáo khoá. Audit `COURSE_SAVED`.
+- Lớp: tạo bắt buộc `courseId` của khoá đang mở; sửa có thể chuyển khoá; danh sách lọc `courseId`; DTO lớp, `/me/classes`, `/client/exercises` (bài giao) có khoá.
+- Seed demo: K17 (kết thúc), K18, K19 — lớp demo vào khoá theo tên.
+**Kiểm tra**: build 0 warning; test 441/441 (3 mới: báo cáo khoá TM / giảng viên + số liệu, quản lý khoá chỉ TM + trùng + kết thúc / mở lại + Khoá chung, lớp bắt buộc khoá đang mở + chuyển khoá + lọc); format sạch; redocly không thêm lỗi. Postgres dev: migration chạy, 27 lớp cũ vào Khoá chung; giảng viên tạo khoá 403, TM tạo 201, trùng mã 409, lớp không khoá 400, khoá đã kết thúc 422, báo cáo Khoá chung 27 lớp 0,8 s, giảng viên chỉ thấy 24 lớp của mình. CSDL trống: seed demo tạo đủ 4 khoá (CHUNG 0 lớp, K17 kết thúc 1, K18 2, K19 2).
+**Thay đổi hợp đồng API**: contract.53.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-13 · BE-WEIGHTS · Trọng số giai đoạn + hệ số nhóm lỗi do Training Manager chỉnh (contract.52)
 

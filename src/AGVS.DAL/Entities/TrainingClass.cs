@@ -11,5 +11,8 @@ public class TrainingClass : BaseEntity
     public ClassStatus Status { get; set; } = ClassStatus.Active;
     public Guid InstructorId { get; set; }
     public User Instructor { get; set; } = null!;
+    /// <summary>Khoá học của lớp (bắt buộc; lớp tạo trước khi có khoá học thuộc "Khoá chung" — <c>ReferenceData.DefaultCourseId</c>).</summary>
+    public Guid CourseId { get; set; }
+    public Course Course { get; set; } = null!;
     public uint RowVersion { get; set; }
 }

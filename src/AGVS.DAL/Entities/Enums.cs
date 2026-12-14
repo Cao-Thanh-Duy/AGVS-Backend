@@ -58,6 +58,13 @@ public enum UserStatus
     Inactive,
 }
 
+/// <summary>Khoá học đang mở nhận lớp mới hay đã kết thúc (lớp cũ vẫn giữ nguyên).</summary>
+public enum CourseStatus
+{
+    Active,
+    Ended,
+}
+
 public enum ClassStatus
 {
     Active,

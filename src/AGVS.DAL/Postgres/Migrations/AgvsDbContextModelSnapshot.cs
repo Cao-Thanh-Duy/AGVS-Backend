@@ -237,6 +237,80 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("class_members", (string)null);
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.Course", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("course_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateOnly?>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_courses");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_courses_code");
+
+                    b.ToTable("courses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8003-000000000001"),
+                            Code = "CHUNG",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Các lớp tạo trước khi có khoá học.",
+                            Name = "Khoá chung",
+                            RowVersion = 0u,
+                            Status = "Active"
+                        });
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.EvaluationRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5512,6 +5586,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnName("class_code")
                         .IsFixedLength();
 
+                    b.Property<Guid>("CourseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValue(new Guid("0199e5a0-0000-7000-8003-000000000001"))
+                        .HasColumnName("course_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -5557,6 +5637,9 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("ix_classes_class_code");
+
+                    b.HasIndex("CourseId")
+                        .HasDatabaseName("ix_classes_course_id");
 
                     b.HasIndex("InstructorId")
                         .HasDatabaseName("ix_classes_instructor_id");
@@ -6577,12 +6660,21 @@ namespace AGVS.DAL.Postgres.Migrations
 
             modelBuilder.Entity("AGVS.DAL.Entities.TrainingClass", b =>
                 {
+                    b.HasOne("AGVS.DAL.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_classes_courses_course_id");
+
                     b.HasOne("AGVS.DAL.Entities.User", "Instructor")
                         .WithMany()
                         .HasForeignKey("InstructorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_classes_users_instructor_id");
+
+                    b.Navigation("Course");
 
                     b.Navigation("Instructor");
                 });

@@ -13,6 +13,7 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
     public DbSet<User> Users => Set<User>();
     public DbSet<RoleDefinition> Roles => Set<RoleDefinition>();
     public DbSet<TrainingClass> Classes => Set<TrainingClass>();
+    public DbSet<Course> Courses => Set<Course>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<LaunchTicket> LaunchTickets => Set<LaunchTicket>();
     public DbSet<Release> Releases => Set<Release>();

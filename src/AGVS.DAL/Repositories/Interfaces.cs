@@ -122,6 +122,9 @@ public interface IExerciseRepository
 /// <summary>Số thành viên và số bài giao đang mở của một lớp.</summary>
 public sealed record ClassCounts(int Members, int OpenAssignments);
 
+/// <summary>Số lớp (mọi trạng thái), lớp đang hoạt động và học viên khác nhau của một khoá học.</summary>
+public sealed record CourseCounts(int Classes, int ActiveClasses, int Trainees);
+
 /// <summary>Lớp, thành viên, bài giao, enrollment ASSIGNED (SRS 3.7.1 – 3.7.3).</summary>
 /// <summary>Phiên tập, enrollment, telemetry (SRS 3.12.10, BR-17, BR-18a, BR-41).</summary>
 public interface ISessionRepository
@@ -221,12 +224,23 @@ public interface IClassRepository
     /// <summary>Lớp (đang theo dõi) kèm giảng viên.</summary>
     Task<TrainingClass?> GetClassAsync(Guid classId, CancellationToken ct = default);
     Task<(IReadOnlyList<TrainingClass> Items, int Total)> ListClassesAsync(
-        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default);
+        Guid? instructorId, ClassStatus? status, string? q, int page, int pageSize, CancellationToken ct = default, Guid? courseId = null);
     Task<Dictionary<Guid, ClassCounts>> ClassCountsAsync(IReadOnlyCollection<Guid> classIds, CancellationToken ct = default);
     /// <summary>Mã đã có ở bất kỳ lớp nào (kể cả đã archive — cột class_code là duy nhất toàn bảng).</summary>
     Task<bool> ClassCodeExistsAsync(string code, CancellationToken ct = default);
     Task<bool> ClassNameInUseAsync(Guid instructorId, string name, Guid? exceptClassId, CancellationToken ct = default);
     void Add(TrainingClass trainingClass);
+
+    // ───────────── khoá học (hội đồng 12/12)
+    Task<Course?> GetCourseAsync(Guid courseId, CancellationToken ct = default);
+    /// <summary>Khoá học theo trạng thái / tên hoặc mã chứa <paramref name="q"/>; khoá đang mở trước, mới tạo trước.</summary>
+    Task<List<Course>> ListCoursesAsync(CourseStatus? status, string? q, CancellationToken ct = default);
+    Task<bool> CourseCodeInUseAsync(string code, Guid? exceptCourseId, CancellationToken ct = default);
+    Task<bool> CourseNameInUseAsync(string name, Guid? exceptCourseId, CancellationToken ct = default);
+    Task<Dictionary<Guid, CourseCounts>> CourseCountsAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken ct = default);
+    /// <summary>Lớp của khoá (kèm giảng viên), <paramref name="instructorId"/> khác null thì chỉ lớp của giảng viên đó.</summary>
+    Task<List<TrainingClass>> ListCourseClassesAsync(Guid courseId, Guid? instructorId, CancellationToken ct = default);
+    void Add(Course course);
 
     Task<List<ClassMember>> ListMembersAsync(Guid classId, CancellationToken ct = default);
     Task<ClassMember?> GetMemberAsync(Guid classId, Guid userId, CancellationToken ct = default);

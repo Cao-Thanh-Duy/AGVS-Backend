@@ -108,6 +108,7 @@ api.MapSettingsEndpoints();
 api.MapExerciseEndpoints();
 api.MapAuditEndpoints();
 api.MapClassEndpoints();
+api.MapCourseEndpoints();
 api.MapSessionEndpoints();
 api.MapClientContentEndpoints();
 api.MapResultEndpoints();

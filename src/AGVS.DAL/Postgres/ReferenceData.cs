@@ -17,6 +17,11 @@ public static partial class ReferenceData
     public static readonly Guid TowbarHydroId = Guid.Parse("0199e5a0-0000-7000-8000-000000000102");
     public static readonly Guid DollyId = Guid.Parse("0199e5a0-0000-7000-8000-000000000103");
 
+    /// <summary>Khoá học "Khoá chung" (hội đồng 12/12): lớp có từ trước khi có khoá học được gom vào đây.</summary>
+    public static readonly Guid DefaultCourseId = Guid.Parse("0199e5a0-0000-7000-8003-000000000001");
+    public const string DefaultCourseCode = "CHUNG";
+    public static readonly DateTimeOffset CourseSeeded = new(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+
     public static readonly Guid M095Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000095");
     public static readonly Guid M096Id = Guid.Parse("0199e5a0-0000-7000-8001-000000000096");
     public static readonly Guid TsnApronMapId = Guid.Parse("0199e5a0-0000-7000-8002-000000000001");

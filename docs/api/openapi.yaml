@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.52
+  version: 1.0.0-contract.53
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -55,6 +55,8 @@ tags:
     description: Ảnh trang giáo trình M-095 / M-096, mục lục, tham chiếu giáo trình của bài tập (contract.22)
   - name: Classes
     description: Lớp, mã lớp, thành viên (SRS 3.7.1, 3.7.3)
+  - name: Courses
+    description: Khoá học gom các lớp, báo cáo tổng kết khoá (contract.53, hội đồng 12/12)
   - name: Assignments
     description: Giao bài cho lớp (SRS 3.7.2)
   - name: ClientContent
@@ -1390,6 +1392,7 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - $ref: '#/components/parameters/Q'
         - { name: status, in: query, schema: { $ref: '#/components/schemas/ClassStatus' } }
+        - { name: courseId, in: query, schema: { type: string, format: uuid }, description: 'contract.53 — chỉ lớp của khoá học này' }
       responses:
         '200':
           description: OK
@@ -1414,6 +1417,123 @@ paths:
               schema: { $ref: '#/components/schemas/TrainingClass' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Duplicate' }
+  /courses:
+    get:
+      tags: [Courses]
+      operationId: listCourses
+      summary: Danh sách khoá học, khoá đang mở trước (contract.53)
+      x-permission: CLASS_MANAGE_OWN
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/CourseStatus' } }
+        - $ref: '#/components/parameters/Q'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Course' } }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [Courses]
+      operationId: createCourse
+      summary: Tạo khoá học — chỉ Training Manager (contract.53)
+      x-permission: COURSE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+  /courses/{courseId}:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    get:
+      tags: [Courses]
+      operationId: getCourse
+      summary: Chi tiết khoá học
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Courses]
+      operationId: updateCourse
+      summary: Sửa khoá học — chỉ Training Manager; Khoá chung (CHUNG) không đổi mã được (422 INVALID_STATE)
+      x-permission: COURSE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Duplicate' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/end:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    post:
+      tags: [Courses]
+      operationId: endCourse
+      summary: Kết thúc khoá học — không nhận lớp mới, lớp cũ giữ nguyên (Training Manager)
+      x-permission: COURSE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/reopen:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    post:
+      tags: [Courses]
+      operationId: reopenCourse
+      summary: Mở lại khoá học đã kết thúc (Training Manager)
+      x-permission: COURSE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Course' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /courses/{courseId}/report:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    get:
+      tags: [Courses]
+      operationId: getCourseReport
+      summary: Báo cáo tổng kết khoá học — từng lớp và cả khoá; giảng viên chỉ thấy lớp của mình (contract.53)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /classes/{classId}:
     parameters: [{ $ref: '#/components/parameters/ClassId' }]
     get:
@@ -2032,6 +2152,7 @@ components:
     VersionId: { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
     SyllabusId: { name: syllabusId, in: path, required: true, schema: { type: string, format: uuid } }
     ClassId: { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+    CourseId: { name: courseId, in: path, required: true, schema: { type: string, format: uuid } }
     AssignmentId: { name: assignmentId, in: path, required: true, schema: { type: string, format: uuid } }
     SessionId: { name: sessionId, in: path, required: true, description: UUID do client sinh, schema: { type: string, format: uuid } }
 
@@ -3216,9 +3337,73 @@ components:
         description: { type: string, nullable: true, maxLength: 500 }
         joiningOpen: { type: boolean, default: true }
         rowVersion: { type: string, nullable: true }
+        courseId: { type: string, format: uuid, nullable: true, description: 'contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ' }
+    CourseStatus: { type: string, enum: [ACTIVE, ENDED], description: 'ENDED: không nhận lớp mới, lớp cũ giữ nguyên' }
+    CourseInput:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, maxLength: 16, pattern: '^[A-Za-z0-9._-]+$', description: 'Lưu chữ hoa, duy nhất (409)', example: K18 }
+        name: { type: string, maxLength: 100, description: Duy nhất không phân biệt hoa thường (409), example: Khoá K18 }
+        description: { type: string, nullable: true, maxLength: 500 }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true, description: Không trước startsOn (400) }
+        rowVersion: { type: string, nullable: true }
+    Course:
+      type: object
+      required: [id, code, name, status, classCount, activeClassCount, traineeCount, createdAt, rowVersion]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true }
+        status: { $ref: '#/components/schemas/CourseStatus' }
+        classCount: { type: integer }
+        activeClassCount: { type: integer }
+        traineeCount: { type: integer, description: Học viên khác nhau trong các lớp của khoá }
+        createdAt: { type: string, format: date-time }
+        rowVersion: { type: string }
+    CourseReport:
+      type: object
+      description: 'contract.53 — ô = học viên × bài giao của lớp, điểm theo cách lấy điểm của bài giao (như ClassProgress); averageScore trên các ô có điểm; traineesAllPassed = học viên đạt mọi bài được giao'
+      required: [courseId, code, name, status, classCount, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed, classes]
+      properties:
+        courseId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/CourseStatus' }
+        startsOn: { type: string, format: date, nullable: true }
+        endsOn: { type: string, format: date, nullable: true }
+        classCount: { type: integer }
+        traineeCount: { type: integer }
+        assignmentCount: { type: integer }
+        cellCount: { type: integer }
+        attemptedCount: { type: integer }
+        passedCount: { type: integer }
+        averageScore: { type: number, nullable: true }
+        traineesAllPassed: { type: integer }
+        classes:
+          type: array
+          items:
+            type: object
+            required: [classId, name, instructorName, status, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed]
+            properties:
+              classId: { type: string, format: uuid }
+              name: { type: string }
+              instructorName: { type: string }
+              status: { $ref: '#/components/schemas/ClassStatus' }
+              traineeCount: { type: integer }
+              assignmentCount: { type: integer }
+              cellCount: { type: integer }
+              attemptedCount: { type: integer }
+              passedCount: { type: integer }
+              averageScore: { type: number, nullable: true }
+              traineesAllPassed: { type: integer }
     TrainingClass:
       type: object
-      required: [id, name, classCode, joiningOpen, status, instructorUsername, instructorName, memberCount, openAssignmentCount, createdAt, rowVersion]
+      required: [id, name, classCode, joiningOpen, status, instructorUsername, instructorName, memberCount, openAssignmentCount, createdAt, rowVersion, courseId, courseCode, courseName]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -3232,6 +3417,9 @@ components:
         openAssignmentCount: { type: integer }
         createdAt: { type: string, format: date-time }
         rowVersion: { type: string }
+        courseId: { type: string, format: uuid, description: contract.53 }
+        courseCode: { type: string, description: contract.53 }
+        courseName: { type: string, description: contract.53 }
     ClassPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -3267,6 +3455,8 @@ components:
         name: { type: string }
         instructorName: { type: string }
         joinedAt: { type: string, format: date-time, nullable: true }
+        courseId: { type: string, format: uuid, nullable: true, description: contract.53 }
+        courseName: { type: string, nullable: true, description: 'contract.53 — Unity nhóm lớp theo khoá' }
     AssignmentStatus: { type: string, enum: [OPEN, CANCELLED, CLOSED], description: 'CLOSED: đóng tự động khi phiên bản bài bị ngừng dùng (retire)' }
     ScoringMethod:
       type: string
@@ -3344,6 +3534,7 @@ components:
         exerciseName: { type: string }
         assignmentId: { type: string, format: uuid, nullable: true }
         className: { type: string, nullable: true }
+        courseName: { type: string, nullable: true, description: 'contract.53 — chỉ bài giao: khoá học của lớp (Unity nhóm Bài được giao theo khoá → lớp)' }
         dueAt: { type: string, format: date-time, nullable: true }
         version: { $ref: '#/components/schemas/ExerciseVersion' }
         enrollment: { $ref: '#/components/schemas/EnrollmentInfo' }

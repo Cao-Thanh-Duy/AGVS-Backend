@@ -36,6 +36,32 @@ internal sealed class TrainingClassConfiguration : IEntityTypeConfiguration<Trai
         b.Property(x => x.Description).HasMaxLength(500);
         b.Property(x => x.Status).HasMaxLength(16);
         b.HasOne(x => x.Instructor).WithMany().HasForeignKey(x => x.InstructorId).OnDelete(DeleteBehavior.Restrict);
+        b.Property(x => x.CourseId).HasColumnName("course_id").HasDefaultValue(ReferenceData.DefaultCourseId);
+        b.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
+{
+    public void Configure(EntityTypeBuilder<Course> b)
+    {
+        b.ToTable("courses");
+        b.KeyColumn("course_id");
+        b.UseRowVersion(x => x.RowVersion);
+        b.Property(x => x.Code).HasMaxLength(16);
+        b.HasIndex(x => x.Code).IsUnique();
+        b.Property(x => x.Name).HasMaxLength(100);
+        b.Property(x => x.Description).HasMaxLength(500);
+        b.Property(x => x.Status).HasMaxLength(16);
+        b.HasData(new Course
+        {
+            Id = ReferenceData.DefaultCourseId,
+            Code = ReferenceData.DefaultCourseCode,
+            Name = "Khoá chung",
+            Description = "Các lớp tạo trước khi có khoá học.",
+            Status = CourseStatus.Active,
+            CreatedAt = ReferenceData.CourseSeeded,
+        });
     }
 }
 
