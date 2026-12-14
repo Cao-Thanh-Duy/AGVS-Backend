@@ -262,6 +262,40 @@ public class ClassServiceTests
         Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _classes.RegenerateCodeAsync(_instructor.Id, cls.Id))).Code);
     }
 
+    // Hội đồng 12/12 (contract.56): lớp sắp mở → đang học → đã kết thúc, kết thúc rồi mở lại được
+    [Fact]
+    public async Task Lop_sap_mo_chua_giao_bai_bat_dau_roi_ket_thuc_va_mo_lai()
+    {
+        var cls = await _classes.CreateAsync(_instructor.Id, Input() with { Planned = true });
+        Assert.Equal(ClassStatus.Planned, cls.Status);
+        await _classes.AddMembersAsync(_instructor.Id, cls.Id, new AddMembersRequest([_t1.Username]));
+        await _classes.JoinAsync(_t2.Id, new ClassCodeRequest(cls.ClassCode)); // sắp mở vẫn nhận học viên
+        var (ex, _) = Exercise("Bài A");
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null)))).Code);
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _classes.ArchiveAsync(_instructor.Id, cls.Id))).Code);
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _classes.ReopenAsync(_instructor.Id, cls.Id))).Code);
+
+        Assert.Equal(ClassStatus.Active, (await _classes.StartAsync(_instructor.Id, cls.Id)).Status);
+        await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null));
+        await _classes.ArchiveAsync(_instructor.Id, cls.Id);
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _classes.StartAsync(_instructor.Id, cls.Id))).Code);
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => _classes.ReopenAsync(_manager.Id, cls.Id))).Kind);
+        Assert.Equal(ClassStatus.Active, (await _classes.ReopenAsync(_instructor.Id, cls.Id)).Status);
+    }
+
+    [Fact]
+    public async Task Giao_bai_co_trong_so_1_den_10()
+    {
+        var cls = await ClassWith(_instructor, _t1);
+        var (ex, _) = Exercise("Bài A");
+        var bad = await Fails(() => _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, Weight: 11)));
+        Assert.Equal("weight", bad.Details.Single().Field);
+        var a = await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(ex.Id, null, Weight: 3));
+        Assert.Equal(3, a.Weight);
+        Assert.Equal(5, (await _assign.UpdateAsync(_instructor.Id, a.Id, new UpdateAssignmentRequest(null, Weight: 5))).Weight);
+        Assert.Equal(1, (await _assign.AssignAsync(_instructor.Id, cls.Id, new AssignExerciseRequest(Exercise("Bài B").Exercise.Id, null))).Weight);
+    }
+
     [Fact]
     public async Task Giao_bai_luu_so_luot_cach_lay_diem_cho_lam_tre_va_doi_duoc()
     {

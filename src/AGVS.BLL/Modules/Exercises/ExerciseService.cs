@@ -7,6 +7,7 @@ using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Catalog;
 using AGVS.BLL.Modules.Catalog.Dtos;
 using AGVS.BLL.Modules.Exercises.Dtos;
+using AGVS.BLL.Modules.Results;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Postgres;
 using AGVS.DAL.Repositories;
@@ -60,7 +61,7 @@ public sealed class ExerciseService(
     public const string CriticalCollisionKey = "COLLISION_CRITICAL";
     private const string CustomCodePrefix = "EX-";
     private const int CodeAttempts = 5;
-    private static readonly string[] SettingKeys = ["PASS_THRESHOLD", "TIME_LIMIT_MIN", "OVERSPEED_TOLERANCE_SEC"];
+    private static readonly string[] SettingKeys = ["PASS_THRESHOLD", "TIME_LIMIT_MIN", "OVERSPEED_TOLERANCE_SEC", .. ProficiencyRules.Keys];
 
     // jsonb của stage (trigger, điều kiện hoàn thành) lưu cùng dạng hợp đồng để Unity đọc thẳng
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)

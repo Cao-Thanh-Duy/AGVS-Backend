@@ -58,7 +58,7 @@ public class ResultServiceTests
             new SpeedLimitSettingsValidator(), new FixedClock(Now));
         var assignments = new AssignmentService(_store, _store, _store, _store, audit, new FixedClock(Now));
         var client = new ClientContentService(catalog, VehicleAuthoringSut.Create(_store), settings, _store, _store, assignments, _store, new FixedClock(Now));
-        _sut = new ResultService(_store, _store, client, audit, _store, new CommentSessionRequestValidator(), new FixedClock(Now));
+        _sut = new ResultService(_store, _store, client, _store, audit, _store, new CommentSessionRequestValidator(), new FixedClock(Now));
 
         // Lớp A của _ins: t1, t2. Lớp B của _ins2: t3. Hai bài giao cho lớp A, một bài cho lớp B.
         _classA = Class("K18A01", "Lớp A", _ins, _t1, _t2);
@@ -309,6 +309,49 @@ public class ResultServiceTests
         Assert.Equal(75m, col.AverageScore);
         Assert.Equal(0, p.Exercises[otherAt].AttemptedCount);
         Assert.Null(p.Exercises[otherAt].AverageScore);
+    }
+
+    // Hội đồng 12/12 (contract.56): xếp loại theo điểm + % thời gian ước tính, điểm trung bình theo trọng số bài giao, bản tổng kết lớp
+    [Fact]
+    public async Task Tong_ket_lop_xep_loai_trong_so_va_xuat_file()
+    {
+        Seed();
+        _pushback.EstimatedMinutes = 10; // phiên mẫu làm 10 phút → 100 % thời gian ước tính
+        _store.ClassExercises.Single(a => a.ClassId == _classB.Id).Weight = 3;
+
+        var b = await _sut.GetClassProgressAsync(_mgr.Id, _classB.Id);
+        var t3 = Assert.Single(b.Trainees);
+        Assert.Equal(100m, t3.TimePct);
+        Assert.Equal(ProficiencyLevel.Good, t3.Level); // 100 điểm nhưng quá 80 % thời gian: Khá, chưa Giỏi
+        Assert.Equal(3, Assert.Single(b.Exercises).Weight);
+        Assert.Equal((1, 1, 1, 1), (b.Summary.TraineeCount, b.Summary.FinishedTrainees, b.Summary.PassedTrainees, b.Summary.Levels.Good));
+
+        // lớp A: chưa ai làm hết hai bài giao → chưa xếp loại cả lớp
+        var a = await _sut.GetClassProgressAsync(_ins.Id, _classA.Id);
+        Assert.All(a.Trainees, t => Assert.Null(t.Level));
+        Assert.Equal(2, a.Summary.Levels.Unrated);
+
+        var pdf = await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Pdf);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
+        var csv = System.Text.Encoding.UTF8.GetString((await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Csv)).Content);
+        Assert.Contains("Khá", csv);
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => _sut.ExportClassReportAsync(_ins.Id, _classB.Id, ResultExportFormat.Pdf))).Kind);
+    }
+
+    [Theory]
+    [InlineData(true, 95, 70, ProficiencyLevel.Excellent)]
+    [InlineData(true, 95, 90, ProficiencyLevel.Good)]
+    [InlineData(true, 85, 110, ProficiencyLevel.Average)]
+    [InlineData(true, 85, 130, ProficiencyLevel.NeedsPractice)]
+    [InlineData(false, 95, 50, ProficiencyLevel.NeedsPractice)]
+    public void Xep_loai_theo_moc_mac_dinh(bool passed, int score, int timePct, ProficiencyLevel expected) =>
+        Assert.Equal(expected, ProficiencyRules.Default.Of(passed, score, timePct));
+
+    [Fact]
+    public void Chua_co_diem_hoac_dat_ma_khong_co_thoi_gian_thi_chua_xep_loai()
+    {
+        Assert.Null(ProficiencyRules.Default.Of(true, null, 50));
+        Assert.Null(ProficiencyRules.Default.Of(true, 95, null));
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.55
+  version: 1.0.0-contract.56
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1930,6 +1930,38 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TrainingClass' }
+  /classes/{classId}/start:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    post:
+      tags: [Classes]
+      operationId: startClass
+      summary: Bắt đầu lớp sắp mở (contract.56)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /classes/{classId}/reopen:
+    parameters: [{ $ref: '#/components/parameters/ClassId' }]
+    post:
+      tags: [Classes]
+      operationId: reopenClass
+      summary: Mở lại lớp đã kết thúc; khoá phải đang mở (contract.56)
+      x-permission: CLASS_MANAGE_OWN
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingClass' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
   /classes/{classId}/class-code:
     parameters: [{ $ref: '#/components/parameters/ClassId' }]
     post:
@@ -2100,6 +2132,7 @@ paths:
                 maxAttempts: { type: integer, minimum: 1, maximum: 20, nullable: true }
                 scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
                 allowLate: { type: boolean, nullable: true }
+                weight: { type: integer, minimum: 1, maximum: 10, nullable: true, description: 'contract.56 — bỏ trống = giữ nguyên' }
       responses:
         '200':
           description: OK
@@ -2401,6 +2434,23 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TraineeResultPage' }
         '400': { $ref: '#/components/responses/ValidationFailed' }
+  /classes/{classId}/report:
+    get:
+      tags: [Results]
+      operationId: exportClassReport
+      summary: Bản tổng kết lớp PDF / CSV (contract.56)
+      x-permission: RESULT_VIEW_OWN
+      parameters:
+        - { name: classId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: format, in: query, schema: { type: string, enum: [PDF, CSV], default: PDF } }
+      responses:
+        '200':
+          description: File
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string, format: binary } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /classes/{classId}/progress:
     get:
       tags: [Results]
@@ -3677,6 +3727,17 @@ components:
           nullable: true
           description: 'contract.52 (hội đồng 12/12) — hệ số nhóm lỗi: điểm trừ thật = điểm trừ của quy tắc × hệ số (làm tròn, tối đa 100). Bước 0,1, trong [min, max]. Bỏ trống khi lưu = giữ nguyên. Đổi hệ số chỉ áp cho phiên bản bài lưu sau đó (bài định sẵn lên phiên bản mới); bài đã duyệt / đang giao giữ hệ số cũ (BR-20)'
           items: { $ref: '#/components/schemas/MistakeGroupWeight' }
+        levels:
+          type: object
+          nullable: true
+          description: 'contract.56 — mốc xếp loại: Giỏi = điểm ≥ excellentScore và thời gian ≤ excellentTimePct %; Khá tương tự; Trung bình = đạt và thời gian ≤ averageTimePct %; còn lại Cần luyện thêm. Bỏ trống khi lưu = giữ nguyên'
+          required: [excellentScore, excellentTimePct, goodScore, goodTimePct, averageTimePct]
+          properties:
+            excellentScore: { type: integer, example: 90 }
+            excellentTimePct: { type: integer, example: 80 }
+            goodScore: { type: integer, example: 80 }
+            goodTimePct: { type: integer, example: 100 }
+            averageTimePct: { type: integer, example: 120 }
         stageWeight:
           type: object
           nullable: true
@@ -3887,7 +3948,29 @@ components:
         reason: { type: string, minLength: 10, maxLength: 1000, description: Bắt buộc khi RETURN }
 
     # ------------------------------------------------------------------ classes & assignments
-    ClassStatus: { type: string, enum: [ACTIVE, ARCHIVED] }
+    ClassStatus: { type: string, enum: [ACTIVE, ARCHIVED, PLANNED], description: 'contract.56 — PLANNED = sắp mở (nhận học viên, chưa giao bài) → ACTIVE (POST /start) → ARCHIVED = đã kết thúc (POST /archive), mở lại được (POST /reopen)' }
+    ProficiencyLevel: { type: string, nullable: true, enum: [EXCELLENT, GOOD, AVERAGE, NEEDS_PRACTICE], description: 'contract.56 — xếp loại theo điểm và % thời gian ước tính (mốc ở ScoringSettings.levels); null = chưa xếp loại' }
+    LevelCounts:
+      type: object
+      description: contract.56 — số học viên theo xếp loại; unrated = chưa làm hết bài giao
+      required: [excellent, good, average, needsPractice, unrated]
+      properties:
+        excellent: { type: integer }
+        good: { type: integer }
+        average: { type: integer }
+        needsPractice: { type: integer }
+        unrated: { type: integer }
+    ClassSummary:
+      type: object
+      description: contract.56 — tổng kết lớp; averageScore theo trọng số bài giao
+      required: [traineeCount, assignmentCount, finishedTrainees, passedTrainees, averageScore, levels]
+      properties:
+        traineeCount: { type: integer }
+        assignmentCount: { type: integer }
+        finishedTrainees: { type: integer, description: Học viên đã làm hết bài giao }
+        passedTrainees: { type: integer, description: Học viên đạt hết bài giao }
+        averageScore: { type: number, nullable: true }
+        levels: { $ref: '#/components/schemas/LevelCounts' }
     ClassInput:
       type: object
       required: [name, joiningOpen]
@@ -3896,6 +3979,7 @@ components:
         description: { type: string, nullable: true, maxLength: 500 }
         joiningOpen: { type: boolean, default: true }
         rowVersion: { type: string, nullable: true }
+        planned: { type: boolean, default: false, description: 'contract.56 — tạo ở trạng thái PLANNED (sắp mở); chỉ xét khi tạo' }
         courseId: { type: string, format: uuid, nullable: true, description: 'contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ' }
     CourseStatus: { type: string, enum: [ACTIVE, ENDED], description: 'ENDED: không nhận lớp mới, lớp cũ giữ nguyên' }
     CourseInput:
@@ -3943,6 +4027,7 @@ components:
         passedCount: { type: integer }
         averageScore: { type: number, nullable: true }
         traineesAllPassed: { type: integer }
+        levels: { $ref: '#/components/schemas/LevelCounts' }
         classes:
           type: array
           items:
@@ -3960,6 +4045,7 @@ components:
               passedCount: { type: integer }
               averageScore: { type: number, nullable: true }
               traineesAllPassed: { type: integer }
+              levels: { $ref: '#/components/schemas/LevelCounts' }
     TrainingClass:
       type: object
       required: [id, name, classCode, joiningOpen, status, instructorUsername, instructorName, memberCount, openAssignmentCount, createdAt, rowVersion, courseId, courseCode, courseName]
@@ -4031,6 +4117,7 @@ components:
         maxAttempts: { type: integer, minimum: 1, maximum: 20, nullable: true, description: 'contract.34 — số lượt tối đa mỗi học viên; bỏ trống = không giới hạn' }
         scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
         allowLate: { type: boolean, nullable: true, description: 'contract.34 — quá hạn còn cho làm (lượt ghi trễ); mặc định true' }
+        weight: { type: integer, minimum: 1, maximum: 10, nullable: true, description: 'contract.56 — trọng số trong điểm tổng kết học viên / lớp / khoá; mặc định 1' }
     Assignment:
       type: object
       required: [id, classId, exerciseId, exerciseName, exerciseVersionId, versionNumber, status, assignedBy, createdAt, traineeCount, passedCount]
@@ -4050,6 +4137,7 @@ components:
         maxAttempts: { type: integer, nullable: true, description: 'contract.34 — null = không giới hạn' }
         scoringMethod: { $ref: '#/components/schemas/ScoringMethod' }
         allowLate: { type: boolean, description: 'contract.34' }
+        weight: { type: integer, description: 'contract.56 — trọng số 1 – 10' }
 
     # ------------------------------------------------------------------ client content (Unity)
     ClientContentPackage:
@@ -4368,6 +4456,8 @@ components:
             reactionTimeSec: { type: number, nullable: true }
             clientVersion: { type: string }
             exerciseVersionId: { type: string, format: uuid, nullable: true }
+            level: { $ref: '#/components/schemas/ProficiencyLevel' }
+            timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với ước tính (%)' }
             canComment:
               type: boolean
               description: 'contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên'
@@ -4487,6 +4577,8 @@ components:
         late: { type: boolean }
         lastAttemptAt: { type: string, format: date-time, nullable: true }
         frequentMistakes: { type: array, items: { $ref: '#/components/schemas/MistakeType' } }
+        level: { $ref: '#/components/schemas/ProficiencyLevel' }
+        timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với thời gian ước tính của bài (%)' }
     TraineeResultPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -4497,7 +4589,7 @@ components:
     ClassProgress:
       type: object
       description: contract.51 — tiến độ lớp, học viên × bài giao
-      required: [classId, className, exercises, trainees]
+      required: [classId, className, exercises, trainees, summary]
       properties:
         classId: { type: string, format: uuid }
         className: { type: string }
@@ -4509,6 +4601,7 @@ components:
           type: array
           description: Hàng — học viên của lớp; cells cùng thứ tự với exercises
           items: { $ref: '#/components/schemas/ProgressTrainee' }
+        summary: { $ref: '#/components/schemas/ClassSummary' }
     ProgressExercise:
       type: object
       required: [assignmentId, exerciseId, exerciseName, versionNumber, dueAt, status, assignedAt, attemptedCount, passedCount, averageScore]
@@ -4523,6 +4616,7 @@ components:
         attemptedCount: { type: integer, description: Số học viên đã làm ít nhất một lượt }
         passedCount: { type: integer, description: Số học viên đạt }
         averageScore: { type: number, nullable: true, description: Trung bình điểm của học viên đã có điểm }
+        weight: { type: integer, description: 'contract.56 — trọng số bài giao' }
     ProgressTrainee:
       type: object
       required: [traineeId, username, fullName, assignedCount, attemptedCount, passedCount, averageScore, lastAttemptAt, selfLearnCount, selfPracticeCount, cells]
@@ -4540,6 +4634,8 @@ components:
         cells:
           type: array
           items: { $ref: '#/components/schemas/ProgressCell' }
+        level: { $ref: '#/components/schemas/ProficiencyLevel', description: 'contract.56 — chỉ khi đã làm hết bài giao; điểm, thời gian theo trọng số bài giao' }
+        timePct: { type: number, nullable: true }
     ProgressCell:
       type: object
       required: [assignmentId, status, attemptCount, score, late, lastAttemptAt, bestSessionId, lastSessionId]
@@ -4552,6 +4648,8 @@ components:
         lastAttemptAt: { type: string, format: date-time, nullable: true }
         bestSessionId: { type: string, format: uuid, nullable: true, description: Lượt tính điểm, mở W-13 }
         lastSessionId: { type: string, format: uuid, nullable: true }
+        level: { $ref: '#/components/schemas/ProficiencyLevel' }
+        timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với thời gian ước tính của bài (%)' }
     ResultSummary:
       type: object
       required: [traineeCount, averageScore, passRateByExercise, frequentMistakes]

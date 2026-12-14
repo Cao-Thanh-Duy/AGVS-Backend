@@ -154,7 +154,18 @@ public sealed record MistakeCount(Guid EnrollmentId, string MistakeType, int Cou
 /// <summary>Một lượt đã kết thúc của enrollment (W-12 mở lượt điểm cao nhất, W-13 dải các lượt làm).</summary>
 public sealed record SessionAttempt(
     Guid EnrollmentId, Guid SessionId, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, short? Score, SessionOutcome Outcome, bool Late, bool HasComment,
-    string? Comment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? ClassExerciseId = null);
+    string? Comment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? ClassExerciseId = null,
+    decimal? StagesSec = null, int EstimatedMinutes = 0)
+{
+    /// <summary>
+    /// Thời gian làm so với thời gian ước tính của bài (%), để xếp loại. Lấy tổng các giai đoạn (không tính tạm dừng); phiên cũ chưa
+    /// gửi thời gian giai đoạn thì lấy từ lúc bắt đầu tới lúc kết thúc.
+    /// </summary>
+    public decimal? TimePct =>
+        EstimatedMinutes > 0 && (StagesSec ?? (EndedAt is { } end ? (decimal)(end - StartedAt).TotalSeconds : null)) is { } sec
+            ? Math.Round(sec / (EstimatedMinutes * 60m) * 100m, 1)
+            : null;
+}
 
 /// <summary>Truy vấn chỉ đọc cho kết quả, lịch sử, chi tiết phiên và dashboard (SRS 3.13.1 – 3.13.3, W-02).</summary>
 public interface IResultRepository

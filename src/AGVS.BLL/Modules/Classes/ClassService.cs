@@ -11,7 +11,8 @@ namespace AGVS.BLL.Modules.Classes;
 
 /// <summary>
 /// Lớp học đơn giản (SRS 3.7.1, 3.7.3; UC-19, UC-20): danh sách học viên dùng để giao bài, học viên tự vào bằng mã lớp.
-/// Vòng đời lớp ACTIVE → ARCHIVED (SDD §6.4); lớp không bao giờ bị xoá.
+/// Vòng đời lớp PLANNED → ACTIVE → ARCHIVED, kết thúc rồi mở lại được (hội đồng 12/12, contract.56); lớp không bao giờ bị xoá.
+/// Lớp sắp mở: thêm học viên, vào bằng mã được, chưa giao bài được.
 /// </summary>
 public interface IClassService
 {
@@ -19,6 +20,8 @@ public interface IClassService
     Task<TrainingClassDto> GetAsync(Guid actorId, Guid classId, CancellationToken ct = default);
     Task<TrainingClassDto> CreateAsync(Guid actorId, ClassInput input, CancellationToken ct = default);
     Task<TrainingClassDto> UpdateAsync(Guid actorId, Guid classId, ClassInput input, CancellationToken ct = default);
+    Task<TrainingClassDto> StartAsync(Guid actorId, Guid classId, CancellationToken ct = default);
+    Task<TrainingClassDto> ReopenAsync(Guid actorId, Guid classId, CancellationToken ct = default);
     Task<TrainingClassDto> ArchiveAsync(Guid actorId, Guid classId, CancellationToken ct = default);
     Task<TrainingClassDto> RegenerateCodeAsync(Guid actorId, Guid classId, CancellationToken ct = default);
     Task<IReadOnlyList<ClassMemberDto>> ListMembersAsync(Guid actorId, Guid classId, CancellationToken ct = default);
@@ -77,7 +80,7 @@ public sealed class ClassService(
             Name = name,
             Description = Blank(input.Description),
             JoiningOpen = input.JoiningOpen,
-            Status = ClassStatus.Active,
+            Status = input.Planned ? ClassStatus.Planned : ClassStatus.Active,
             InstructorId = actor.Id,
             Instructor = actor,
             CourseId = course.Id,
@@ -94,7 +97,7 @@ public sealed class ClassService(
     {
         await inputValidator.EnsureValidAsync(input, ct);
         var (actor, cls) = await LoadManaged(actorId, classId, ct);
-        EnsureActive(cls);
+        EnsureOpen(cls);
         if (!string.IsNullOrWhiteSpace(input.RowVersion) && !string.Equals(RowVersionOf(cls), input.RowVersion.Trim(), StringComparison.Ordinal))
             throw Concurrent();
         var name = input.Name.Trim();
@@ -117,10 +120,30 @@ public sealed class ClassService(
     public async Task<TrainingClassDto> ArchiveAsync(Guid actorId, Guid classId, CancellationToken ct = default)
     {
         var (actor, cls) = await LoadManaged(actorId, classId, ct);
-        EnsureActive(cls);
-        // SDD §6.4: ACTIVE → ARCHIVED; bài giao đang mở vẫn mở cho học viên tới khi giảng viên huỷ (SRS 3.7.1)
-        cls.Status = ClassStatus.Archived;
-        audit.Record(actor, AuditActions.ClassSaved, "CLASS", cls.Id.ToString(), new { cls.Name, Status = cls.Status.ToString() });
+        if (cls.Status != ClassStatus.Active) throw InvalidState(cls.Status == ClassStatus.Planned ? "Lớp chưa bắt đầu" : "Lớp đã kết thúc");
+        // bài giao đang mở vẫn mở cho học viên tới khi giảng viên huỷ (SRS 3.7.1)
+        return await SetStatus(actor, cls, ClassStatus.Archived, ct);
+    }
+
+    public async Task<TrainingClassDto> StartAsync(Guid actorId, Guid classId, CancellationToken ct = default)
+    {
+        var (actor, cls) = await LoadManaged(actorId, classId, ct);
+        if (cls.Status != ClassStatus.Planned) throw InvalidState("Chỉ bắt đầu được lớp sắp mở");
+        return await SetStatus(actor, cls, ClassStatus.Active, ct);
+    }
+
+    public async Task<TrainingClassDto> ReopenAsync(Guid actorId, Guid classId, CancellationToken ct = default)
+    {
+        var (actor, cls) = await LoadManaged(actorId, classId, ct);
+        if (cls.Status != ClassStatus.Archived) throw InvalidState("Chỉ mở lại được lớp đã kết thúc");
+        await LoadOpenCourse(cls.CourseId, ct); // khoá đã kết thúc thì Training Manager mở lại khoá trước
+        return await SetStatus(actor, cls, ClassStatus.Active, ct);
+    }
+
+    private async Task<TrainingClassDto> SetStatus(User actor, TrainingClass cls, ClassStatus status, CancellationToken ct)
+    {
+        cls.Status = status;
+        audit.Record(actor, AuditActions.ClassSaved, "CLASS", cls.Id.ToString(), new { cls.Name, Status = status.ToString() });
         await Save(ct);
         return await ToDtoAsync(cls, ct);
     }
@@ -128,7 +151,7 @@ public sealed class ClassService(
     public async Task<TrainingClassDto> RegenerateCodeAsync(Guid actorId, Guid classId, CancellationToken ct = default)
     {
         var (actor, cls) = await LoadManaged(actorId, classId, ct);
-        EnsureActive(cls);
+        EnsureOpen(cls);
         cls.Code = await NextCode(ct); // mã cũ hết hiệu lực ngay: không còn lớp nào mang mã đó (BR-40)
         audit.Record(actor, AuditActions.ClassSaved, "CLASS", cls.Id.ToString(), new { cls.Name, CodeRegenerated = true });
         await Save(ct);
@@ -147,7 +170,7 @@ public sealed class ClassService(
     public async Task<AddMembersResultDto> AddMembersAsync(Guid actorId, Guid classId, AddMembersRequest request, CancellationToken ct = default)
     {
         var (actor, cls) = await LoadManaged(actorId, classId, ct);
-        EnsureActive(cls);
+        EnsureOpen(cls);
         var names = request.Usernames ?? [];
         if (names.Count is 0 or > MaxMembersPerRequest)
             throw new AppException(ErrorCodes.ValidationFailed, $"Danh sách phải có từ 1 đến {MaxMembersPerRequest} tên đăng nhập")
@@ -225,12 +248,12 @@ public sealed class ClassService(
         return new ClassInfoDto(cls.Id, cls.Name, cls.Instructor.FullName, now, cls.CourseId, cls.Course?.Name);
     }
 
-    /// <summary>Lớp ACTIVE đang mở tham gia khớp mã; mã sai dạng, không có, đã đóng hoặc đã archive đều cùng một lỗi MSG-77 (không lộ thông tin lớp).</summary>
+    /// <summary>Lớp chưa kết thúc, đang mở tham gia khớp mã; mã sai dạng, không có, đã đóng hoặc đã archive đều cùng một lỗi MSG-77 (không lộ thông tin lớp).</summary>
     private async Task<TrainingClass> FindJoinable(string? code, CancellationToken ct)
     {
         var normalized = ClassCodes.Normalize(code);
         var cls = normalized is null ? null : await classes.GetByCodeAsync(normalized, ct);
-        if (cls is null || cls.Status != ClassStatus.Active || !cls.JoiningOpen)
+        if (cls is null || cls.Status == ClassStatus.Archived || !cls.JoiningOpen)
             throw new AppException(ErrorCodes.ClassCodeInvalid, "Không tìm thấy lớp hoặc lớp đã đóng tham gia", AppErrorKind.BusinessRule);
         return cls;
     }
@@ -268,10 +291,12 @@ public sealed class ClassService(
 
     private static ErrorDetail Skip(string username, string reason) => new("usernames", $"{username}: {reason}");
 
-    private static void EnsureActive(TrainingClass cls)
+    private static void EnsureOpen(TrainingClass cls)
     {
-        if (cls.Status != ClassStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Lớp đã lưu trữ", AppErrorKind.BusinessRule);
+        if (cls.Status == ClassStatus.Archived) throw InvalidState("Lớp đã kết thúc, mở lại lớp rồi mới sửa được");
     }
+
+    private static AppException InvalidState(string message) => new(ErrorCodes.InvalidState, message, AppErrorKind.BusinessRule);
 
     // thao tác sửa: chỉ người tạo lớp (Duy 06/12)
     private async Task<(User Actor, TrainingClass Class)> LoadManaged(Guid actorId, Guid classId, CancellationToken ct)

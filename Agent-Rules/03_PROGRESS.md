@@ -150,6 +150,19 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-15 · BE-DANH-GIA-LOP · Trạng thái lớp, trọng số bài giao, xếp loại trình độ, bản tổng kết lớp (contract.56)
+
+**Đã làm** (nhánh `feature/BE-DANH-GIA-LOP`; hội đồng 12/12 — Thầy Phương: trạng thái lớp, báo cáo tổng kết lớp; Thầy Lâm: phân loại trình độ theo thời gian; Thầy Nhàn: trọng số bài tập; Duy 15/12 chốt 4 mức xếp loại):
+- Lớp có thêm PLANNED (sắp mở: nhận học viên, vào bằng mã, chưa giao bài) → ACTIVE (`POST /classes/{id}/start`) → ARCHIVED; kết thúc rồi mở lại được (`/reopen`, khoá phải đang mở). Tạo lớp có `planned`.
+- Bài giao có `weight` 1 – 10 (mặc định 1): điểm trung bình học viên, lớp, khoá tính theo trọng số.
+- Xếp loại `ProficiencyLevel` (Giỏi / Khá / Trung bình / Cần luyện thêm) từ điểm và % thời gian làm so với thời gian ước tính (tổng `durationSec` các giai đoạn; phiên cũ lấy từ lúc bắt đầu tới kết thúc). Mốc ở 5 dòng `LEVEL_*` của score_rules, Training Manager chỉnh ở W-06 (`ScoringSettings.levels`). Tính lúc đọc, không lưu: đổi mốc thì kết quả cũ xếp lại theo mốc mới. Học viên chưa làm hết bài giao của lớp thì chưa xếp loại.
+- Có ở: dòng W-12, chi tiết phiên, ô tiến độ lớp, hàng học viên, `ClassProgress.summary` (tổng kết lớp), báo cáo khoá (`levels` cả khoá và từng lớp).
+- `GET /classes/{id}/report?format=PDF|CSV`: bản tổng kết lớp (ô tổng, học viên có xếp loại, bài giao); CSV kèm điểm từng bài.
+- Migration `XepLoaiTrongSoBaiGiao`: thêm `class_exercises.weight` + ràng buộc 1 – 10, thêm 5 dòng score_rules. Chỉ thêm.
+**Kiểm tra**: test 479/479 (9 mới); format sạch.
+**Thay đổi hợp đồng API**: contract.56.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-15 · BE-VEHICLE-DRAFT · Bản nháp để trống vị trí, chức năng; câu báo lỗi gọi đúng "xe" / "thiết bị" (contract.55)
 
 **Đã làm** (nhánh `feature/BE-VEHICLE-DRAFT-ten-goi`; plan `_handoff/Plan_GiaoDien_SoanPhuongTien_Web.md` giai đoạn A và phần Backend của C; Duy chốt 15/12):

@@ -757,7 +757,9 @@ internal static class AttemptQuery
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late,
                 s.InstructorComment != null && s.InstructorComment != "", s.InstructorComment,
-                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt, s.ClassExerciseId))
+                s.CommentedBy == null ? null : s.CommentedBy.FullName, s.CommentedAt, s.ClassExerciseId,
+                s.Stages.Any() && s.Stages.All(st => st.DurationSec != null) ? s.Stages.Sum(st => st.DurationSec) : null,
+                s.Enrollment.Version.Stages.Sum(st => (int)st.Scenario.EstimatedMinutes)))
             .ToListAsync(ct);
     }
 }
