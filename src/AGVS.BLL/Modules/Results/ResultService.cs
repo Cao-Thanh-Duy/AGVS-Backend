@@ -247,6 +247,7 @@ public sealed class ResultService(
         var assignments = (await results.ListAssignmentsAsync(instructorId, classId, null, ct)).OrderBy(a => a.CreatedAt).ThenBy(a => a.Id).ToList();
         var rows = assignments.Count == 0 ? [] : await ClassRowsAsync(instructorId, new ResultFilter(ClassId: classId), ct);
         var rules = await Rules(ct);
+        var now = clock.GetUtcNow();
         var byCell = rows.Where(r => r.Dto.AssignmentId is not null).ToDictionary(r => (r.Dto.TraineeId, r.Dto.AssignmentId!.Value), r => r.Dto);
 
         var members = (await results.ListMembersAsync([classId], ct)).Where(m => m.User.Role == UserRole.Trainee)
@@ -265,12 +266,13 @@ public sealed class ResultService(
                 : new ProgressCellDto(a.Id, EnrollmentStatus.NotStarted, 0, null, false, null, null, null)).ToList();
             var average = Weighted(cells.Select((c, i) => ((decimal?)c.Score, assignments[i].Weight)));
             var time = Weighted(cells.Select((c, i) => (c.TimePct, assignments[i].Weight)));
-            // Chưa làm hết bài giao thì chưa xếp loại: một bài 100 điểm không nói lên trình độ cả lớp học
-            var finished = cells.Count > 0 && cells.All(c => c.AttemptCount > 0);
+            // Duy 15/12: xếp loại theo các bài đã xếp loại (trung bình có trọng số); bài quá hạn hoặc đã đóng mà chưa làm tính Cần luyện thêm
+            var level = ProficiencyRules.Overall(cells.Select((c, i) => (c.AttemptCount == 0 && Missed(assignments[i], now)
+                ? ProficiencyLevel.NeedsPractice : c.Level, assignments[i].Weight)));
             var counts = selfCount.GetValueOrDefault(m.UserId);
             return new ProgressTraineeDto(m.UserId, m.User.Username, m.User.FullName, cells.Count, cells.Count(c => c.AttemptCount > 0),
                 cells.Count(c => IsPassed(c.Status)), average, cells.Max(c => c.LastAttemptAt), counts.Learn, counts.Practice, cells,
-                finished ? rules.Of(cells.All(c => IsPassed(c.Status)), average, time) : null, time);
+                level, time);
         }).ToList();
 
         var exercises = assignments.Select((a, i) =>
@@ -285,6 +287,10 @@ public sealed class ResultService(
             Weighted(trainees.SelectMany(t => t.Cells.Select((c, i) => ((decimal?)c.Score, assignments[i].Weight)))), LevelCountsDto.Of(trainees.Select(t => t.Level)));
         return new ClassProgressDto(classId, className, exercises, trainees, summary);
     }
+
+    /// <summary>Bài giao học viên đã lỡ: quá hạn không cho làm trễ, hoặc đã đóng.</summary>
+    private static bool Missed(ClassExercise a, DateTimeOffset now) =>
+        a.Status == ClassExerciseStatus.Closed || (a.DueAt is { } due && due < now && !a.AllowLate);
 
     /// <summary>Trung bình có trọng số trên các giá trị có mặt, 1 số lẻ; không có giá trị nào thì null.</summary>
     internal static decimal? Weighted(IEnumerable<(decimal? Value, short Weight)> values)

@@ -121,7 +121,7 @@ public sealed record ClassProgressDto(
 public sealed record ClassSummaryDto(
     int TraineeCount, int AssignmentCount, int FinishedTrainees, int PassedTrainees, decimal? AverageScore, LevelCountsDto Levels);
 
-/// <summary>Số học viên theo xếp loại; <see cref="Unrated"/> = chưa làm hết bài giao nên chưa xếp.</summary>
+/// <summary>Số học viên theo xếp loại; <see cref="Unrated"/> = chưa bài nào xếp loại được.</summary>
 public sealed record LevelCountsDto(int Excellent, int Good, int Average, int NeedsPractice, int Unrated)
 {
     public static LevelCountsDto Of(IEnumerable<ProficiencyLevel?> levels)

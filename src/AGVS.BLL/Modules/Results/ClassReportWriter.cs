@@ -62,7 +62,7 @@ internal static class ClassReportWriter
             {
                 $"{e.ExerciseName} · v{e.VersionNumber}", $"×{e.Weight}", $"{e.AttemptedCount}/{s.TraineeCount}", $"{e.PassedCount}/{s.TraineeCount}", Text(e.AverageScore),
             })], "Chưa giao bài nào.");
-        sheet.Line("Điểm TB tính theo trọng số bài giao. Thời gian là % so với thời gian ước tính. Học viên chưa làm hết bài giao thì chưa xếp loại.", 8, false, 14);
+        sheet.Line("Điểm TB tính theo trọng số bài giao. Thời gian là % so với thời gian ước tính. Xếp loại học viên = trung bình theo trọng số xếp loại các bài đã làm.", 8, false, 14);
         return sheet.Finish();
     }
 

@@ -326,10 +326,10 @@ public class ResultServiceTests
         Assert.Equal(3, Assert.Single(b.Exercises).Weight);
         Assert.Equal((1, 1, 1, 1), (b.Summary.TraineeCount, b.Summary.FinishedTrainees, b.Summary.PassedTrainees, b.Summary.Levels.Good));
 
-        // lớp A: chưa ai làm hết hai bài giao → chưa xếp loại cả lớp
+        // lớp A: chưa ai làm hết hai bài giao nhưng bài đã làm vẫn được xếp loại (Duy 15/12 nới); bài chưa hạn không kéo mức xuống
         var a = await _sut.GetClassProgressAsync(_ins.Id, _classA.Id);
-        Assert.All(a.Trainees, t => Assert.Null(t.Level));
-        Assert.Equal(2, a.Summary.Levels.Unrated);
+        Assert.Equal(2, a.Summary.Levels.Excellent + a.Summary.Levels.Good + a.Summary.Levels.Average + a.Summary.Levels.NeedsPractice + a.Summary.Levels.Unrated);
+        Assert.All(a.Trainees, t => Assert.Equal(ProficiencyRules.Overall(t.Cells.Select(c => (c.Level, (short)1))), t.Level));
 
         var pdf = await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Pdf);
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
@@ -346,6 +346,19 @@ public class ResultServiceTests
     [InlineData(false, 95, 50, ProficiencyLevel.NeedsPractice)]
     public void Xep_loai_theo_moc_mac_dinh(bool passed, int score, int timePct, ProficiencyLevel expected) =>
         Assert.Equal(expected, ProficiencyRules.Default.Of(passed, score, timePct));
+
+    [Fact]
+    public void Xep_loai_hoc_vien_la_trung_binh_co_trong_so_cac_bai()
+    {
+        const ProficiencyLevel G = ProficiencyLevel.Excellent, K = ProficiencyLevel.Good, C = ProficiencyLevel.NeedsPractice;
+        // 3 bài Giỏi, trượt 1 bài: Khá, không đánh thẳng xuống Cần luyện thêm
+        Assert.Equal(K, ProficiencyRules.Overall([(G, 1), (G, 1), (G, 1), (C, 1)]));
+        Assert.Equal(G, ProficiencyRules.Overall([(G, 1), (C, 0), (G, 3), (K, 1)]));
+        // bài trượt có trọng số cao kéo xuống nhiều hơn
+        Assert.Equal(ProficiencyLevel.Average, ProficiencyRules.Overall([(G, 1), (C, 3)]));
+        Assert.Equal(C, ProficiencyRules.Overall([(C, 1), (null, 5)]));
+        Assert.Null(ProficiencyRules.Overall([(null, 1)]));
+    }
 
     [Fact]
     public void Chua_co_diem_hoac_dat_ma_khong_co_thoi_gian_thi_chua_xep_loai()

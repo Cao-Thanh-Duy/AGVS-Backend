@@ -41,4 +41,25 @@ public sealed record ProficiencyRules(int ExcellentScore, int ExcellentTimePct, 
         if (s >= GoodScore && t <= GoodTimePct) return ProficiencyLevel.Good;
         return t <= AverageTimePct ? ProficiencyLevel.Average : ProficiencyLevel.NeedsPractice;
     }
+
+    /// <summary>
+    /// Xếp loại học viên trong lớp (Duy 15/12 nới): trung bình có trọng số của xếp loại từng bài — Giỏi 3, Khá 2, Trung bình 1,
+    /// Cần luyện thêm 0 — làm tròn về mức gần nhất (≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình). Trượt một bài kéo mức xuống chứ
+    /// không đánh thẳng xuống Cần luyện thêm. Null = chưa bài nào xếp loại được.
+    /// </summary>
+    public static ProficiencyLevel? Overall(IEnumerable<(ProficiencyLevel? Level, short Weight)> items)
+    {
+        var rated = items.Where(i => i.Level is not null).ToList();
+        if (rated.Count == 0) return null;
+        var mean = rated.Sum(i => Points(i.Level!.Value) * i.Weight) / (decimal)rated.Sum(i => i.Weight);
+        return mean >= 2.5m ? ProficiencyLevel.Excellent : mean >= 1.5m ? ProficiencyLevel.Good : mean >= 0.5m ? ProficiencyLevel.Average : ProficiencyLevel.NeedsPractice;
+
+        static int Points(ProficiencyLevel l) => l switch
+        {
+            ProficiencyLevel.Excellent => 3,
+            ProficiencyLevel.Good => 2,
+            ProficiencyLevel.Average => 1,
+            _ => 0,
+        };
+    }
 }
