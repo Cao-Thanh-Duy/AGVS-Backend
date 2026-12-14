@@ -363,6 +363,12 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("version_id");
 
+                    b.Property<short>("Weight")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)1)
+                        .HasColumnName("weight");
+
                     b.HasKey("Id")
                         .HasName("pk_class_exercises");
 
@@ -379,6 +385,8 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("class_exercises", null, t =>
                         {
                             t.HasCheckConstraint("ck_class_exercises_max_attempts", "max_attempts IS NULL OR max_attempts BETWEEN 1 AND 20");
+
+                            t.HasCheckConstraint("ck_class_exercises_weight", "weight BETWEEN 1 AND 10");
                         });
                 });
 
@@ -5480,6 +5488,56 @@ namespace AGVS.DAL.Postgres.Migrations
                             MaxValue = (short)100,
                             MinValue = (short)100,
                             RuleKey = "UNSAFE_OPERATION",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000028"),
+                            Critical = false,
+                            DefaultValue = (short)90,
+                            MaxValue = (short)100,
+                            MinValue = (short)0,
+                            RuleKey = "LEVEL_EXCELLENT_SCORE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000029"),
+                            Critical = false,
+                            DefaultValue = (short)80,
+                            MaxValue = (short)300,
+                            MinValue = (short)10,
+                            RuleKey = "LEVEL_EXCELLENT_TIME",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000030"),
+                            Critical = false,
+                            DefaultValue = (short)80,
+                            MaxValue = (short)100,
+                            MinValue = (short)0,
+                            RuleKey = "LEVEL_GOOD_SCORE",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000031"),
+                            Critical = false,
+                            DefaultValue = (short)100,
+                            MaxValue = (short)300,
+                            MinValue = (short)10,
+                            RuleKey = "LEVEL_GOOD_TIME",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000032"),
+                            Critical = false,
+                            DefaultValue = (short)120,
+                            MaxValue = (short)300,
+                            MinValue = (short)10,
+                            RuleKey = "LEVEL_AVERAGE_TIME",
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });

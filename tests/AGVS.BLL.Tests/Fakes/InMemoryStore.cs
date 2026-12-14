@@ -546,7 +546,10 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
         Task.FromResult(Sessions.Where(s => enrollmentIds.Contains(s.EnrollmentId) && s.Outcome != SessionOutcome.InProgress)
             .OrderBy(s => s.StartedAt)
             .Select(s => new SessionAttempt(s.EnrollmentId, s.Id, s.StartedAt, s.EndedAt, s.Score, s.Outcome, s.Late, !string.IsNullOrEmpty(s.InstructorComment),
-                s.InstructorComment, Users.FirstOrDefault(u => u.Id == s.CommentedById)?.FullName, s.CommentedAt, s.ClassExerciseId))
+                s.InstructorComment, Users.FirstOrDefault(u => u.Id == s.CommentedById)?.FullName, s.CommentedAt, s.ClassExerciseId,
+                s.Stages.Count > 0 && s.Stages.All(st => st.DurationSec != null) ? s.Stages.Sum(st => st.DurationSec) : null,
+                Versions.Where(v => v.Id == Enrollments.Single(e => e.Id == s.EnrollmentId).VersionId)
+                    .SelectMany(v => v.Stages).Sum(st => (int)(st.Scenario ?? Scenarios.Single(x => x.Id == st.ScenarioId)).EstimatedMinutes)))
             .ToList());
 
     public Task<List<ExerciseEnrollment>> ListAssignedEnrollmentsAsync(

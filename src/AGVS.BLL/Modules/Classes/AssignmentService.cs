@@ -42,10 +42,13 @@ public sealed class AssignmentService(
     {
         var (actor, cls) = await LoadManagedClass(actorId, classId, ct);
         ClassSupport.EnsureCanAssign(actor, cls);
-        if (cls.Status != ClassStatus.Active) throw new AppException(ErrorCodes.InvalidState, "Lớp đã lưu trữ, không giao bài được", AppErrorKind.BusinessRule);
+        if (cls.Status != ClassStatus.Active)
+            throw new AppException(ErrorCodes.InvalidState, cls.Status == ClassStatus.Planned
+                ? "Lớp chưa bắt đầu, bấm Bắt đầu lớp rồi mới giao bài" : "Lớp đã kết thúc, không giao bài được", AppErrorKind.BusinessRule);
         var now = clock.GetUtcNow();
         EnsureDueInFuture(request.DueAt, now);
         EnsureMaxAttempts(request.MaxAttempts);
+        EnsureWeight(request.Weight);
 
         var exercise = await exercises.GetAsync(request.ExerciseId, ct) ?? throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bài tập", AppErrorKind.NotFound);
         // Duy 27/11: chỉ giao bài tập (luyện tập / tự soạn). Bài học LEARN chạy ở chế độ học, kết quả không vào bài giao (W-12 không hiện)
@@ -86,6 +89,7 @@ public sealed class AssignmentService(
         assignment.MaxAttempts = (short?)request.MaxAttempts;
         assignment.ScoringMethod = request.ScoringMethod ?? ScoringMethod.Best;
         assignment.AllowLate = request.AllowLate ?? true;
+        assignment.Weight = (short)(request.Weight ?? 1);
 
         await ClassSupport.EnsureAssignedEnrollmentsAsync(classes, now, memberIds, [assignment], ct);
         audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(),
@@ -99,6 +103,7 @@ public sealed class AssignmentService(
                 assignment.MaxAttempts,
                 ScoringMethod = assignment.ScoringMethod.ToString(),
                 assignment.AllowLate,
+                assignment.Weight,
             });
         try
         {
@@ -121,17 +126,20 @@ public sealed class AssignmentService(
         // hạn cũ đã qua mà không đổi thì vẫn lưu được tuỳ chọn khác
         if (request.DueAt != assignment.DueAt) EnsureDueInFuture(request.DueAt, clock.GetUtcNow());
         EnsureMaxAttempts(request.MaxAttempts);
+        EnsureWeight(request.Weight);
 
         assignment.DueAt = request.DueAt;
         assignment.MaxAttempts = (short?)request.MaxAttempts;
         if (request.ScoringMethod is { } method) assignment.ScoringMethod = method;
         if (request.AllowLate is { } late) assignment.AllowLate = late;
+        if (request.Weight is { } weight) assignment.Weight = (short)weight;
         audit.Record(actor, AuditActions.ExerciseAssigned, "CLASS_EXERCISE", assignment.Id.ToString(), new
         {
             DueAtChanged = request.DueAt,
             assignment.MaxAttempts,
             ScoringMethod = assignment.ScoringMethod.ToString(),
             assignment.AllowLate,
+            assignment.Weight,
         });
         await uow.SaveChangesAsync(ct);
         return await ToDtoAsync(assignment, await MemberIds(assignment.ClassId, ct), ct);
@@ -171,7 +179,7 @@ public sealed class AssignmentService(
 
     private async Task<AssignmentDto> ToDtoAsync(ClassExercise a, IReadOnlyCollection<Guid> memberIds, CancellationToken ct) =>
         new(a.Id, a.ClassId, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId, a.Version.VersionNumber, a.DueAt, a.Status,
-            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await CountPassedAsync(a, memberIds, ct), a.MaxAttempts, a.ScoringMethod, a.AllowLate);
+            a.AssignedBy.Username, a.CreatedAt, memberIds.Count, await CountPassedAsync(a, memberIds, ct), a.MaxAttempts, a.ScoringMethod, a.AllowLate, a.Weight);
 
     /// <summary>Số học viên đạt theo đúng cách lấy điểm của bài giao (trung bình / lượt gần nhất có thể khác "từng có lượt đạt").</summary>
     private async Task<int> CountPassedAsync(ClassExercise a, IReadOnlyCollection<Guid> memberIds, CancellationToken ct)
@@ -190,6 +198,12 @@ public sealed class AssignmentService(
             {
                 Details = [new ErrorDetail("maxAttempts", "Số lần làm phải từ 1 đến 20 (bỏ trống = không giới hạn)")],
             };
+    }
+
+    private static void EnsureWeight(int? weight)
+    {
+        if (weight is { } n && n is < 1 or > 10)
+            throw new AppException(ErrorCodes.ValidationFailed, "Trọng số phải từ 1 đến 10") { Details = [new ErrorDetail("weight", "Trọng số phải từ 1 đến 10")] };
     }
 
     private async Task<IReadOnlyCollection<Guid>> MemberIds(Guid classId, CancellationToken ct) =>

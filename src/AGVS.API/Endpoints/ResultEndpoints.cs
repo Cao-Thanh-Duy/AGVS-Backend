@@ -83,6 +83,18 @@ public static class ResultEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
+        staff.MapGet("/classes/{classId:guid}/report", async ([FromQuery] string? format, Guid classId, HttpContext http, IResultService service, CancellationToken ct) =>
+            {
+                var kind = QueryEnum.Parse<ResultExportFormat>(format, "format") ?? ResultExportFormat.Pdf;
+                var file = await service.ExportClassReportAsync(http.User.GetUserId(), classId, kind, ct);
+                return Results.File(file.Content, kind == ResultExportFormat.Csv ? "text/csv; charset=utf-8" : file.ContentType, file.FileName);
+            })
+            .WithSummary("Bản tổng kết lớp PDF / CSV: xếp loại từng học viên, thống kê từng bài giao (contract.56)")
+            .Produces(StatusCodes.Status200OK, null, "application/pdf", "text/csv")
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+
         // Chi tiết + đường đi: học viên xem phiên của mình nên dùng CLIENT_ACCESS (mọi vai trò trừ Admin)
         var client = api.MapGroup("/sessions").WithTags("Results").RequireAuthorization(Policies.Client);
 

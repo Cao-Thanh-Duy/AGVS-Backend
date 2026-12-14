@@ -126,7 +126,7 @@ internal static class ResultFileWriter
     }
 
     /// <summary>Cắt chữ vừa ô, thêm dấu "…" (PDFsharp không tự xuống dòng).</summary>
-    private static string Fit(XGraphics gfx, string value, XFont font, double width)
+    internal static string Fit(XGraphics gfx, string value, XFont font, double width)
     {
         if (gfx.MeasureString(value, font).Width <= width) return value;
         var cut = value.Length;

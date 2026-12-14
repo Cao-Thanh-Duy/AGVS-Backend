@@ -22,9 +22,12 @@ public sealed record MistakeGroupWeightDto(string Group, string Label, decimal W
 
 public sealed record RangeDto(int Default, int Min, int Max);
 
-/// <summary>Groups / StageWeight (contract.52): bỏ trống khi lưu = giữ nguyên.</summary>
+/// <summary>Mốc xếp loại trình độ (contract.56): điểm tối thiểu và % thời gian ước tính tối đa của từng mức.</summary>
+public sealed record LevelSettingsDto(int ExcellentScore, int ExcellentTimePct, int GoodScore, int GoodTimePct, int AverageTimePct);
+
+/// <summary>Groups / StageWeight (contract.52), Levels (contract.56): bỏ trống khi lưu = giữ nguyên.</summary>
 public sealed record ScoringSettingsDto(IReadOnlyList<ScoreRuleDto> Rules, RangeDto PassThreshold, RangeDto TimeLimitMin,
-    IReadOnlyList<MistakeGroupWeightDto>? Groups = null, RangeDto? StageWeight = null);
+    IReadOnlyList<MistakeGroupWeightDto>? Groups = null, RangeDto? StageWeight = null, LevelSettingsDto? Levels = null);
 
 public sealed record SpeedLimitDto(string VehicleCode, string ZoneOrState, decimal LimitKmh, string Source);
 

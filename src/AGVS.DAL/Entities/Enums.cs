@@ -96,10 +96,12 @@ public enum CourseStatus
     Ended,
 }
 
+/// <summary>Vòng đời lớp (hội đồng 12/12): sắp mở → đang học → đã kết thúc; kết thúc nhầm thì mở lại được.</summary>
 public enum ClassStatus
 {
     Active,
     Archived,
+    Planned,
 }
 
 public enum ReleaseStatus

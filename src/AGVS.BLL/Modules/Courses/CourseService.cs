@@ -2,6 +2,7 @@ using System.Globalization;
 
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Results;
+using AGVS.BLL.Modules.Results.Dtos;
 using AGVS.DAL.Entities;
 using AGVS.DAL.Repositories;
 
@@ -105,13 +106,12 @@ public sealed class CourseService(
 
         var rows = new List<CourseReportClassDto>();
         var trainees = new Dictionary<Guid, (int Assigned, int Passed)>();
-        var scores = new List<decimal>();
+        var scores = new List<(decimal?, short)>();
         foreach (var cls in list)
         {
             var progress = await results.GetClassProgressAsync(actor.Id, cls.Id, ct);
             var cells = progress.Trainees.SelectMany(t => t.Cells).ToList();
-            var classScores = cells.Where(c => c.Score is not null).Select(c => (decimal)c.Score!.Value).ToList();
-            scores.AddRange(classScores);
+            scores.AddRange(progress.Trainees.SelectMany(t => t.Cells.Select((c, i) => ((decimal?)c.Score, (short)progress.Exercises[i].Weight))));
             var allPassed = 0;
             foreach (var t in progress.Trainees)
             {
@@ -121,18 +121,18 @@ public sealed class CourseService(
                 trainees[t.TraineeId] = (prev.Assigned + t.AssignedCount, prev.Passed + passed);
             }
             rows.Add(new CourseReportClassDto(cls.Id, cls.Name, cls.Instructor.FullName, cls.Status, progress.Trainees.Count, progress.Exercises.Count,
-                cells.Count, cells.Count(c => c.AttemptCount > 0), cells.Count(c => IsPassed(c.Status)), Avg(classScores), allPassed));
+                cells.Count, cells.Count(c => c.AttemptCount > 0), cells.Count(c => IsPassed(c.Status)), progress.Summary.AverageScore, allPassed,
+                progress.Summary.Levels));
         }
 
         return new CourseReportDto(course.Id, course.Code, course.Name, course.Status, course.StartsOn, course.EndsOn,
             rows.Count, trainees.Count, rows.Sum(r => r.AssignmentCount), rows.Sum(r => r.CellCount), rows.Sum(r => r.AttemptedCount),
-            rows.Sum(r => r.PassedCount), Avg(scores), trainees.Values.Count(t => t.Assigned > 0 && t.Passed == t.Assigned), rows);
+            rows.Sum(r => r.PassedCount), ResultService.Weighted(scores), trainees.Values.Count(t => t.Assigned > 0 && t.Passed == t.Assigned), rows,
+            LevelCountsDto.Sum(rows.Select(r => r.Levels)));
     }
 
     // bài giao không có bài học (LEARN) nhưng giữ cùng luật với tiến độ lớp: hoàn thành tính là đạt
     private static bool IsPassed(EnrollmentStatus s) => s is EnrollmentStatus.Passed or EnrollmentStatus.Completed;
-
-    private static decimal? Avg(List<decimal> values) => values.Count == 0 ? null : Math.Round(values.Average(), 1);
 
     private async Task<CourseDto> SetStatus(Guid actorId, Guid courseId, CourseStatus status, CancellationToken ct)
     {

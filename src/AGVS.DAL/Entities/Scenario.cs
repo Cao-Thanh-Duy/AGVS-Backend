@@ -148,6 +148,7 @@ public static class MistakeGroups
         "OFF_ROUTE" or "STOP_POSITION" or "CHAIN_UNSTABLE" or "TOW_ANGLE" => Driving,
         "TIME_LIMIT" or "STAGE_OVERTIME" => Time,
         "PASS_THRESHOLD" or "TIME_LIMIT_MIN" or "OVERSPEED_TOLERANCE_SEC" => null,
+        _ when ruleKey.StartsWith("LEVEL_", StringComparison.Ordinal) => null, // mốc xếp loại trình độ
         _ => Safety, // va chạm, tốc độ, đèn, tín hiệu, phản ứng sự cố, ra ngoài khu vực, các lỗi Nguy hiểm
     };
 }

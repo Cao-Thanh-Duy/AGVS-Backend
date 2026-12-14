@@ -36,6 +36,10 @@ public sealed record SessionDetailDto(
 {
     /// <summary>Hệ số nhóm lỗi của phiên bản bài khi chấm lượt này (contract.52); thiếu nhóm = 1.</summary>
     public IReadOnlyDictionary<string, decimal>? GroupWeights { get; init; }
+
+    /// <summary>Xếp loại của lượt này và % thời gian làm so với ước tính (contract.56).</summary>
+    public ProficiencyLevel? Level { get; init; }
+    public decimal? TimePct { get; init; }
 }
 
 /// <summary>
@@ -77,7 +81,8 @@ public sealed record TraineeResultDto(
     Guid TraineeId, string TraineeUsername, string TraineeName, string? ClassName, Guid ExerciseId, string ExerciseName, Guid? AssignmentId,
     EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes,
     EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null, Guid? BestSessionId = null,
-    string? LatestComment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? CommentedSessionId = null);
+    string? LatestComment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? CommentedSessionId = null,
+    ProficiencyLevel? Level = null, decimal? TimePct = null);
 
 public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
 
@@ -106,12 +111,34 @@ public enum ResultSource
 /// của một lớp. Ô = kết quả bài giao tính như W-12 (<see cref="AttemptStats"/> theo cách lấy điểm của bài giao). Không đổi CSDL.
 /// </summary>
 public sealed record ClassProgressDto(
-    Guid ClassId, string ClassName, IReadOnlyList<ProgressExerciseDto> Exercises, IReadOnlyList<ProgressTraineeDto> Trainees);
+    Guid ClassId, string ClassName, IReadOnlyList<ProgressExerciseDto> Exercises, IReadOnlyList<ProgressTraineeDto> Trainees,
+    ClassSummaryDto Summary);
+
+/// <summary>
+/// Tổng kết lớp (hội đồng 12/12, contract.56). Điểm trung bình theo trọng số bài giao, trên các ô đã có điểm;
+/// <see cref="FinishedTrainees"/> = học viên đã làm hết bài giao, <see cref="PassedTrainees"/> = đạt hết.
+/// </summary>
+public sealed record ClassSummaryDto(
+    int TraineeCount, int AssignmentCount, int FinishedTrainees, int PassedTrainees, decimal? AverageScore, LevelCountsDto Levels);
+
+/// <summary>Số học viên theo xếp loại; <see cref="Unrated"/> = chưa bài nào xếp loại được.</summary>
+public sealed record LevelCountsDto(int Excellent, int Good, int Average, int NeedsPractice, int Unrated)
+{
+    public static LevelCountsDto Of(IEnumerable<ProficiencyLevel?> levels)
+    {
+        var n = levels.ToLookup(x => x);
+        return new LevelCountsDto(n[ProficiencyLevel.Excellent].Count(), n[ProficiencyLevel.Good].Count(), n[ProficiencyLevel.Average].Count(),
+            n[ProficiencyLevel.NeedsPractice].Count(), n[null].Count());
+    }
+
+    public static LevelCountsDto Sum(IEnumerable<LevelCountsDto> all) => all.Aggregate(new LevelCountsDto(0, 0, 0, 0, 0), (a, b) => new LevelCountsDto(
+        a.Excellent + b.Excellent, a.Good + b.Good, a.Average + b.Average, a.NeedsPractice + b.NeedsPractice, a.Unrated + b.Unrated));
+}
 
 /// <summary>Một cột: bài giao của lớp (bỏ bài đã huỷ), kèm số học viên đã làm / đạt và điểm trung bình của lớp.</summary>
 public sealed record ProgressExerciseDto(
     Guid AssignmentId, Guid ExerciseId, string ExerciseName, short VersionNumber, DateTimeOffset? DueAt, ClassExerciseStatus Status,
-    DateTimeOffset AssignedAt, int AttemptedCount, int PassedCount, decimal? AverageScore);
+    DateTimeOffset AssignedAt, int AttemptedCount, int PassedCount, decimal? AverageScore, int Weight = 1);
 
 /// <summary>
 /// Một hàng: học viên của lớp. <see cref="AttemptedCount"/> / <see cref="PassedCount"/> trên <see cref="AssignedCount"/> bài giao;
@@ -119,12 +146,13 @@ public sealed record ProgressExerciseDto(
 /// </summary>
 public sealed record ProgressTraineeDto(
     Guid TraineeId, string Username, string FullName, int AssignedCount, int AttemptedCount, int PassedCount, decimal? AverageScore,
-    DateTimeOffset? LastAttemptAt, int SelfLearnCount, int SelfPracticeCount, IReadOnlyList<ProgressCellDto> Cells);
+    DateTimeOffset? LastAttemptAt, int SelfLearnCount, int SelfPracticeCount, IReadOnlyList<ProgressCellDto> Cells,
+    ProficiencyLevel? Level = null, decimal? TimePct = null);
 
 /// <summary>Ô học viên × bài giao; <see cref="Score"/> theo cách lấy điểm của bài giao, null khi chưa có lượt có điểm.</summary>
 public sealed record ProgressCellDto(
     Guid AssignmentId, EnrollmentStatus Status, int AttemptCount, int? Score, bool Late, DateTimeOffset? LastAttemptAt,
-    Guid? BestSessionId, Guid? LastSessionId);
+    Guid? BestSessionId, Guid? LastSessionId, ProficiencyLevel? Level = null, decimal? TimePct = null);
 
 public sealed record ListResultsRequest(ResultFilter Filter, int Page = 1, int PageSize = 20, string? Sort = null);
 

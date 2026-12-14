@@ -9,7 +9,8 @@ namespace AGVS.BLL.Modules.Results;
 /// lớp chỉ tính lượt từ lúc lớp đó giao bài (Duy 27/11: học viên mới vào lớp, bài mới giao mà đã có điểm và lượt làm).
 /// </summary>
 public sealed record AttemptStats(
-    int Count, int? BestScore, EnrollmentStatus Status, bool Late, DateTimeOffset? LastAttemptAt, Guid? BestSessionId, Guid? LastSessionId)
+    int Count, int? BestScore, EnrollmentStatus Status, bool Late, DateTimeOffset? LastAttemptAt, Guid? BestSessionId, Guid? LastSessionId,
+    decimal? TimePct = null)
 {
     public static readonly AttemptStats None = new(0, null, EnrollmentStatus.NotStarted, false, null, null, null);
 
@@ -22,7 +23,7 @@ public sealed record AttemptStats(
             : list.Any(a => a.Outcome == SessionOutcome.Completed) ? EnrollmentStatus.Completed
             : EnrollmentStatus.NotPassed;
         var last = list[^1];
-        return new AttemptStats(list.Count, best?.Score, status, best?.Late ?? false, last.EndedAt ?? last.StartedAt, best?.SessionId, last.SessionId);
+        return new AttemptStats(list.Count, best?.Score, status, best?.Late ?? false, last.EndedAt ?? last.StartedAt, best?.SessionId, last.SessionId, best?.TimePct);
     }
 
     /// <summary>
@@ -50,7 +51,8 @@ public sealed record AttemptStats(
             var status = passed ? EnrollmentStatus.Passed
                 : list.Any(a => a.Outcome == SessionOutcome.Completed) ? EnrollmentStatus.Completed : EnrollmentStatus.NotPassed;
             var best = Best(list);
-            return new AttemptStats(list.Count, avg, status, list.Any(a => a.Late), lastAt, best?.SessionId, last.SessionId);
+            return new AttemptStats(list.Count, avg, status, list.Any(a => a.Late), lastAt, best?.SessionId, last.SessionId,
+                scored.Any(a => a.TimePct is not null) ? Math.Round(scored.Average(a => a.TimePct) ?? 0, 1) : null);
         }
         // Lượt đầu / lượt gần nhất: điểm và kết quả của đúng lượt đó (lượt đó chưa có điểm thì lấy lượt có điểm gần nó nhất)
         var pick = method == ScoringMethod.First
@@ -62,7 +64,7 @@ public sealed record AttemptStats(
             SessionOutcome.Completed => EnrollmentStatus.Completed,
             _ => EnrollmentStatus.NotPassed,
         };
-        return new AttemptStats(list.Count, pick.Score, st, pick.Late, lastAt, pick.SessionId, last.SessionId);
+        return new AttemptStats(list.Count, pick.Score, st, pick.Late, lastAt, pick.SessionId, last.SessionId, pick.TimePct);
     }
 
     /// <summary>Các lượt thuộc bài giao: gắn đúng bài giao, hoặc chưa gắn bài giao (phiên cũ) và bắt đầu từ lúc giao.</summary>

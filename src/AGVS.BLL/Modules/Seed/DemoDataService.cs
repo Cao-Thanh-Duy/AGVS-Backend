@@ -495,13 +495,24 @@ public sealed class DemoDataService(
         var endReason = EndReason.Completed;
         double? reaction = null;
         var stageList = version.Stages.OrderBy(s => s.StageNumber).ToList();
+        // Duy 15/12: thời gian làm trải quanh thời gian ước tính (người giỏi nhanh hơn, có người chậm quá ước tính) để xếp loại
+        // theo thời gian có ý nghĩa; trước đây lượt demo nào cũng chỉ hết khoảng nửa thời gian ước tính
+        var pace = Math.Clamp(1.4 - 0.75 * eff + Normal(0, 0.15), 0.5, 1.7);
 
         foreach (var (stage, index) in stageList.Select((s, i) => (s, i)))
         {
             var code = stage.Scenario.Code;
             var orders = stepIds.GetValueOrDefault(stage.ScenarioId)?.Keys.OrderBy(o => o).ToList() ?? [];
             var idle = 20 + orders.Count * (8 + rng.NextDouble() * 9) * (1.4 - eff * 0.5);
-            var (track, duration) = DemoTracks.Build(code, offset, idle, 0.3 + (1 - eff) * 2.8, 0.92 + (1 - eff) * 0.55, rng);
+            var (wobble, speed) = (0.3 + (1 - eff) * 2.8, 0.92 + (1 - eff) * 0.55);
+            var (track, duration) = DemoTracks.Build(code, offset, idle, wobble, speed, rng);
+            var target = stage.Scenario.EstimatedMinutes * 60 * pace * (0.92 + rng.NextDouble() * 0.16);
+            if (duration < target)
+            {
+                // chậm hơn: đứng lâu hơn ở các bước kiểm tra đầu giai đoạn
+                idle += target - duration;
+                (track, duration) = DemoTracks.Build(code, offset, idle, wobble, speed, rng);
+            }
             samples.AddRange(track);
 
             var steps = orders.ToDictionary(o => o, o => new StepProgressRecord(o, StepProgressState.DoneInOrder,
@@ -559,7 +570,8 @@ public sealed class DemoDataService(
             }
             stages.Add(new SessionStageRecord(stage.StageNumber, stage.ScenarioId, stage.FaultCode, faultAt, stage.StartWeatherPresetId,
                 stage.ChangeWeatherPresetId is null ? null : (decimal)Math.Round(offset + duration * 0.5, 1),
-                met, null, [.. steps.Values.OrderBy(s => s.StepOrder)], violations));
+                met, null, [.. steps.Values.OrderBy(s => s.StepOrder)], violations,
+                StartedAtSec: (decimal)Math.Round(offset, 1), DurationSec: (decimal)Math.Round(duration, 1)));
             offset += duration + 8;
 
             if (critical) break;

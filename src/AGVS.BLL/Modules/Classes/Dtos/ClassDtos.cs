@@ -7,7 +7,8 @@ namespace AGVS.BLL.Modules.Classes.Dtos;
 // Schema ClassInput, TrainingClass, ClassMember, ClassInfo, Assignment… của docs/api/openapi.yaml (W-10, W-11, P-11, P-12, P-15; SRS 3.7)
 
 /// <param name="CourseId">Khoá học của lớp (contract.53): bắt buộc khi tạo; khi sửa bỏ trống = giữ khoá cũ.</param>
-public sealed record ClassInput(string Name, string? Description, bool JoiningOpen, string? RowVersion, Guid? CourseId = null);
+/// <param name="Planned">Tạo lớp ở trạng thái Sắp mở (contract.56); chỉ xét khi tạo.</param>
+public sealed record ClassInput(string Name, string? Description, bool JoiningOpen, string? RowVersion, Guid? CourseId = null, bool Planned = false);
 
 public sealed record TrainingClassDto(
     Guid Id, string Name, string? Description, string ClassCode, bool JoiningOpen, ClassStatus Status, string InstructorUsername, string InstructorName,
@@ -34,15 +35,16 @@ public sealed record ClassInfoDto(Guid Id, string Name, string InstructorName, D
 /// </summary>
 public sealed record AssignExerciseRequest(
     Guid ExerciseId, DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null,
-    Guid? VersionId = null);
+    Guid? VersionId = null, int? Weight = null);
 
-/// <summary>Đổi hạn nộp và tuỳ chọn: MaxAttempts null = không giới hạn; ScoringMethod / AllowLate null = giữ nguyên.</summary>
-public sealed record UpdateAssignmentRequest(DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null);
+/// <summary>Đổi hạn nộp và tuỳ chọn: MaxAttempts null = không giới hạn; ScoringMethod / AllowLate / Weight null = giữ nguyên.</summary>
+public sealed record UpdateAssignmentRequest(DateTimeOffset? DueAt, int? MaxAttempts = null, ScoringMethod? ScoringMethod = null, bool? AllowLate = null,
+    int? Weight = null);
 
 public sealed record AssignmentDto(
     Guid Id, Guid ClassId, Guid ExerciseId, string ExerciseName, Guid ExerciseVersionId, int VersionNumber, DateTimeOffset? DueAt,
     ClassExerciseStatus Status, string AssignedBy, DateTimeOffset CreatedAt, int TraineeCount, int PassedCount,
-    int? MaxAttempts = null, ScoringMethod ScoringMethod = ScoringMethod.Best, bool AllowLate = true);
+    int? MaxAttempts = null, ScoringMethod ScoringMethod = ScoringMethod.Best, bool AllowLate = true, int Weight = 1);
 
 /// <summary>Bài được giao còn mở của một học viên — nguồn cho /client/exercises (BE-09) và màn S-04.</summary>
 public sealed record TraineeAssignmentDto(
