@@ -3979,7 +3979,7 @@ components:
         description: { type: string, nullable: true, maxLength: 500 }
         joiningOpen: { type: boolean, default: true }
         rowVersion: { type: string, nullable: true }
-        planned: { type: boolean, default: false, description: 'contract.56 — tạo ở trạng thái PLANNED (sắp mở); chỉ xét khi tạo' }
+        planned: { type: boolean, description: 'contract.56 — true = tạo ở trạng thái PLANNED (sắp mở); bỏ trống = false; chỉ xét khi tạo' }
         courseId: { type: string, format: uuid, nullable: true, description: 'contract.53 — khoá học đang mở của lớp: bắt buộc khi tạo (thiếu / không có → 400 courseId; khoá đã kết thúc → 422 INVALID_STATE); khi sửa bỏ trống = giữ khoá cũ' }
     CourseStatus: { type: string, enum: [ACTIVE, ENDED], description: 'ENDED: không nhận lớp mới, lớp cũ giữ nguyên' }
     CourseInput:
@@ -4011,7 +4011,7 @@ components:
     CourseReport:
       type: object
       description: 'contract.53 — ô = học viên × bài giao của lớp, điểm theo cách lấy điểm của bài giao (như ClassProgress); averageScore trên các ô có điểm; traineesAllPassed = học viên đạt mọi bài được giao'
-      required: [courseId, code, name, status, classCount, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed, classes]
+      required: [courseId, code, name, status, classCount, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed, levels, classes]
       properties:
         courseId: { type: string, format: uuid }
         code: { type: string }
@@ -4032,7 +4032,7 @@ components:
           type: array
           items:
             type: object
-            required: [classId, name, instructorName, status, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed]
+            required: [classId, name, instructorName, status, traineeCount, assignmentCount, cellCount, attemptedCount, passedCount, traineesAllPassed, levels]
             properties:
               classId: { type: string, format: uuid }
               name: { type: string }
@@ -4120,7 +4120,7 @@ components:
         weight: { type: integer, minimum: 1, maximum: 10, nullable: true, description: 'contract.56 — trọng số trong điểm tổng kết học viên / lớp / khoá; mặc định 1' }
     Assignment:
       type: object
-      required: [id, classId, exerciseId, exerciseName, exerciseVersionId, versionNumber, status, assignedBy, createdAt, traineeCount, passedCount]
+      required: [id, classId, exerciseId, exerciseName, exerciseVersionId, versionNumber, status, assignedBy, createdAt, traineeCount, passedCount, weight]
       properties:
         id: { type: string, format: uuid }
         classId: { type: string, format: uuid }
@@ -4604,7 +4604,7 @@ components:
         summary: { $ref: '#/components/schemas/ClassSummary' }
     ProgressExercise:
       type: object
-      required: [assignmentId, exerciseId, exerciseName, versionNumber, dueAt, status, assignedAt, attemptedCount, passedCount, averageScore]
+      required: [assignmentId, exerciseId, exerciseName, versionNumber, dueAt, status, assignedAt, attemptedCount, passedCount, averageScore, weight]
       properties:
         assignmentId: { type: string, format: uuid }
         exerciseId: { type: string, format: uuid }
