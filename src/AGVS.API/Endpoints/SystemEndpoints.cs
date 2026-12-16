@@ -71,9 +71,9 @@ public static class SystemEndpoints
         // W-15 (RELEASE_MANAGE = Admin, BR-12)
         var releases = api.MapGroup("/client-releases").WithTags("Releases").RequireAuthorization(Policies.Admin);
 
-        releases.MapGet("", (string? app, int? page, int? pageSize, IReleaseService service, CancellationToken ct) =>
-                service.ListAsync(QueryEnum.Parse<ReleaseApp>(app, "app"), page ?? 1, pageSize ?? 20, ct))
-            .WithSummary("Lịch sử bản phát hành Simulation Client và Launcher (W-15)")
+        releases.MapGet("", (string? app, bool? trash, int? page, int? pageSize, IReleaseService service, CancellationToken ct) =>
+                service.ListAsync(QueryEnum.Parse<ReleaseApp>(app, "app"), trash ?? false, page ?? 1, pageSize ?? 20, ct))
+            .WithSummary("Lịch sử bản phát hành Simulation Client và Launcher (W-15); trash=true là thùng rác")
             .Produces<ClientReleasePageDto>();
 
         releases.MapPost("", async (HttpContext http, IReleaseService service, IOptions<ReleaseStorageOptions> options, CancellationToken ct) =>
@@ -106,6 +106,30 @@ public static class SystemEndpoints
                 service.RollbackAsync(http.User.GetUserId(), releaseId, ct))
             .WithSummary("Thu hồi bản đang phát hành, phát hành lại bản trước (UC-05)")
             .Produces<ClientReleaseDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        releases.MapDelete("/{releaseId:guid}", (Guid releaseId, HttpContext http, IReleaseService service, CancellationToken ct) =>
+                service.TrashAsync(http.User.GetUserId(), releaseId, ct))
+            .WithSummary("Chuyển bản không còn dùng vào thùng rác (file giữ lại, khôi phục được)")
+            .Produces<ClientReleaseDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        releases.MapPost("/{releaseId:guid}/restore", (Guid releaseId, HttpContext http, IReleaseService service, CancellationToken ct) =>
+                service.RestoreAsync(http.User.GetUserId(), releaseId, ct))
+            .WithSummary("Khôi phục bản trong thùng rác về lịch sử")
+            .Produces<ClientReleaseDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        releases.MapDelete("/{releaseId:guid}/purge", async (Guid releaseId, HttpContext http, IReleaseService service, CancellationToken ct) =>
+            {
+                await service.PurgeAsync(http.User.GetUserId(), releaseId, ct);
+                return Results.NoContent();
+            })
+            .WithSummary("Xoá vĩnh viễn bản trong thùng rác: xoá file gói khỏi máy chủ")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
         // Tải gói: công khai như trang tải Launcher; Range để Launcher tải tiếp khi đứt mạng (LCH-02)

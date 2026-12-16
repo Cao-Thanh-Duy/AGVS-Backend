@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.57 — thùng rác bản phát hành (Duy 16/12):** `DELETE /client-releases/{id}` (chuyển vào thùng rác, bản PUBLISHED → 422), `POST /client-releases/{id}/restore`, `DELETE /client-releases/{id}/purge` (chỉ bản trong thùng rác, xoá file trên máy chủ, 204); `GET /client-releases?trash=true`; `ClientRelease.deletedAt`; `AuditAction` thêm `RELEASE_TRASHED`, `RELEASE_RESTORED`, `RELEASE_PURGED`. Web: W-15 nút Xoá, xem Thùng rác.
 - [ ] **contract.55 — soạn bộ phận nhanh (Duy 15/12):** `VehicleComponentInput.location`, `function` để chuỗi rỗng được khi xe / thiết bị tự thêm còn là bản nháp hoặc đang ngừng dùng; đang dùng hoặc có sẵn thì vẫn 400. `readiness` và `publish` báo bộ phận còn thiếu ("Cửa trượt trái: chưa có vị trí, chức năng").
 - [ ] **contract.54 — thêm phương tiện mới (hội đồng 12/12):** `GET/POST /vehicle-types`, `GET /action-types`, `POST /vehicles`, `DELETE /vehicles/{id}` (chỉ nháp), `GET …/readiness`, `POST …/publish`, `GET/POST …/models`, `POST …/models/{modelId}/activate`, `DELETE …/models/{modelId}`, `GET …/models/{modelId}/file` (mọi người đăng nhập, Range, ETag), `GET/PUT …/thumbnail`, `PUT …/components/tree`, `GET …/actions`, `POST …/components/{componentId}/actions`, `PUT/DELETE …/actions/{actionId}`, `PUT …/actions/{actionId}/status`. `Vehicle` thêm `type`, `modelSource`, `drivable`, `thumbnailPath`, `status` thêm `DRAFT`; `VehicleCategory` thêm `CUSTOM`; `VehicleComponent` thêm `parentId`, `nodes`; `VehicleComponentInput.highlightKey` để trống được với phương tiện tải lên; `VehicleDetail.currentModelId`, `UpdateVehicleRequest.typeId`; mã lỗi `VEHICLE_INCOMPLETE`; `/client/content.customVehicles`. **Web phải lọc ô chọn xe theo `drivable`** (trước lọc theo category) trước khi có phương tiện mới trên máy chủ. Unity cũ không bị ảnh hưởng.
 - [ ] **contract.53 — khoá học (hội đồng 12/12):** tag `Courses`: `GET/POST /courses`, `GET/PUT /courses/{id}`, `POST /courses/{id}/end`, `/reopen` (tạo / sửa / kết thúc / mở lại chỉ Training Manager), `GET /courses/{id}/report` (`CourseReport`). `ClassInput.courseId` (bắt buộc khi tạo), `TrainingClass.courseId / courseCode / courseName`, `GET /classes?courseId=`, `ClassInfo.courseId / courseName`, `ClientExercise.courseName` (bài giao). Web: trang Khoá học (TM), chọn khoá khi tạo lớp, báo cáo khoá. Unity: Bài được giao nhóm theo khoá → lớp.
@@ -149,6 +150,17 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-16 · BE-XOA-BAN-PHAT-HANH · Thùng rác bản phát hành: xoá, khôi phục, xoá vĩnh viễn (contract.57)
+
+**Đã làm** (nhánh `feature/BE-XOA-BAN-PHAT-HANH`; Duy 16/12: VPS đầy dần vì gói cũ, cần xoá trên Web nhưng chỉ bản không dùng, qua thùng rác trước):
+- `client_releases` thêm `deleted_at` (trong thùng rác), `purged_at` (đã xoá vĩnh viễn — giữ dòng cho số lượt tải và nhật ký). Migration `ThungRacBanPhatHanh`, chỉ thêm cột.
+- Xoá: bản không PUBLISHED → thùng rác, file còn nguyên; khôi phục về lịch sử. Xoá vĩnh viễn chỉ từ thùng rác: xoá file gói (và thư mục phiên bản nếu trống) trên máy chủ.
+- Lịch sử không hiện bản trong thùng rác; rollback bỏ qua bản trong thùng rác và đã xoá. Bản đã xoá vĩnh viễn → 404 ở mọi chỗ, tải về 404.
+- Nhật ký `RELEASE_TRASHED`, `RELEASE_RESTORED`, `RELEASE_PURGED`.
+**Kiểm tra**: build 0 cảnh báo; test 484/484 (4 mới).
+**Thay đổi hợp đồng API**: contract.57.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-15 · BE-DANH-GIA-LOP · Trạng thái lớp, trọng số bài giao, xếp loại trình độ, bản tổng kết lớp (contract.56)
 
