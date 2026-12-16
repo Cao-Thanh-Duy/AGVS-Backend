@@ -133,6 +133,69 @@ public class ReleaseServiceTests
         Assert.Equal(ErrorCodes.NoPreviousRelease, e.Code);
     }
 
+    [Fact]
+    public async Task Khong_xoa_duoc_ban_dang_phat_hanh()
+    {
+        var current = await _sut.PublishAsync(_admin.Id, Upload("1.0.0"));
+        var e = await Assert.ThrowsAsync<AppException>(() => _sut.TrashAsync(_admin.Id, current.Id));
+        Assert.Equal(ErrorCodes.InvalidState, e.Code);
+        Assert.Null(_store.Releases.Single().DeletedAt);
+    }
+
+    [Fact]
+    public async Task Xoa_vao_thung_rac_roi_khoi_phuc_file_van_con()
+    {
+        var old = await _sut.PublishAsync(_admin.Id, Upload("1.0.0"));
+        await _sut.PublishAsync(_admin.Id, Upload("1.1.0"));
+
+        var trashed = await _sut.TrashAsync(_admin.Id, old.Id);
+        Assert.NotNull(trashed.DeletedAt);
+        Assert.Equal(2, _files.Saved.Count); // file chưa xoá
+        Assert.DoesNotContain((await _sut.ListAsync(null, false, 1, 20)).Items, r => r.Id == old.Id);
+        Assert.Contains((await _sut.ListAsync(null, true, 1, 20)).Items, r => r.Id == old.Id);
+        Assert.Contains(_store.Audit, a => a.Action == AuditActions.ReleaseTrashed);
+
+        var restored = await _sut.RestoreAsync(_admin.Id, old.Id);
+        Assert.Null(restored.DeletedAt);
+        Assert.Contains((await _sut.ListAsync(null, false, 1, 20)).Items, r => r.Id == old.Id);
+        Assert.Empty((await _sut.ListAsync(null, true, 1, 20)).Items);
+        Assert.Contains(_store.Audit, a => a.Action == AuditActions.ReleaseRestored);
+    }
+
+    [Fact]
+    public async Task Xoa_vinh_vien_chi_tu_thung_rac_va_xoa_file()
+    {
+        var old = await _sut.PublishAsync(_admin.Id, Upload("1.0.0"));
+        await _sut.PublishAsync(_admin.Id, Upload("1.1.0"));
+
+        var e = await Assert.ThrowsAsync<AppException>(() => _sut.PurgeAsync(_admin.Id, old.Id));
+        Assert.Equal(ErrorCodes.InvalidState, e.Code);
+
+        await _sut.TrashAsync(_admin.Id, old.Id);
+        await _sut.PurgeAsync(_admin.Id, old.Id);
+
+        Assert.Single(_files.Saved);
+        Assert.Equal("simulator/1.1.0/AGVS-Simulator_1.1.0.zip", _files.Saved.Single().RelativePath);
+        Assert.NotNull(_store.Releases.Single(r => r.Id == old.Id).PurgedAt);
+        Assert.Empty((await _sut.ListAsync(null, true, 1, 20)).Items);
+        Assert.Single((await _sut.ListAsync(null, false, 1, 20)).Items);
+        Assert.Contains(_store.Audit, a => a.Action == AuditActions.ReleasePurged);
+        e = await Assert.ThrowsAsync<AppException>(() => _sut.RestoreAsync(_admin.Id, old.Id));
+        Assert.Equal(ErrorCodes.NotFound, e.Code);
+    }
+
+    [Fact]
+    public async Task Rollback_bo_qua_ban_trong_thung_rac()
+    {
+        var old = await _sut.PublishAsync(_admin.Id, Upload("1.0.0"));
+        _store.Releases.Single(r => r.Id == old.Id).ReleasedAt = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var current = await _sut.PublishAsync(_admin.Id, Upload("1.1.0"));
+        await _sut.TrashAsync(_admin.Id, old.Id);
+
+        var e = await Assert.ThrowsAsync<AppException>(() => _sut.RollbackAsync(_admin.Id, current.Id));
+        Assert.Equal(ErrorCodes.NoPreviousRelease, e.Code);
+    }
+
     private sealed class FakeStorage : IReleaseStorage
     {
         public List<StoredPackage> Saved { get; } = [];
@@ -142,12 +205,12 @@ public class ReleaseServiceTests
             using var ms = new MemoryStream();
             await content.CopyToAsync(ms, ct);
             var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(ms.ToArray()));
-            var stored = new StoredPackage($"{app}/{version}/{fileName}", ms.Length, sha);
+            var stored = new StoredPackage($"{LocalReleaseStorage.AppFolder(app)}/{version}/{fileName}", ms.Length, sha);
             Saved.Add(stored);
             return stored;
         }
 
         public string? Resolve(string app, string version, string fileName) => null;
-        public void Delete(StoredPackage package) => Saved.Remove(package);
+        public void Delete(StoredPackage package) => Saved.RemoveAll(p => p.RelativePath == package.RelativePath);
     }
 }

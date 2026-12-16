@@ -651,9 +651,9 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
 
     public void Add(Release release) => Releases.Add(release);
 
-    Task<(IReadOnlyList<Release> Items, int Total)> IReleaseRepository.ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct)
+    Task<(IReadOnlyList<Release> Items, int Total)> IReleaseRepository.ListAsync(ReleaseApp? app, bool trash, int page, int pageSize, CancellationToken ct)
     {
-        var q = Releases.Where(r => app is null || r.App == app).OrderByDescending(r => r.ReleasedAt).ToList();
+        var q = Releases.Where(r => r.PurgedAt == null && (r.DeletedAt != null) == trash && (app is null || r.App == app)).OrderByDescending(r => r.ReleasedAt).ToList();
         return Task.FromResult<(IReadOnlyList<Release>, int)>(([.. q.Skip((page - 1) * pageSize).Take(pageSize)], q.Count));
     }
 
@@ -663,7 +663,7 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
         Task.FromResult(Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Published).ToList());
 
     public Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default) =>
-        Task.FromResult(Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before)
+        Task.FromResult(Releases.Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before && r.DeletedAt == null && r.PurgedAt == null)
             .OrderByDescending(r => r.ReleasedAt).FirstOrDefault());
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)

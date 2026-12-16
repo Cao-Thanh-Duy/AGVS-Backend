@@ -68,6 +68,9 @@ public static class AuditActions
     public const string UsersImported = "USERS_IMPORTED";
     public const string ReleasePublished = "RELEASE_PUBLISHED";
     public const string ReleaseRolledBack = "RELEASE_ROLLED_BACK";
+    public const string ReleaseTrashed = "RELEASE_TRASHED";
+    public const string ReleaseRestored = "RELEASE_RESTORED";
+    public const string ReleasePurged = "RELEASE_PURGED";
     public const string ManualUploaded = "MANUAL_UPLOADED";
     public const string VehicleSaved = "VEHICLE_SAVED";
     public const string ScenarioSaved = "SCENARIO_SAVED";

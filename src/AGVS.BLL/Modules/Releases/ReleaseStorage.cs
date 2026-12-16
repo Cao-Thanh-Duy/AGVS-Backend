@@ -92,6 +92,11 @@ public sealed partial class LocalReleaseStorage(IOptions<ReleaseStorageOptions> 
     public void Delete(StoredPackage package)
     {
         var full = Path.GetFullPath(Path.Combine(RootPath, package.RelativePath));
-        if (full.StartsWith(RootPath, StringComparison.OrdinalIgnoreCase)) File.Delete(full);
+        if (!full.StartsWith(RootPath, StringComparison.OrdinalIgnoreCase)) return;
+        File.Delete(full);
+        // xoá luôn thư mục phiên bản nếu đã trống (xoá vĩnh viễn ở W-15) để không để lại thư mục rỗng trên VPS
+        var folder = Path.GetDirectoryName(full);
+        if (folder is not null && folder.Length > RootPath.Length && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+            Directory.Delete(folder);
     }
 }

@@ -304,13 +304,14 @@ public interface IReleaseRepository
     Task<Release?> GetLatestAsync(ReleaseApp app, CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
     void Add(Release release);
-    /// <summary>W-15: lịch sử bản phát hành (mới nhất trước) kèm người phát hành; <paramref name="app"/> null = mọi ứng dụng.</summary>
-    Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default);
+    /// <summary>W-15: lịch sử bản phát hành (mới nhất trước) kèm người phát hành; <paramref name="app"/> null = mọi ứng dụng.
+    /// <paramref name="trash"/> = chỉ bản trong thùng rác; bản đã xoá vĩnh viễn không bao giờ có.</summary>
+    Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, bool trash, int page, int pageSize, CancellationToken ct = default);
     /// <summary>Bản (đang theo dõi) kèm người phát hành.</summary>
     Task<Release?> GetAsync(Guid id, CancellationToken ct = default);
     /// <summary>Các bản đang PUBLISHED của ứng dụng (đang theo dõi) — thường chỉ một.</summary>
     Task<List<Release>> ListPublishedAsync(ReleaseApp app, CancellationToken ct = default);
-    /// <summary>Bản SUPERSEDED mới nhất của ứng dụng phát hành trước <paramref name="before"/> (đang theo dõi, kèm người phát hành) — đích rollback.</summary>
+    /// <summary>Bản SUPERSEDED mới nhất của ứng dụng phát hành trước <paramref name="before"/>, không trong thùng rác (đang theo dõi, kèm người phát hành) — đích rollback.</summary>
     Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default);
     /// <summary>Cộng 1 lượt tải cho bản có đúng phiên bản + tên file (UPDATE nguyên tử, không đọc trước). false = không có bản đó.</summary>
     Task<bool> AddDownloadAsync(ReleaseApp app, string version, string fileName, CancellationToken ct = default);

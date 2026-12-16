@@ -52,7 +52,8 @@ public sealed record ClientReleaseDto(
     string PublishedBy,
     string FileName,
     bool Signed,
-    long DownloadCount);
+    long DownloadCount,
+    DateTimeOffset? DeletedAt = null);
 
 public sealed record ClientReleasePageDto(IReadOnlyList<ClientReleaseDto> Items, int Total, int Page, int PageSize);
 
@@ -62,11 +63,18 @@ public sealed record UploadReleaseCommand(
 
 public interface IReleaseService
 {
-    Task<ClientReleasePageDto> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default);
+    /// <summary><paramref name="trash"/> = danh sách thùng rác thay cho lịch sử.</summary>
+    Task<ClientReleasePageDto> ListAsync(ReleaseApp? app, bool trash, int page, int pageSize, CancellationToken ct = default);
     /// <summary>Lưu gói, tính SHA-256, phát hành; bản đang phát hành của cùng ứng dụng thành SUPERSEDED.</summary>
     Task<ClientReleaseDto> PublishAsync(Guid actorId, UploadReleaseCommand command, CancellationToken ct = default);
     /// <summary>Thu hồi bản đang phát hành (WITHDRAWN), phát hành lại bản SUPERSEDED liền trước (UC-05).</summary>
     Task<ClientReleaseDto> RollbackAsync(Guid actorId, Guid releaseId, CancellationToken ct = default);
+    /// <summary>Chuyển bản không còn dùng (không PUBLISHED) vào thùng rác; file vẫn giữ để khôi phục.</summary>
+    Task<ClientReleaseDto> TrashAsync(Guid actorId, Guid releaseId, CancellationToken ct = default);
+    /// <summary>Đưa bản trong thùng rác về lịch sử.</summary>
+    Task<ClientReleaseDto> RestoreAsync(Guid actorId, Guid releaseId, CancellationToken ct = default);
+    /// <summary>Xoá vĩnh viễn bản trong thùng rác: xoá file gói trên máy chủ, giữ dòng cho số liệu.</summary>
+    Task PurgeAsync(Guid actorId, Guid releaseId, CancellationToken ct = default);
     Task<ReleaseDto> GetLatestAsync(ReleaseApp app, CancellationToken ct = default);
     Task<ClientVersionDto> GetClientVersionAsync(CancellationToken ct = default);
     /// <summary>null khi chưa có bản Launcher đã ký (API trả 204, Launcher chạy tiếp).</summary>
@@ -99,11 +107,11 @@ public sealed partial class ReleaseService(
         }
     }
 
-    public async Task<ClientReleasePageDto> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default)
+    public async Task<ClientReleasePageDto> ListAsync(ReleaseApp? app, bool trash, int page, int pageSize, CancellationToken ct = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
-        var (items, total) = await releases.ListAsync(app, page, pageSize, ct);
+        var (items, total) = await releases.ListAsync(app, trash, page, pageSize, ct);
         return new ClientReleasePageDto([.. items.Select(ToDto)], total, page, pageSize);
     }
 
@@ -195,9 +203,59 @@ public sealed partial class ReleaseService(
         return ToDto(previous);
     }
 
+    public async Task<ClientReleaseDto> TrashAsync(Guid actorId, Guid releaseId, CancellationToken ct = default)
+    {
+        var (actor, release) = await LoadAsync(actorId, releaseId, ct);
+        if (release.DeletedAt is not null)
+            throw new AppException(ErrorCodes.InvalidState, "Bản này đã ở thùng rác", AppErrorKind.BusinessRule);
+        // bản đang phát hành là bản Launcher / Unity đang tải về: thu hồi trước rồi mới xoá được
+        if (release.Status == ReleaseStatus.Published)
+            throw new AppException(ErrorCodes.InvalidState, "Không xoá được bản đang phát hành", AppErrorKind.BusinessRule);
+        release.DeletedAt = clock.GetUtcNow();
+        audit.Record(actor, AuditActions.ReleaseTrashed, "CLIENT_RELEASE", release.Id.ToString(),
+            new { App = release.App.ToString(), release.Version });
+        await uow.SaveChangesAsync(ct);
+        return ToDto(release);
+    }
+
+    public async Task<ClientReleaseDto> RestoreAsync(Guid actorId, Guid releaseId, CancellationToken ct = default)
+    {
+        var (actor, release) = await LoadAsync(actorId, releaseId, ct);
+        if (release.DeletedAt is null)
+            throw new AppException(ErrorCodes.InvalidState, "Bản này không ở thùng rác", AppErrorKind.BusinessRule);
+        release.DeletedAt = null;
+        audit.Record(actor, AuditActions.ReleaseRestored, "CLIENT_RELEASE", release.Id.ToString(),
+            new { App = release.App.ToString(), release.Version });
+        await uow.SaveChangesAsync(ct);
+        return ToDto(release);
+    }
+
+    public async Task PurgeAsync(Guid actorId, Guid releaseId, CancellationToken ct = default)
+    {
+        var (actor, release) = await LoadAsync(actorId, releaseId, ct);
+        if (release.DeletedAt is null)
+            throw new AppException(ErrorCodes.InvalidState, "Chỉ xoá vĩnh viễn được bản đã ở thùng rác", AppErrorKind.BusinessRule);
+        release.PurgedAt = clock.GetUtcNow();
+        audit.Record(actor, AuditActions.ReleasePurged, "CLIENT_RELEASE", release.Id.ToString(),
+            new { App = release.App.ToString(), release.Version, release.FileName, release.SizeBytes });
+        await uow.SaveChangesAsync(ct);
+        // xoá file sau khi đã ghi CSDL: xoá file hỏng thì còn file mồ côi, không có dòng trỏ vào file đã mất
+        storage.Delete(new StoredPackage($"{LocalReleaseStorage.AppFolder(release.App)}/{release.Version}/{release.FileName}", release.SizeBytes, release.Sha256));
+    }
+
+    /// <summary>Bản phát hành chưa xoá vĩnh viễn + người thao tác.</summary>
+    private async Task<(User Actor, Release Release)> LoadAsync(Guid actorId, Guid releaseId, CancellationToken ct)
+    {
+        var actor = await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+        var release = await releases.GetAsync(releaseId, ct);
+        if (release is null || release.PurgedAt is not null)
+            throw new AppException(ErrorCodes.NotFound, "Không tìm thấy bản phát hành", AppErrorKind.NotFound);
+        return (actor, release);
+    }
+
     private static ClientReleaseDto ToDto(Release r) => new(
         r.Id, r.App, r.Version, r.Mandatory, r.DownloadUrl, r.Sha256.Trim(), r.SizeBytes,
-        r.Notes.Count == 0 ? null : string.Join('\n', r.Notes), r.ReleasedAt, r.Status, r.PublishedBy?.Username ?? "", r.FileName, r.Signature is not null, r.DownloadCount);
+        r.Notes.Count == 0 ? null : string.Join('\n', r.Notes), r.ReleasedAt, r.Status, r.PublishedBy?.Username ?? "", r.FileName, r.Signature is not null, r.DownloadCount, r.DeletedAt);
 
     public async Task<ReleaseDto> GetLatestAsync(ReleaseApp app, CancellationToken ct = default)
     {
