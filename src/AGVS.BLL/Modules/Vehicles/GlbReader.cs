@@ -14,13 +14,17 @@ public sealed record GlbBounds(IReadOnlyList<double> Min, IReadOnlyList<double> 
 /// <summary>Kết quả đọc GLB. <c>Errors</c> khác rỗng thì không nhận file, các phần còn lại có thể thiếu.</summary>
 public sealed record GlbInfo(
     IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, IReadOnlyList<GlbNode> Nodes, IReadOnlyList<GlbClip> Clips,
-    GlbBounds Bounds, int TriangleCount);
+    GlbBounds Bounds, int TriangleCount)
+{
+    /// <summary>Bộ phận đọc từ node P_ (quy ước clip trạng thái); rỗng khi model không theo quy ước.</summary>
+    public IReadOnlyList<GlbPart> Parts { get; init; } = [];
+}
 
 /// <summary>
 /// Đọc và kiểm GLB 2.0 mà không cần thư viện 3D: chỉ đọc phần JSON, kích thước ảnh và số đếm; không giải nén lưới. Giới hạn theo thứ Unity
 /// (glTFast) nạp được lúc chạy, thử trên bản build Windows 14/12: PNG / JPEG / Draco được, WebP / KTX2 / Meshopt không.
 /// </summary>
-public static class GlbReader
+public static partial class GlbReader
 {
     private const int MaxNodes = 5_000;
     private const int MaxNameLength = 120;
@@ -38,6 +42,7 @@ public static class GlbReader
         var clips = new List<GlbClip>();
         var bounds = new GlbBounds([0, 0, 0], [0, 0, 0]);
         long triangles = 0;
+        IReadOnlyList<GlbPart> parts = [];
 
         if (Split(file) is not var (json, bin) || json.Length == 0)
             return new GlbInfo(["File không phải GLB 2.0. Trong Blender chọn Export → glTF 2.0, Format = glTF Binary (.glb)"], [], [], [], bounds, 0);
@@ -52,6 +57,7 @@ public static class GlbReader
             CheckImages(root, bin, maxTextureSize, errors);
             ReadScene(root, errors, nodes, ref triangles, ref bounds);
             ReadClips(root, errors, clips);
+            parts = ReadParts(root, errors, warnings);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or OverflowException or ArgumentException or IndexOutOfRangeException)
         {
@@ -67,7 +73,7 @@ public static class GlbReader
         var size = Enumerable.Range(0, 3).Max(i => bounds.Max[i] - bounds.Min[i]);
         if (errors.Count == 0 && size is > 60 or < 0.1)
             warnings.Add($"Cạnh dài nhất là {size.ToString("0.###", CultureInfo.GetCultureInfo("vi-VN"))} m, kiểm tra lại đơn vị khi xuất (phải là mét)");
-        return new GlbInfo(errors, warnings, nodes, clips, bounds, (int)Math.Min(triangles, int.MaxValue));
+        return new GlbInfo(errors, warnings, nodes, clips, bounds, (int)Math.Min(triangles, int.MaxValue)) { Parts = parts };
     }
 
     /// <summary>Tách phần JSON và BIN của GLB; null khi sai khung file.</summary>

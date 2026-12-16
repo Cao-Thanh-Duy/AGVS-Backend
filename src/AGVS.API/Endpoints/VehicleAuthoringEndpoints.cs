@@ -123,6 +123,13 @@ public static class VehicleAuthoringEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
+        vehicles.MapPost("/{vehicleId:guid}/structure/extract", (Guid vehicleId, HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
+                service.ExtractStructureAsync(http.User.GetUserId(), vehicleId, ct))
+            .WithSummary("Lấy cấu trúc từ model: tạo / cập nhật bộ phận theo node P_ của model đang dùng, thêm hoạt động nháp")
+            .Produces<ExtractStructureResult>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
         vehicles.MapDelete("/{vehicleId:guid}/models/{modelId:guid}", async (Guid vehicleId, Guid modelId, HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
             {
                 await service.DeleteModelAsync(http.User.GetUserId(), vehicleId, modelId, ct);

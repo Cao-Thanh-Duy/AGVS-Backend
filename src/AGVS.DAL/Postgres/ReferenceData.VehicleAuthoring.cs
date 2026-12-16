@@ -98,5 +98,15 @@ public static partial class ReferenceData
                  {"key":"reverse","label":"Chạy ngược","type":"BOOLEAN","defaultValue":"false"}]
                 """,
         },
+        new()
+        {
+            // Clip trạng thái của bộ phận (quy ước P_ trong Blender): target 0 = nghỉ, 100 = hết clip.
+            Id = ActionTypeId(9), Code = "STATE", Name = "Đổi trạng thái bộ phận", RequiresNodes = false, DisplayOrder = 9,
+            MinClientVersion = "1.0.32",
+            ParamSchema = """
+                [{"key":"component","label":"Bộ phận","type":"COMPONENT","required":true},
+                 {"key":"target","label":"Trạng thái","type":"NUMBER","min":0,"max":100,"unit":"%","required":true,"defaultValue":"100"}]
+                """,
+        },
     ];
 }

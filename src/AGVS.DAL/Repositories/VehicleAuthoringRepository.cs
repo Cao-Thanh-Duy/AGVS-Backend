@@ -42,6 +42,8 @@ internal sealed class VehicleAuthoringRepository(AgvsDbContext db) : IVehicleAut
 
     public void Remove(VehicleModel model) => db.VehicleModels.Remove(model);
 
+    public void Add(VehicleComponent component) => db.VehicleComponents.Add(component);
+
     public void Add(ComponentAction action) => db.ComponentActions.Add(action);
 
     public void Remove(ComponentAction action) => db.ComponentActions.Remove(action);

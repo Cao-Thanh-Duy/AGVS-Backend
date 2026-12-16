@@ -37,6 +37,7 @@ internal sealed class VehicleModelConfiguration : IEntityTypeConfiguration<Vehic
         b.Property(x => x.Clips).HasColumnType("jsonb");
         b.Property(x => x.Bounds).HasColumnType("jsonb");
         b.Property(x => x.Warnings).HasColumnType("jsonb");
+        b.Property(x => x.Parts).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
         b.HasOne(x => x.Vehicle).WithMany(v => v.Models).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.UploadedBy).WithMany().HasForeignKey(x => x.UploadedById).OnDelete(DeleteBehavior.Restrict);
     }
