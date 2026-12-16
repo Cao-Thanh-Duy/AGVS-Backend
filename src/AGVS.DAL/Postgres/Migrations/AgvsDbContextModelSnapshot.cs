@@ -1324,6 +1324,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<long>("DownloadCount")
                         .HasColumnType("bigint")
                         .HasColumnName("download_count");
@@ -1357,6 +1361,10 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.Property<Guid>("PublishedById")
                         .HasColumnType("uuid")
                         .HasColumnName("published_by");
+
+                    b.Property<DateTimeOffset?>("PurgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purged_at");
 
                     b.Property<DateTimeOffset>("ReleasedAt")
                         .HasColumnType("timestamp with time zone")

@@ -18,6 +18,10 @@ public class Release : BaseEntity
     public DateTimeOffset ReleasedAt { get; set; }
     public ReleaseStatus Status { get; set; } = ReleaseStatus.Published;
     public DateTimeOffset? WithdrawnAt { get; set; }
+    /// <summary>Lúc chuyển vào thùng rác (W-15). Khác null = ẩn khỏi lịch sử, không rollback về được; file vẫn còn trên máy chủ.</summary>
+    public DateTimeOffset? DeletedAt { get; set; }
+    /// <summary>Lúc xoá vĩnh viễn khỏi thùng rác: file gói đã xoá, dòng giữ lại cho số liệu lượt tải và nhật ký.</summary>
+    public DateTimeOffset? PurgedAt { get; set; }
     /// <summary>Cột release_notes (text): mỗi ý một dòng.</summary>
     public List<string> Notes { get; set; } = [];
     /// <summary>Administrator đăng bản (client_releases.published_by).</summary>

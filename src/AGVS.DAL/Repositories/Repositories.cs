@@ -528,9 +528,10 @@ internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
 
     public void Add(Release release) => db.Releases.Add(release);
 
-    public async Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, int page, int pageSize, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<Release> Items, int Total)> ListAsync(ReleaseApp? app, bool trash, int page, int pageSize, CancellationToken ct = default)
     {
-        var q = db.Releases.AsNoTracking().Include(r => r.PublishedBy).AsQueryable();
+        var q = db.Releases.AsNoTracking().Include(r => r.PublishedBy).Where(r => r.PurgedAt == null);
+        q = trash ? q.Where(r => r.DeletedAt != null) : q.Where(r => r.DeletedAt == null);
         if (app is { } a) q = q.Where(r => r.App == a);
         var total = await q.CountAsync(ct);
         var items = await q.OrderByDescending(r => r.ReleasedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
@@ -545,7 +546,7 @@ internal sealed class ReleaseRepository(AgvsDbContext db) : IReleaseRepository
 
     public Task<Release?> GetPreviousAsync(ReleaseApp app, DateTimeOffset before, CancellationToken ct = default) =>
         db.Releases.Include(r => r.PublishedBy)
-            .Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before)
+            .Where(r => r.App == app && r.Status == ReleaseStatus.Superseded && r.ReleasedAt < before && r.DeletedAt == null && r.PurgedAt == null)
             .OrderByDescending(r => r.ReleasedAt).FirstOrDefaultAsync(ct);
 }
 

@@ -435,6 +435,8 @@ internal sealed class ReleaseConfiguration : IEntityTypeConfiguration<Release>
         b.ToTable("client_releases");
         b.KeyColumn("release_id");
         b.Property(x => x.ReleasedAt).HasColumnName("published_at");
+        b.Property(x => x.DeletedAt).HasColumnName("deleted_at");
+        b.Property(x => x.PurgedAt).HasColumnName("purged_at");
         b.Property(x => x.Status).HasMaxLength(16);
         b.Property(x => x.App).HasMaxLength(16);
         b.Property(x => x.Version).HasMaxLength(32);
