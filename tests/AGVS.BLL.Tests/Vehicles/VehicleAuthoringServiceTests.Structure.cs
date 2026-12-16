@@ -96,4 +96,19 @@ public partial class VehicleAuthoringServiceTests
         Assert.False(types.Single(t => t.Code == "HIGHLIGHT").Selectable);
         Assert.False(types.Single(t => t.Code == "LABEL").Selectable);
     }
+
+    [Fact]
+    public async Task STATE_luu_lai_nguyen_ban_doc_ve_co_clip_khong_bi_bao_loi()
+    {
+        var id = await Mooc();
+        await _sut.ExtractStructureAsync(_manager.Id, id);
+        var open = (await _sut.ListActionsAsync(id))[0];
+        var motion = open.Steps.Single().Motions.Single();
+        var input = new ComponentActionInput(open.Title, null, null, open.DisplayOrder,
+            [new ActionStepInput("Mở", null, null, null, null, null, [new StepMotionInput("STATE", null, motion.Params, 0, 1)])], open.RowVersion);
+
+        var saved = await _sut.UpdateActionAsync(_manager.Id, id, open.Id, input);
+
+        Assert.Equal("cua_trai", saved.Steps.Single().Motions.Single().Params.GetProperty("clip").GetString());
+    }
 }

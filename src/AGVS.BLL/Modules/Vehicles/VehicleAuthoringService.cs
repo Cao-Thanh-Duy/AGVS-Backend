@@ -435,7 +435,7 @@ public sealed class VehicleAuthoringService(
                     ActionType = type,
                     Nodes = VehicleRules.WriteNodes(targets),
                     Params = WithStateClip(type,
-                        MotionParams.Normalize(VehicleJson.ReadList<ActionParamDto>(type.ParamSchema), m.Params, clips, $"{at}.params", errors, stateClips.Keys), stateClips),
+                        MotionParams.Normalize(VehicleJson.ReadList<ActionParamDto>(type.ParamSchema), WithoutStateClip(type, m.Params), clips, $"{at}.params", errors, stateClips.Keys), stateClips),
                     DelaySec = m.DelaySec,
                     DurationSec = m.DurationSec,
                     Role = m.Role,
@@ -453,6 +453,15 @@ public sealed class VehicleAuthoringService(
     private static Dictionary<string, string> StateClips(Vehicle vehicle, HashSet<string> clips) =>
         vehicle.Components.Select(c => (c.HighlightKey, Clip: VehicleJson.Read<ComponentRig>(c.Rig)?.Clip))
             .Where(x => x.Clip is not null && clips.Contains(x.Clip)).ToDictionary(x => x.HighlightKey, x => x.Clip!, StringComparer.Ordinal);
+
+    /// <summary>STATE: bỏ `clip` client gửi lại (máy chủ tự ghi, client đọc rồi lưu nguyên thì không bị báo "không có tham số này").</summary>
+    private static JsonElement? WithoutStateClip(ActionType type, JsonElement? input)
+    {
+        if (type.Code != VehicleRules.StateType || input is not { ValueKind: JsonValueKind.Object } o || !o.TryGetProperty("clip", out _)) return input;
+        var copy = JsonNode.Parse(o.GetRawText())!.AsObject();
+        copy.Remove("clip");
+        return JsonDocument.Parse(copy.ToJsonString()).RootElement.Clone();
+    }
 
     /// <summary>
     /// STATE: ghi kèm tên clip của bộ phận để Unity, kiểm thiếu animation khi đổi model và thời lượng dùng chung đường của CLIP. Clip trùng mã bộ phận,
