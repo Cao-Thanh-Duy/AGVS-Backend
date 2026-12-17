@@ -29,6 +29,10 @@ public class Vehicle : Entity
     /// <summary>Khoá asset model trong bản build Unity.</summary>
     public required string ModelAssetKey { get; set; }
     public VehicleStatus Status { get; set; } = VehicleStatus.Active;
+    /// <summary>
+    /// Lúc chuyển vào thùng rác (Duy 17/12); null = không ở thùng rác. Chỉ phương tiện tải lên đang ngừng dùng; khôi phục thì vẫn ngừng dùng.
+    /// </summary>
+    public DateTimeOffset? DeletedAt { get; set; }
     public uint RowVersion { get; set; }
 
     public ICollection<Scenario> Scenarios { get; set; } = [];

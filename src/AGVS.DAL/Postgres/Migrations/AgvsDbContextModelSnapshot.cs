@@ -6261,6 +6261,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("current_model_id");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<string>("Guidelines")
                         .HasColumnType("text")
                         .HasColumnName("guidelines");

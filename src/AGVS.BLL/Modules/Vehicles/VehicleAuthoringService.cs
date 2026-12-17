@@ -152,6 +152,7 @@ public sealed class VehicleAuthoringService(
     {
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadUploaded(vehicleId, ct);
+        VehicleRules.EnsureNotTrashed(vehicle);
         if (vehicle.Status == VehicleStatus.Active) throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} đang được sử dụng", AppErrorKind.BusinessRule);
         VehicleRules.EnsureComplete(VehicleRules.Issues(vehicle));
         vehicle.Status = VehicleStatus.Active;

@@ -16,6 +16,8 @@ public sealed record VehicleDto(
     public bool Drivable { get; init; }
     /// <summary>Bản model đang dùng có ảnh đại diện thì mới có.</summary>
     public string? ThumbnailPath { get; init; }
+    /// <summary>contract.59: lúc chuyển vào thùng rác; null = không ở thùng rác.</summary>
+    public DateTimeOffset? DeletedAt { get; init; }
 }
 
 public sealed record VehicleTypeDto(Guid Id, string Code, string Name, VehicleGroup Group, int DisplayOrder)
@@ -44,6 +46,8 @@ public sealed record VehicleDetailDto(
     public bool Drivable { get; init; }
     public Guid? CurrentModelId { get; init; }
     public string? ThumbnailPath { get; init; }
+    /// <summary>contract.59: lúc chuyển vào thùng rác; null = không ở thùng rác.</summary>
+    public DateTimeOffset? DeletedAt { get; init; }
 }
 
 /// <summary>5 mục chữ bảng Tổng quan của xe / thiết bị ở màn Tìm hiểu xe (Duy 09/12, contract.46); trường null = Unity dùng chữ có sẵn.</summary>
