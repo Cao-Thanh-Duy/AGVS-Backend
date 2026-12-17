@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.59
+  version: 1.0.0-contract.60
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -766,6 +766,18 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Vehicle' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/purge:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    delete:
+      tags: [Vehicles]
+      operationId: purgeVehicle
+      summary: Xoá vĩnh viễn xe / thiết bị trong thùng rác (contract.60)
+      description: 'Xoá hẳn phương tiện kèm các bản model, bộ phận, hoạt động và file GLB trên máy chủ; không khôi phục được. Chưa ở thùng rác → 422 INVALID_STATE; phương tiện có sẵn → 422.'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '204': { description: OK }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/BusinessRule' }
   /vehicles/{vehicleId}/components:
@@ -3017,7 +3029,7 @@ components:
     AuditAction:
       type: string
       enum: [LOGIN, LOGOUT, PASSWORD_CHANGED, PASSWORD_RESET, USER_CREATED, USER_UPDATED, USER_DEACTIVATED, ROLE_ASSIGNED,
-        USERS_IMPORTED, RELEASE_PUBLISHED, RELEASE_ROLLED_BACK, RELEASE_TRASHED, RELEASE_RESTORED, RELEASE_PURGED, VEHICLE_SAVED, VEHICLE_TRASHED, VEHICLE_RESTORED, SCENARIO_SAVED, PRESET_SAVED,
+        USERS_IMPORTED, RELEASE_PUBLISHED, RELEASE_ROLLED_BACK, RELEASE_TRASHED, RELEASE_RESTORED, RELEASE_PURGED, VEHICLE_SAVED, VEHICLE_TRASHED, VEHICLE_RESTORED, VEHICLE_PURGED, SCENARIO_SAVED, PRESET_SAVED,
         SCORING_RULE_CHANGED, SPEED_LIMIT_CHANGED, EXERCISE_SAVED, EXERCISE_DELETED, EXERCISE_SUBMITTED, EXERCISE_REVIEWED, EXERCISE_PUBLISHED, EXERCISE_WITHDRAWN, EXERCISE_RETIRED,
         CLASS_SAVED, CLASS_JOINED, EXERCISE_ASSIGNED, ASSIGNMENT_CANCELLED, RESULTS_EXPORTED]
     AuditLogEntry:
