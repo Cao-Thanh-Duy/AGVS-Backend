@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.57
+  version: 1.0.0-contract.58
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -936,6 +936,25 @@ paths:
       x-permission: VEHICLE_MANAGE
       responses:
         '204': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/structure/extract:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+    post:
+      tags: [Vehicles]
+      operationId: extractVehicleStructure
+      summary: Lấy cấu trúc từ model (contract.58)
+      description: 'Theo node P_ của model đang dùng: mã chưa có thì tạo bộ phận (khoá = mã), mã đã có thì cập nhật rig, mảnh, cha và giữ phần chữ; bộ phận chưa có hoạt động thì thêm hoạt động nháp (STATE Mở / Đóng, bánh xe SPIN, đèn LIGHT). Gọi lại không nhân đôi. Model không có node P_, mảnh đang thuộc bộ phận tự soạn khác, xe có sẵn → 422.'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExtractStructureResult' }
+        '401': { $ref: '#/components/responses/AuthRequired' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/BusinessRule' }
   /vehicles/{vehicleId}/models/{modelId}/activate:
@@ -3122,6 +3141,33 @@ components:
               field: { type: string, description: 'model, components, components.<id> hoặc actions.<id>' }
               message: { type: string }
     Vector3: { type: array, minItems: 3, maxItems: 3, items: { type: number }, description: '[x, y, z] theo hệ toạ độ của GLB: mét, Y hướng lên, +Z đầu xe. Unity đổi sang hệ của mình (đảo X)' }
+    VehiclePart:
+      type: object
+      required: [code, name, kind, node, meshes]
+      properties:
+        code: { type: string, pattern: '^[a-z0-9_]{2,32}$' }
+        name: { type: string }
+        parentCode: { type: string, nullable: true }
+        kind: { type: string, enum: [door, lever, pin, light, wheel, group, static] }
+        node: { type: string, description: Tên node P_ trong file }
+        meshes: { type: array, items: { type: string } }
+        clip:
+          type: object
+          nullable: true
+          required: [name, durationSec]
+          properties:
+            name: { type: string }
+            durationSec: { type: number }
+        axis: { type: string, nullable: true }
+        color: { type: string, nullable: true }
+    ExtractStructureResult:
+      type: object
+      required: [created, updated, actionsCreated, missingParts]
+      properties:
+        created: { type: integer }
+        updated: { type: integer }
+        actionsCreated: { type: integer }
+        missingParts: { type: array, items: { type: string } }
     ModelBounds:
       type: object
       required: [min, max]
@@ -3130,7 +3176,7 @@ components:
         max: { $ref: '#/components/schemas/Vector3' }
     VehicleModel:
       type: object
-      required: [id, version, current, fileName, sizeBytes, sha256, triangleCount, nodes, clips, bounds, warnings, hasThumbnail, uploadedAt, uploadedBy, missing]
+      required: [id, version, current, fileName, sizeBytes, sha256, triangleCount, nodes, clips, bounds, warnings, hasThumbnail, uploadedAt, uploadedBy, missing, parts, missingParts]
       properties:
         id: { type: string, format: uuid }
         version: { type: integer }
@@ -3158,6 +3204,11 @@ components:
               name: { type: string }
               durationSec: { type: number }
         bounds: { $ref: '#/components/schemas/ModelBounds' }
+        parts:
+          type: array
+          description: 'contract.58 — bộ phận đọc từ node P_<mã> (extras.agvs: kind, name, axis, color), xếp cha trước con; rỗng khi model không theo quy ước'
+          items: { $ref: '#/components/schemas/VehiclePart' }
+        missingParts: { type: array, items: { type: string }, description: 'contract.58 — mã bộ phận đã lấy từ model trước mà bản này không còn' }
         warnings: { type: array, items: { type: string }, description: 'Không chặn (model một khối, kích thước lạ)' }
         hasThumbnail: { type: boolean }
         uploadedAt: { type: string, format: date-time }
@@ -3205,7 +3256,7 @@ components:
       properties:
         key: { type: string, example: toDeg }
         label: { type: string, example: Tới góc }
-        type: { type: string, enum: [NUMBER, VECTOR3, BOOLEAN, CHOICE, TEXT, COLOR, CLIP] }
+        type: { type: string, enum: [NUMBER, VECTOR3, BOOLEAN, CHOICE, TEXT, COLOR, CLIP, COMPONENT], description: 'COMPONENT (contract.58) = khoá (highlightKey) của bộ phận có clip trạng thái trong model đang dùng' }
         required: { type: boolean }
         min: { type: number, nullable: true }
         max: { type: number, nullable: true, description: 'NUMBER: giá trị lớn nhất; TEXT: số ký tự' }
@@ -3222,10 +3273,11 @@ components:
         defaultValue: { type: string, nullable: true }
     ActionType:
       type: object
-      required: [id, code, name, requiresNodes, params]
+      required: [id, code, name, requiresNodes, params, selectable]
       properties:
         id: { type: string, format: uuid }
-        code: { type: string, example: ROTATE, description: 'ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB)' }
+        code: { type: string, example: ROTATE, description: 'ROTATE, TRANSLATE, SPIN, LIGHT, SHAKE, HIGHLIGHT, LABEL, CLIP (animation có sẵn trong GLB), STATE (contract.58: đưa bộ phận về trạng thái 0 – 100 % của clip trạng thái; máy chủ ghi kèm params.clip, thời lượng = cả clip)' }
+        selectable: { type: boolean, description: 'contract.58 — false = kiểu cũ chỉ để đọc / phát dữ liệu đã có (HIGHLIGHT, LABEL), không cho chọn khi soạn' }
         name: { type: string, example: Xoay }
         requiresNodes: { type: boolean }
         params: { type: array, items: { $ref: '#/components/schemas/ActionParam' } }
@@ -4249,6 +4301,15 @@ components:
               safetyNote: { type: string, nullable: true }
               nodes: { type: array, items: { type: string } }
               actions: { type: array, items: { $ref: '#/components/schemas/ClientComponentAction' } }
+              rig:
+                type: object
+                description: 'contract.58 — cách bộ phận chuyển động theo model (node P_); kind rỗng = bộ phận không lấy từ model. Chuỗi rỗng thay null (JsonUtility)'
+                required: [kind, clip, axis, color]
+                properties:
+                  kind: { type: string, description: 'door, lever, pin, light, wheel, group, static hoặc rỗng' }
+                  clip: { type: string, description: Clip trạng thái (tên = mã bộ phận) }
+                  axis: { type: string, description: 'Trục quay bánh xe: x, y, z' }
+                  color: { type: string, description: 'Màu đèn #RRGGBB' }
     ClientComponentAction:
       type: object
       required: [id, title, steps]
