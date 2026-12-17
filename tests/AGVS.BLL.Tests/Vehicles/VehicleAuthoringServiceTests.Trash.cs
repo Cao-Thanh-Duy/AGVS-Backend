@@ -63,6 +63,25 @@ public partial class VehicleAuthoringServiceTests
     }
 
     [Fact]
+    public async Task Xoa_vinh_vien_chi_tu_thung_rac_xoa_ca_du_lieu_va_file()
+    {
+        var id = await Retired();
+        Assert.Equal(ErrorCodes.InvalidState, (await Fails(() => _sut.PurgeAsync(_manager.Id, id))).Code);
+        await _catalog.TrashVehicleAsync(_manager.Id, id);
+        var files = _storage.Files.Count;
+        Assert.True(files > 0);
+
+        await _sut.PurgeAsync(_manager.Id, id);
+
+        Assert.DoesNotContain(_store.Vehicles, v => v.Id == id);
+        Assert.DoesNotContain(_store.Components, c => c.VehicleId == id);
+        Assert.True(_storage.Files.Count < files);
+        Assert.Empty(await _catalog.ListVehiclesAsync(null, trash: true));
+        Assert.Contains(_store.Audit, a => a.Action == AuditActions.VehiclePurged && a.TargetId == id.ToString());
+        Assert.Equal(ErrorCodes.NotFound, (await Fails(() => _sut.PurgeAsync(_manager.Id, id))).Code);
+    }
+
+    [Fact]
     public async Task Trong_thung_rac_thi_khong_dung_lai_khong_dua_vao_su_dung_khong_xoa_lan_hai()
     {
         var id = await Retired();
