@@ -29,6 +29,8 @@ public interface IVehicleAuthoringService
     /// <summary>Tạo bản nháp, trả Id.</summary>
     Task<Guid> CreateAsync(Guid actorId, CreateVehicleRequest request, CancellationToken ct = default);
     Task DeleteAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
+    /// <summary>Xoá vĩnh viễn phương tiện trong thùng rác kèm model, bộ phận, hoạt động và file GLB (Duy 17/12, contract.60).</summary>
+    Task PurgeAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
     Task<VehicleReadinessDto> CheckAsync(Guid vehicleId, CancellationToken ct = default);
     Task PublishAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
 
@@ -129,6 +131,21 @@ public sealed class VehicleAuthoringService(
         var vehicle = await LoadUploaded(vehicleId, ct);
         if (vehicle.Status != VehicleStatus.Draft)
             throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá được bản nháp. {VehicleRules.NounOf(vehicle)} đã đưa vào sử dụng thì chọn Ngừng dùng", AppErrorKind.BusinessRule);
+        await RemoveAsync(actor, vehicle, AuditActions.VehicleSaved, ct);
+    }
+
+    public async Task PurgeAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadUploaded(vehicleId, ct);
+        if (vehicle.DeletedAt is null)
+            throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá vĩnh viễn được {VehicleRules.NounOf(vehicle).ToLowerInvariant()} đã ở thùng rác", AppErrorKind.BusinessRule);
+        await RemoveAsync(actor, vehicle, AuditActions.VehiclePurged, ct);
+    }
+
+    /// <summary>Xoá hẳn phương tiện: bộ phận, hoạt động, bản model theo cascade; xoá thư mục GLB sau khi đã ghi CSDL.</summary>
+    private async Task RemoveAsync(User actor, Vehicle vehicle, string action, CancellationToken ct)
+    {
         if (vehicle.CurrentModel is not null)
         {
             // vehicles và vehicle_models trỏ lẫn nhau: gỡ một chiều trước thì EF mới xếp được thứ tự xoá
@@ -137,7 +154,7 @@ public sealed class VehicleAuthoringService(
             await Save(null, ct);
         }
         repo.Remove(vehicle);
-        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name, Deleted = true });
+        audit.Record(actor, action, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name, Deleted = true });
         await Save(null, ct);
         TryDeleteFolder(vehicle.Id.ToString());
     }

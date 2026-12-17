@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.60 — xoá vĩnh viễn xe / thiết bị (Duy 17/12):** `DELETE /vehicles/{id}/purge` (chỉ phương tiện trong thùng rác; xoá hẳn model, bộ phận, hoạt động, file GLB; 204), chưa ở thùng rác → 422 `INVALID_STATE`; `AuditAction` thêm `VEHICLE_PURGED`. Web: nút Xoá vĩnh viễn trong thùng rác W-04.
 - [ ] **contract.59 — thùng rác xe / thiết bị (Duy 17/12):** `POST /vehicles/{id}/trash` (chỉ phương tiện tự thêm đang RETIRED; có sẵn, đang dùng, bản nháp, đã ở thùng rác → 422 `INVALID_STATE`), `POST /vehicles/{id}/restore` (vẫn RETIRED); `GET /vehicles?trash=true` (Training Manager; vai trò khác nhận rỗng); `Vehicle.deletedAt`. `GET /vehicles` mặc định không gồm phương tiện trong thùng rác; vai trò khác Training Manager xem phương tiện trong thùng rác → 404. Dùng lại / đưa vào sử dụng khi còn trong thùng rác → 422. `AuditAction` thêm `VEHICLE_TRASHED`, `VEHICLE_RESTORED`. Web: W-04 nút Xoá ở phương tiện ngừng dùng, nút Thùng rác. Unity không đổi (phương tiện ngừng dùng vốn không vào gói).
 - [ ] **contract.58 — clip trạng thái cho xe / thiết bị mới (Duy 16/12):** `POST /vehicles/{id}/structure/extract` → `ExtractStructureResult` (created, updated, actionsCreated, missingParts). `VehicleModel.parts` (`VehiclePart`: bộ phận đọc từ node `P_<mã>` + `extras.agvs`), `VehicleModel.missingParts`. `ActionType.selectable` (HIGHLIGHT, LABEL = false: không cho chọn, dữ liệu cũ vẫn đọc / phát); kiểu mới `STATE` (tham số `component` kiểu `COMPONENT` + `target` 0 – 100 %, máy chủ ghi kèm `params.clip`, `minClientVersion` 1.0.32). `/client/content.customVehicles[].components[].rig` (kind, clip, axis, color — chuỗi rỗng khi không có). File GLB có node P_ sai quy ước → 400 khi tải lên. Web (GĐ2): nút Lấy cấu trúc, bỏ Tô sáng / Nhãn chữ khỏi ô chọn, ô STATE. Unity (GĐ3): phát STATE.
 - [ ] **contract.57 — thùng rác bản phát hành (Duy 16/12):** `DELETE /client-releases/{id}` (chuyển vào thùng rác, bản PUBLISHED → 422), `POST /client-releases/{id}/restore`, `DELETE /client-releases/{id}/purge` (chỉ bản trong thùng rác, xoá file trên máy chủ, 204); `GET /client-releases?trash=true`; `ClientRelease.deletedAt`; `AuditAction` thêm `RELEASE_TRASHED`, `RELEASE_RESTORED`, `RELEASE_PURGED`. Web: W-15 nút Xoá, xem Thùng rác.
@@ -152,6 +153,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-17 · BE-XOA-VINH-VIEN-XE · Xoá vĩnh viễn xe / thiết bị trong thùng rác (contract.60)
+
+**Đã làm** (nhánh `feature/BE-XOA-VINH-VIEN-XE`; Duy 17/12: thêm nút xoá vĩnh viễn trong thùng rác xe): `VehicleAuthoringService.PurgeAsync` + `DELETE /vehicles/{id}/purge`: chỉ phương tiện tự thêm đã ở thùng rác; dùng chung đường xoá bản nháp (`RemoveAsync`: gỡ model đang dùng, xoá phương tiện — bộ phận, hoạt động, bản model theo cascade —, xoá thư mục GLB sau khi ghi CSDL). Audit `VEHICLE_PURGED`. Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 497/497 (1 mới); format sạch. Postgres dev + Web: tạo moóc thử có GLB, ngừng dùng → thùng rác → Xoá vĩnh viễn: 204, xe và bản model mất khỏi CSDL, thư mục GLB bị xoá, audit `VEHICLE_PURGED`; chưa ở thùng rác → 422.
+**Thay đổi hợp đồng API**: contract.60.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-17 · BE-THUNG-RAC-XE · Thùng rác xe / thiết bị tự thêm (contract.59)
 

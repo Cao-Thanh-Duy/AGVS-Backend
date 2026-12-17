@@ -75,6 +75,7 @@ public static class AuditActions
     public const string VehicleSaved = "VEHICLE_SAVED";
     public const string VehicleTrashed = "VEHICLE_TRASHED";
     public const string VehicleRestored = "VEHICLE_RESTORED";
+    public const string VehiclePurged = "VEHICLE_PURGED";
     public const string ScenarioSaved = "SCENARIO_SAVED";
     public const string PresetSaved = "PRESET_SAVED";
     public const string ScoringRuleChanged = "SCORING_RULE_CHANGED";

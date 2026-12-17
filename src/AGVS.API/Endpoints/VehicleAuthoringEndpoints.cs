@@ -77,6 +77,16 @@ public static class VehicleAuthoringEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
 
+        vehicles.MapDelete("/{vehicleId:guid}/purge", async (Guid vehicleId, HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
+            {
+                await service.PurgeAsync(http.User.GetUserId(), vehicleId, ct);
+                return TypedResults.NoContent();
+            })
+            .WithSummary("Xoá vĩnh viễn xe / thiết bị trong thùng rác kèm model, bộ phận, hoạt động và file GLB")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
         vehicles.MapGet("/{vehicleId:guid}/readiness", (Guid vehicleId, IVehicleAuthoringService service, CancellationToken ct) => service.CheckAsync(vehicleId, ct))
             .WithSummary("Còn thiếu gì để đưa vào sử dụng")
             .Produces<VehicleReadinessDto>()
