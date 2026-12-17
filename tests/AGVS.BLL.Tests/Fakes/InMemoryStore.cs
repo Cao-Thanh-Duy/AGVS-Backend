@@ -135,8 +135,8 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
 
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
-        Task.FromResult(Vehicles.Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToList());
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool trash = false) =>
+        Task.FromResult(Vehicles.Where(v => (status == null || v.Status == status) && (trash ? v.DeletedAt != null : v.DeletedAt == null)).OrderBy(v => v.Code).ToList());
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
     {

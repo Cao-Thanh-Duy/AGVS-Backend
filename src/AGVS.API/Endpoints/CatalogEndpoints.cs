@@ -24,9 +24,9 @@ public static class CatalogEndpoints
 
     private static void MapVehicles(RouteGroupBuilder vehicles)
     {
-        vehicles.MapGet("/", ([FromQuery] string? status, HttpContext http, ICatalogService service, CancellationToken ct) =>
-                service.ListVehiclesAsync(QueryEnum.Parse<VehicleStatus>(status, "status"), ct, includeDrafts: CanSeeDrafts(http)))
-            .WithSummary("Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08)")
+        vehicles.MapGet("/", ([FromQuery] string? status, [FromQuery] bool? trash, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.ListVehiclesAsync(QueryEnum.Parse<VehicleStatus>(status, "status"), ct, includeDrafts: CanSeeDrafts(http), trash: trash ?? false))
+            .WithSummary("Danh sách xe (W-04, cũng dùng cho bộ lọc W-07/W-08); trash=true là thùng rác (chỉ Training Manager)")
             .Produces<IReadOnlyList<VehicleDto>>()
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest);
 
@@ -49,6 +49,22 @@ public static class CatalogEndpoints
                 service.SetVehicleStatusAsync(http.User.GetUserId(), vehicleId, body, ct))
             .RequireAuthorization(Policies.Manager)
             .WithSummary("Ngừng dùng / dùng lại xe — phải còn ít nhất một xe ACTIVE (LAST_ACTIVE_VEHICLE, MSG-27)")
+            .Produces<VehicleDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        vehicles.MapPost("/{vehicleId:guid}/trash", (Guid vehicleId, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.TrashVehicleAsync(http.User.GetUserId(), vehicleId, ct))
+            .RequireAuthorization(Policies.Manager)
+            .WithSummary("Chuyển xe / thiết bị tự thêm đang ngừng dùng vào thùng rác (giữ dữ liệu, khôi phục được)")
+            .Produces<VehicleDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
+        vehicles.MapPost("/{vehicleId:guid}/restore", (Guid vehicleId, HttpContext http, ICatalogService service, CancellationToken ct) =>
+                service.RestoreVehicleAsync(http.User.GetUserId(), vehicleId, ct))
+            .RequireAuthorization(Policies.Manager)
+            .WithSummary("Khôi phục từ thùng rác — vẫn ngừng dùng")
             .Produces<VehicleDto>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);

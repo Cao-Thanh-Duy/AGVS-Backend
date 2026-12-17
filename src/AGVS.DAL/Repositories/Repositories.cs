@@ -117,8 +117,9 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
 {
     private static readonly VersionStatus[] Approved = [VersionStatus.Ready, VersionStatus.Published];
 
-    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default) =>
-        db.Vehicles.AsNoTracking().Include(v => v.Type).Include(v => v.CurrentModel).Where(v => status == null || v.Status == status).OrderBy(v => v.Code).ToListAsync(ct);
+    public Task<List<Vehicle>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool trash = false) =>
+        db.Vehicles.AsNoTracking().Include(v => v.Type).Include(v => v.CurrentModel)
+            .Where(v => (status == null || v.Status == status) && (trash ? v.DeletedAt != null : v.DeletedAt == null)).OrderBy(v => v.Code).ToListAsync(ct);
 
     public Task<Vehicle?> GetVehicleAsync(Guid vehicleId, bool withComponents, CancellationToken ct = default)
     {

@@ -15,6 +15,13 @@ public static class VehicleRules
     /// <summary>"Xe" hay "Thiết bị" theo nhóm của loại (Duy 15/12) — hai tab ở Portal W-04 và Unity S-02.</summary>
     public static string NounOf(Vehicle vehicle) => vehicle.Type?.Group == VehicleGroup.Equipment ? "Thiết bị" : "Xe";
 
+    /// <summary>Phương tiện trong thùng rác (contract.59) phải khôi phục trước khi dùng lại hay đưa vào sử dụng.</summary>
+    public static void EnsureNotTrashed(Vehicle vehicle)
+    {
+        if (vehicle.DeletedAt is not null)
+            throw new AppException(ErrorCodes.InvalidState, $"{NounOf(vehicle)} đang ở thùng rác, khôi phục trước", AppErrorKind.BusinessRule);
+    }
+
     private static string MissingTexts(string? location, string? function) =>
         string.Join(", ", new[] { string.IsNullOrWhiteSpace(location) ? "vị trí" : null, string.IsNullOrWhiteSpace(function) ? "chức năng" : null }.OfType<string>());
 
