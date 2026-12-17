@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.58
+  version: 1.0.0-contract.59
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -641,10 +641,11 @@ paths:
       tags: [Vehicles]
       operationId: listVehicles
       summary: Danh sách phương tiện (W-04, cũng dùng cho bộ lọc W-07/W-08)
-      description: contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy.
+      description: contract.54 — gồm cả phương tiện tự thêm; ô chọn xe của kịch bản, bài tập, tốc độ chỉ lấy `drivable = true`. Bản nháp (DRAFT) chỉ Training Manager thấy. contract.59 — không gồm phương tiện trong thùng rác.
       x-permission: PORTAL_ACCESS
       parameters:
         - { name: status, in: query, schema: { $ref: '#/components/schemas/VehicleStatus' } }
+        - { name: trash, in: query, schema: { type: boolean, default: false }, description: 'contract.59 — true = chỉ phương tiện trong thùng rác (Training Manager; vai trò khác nhận danh sách rỗng)' }
       responses:
         '200':
           description: OK
@@ -734,6 +735,38 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Vehicle' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/trash:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    post:
+      tags: [Vehicles]
+      operationId: trashVehicle
+      summary: Chuyển xe / thiết bị vào thùng rác (contract.59)
+      description: 'Chỉ phương tiện tự thêm (UPLOADED) đang RETIRED; giữ nguyên model, bộ phận, hoạt động. Có sẵn (BUILT_IN), đang dùng, bản nháp (dùng DELETE) hoặc đã ở thùng rác → 422 INVALID_STATE.'
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: Đã chuyển vào thùng rác
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/{vehicleId}/restore:
+    parameters: [{ $ref: '#/components/parameters/VehicleId' }]
+    post:
+      tags: [Vehicles]
+      operationId: restoreVehicle
+      summary: Khôi phục xe / thiết bị từ thùng rác (contract.59)
+      description: Khôi phục vẫn RETIRED (Dùng lại là bước riêng). Không ở thùng rác → 422 INVALID_STATE. Dùng lại / đưa vào sử dụng phương tiện còn trong thùng rác → 422 INVALID_STATE.
+      x-permission: VEHICLE_MANAGE
+      responses:
+        '200':
+          description: Đã khôi phục
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/BusinessRule' }
   /vehicles/{vehicleId}/components:
     parameters: [{ $ref: '#/components/parameters/VehicleId' }]
@@ -3053,6 +3086,7 @@ components:
         modelSource: { type: string, enum: [BUILT_IN, UPLOADED], description: contract.54 — model có sẵn trong bản Unity hay GLB tải lên }
         drivable: { type: boolean, description: contract.54 — có kịch bản / bài tập / giới hạn tốc độ; ô chọn xe lọc theo trường này }
         thumbnailPath: { type: string, nullable: true, description: 'contract.54 — đường dẫn sau /api/v1, cần token' }
+        deletedAt: { type: string, format: date-time, nullable: true, description: 'contract.59 — lúc chuyển vào thùng rác; null = không ở thùng rác' }
     SpecificationItem:
       type: object
       required: [label, value]

@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.59 — thùng rác xe / thiết bị (Duy 17/12):** `POST /vehicles/{id}/trash` (chỉ phương tiện tự thêm đang RETIRED; có sẵn, đang dùng, bản nháp, đã ở thùng rác → 422 `INVALID_STATE`), `POST /vehicles/{id}/restore` (vẫn RETIRED); `GET /vehicles?trash=true` (Training Manager; vai trò khác nhận rỗng); `Vehicle.deletedAt`. `GET /vehicles` mặc định không gồm phương tiện trong thùng rác; vai trò khác Training Manager xem phương tiện trong thùng rác → 404. Dùng lại / đưa vào sử dụng khi còn trong thùng rác → 422. `AuditAction` thêm `VEHICLE_TRASHED`, `VEHICLE_RESTORED`. Web: W-04 nút Xoá ở phương tiện ngừng dùng, nút Thùng rác. Unity không đổi (phương tiện ngừng dùng vốn không vào gói).
 - [ ] **contract.58 — clip trạng thái cho xe / thiết bị mới (Duy 16/12):** `POST /vehicles/{id}/structure/extract` → `ExtractStructureResult` (created, updated, actionsCreated, missingParts). `VehicleModel.parts` (`VehiclePart`: bộ phận đọc từ node `P_<mã>` + `extras.agvs`), `VehicleModel.missingParts`. `ActionType.selectable` (HIGHLIGHT, LABEL = false: không cho chọn, dữ liệu cũ vẫn đọc / phát); kiểu mới `STATE` (tham số `component` kiểu `COMPONENT` + `target` 0 – 100 %, máy chủ ghi kèm `params.clip`, `minClientVersion` 1.0.32). `/client/content.customVehicles[].components[].rig` (kind, clip, axis, color — chuỗi rỗng khi không có). File GLB có node P_ sai quy ước → 400 khi tải lên. Web (GĐ2): nút Lấy cấu trúc, bỏ Tô sáng / Nhãn chữ khỏi ô chọn, ô STATE. Unity (GĐ3): phát STATE.
 - [ ] **contract.57 — thùng rác bản phát hành (Duy 16/12):** `DELETE /client-releases/{id}` (chuyển vào thùng rác, bản PUBLISHED → 422), `POST /client-releases/{id}/restore`, `DELETE /client-releases/{id}/purge` (chỉ bản trong thùng rác, xoá file trên máy chủ, 204); `GET /client-releases?trash=true`; `ClientRelease.deletedAt`; `AuditAction` thêm `RELEASE_TRASHED`, `RELEASE_RESTORED`, `RELEASE_PURGED`. Web: W-15 nút Xoá, xem Thùng rác.
 - [ ] **contract.55 — soạn bộ phận nhanh (Duy 15/12):** `VehicleComponentInput.location`, `function` để chuỗi rỗng được khi xe / thiết bị tự thêm còn là bản nháp hoặc đang ngừng dùng; đang dùng hoặc có sẵn thì vẫn 400. `readiness` và `publish` báo bộ phận còn thiếu ("Cửa trượt trái: chưa có vị trí, chức năng").
@@ -151,6 +152,16 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-17 · BE-THUNG-RAC-XE · Thùng rác xe / thiết bị tự thêm (contract.59)
+
+**Đã làm** (nhánh `feature/BE-THUNG-RAC-XE`; Duy 17/12: xe / thiết bị đã ngừng dùng thì xoá được, xoá vào thùng rác, khôi phục được và khôi phục ra vẫn ngừng dùng):
+- `vehicles.deleted_at` (migration `ThungRacXe`, chỉ thêm cột). Repository `ListVehiclesAsync` mặc định bỏ phương tiện trong thùng rác, `trash: true` chỉ lấy thùng rác.
+- `CatalogService.TrashVehicleAsync` / `RestoreVehicleAsync`: chỉ phương tiện tự thêm (UPLOADED) đang RETIRED; 5 phương tiện có sẵn gắn kịch bản nên không xoá; bản nháp vẫn xoá hẳn bằng `DELETE`. Giữ model, bộ phận, hoạt động. Khôi phục đặt lại RETIRED. Audit `VEHICLE_TRASHED`, `VEHICLE_RESTORED`.
+- `VehicleRules.EnsureNotTrashed`: dùng lại (`/status`) và đưa vào sử dụng (`/publish`) khi còn trong thùng rác → 422. Người không phải Training Manager xem phương tiện trong thùng rác → 404, danh sách thùng rác rỗng.
+**Kiểm tra**: build 0 warning; test 496/496 (3 mới); format sạch; `has-pending-model-changes` sạch. Postgres dev: migration chạy; moóc tự thêm (tạm đặt RETIRED rồi trả lại DRAFT) xoá 200 → biến khỏi danh sách, có ở `?trash=true`; giảng viên 403 khi xoá, thùng rác rỗng, xem 404; không token 401; thiết bị có sẵn 422; dùng lại khi trong thùng rác 422; khôi phục 200 RETIRED; khôi phục lần hai 422; `/openapi/v1.json` có 2 đường dẫn + tham số `trash`.
+**Thay đổi hợp đồng API**: contract.59.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-16 · BE-CLIP-TRANG-THAI · Bộ phận lấy từ model, hoạt động STATE (contract.58)
 

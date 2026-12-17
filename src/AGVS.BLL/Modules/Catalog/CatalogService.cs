@@ -20,10 +20,14 @@ namespace AGVS.BLL.Modules.Catalog;
 /// </summary>
 public interface ICatalogService
 {
-    Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true);
+    Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true, bool trash = false);
     Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default, bool includeDrafts = true);
     Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default);
     Task<VehicleDto> SetVehicleStatusAsync(Guid actorId, Guid vehicleId, SetActiveStatusRequest request, CancellationToken ct = default);
+    /// <summary>Chuyển phương tiện tự thêm đang ngừng dùng vào thùng rác (Duy 17/12, contract.59).</summary>
+    Task<VehicleDto> TrashVehicleAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
+    /// <summary>Khôi phục từ thùng rác; vẫn ngừng dùng.</summary>
+    Task<VehicleDto> RestoreVehicleAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
     Task<VehicleComponentDto> CreateComponentAsync(Guid actorId, Guid vehicleId, VehicleComponentInput input, CancellationToken ct = default);
     Task<VehicleComponentDto> UpdateComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, VehicleComponentInput input, CancellationToken ct = default);
     Task DeleteComponentAsync(Guid actorId, Guid vehicleId, Guid componentId, CancellationToken ct = default);
@@ -56,16 +60,18 @@ public sealed class CatalogService(
 
     // ───────────────────────────── xe (3.4.1)
 
-    public async Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true)
+    public async Task<IReadOnlyList<VehicleDto>> ListVehiclesAsync(VehicleStatus? status, CancellationToken ct = default, bool includeDrafts = true, bool trash = false)
     {
+        // thùng rác chỉ người soạn (Training Manager) thấy, như bản nháp
+        if (trash && !includeDrafts) return [];
         var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
-        return [.. (await catalog.ListVehiclesAsync(status, ct)).Where(v => includeDrafts || v.Status != VehicleStatus.Draft).Select(v => ToDto(v, syllabi.GetValueOrDefault(v.Id)))];
+        return [.. (await catalog.ListVehiclesAsync(status, ct, trash)).Where(v => includeDrafts || v.Status != VehicleStatus.Draft).Select(v => ToDto(v, syllabi.GetValueOrDefault(v.Id)))];
     }
 
     public async Task<VehicleDetailDto> GetVehicleAsync(Guid vehicleId, CancellationToken ct = default, bool includeDrafts = true)
     {
         var vehicle = await LoadVehicle(vehicleId, true, ct);
-        return includeDrafts || vehicle.Status != VehicleStatus.Draft ? await ToDetailAsync(vehicle, ct) : throw NotFound("Không tìm thấy xe");
+        return includeDrafts || (vehicle.Status != VehicleStatus.Draft && vehicle.DeletedAt is null) ? await ToDetailAsync(vehicle, ct) : throw NotFound("Không tìm thấy xe");
     }
 
     public async Task<VehicleDetailDto> UpdateVehicleAsync(Guid actorId, Guid vehicleId, UpdateVehicleRequest request, CancellationToken ct = default)
@@ -102,6 +108,7 @@ public sealed class CatalogService(
         var vehicle = await LoadVehicle(vehicleId, true, ct);
         if (vehicle.Status == VehicleStatus.Draft)
             throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} còn là bản nháp, chọn Đưa vào sử dụng", AppErrorKind.BusinessRule);
+        VehicleRules.EnsureNotTrashed(vehicle);
         var status = request.Status == CatalogStatus.Active ? VehicleStatus.Active : VehicleStatus.Retired;
         if (vehicle.Status != status)
         {
@@ -113,6 +120,44 @@ public sealed class CatalogService(
             audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, Status = vehicle.Status.ToString() });
             await Save("Xe", ct);
         }
+        var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
+        return ToDto(vehicle, syllabi.GetValueOrDefault(vehicle.Id));
+    }
+
+    public async Task<VehicleDto> TrashVehicleAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadVehicle(vehicleId, false, ct);
+        var noun = VehicleRules.NounOf(vehicle);
+        if (vehicle.DeletedAt is not null)
+            throw new AppException(ErrorCodes.InvalidState, $"{noun} đã ở thùng rác", AppErrorKind.BusinessRule);
+        // 5 phương tiện có sẵn gắn với kịch bản, bài tập trong bản Unity: chỉ ngừng dùng, không xoá
+        if (vehicle.ModelSource != ModelSource.Uploaded)
+            throw new AppException(ErrorCodes.InvalidState, $"{noun} có sẵn trong bản mô phỏng không xoá được, chỉ ngừng dùng", AppErrorKind.BusinessRule);
+        // đang dùng thì học viên đang thấy: ngừng dùng trước; bản nháp thì xoá hẳn (DELETE /vehicles/{id})
+        if (vehicle.Status != VehicleStatus.Retired)
+            throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá được {noun.ToLowerInvariant()} đang ngừng dùng", AppErrorKind.BusinessRule);
+        vehicle.DeletedAt = clock.GetUtcNow();
+        audit.Record(actor, AuditActions.VehicleTrashed, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name });
+        await Save(noun, ct);
+        return await ToDtoAsync(vehicle, ct);
+    }
+
+    public async Task<VehicleDto> RestoreVehicleAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadVehicle(vehicleId, false, ct);
+        if (vehicle.DeletedAt is null)
+            throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} không ở thùng rác", AppErrorKind.BusinessRule);
+        vehicle.DeletedAt = null;
+        vehicle.Status = VehicleStatus.Retired; // khôi phục vẫn ngừng dùng, người soạn tự chọn Dùng lại
+        audit.Record(actor, AuditActions.VehicleRestored, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name });
+        await Save(VehicleRules.NounOf(vehicle), ct);
+        return await ToDtoAsync(vehicle, ct);
+    }
+
+    private async Task<VehicleDto> ToDtoAsync(Vehicle vehicle, CancellationToken ct)
+    {
         var syllabi = await catalog.VehicleSyllabusCodesAsync(ct);
         return ToDto(vehicle, syllabi.GetValueOrDefault(vehicle.Id));
     }
@@ -388,6 +433,7 @@ public sealed class CatalogService(
             ModelSource = v.ModelSource,
             Drivable = v.Category.IsDrivable(),
             ThumbnailPath = ThumbnailOf(v),
+            DeletedAt = v.DeletedAt,
         };
 
     private static string? ThumbnailOf(Vehicle v) =>
@@ -406,6 +452,7 @@ public sealed class CatalogService(
             Drivable = v.Category.IsDrivable(),
             CurrentModelId = v.CurrentModelId,
             ThumbnailPath = ThumbnailOf(v),
+            DeletedAt = v.DeletedAt,
         };
     }
 
