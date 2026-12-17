@@ -60,5 +60,7 @@ public class VehicleComponent : Entity
     public CatalogStatus Status { get; set; } = CatalogStatus.Active;
     /// <summary>jsonb: tên các mảnh (node) trong GLB thuộc bộ phận — khoá nối hình với dữ liệu. Phương tiện có sẵn để rỗng.</summary>
     public string Nodes { get; set; } = "[]";
+    /// <summary>jsonb: { kind, clip, axis, color } — lấy từ node P_ của model (quy ước clip trạng thái). Null = bộ phận soạn tay.</summary>
+    public string? Rig { get; set; }
     public ICollection<ComponentAction> Actions { get; set; } = [];
 }

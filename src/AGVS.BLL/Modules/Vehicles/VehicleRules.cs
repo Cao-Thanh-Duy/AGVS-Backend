@@ -148,9 +148,11 @@ public static class VehicleRules
             throw new AppException(ErrorCodes.VehicleIncomplete, "Chưa đủ điều kiện sử dụng: " + issues[0].Message, AppErrorKind.BusinessRule) { Details = issues };
     }
 
-    /// <summary>Tên animation của chuyển động kiểu CLIP; kiểu khác trả null.</summary>
+    public const string StateType = "STATE";
+
+    /// <summary>Tên animation của chuyển động kiểu CLIP, hoặc clip trạng thái máy chủ ghi kèm chuyển động STATE; kiểu khác trả null.</summary>
     public static string? ClipOf(StepMotion motion) =>
-        motion.ActionType.Code == "CLIP" && JsonNode.Parse(motion.Params)?["clip"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        motion.ActionType.Code is "CLIP" or StateType && JsonNode.Parse(motion.Params)?["clip"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     public static void ThrowIfAny(List<ErrorDetail> errors)
     {

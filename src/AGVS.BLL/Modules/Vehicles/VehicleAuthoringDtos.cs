@@ -9,7 +9,11 @@ namespace AGVS.BLL.Modules.Vehicles;
 
 public sealed record VehicleTypeInput(string Code, string Name, VehicleGroup Group);
 
-public sealed record ActionTypeDto(Guid Id, string Code, string Name, bool RequiresNodes, IReadOnlyList<ActionParamDto> Params, string? MinClientVersion);
+public sealed record ActionTypeDto(Guid Id, string Code, string Name, bool RequiresNodes, IReadOnlyList<ActionParamDto> Params, string? MinClientVersion)
+{
+    /// <summary>false = kiểu cũ chỉ còn để đọc dữ liệu đã có (HIGHLIGHT, LABEL), không cho chọn khi soạn.</summary>
+    public bool Selectable { get; init; } = true;
+};
 
 public sealed record CreateVehicleRequest(string Code, string Name, Guid TypeId, string? Manufacturer = null);
 
@@ -19,6 +23,12 @@ public sealed record VehicleModelDto(
 {
     /// <summary>Mảnh / animation mà bộ phận và hoạt động đang trỏ tới nhưng bản này không có.</summary>
     public IReadOnlyList<MissingReferenceDto> Missing { get; init; } = [];
+
+    /// <summary>Bộ phận đọc từ node P_ (quy ước clip trạng thái); rỗng khi model không theo quy ước.</summary>
+    public IReadOnlyList<GlbPart> Parts { get; init; } = [];
+
+    /// <summary>Mã bộ phận đã lấy từ model trước mà bản này không còn.</summary>
+    public IReadOnlyList<string> MissingParts { get; init; } = [];
 }
 
 public enum ReferenceKind
@@ -83,8 +93,20 @@ public sealed record ClientComponentActionDto(Guid Id, string Title, string? Sou
 /// <summary>ParentKey rỗng = cấp 1. Danh sách xếp sẵn: cha đứng ngay trước các con.</summary>
 public sealed record ClientVehicleComponentDto(
     string Key, string ParentKey, string Name, string Location, string Zone, string Function, string? Operation, string? Inspection, string? SafetyNote,
-    IReadOnlyList<string> Nodes, IReadOnlyList<ClientComponentActionDto> Actions);
+    IReadOnlyList<string> Nodes, IReadOnlyList<ClientComponentActionDto> Actions)
+{
+    /// <summary>Cách bộ phận chuyển động theo model; Kind rỗng = bộ phận không lấy từ node P_.</summary>
+    public ClientComponentRigDto Rig { get; init; } = new("", "", "", "");
+}
+
+public sealed record ClientComponentRigDto(string Kind, string Clip, string Axis, string Color);
 
 public sealed record ClientCustomVehicleDto(
     Guid Id, string Code, string Name, string TypeName, VehicleGroup Group, string? Manufacturer, IReadOnlyList<SpecificationItemDto> Specifications,
     VehicleOverviewDto? Overview, string MinClientVersion, ClientVehicleModelDto Model, IReadOnlyList<ClientVehicleComponentDto> Components);
+
+/// <summary>Lưu ở <c>vehicle_components.rig</c>: loại bộ phận, clip trạng thái (cùng tên mã), trục quay bánh, màu đèn.</summary>
+public sealed record ComponentRig(string Kind, string? Clip, string? Axis, string? Color);
+
+/// <summary>Kết quả "Lấy cấu trúc từ model".</summary>
+public sealed record ExtractStructureResult(int Created, int Updated, int ActionsCreated, IReadOnlyList<string> MissingParts);

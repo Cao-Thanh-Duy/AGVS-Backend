@@ -25,6 +25,7 @@ public interface IVehicleAuthoringRepository
     void Add(VehicleModel model);
     void Remove(VehicleModel model);
 
+    void Add(VehicleComponent component);
     void Add(ComponentAction action);
     void Remove(ComponentAction action);
     /// <summary>Xoá mọi bước cũ và gắn bước mới (lưu một hoạt động là thay trọn danh sách bước).</summary>

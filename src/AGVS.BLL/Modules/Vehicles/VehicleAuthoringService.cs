@@ -47,6 +47,9 @@ public interface IVehicleAuthoringService
     Task<ComponentActionDto> SetActionStatusAsync(Guid actorId, Guid vehicleId, Guid actionId, SetActiveStatusRequest request, CancellationToken ct = default);
     Task DeleteActionAsync(Guid actorId, Guid vehicleId, Guid actionId, CancellationToken ct = default);
 
+    /// <summary>Tạo / cập nhật bộ phận theo node P_ của model đang dùng, thêm hoạt động nháp cho bộ phận chưa có hoạt động.</summary>
+    Task<ExtractStructureResult> ExtractStructureAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
+
     Task<IReadOnlyList<ClientCustomVehicleDto>> ListForClientAsync(CancellationToken ct = default);
 }
 
@@ -87,7 +90,11 @@ public sealed class VehicleAuthoringService(
 
     public async Task<IReadOnlyList<ActionTypeDto>> ListActionTypesAsync(CancellationToken ct = default) =>
         [.. (await repo.ListActionTypesAsync(ct)).Select(t => new ActionTypeDto(
-            t.Id, t.Code, t.Name, t.RequiresNodes, VehicleJson.ReadList<ActionParamDto>(t.ParamSchema), t.MinClientVersion))];
+            t.Id, t.Code, t.Name, t.RequiresNodes, VehicleJson.ReadList<ActionParamDto>(t.ParamSchema), t.MinClientVersion)
+        { Selectable = !LegacyActionTypes.Contains(t.Code) })];
+
+    /// <summary>Kiểu chuyển động cũ: hoạt động đã có vẫn đọc / phát được, nhưng không còn cho chọn (Duy 16/12 — tô sáng, nhãn chữ là tính năng chung của Unity).</summary>
+    public static readonly IReadOnlySet<string> LegacyActionTypes = new HashSet<string>(["HIGHLIGHT", "LABEL"], StringComparer.Ordinal);
 
     // ───────────────────────────── phương tiện
 
@@ -183,6 +190,7 @@ public sealed class VehicleAuthoringService(
             TriangleCount = info.TriangleCount,
             Nodes = VehicleJson.Write(info.Nodes),
             Clips = VehicleJson.Write(info.Clips),
+            Parts = VehicleJson.Write(info.Parts),
             Bounds = VehicleJson.Write(info.Bounds),
             Warnings = VehicleJson.Write(info.Warnings),
             CreatedAt = clock.GetUtcNow(),
@@ -393,6 +401,7 @@ public sealed class VehicleAuthoringService(
         if (vehicle.CurrentModel is not { } model) throw new AppException(ErrorCodes.InvalidState, "Tải model 3D lên trước khi soạn hoạt động", AppErrorKind.BusinessRule);
         var nodes = VehicleRules.NodeNames(model);
         var clips = VehicleRules.ClipNames(model);
+        var stateClips = StateClips(vehicle, clips);
         var errors = new List<ErrorDetail>();
         var steps = new List<ActionStep>();
         foreach (var (s, i) in input.Steps.Select((s, i) => (s, i)))
@@ -425,7 +434,8 @@ public sealed class VehicleAuthoringService(
                     ActionTypeId = type.Id,
                     ActionType = type,
                     Nodes = VehicleRules.WriteNodes(targets),
-                    Params = MotionParams.Normalize(VehicleJson.ReadList<ActionParamDto>(type.ParamSchema), m.Params, clips, $"{at}.params", errors),
+                    Params = WithStateClip(type,
+                        MotionParams.Normalize(VehicleJson.ReadList<ActionParamDto>(type.ParamSchema), WithoutStateClip(type, m.Params), clips, $"{at}.params", errors, stateClips.Keys), stateClips),
                     DelaySec = m.DelaySec,
                     DurationSec = m.DurationSec,
                     Role = m.Role,
@@ -439,12 +449,146 @@ public sealed class VehicleAuthoringService(
         return steps;
     }
 
+    /// <summary>Khoá bộ phận (highlight_key) → clip trạng thái của bộ phận, chỉ bộ phận có clip trong model đang dùng.</summary>
+    private static Dictionary<string, string> StateClips(Vehicle vehicle, HashSet<string> clips) =>
+        vehicle.Components.Select(c => (c.HighlightKey, Clip: VehicleJson.Read<ComponentRig>(c.Rig)?.Clip))
+            .Where(x => x.Clip is not null && clips.Contains(x.Clip)).ToDictionary(x => x.HighlightKey, x => x.Clip!, StringComparer.Ordinal);
+
+    /// <summary>STATE: bỏ `clip` client gửi lại (máy chủ tự ghi, client đọc rồi lưu nguyên thì không bị báo "không có tham số này").</summary>
+    private static JsonElement? WithoutStateClip(ActionType type, JsonElement? input)
+    {
+        if (type.Code != VehicleRules.StateType || input is not { ValueKind: JsonValueKind.Object } o || !o.TryGetProperty("clip", out _)) return input;
+        var copy = JsonNode.Parse(o.GetRawText())!.AsObject();
+        copy.Remove("clip");
+        return JsonDocument.Parse(copy.ToJsonString()).RootElement.Clone();
+    }
+
+    /// <summary>
+    /// STATE: ghi kèm tên clip của bộ phận để Unity, kiểm thiếu animation khi đổi model và thời lượng dùng chung đường của CLIP. Clip trùng mã bộ phận,
+    /// mã không đổi nên giá trị ghi kèm không cũ đi.
+    /// </summary>
+    private static string WithStateClip(ActionType type, string json, Dictionary<string, string> stateClips)
+    {
+        if (type.Code != VehicleRules.StateType || JsonNode.Parse(json) is not JsonObject o) return json;
+        if (o["component"] is JsonValue v && v.TryGetValue<string>(out var key) && stateClips.TryGetValue(key, out var clip)) o["clip"] = clip;
+        return o.ToJsonString();
+    }
+
     /// <summary>Animation có sẵn: thời lượng lấy từ file và tốc độ, không theo số người soạn gõ.</summary>
     private static void SetClipDuration(StepMotion motion, VehicleModel model)
     {
         if (VehicleRules.ClipOf(motion) is not { } name || VehicleJson.ReadList<GlbClip>(model.Clips).FirstOrDefault(c => c.Name == name) is not { } clip) return;
         var speed = JsonNode.Parse(motion.Params)?["speed"]?.GetValue<double>() ?? 1;
         motion.DurationSec = Math.Round((decimal)(clip.DurationSec / speed), 2);
+    }
+
+    // ───────────────────────────── lấy cấu trúc từ model
+
+    public async Task<ExtractStructureResult> ExtractStructureAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadUploaded(vehicleId, ct);
+        if (vehicle.CurrentModel is not { } model)
+            throw new AppException(ErrorCodes.InvalidState, "Tải model 3D lên trước khi lấy cấu trúc", AppErrorKind.BusinessRule);
+        var parts = PartsOf(model);
+        if (parts.Count == 0)
+            throw new AppException(ErrorCodes.InvalidState, "Model đang dùng không có bộ phận đặt tên P_<mã>: xem hướng dẫn chuẩn bị model", AppErrorKind.BusinessRule);
+
+        var codes = parts.Select(p => p.Code).ToHashSet(StringComparer.Ordinal);
+        var byCode = vehicle.Components.Where(c => c.Code is not null).ToDictionary(c => c.Code!, StringComparer.Ordinal);
+        // Một mảnh chỉ thuộc một bộ phận: mảnh model gán cho P_ mà đang nằm ở bộ phận tự soạn thì người soạn phải gỡ trước, không lặng lẽ lấy đi
+        var meshes = parts.SelectMany(p => p.Meshes.Select(m => (Mesh: m, p.Code))).DistinctBy(x => x.Mesh).ToDictionary(x => x.Mesh, x => x.Code, StringComparer.Ordinal);
+        var conflicts = vehicle.Components.Where(c => c.Code is null || !codes.Contains(c.Code))
+            .SelectMany(c => VehicleRules.NodesOf(c).Where(meshes.ContainsKey)
+                .Select(n => new ErrorDetail($"components.{c.Id}", $"{c.Name}: mảnh \"{n}\" thuộc bộ phận {meshes[n]} của model, gỡ mảnh này khỏi {c.Name} trước")))
+            .ToList();
+        if (conflicts.Count > 0)
+            throw new AppException(ErrorCodes.InvalidState, conflicts[0].Message, AppErrorKind.BusinessRule) { Details = conflicts };
+        if (vehicle.Components.Count + parts.Count(p => !byCode.ContainsKey(p.Code)) > VehicleRules.MaxComponents)
+            throw new AppException(ErrorCodes.OutOfRange, $"{VehicleRules.NounOf(vehicle)} có tối đa {VehicleRules.MaxComponents} bộ phận", AppErrorKind.BusinessRule);
+
+        int created = 0, updated = 0;
+        var order = vehicle.Components.Select(c => (int)c.DisplayOrder).DefaultIfEmpty().Max();
+        foreach (var p in parts)
+        {
+            var rig = VehicleJson.Write(new ComponentRig(p.Kind, p.Clip?.Name, p.Axis, p.Color));
+            if (byCode.TryGetValue(p.Code, out var component))
+            {
+                // Giữ chữ người soạn đã viết; chỉ phần gắn với model đi theo file
+                component.Rig = rig;
+                component.Nodes = VehicleRules.WriteNodes(p.Meshes);
+                updated++;
+                continue;
+            }
+            var id = Guid.CreateVersion7();
+            component = new VehicleComponent
+            {
+                Id = id,
+                VehicleId = vehicle.Id,
+                Code = p.Code,
+                Name = p.Name.Length > 100 ? p.Name[..100] : p.Name,
+                Zone = "EXTERIOR",
+                Location = "",
+                Function = "",
+                // Khoá = mã để tham số STATE đọc được; trùng khoá bộ phận tự soạn thì sinh như bộ phận thêm tay
+                HighlightKey = vehicle.Components.Any(c => c.HighlightKey == p.Code) ? $"part_{id.ToString("N")[^12..]}" : p.Code,
+                DisplayOrder = (short)++order,
+                Rig = rig,
+                Nodes = VehicleRules.WriteNodes(p.Meshes),
+            };
+            repo.Add(component);
+            if (!vehicle.Components.Contains(component)) vehicle.Components.Add(component);
+            byCode[p.Code] = component;
+            created++;
+        }
+        foreach (var p in parts) byCode[p.Code].ParentId = p.ParentCode is { } parent ? byCode[parent].Id : null;
+        VehicleRules.CheckTree(vehicle.Components.ToDictionary(c => c.Id, c => c.ParentId), _ => "parts");
+
+        var types = await repo.ListActionTypesAsync(ct);
+        var actions = 0;
+        foreach (var p in parts)
+        {
+            var component = byCode[p.Code];
+            if (component.Actions.Count > 0) continue;
+            foreach (var input in DraftActions(p, component.HighlightKey))
+            {
+                var action = new ComponentAction { ComponentId = component.Id, Title = input.Title };
+                Apply(action, input);
+                repo.Add(action);
+                repo.ReplaceSteps(action, BuildSteps(vehicle, input, types));
+                actions++;
+            }
+        }
+        VehicleRules.EnsureStillUsable(vehicle);
+        var missing = MissingParts(vehicle, parts);
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(),
+            new { vehicle.Code, StructureExtracted = model.Version, Created = created, Updated = updated, ActionsCreated = actions, MissingParts = missing });
+        await Save(vehicle, ct);
+        return new ExtractStructureResult(created, updated, actions, missing);
+    }
+
+    /// <summary>
+    /// Hoạt động nháp theo loại: có clip thì "Mở / Đóng …" (STATE 100 / 0); bánh xe, đèn không clip thì quay / bật bằng kiểu có sẵn. Thời lượng STATE
+    /// lấy từ clip nên không cần nhập.
+    /// </summary>
+    private static IEnumerable<ComponentActionInput> DraftActions(GlbPart part, string key)
+    {
+        var (_, on, off) = GlbReader.PartKinds[part.Kind];
+        var name = part.Name.ToLowerInvariant();
+        static ComponentActionInput One(string title, int order, string type, IReadOnlyList<string>? nodes, object args) =>
+            new(title, null, "Hoạt động nháp lấy từ model, xem lại trước khi đưa vào sử dụng", order,
+                [new ActionStepInput(title, null, null, null, null, null, [new StepMotionInput(type, nodes, JsonSerializer.SerializeToElement(args), 0, 0)])]);
+
+        if (part.Clip is not null)
+        {
+            yield return One($"{on ?? "Chuyển"} {name}", 1, VehicleRules.StateType, null, new { component = key, target = 100 });
+            yield return One($"{off ?? "Trả lại"} {name}", 2, VehicleRules.StateType, null, new { component = key, target = 0 });
+        }
+        else if (part is { Kind: "wheel", Meshes.Count: > 0 } && part.Axis is { } axis)
+            yield return One($"{on} {name}", 1, "SPIN", part.Meshes, new { axis = new[] { axis == "x" ? 1 : 0, axis == "y" ? 1 : 0, axis == "z" ? 1 : 0 }, degPerSec = 180 });
+        else if (part is { Kind: "light", Meshes.Count: > 0 })
+            yield return One($"{on} {name}", 1, "LIGHT", part.Meshes,
+                part.Color is { } color && System.Text.RegularExpressions.Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$") ? new { mode = "ON", color } : (object)new { mode = "ON" });
     }
 
     // ───────────────────────────── gói cho Unity
@@ -486,8 +630,12 @@ public sealed class VehicleAuthoringService(
             [.. ordered.Select(c => new ClientVehicleComponentDto(c.HighlightKey, c.ParentId is { } p ? keys[p] : "", c.Name, c.Location, c.Zone, c.Function,
                 c.Operation, c.Inspection, c.SafetyNote, VehicleRules.NodesOf(c),
                 [.. Ordered(c).Where(Playable).Select(a => new ClientComponentActionDto(a.Id, a.Title, a.Source, a.DataNote,
-                    [.. a.Steps.OrderBy(s => s.StepOrder).Select(ToClient)]))]))]);
+                    [.. a.Steps.OrderBy(s => s.StepOrder).Select(ToClient)]))])
+                { Rig = ClientRig(c) })]);
     }
+
+    private static ClientComponentRigDto ClientRig(VehicleComponent c) =>
+        VehicleJson.Read<ComponentRig>(c.Rig) is { } r ? new(r.Kind, r.Clip ?? "", r.Axis ?? "", r.Color ?? "") : new("", "", "", "");
 
     private static ClientActionStepDto ToClient(ActionStep s)
     {
@@ -504,7 +652,18 @@ public sealed class VehicleAuthoringService(
             VehicleJson.ReadList<GlbClip>(m.Clips), BoundsOf(m), VehicleJson.ReadList<string>(m.Warnings), m.ThumbnailPath is not null, m.CreatedAt, m.UploadedBy.FullName)
         {
             Missing = Missing(vehicle, VehicleRules.NodeNames(m), VehicleRules.ClipNames(m)),
+            Parts = PartsOf(m),
+            MissingParts = MissingParts(vehicle, PartsOf(m)),
         };
+
+    private static IReadOnlyList<GlbPart> PartsOf(VehicleModel m) => VehicleJson.ReadList<GlbPart>(m.Parts);
+
+    /// <summary>Bộ phận đã lấy từ model (có Rig) mà danh sách bộ phận của bản này không còn mã đó.</summary>
+    private static List<string> MissingParts(Vehicle vehicle, IReadOnlyList<GlbPart> parts)
+    {
+        var codes = parts.Select(p => p.Code).ToHashSet(StringComparer.Ordinal);
+        return [.. vehicle.Components.Where(c => c.Rig is not null && c.Code is not null && !codes.Contains(c.Code)).Select(c => c.Code!).Order(StringComparer.Ordinal)];
+    }
 
     private static GlbBounds BoundsOf(VehicleModel m) => VehicleJson.Read<GlbBounds>(m.Bounds) ?? new GlbBounds([0, 0, 0], [0, 0, 0]);
 

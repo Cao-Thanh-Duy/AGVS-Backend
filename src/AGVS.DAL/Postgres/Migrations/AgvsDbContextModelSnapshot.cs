@@ -194,6 +194,16 @@ namespace AGVS.DAL.Postgres.Migrations
                             Name = "Animation có sẵn trong model",
                             ParamSchema = "[{\"key\":\"clip\",\"label\":\"Animation\",\"type\":\"CLIP\",\"required\":true},\n {\"key\":\"speed\",\"label\":\"Tốc độ\",\"type\":\"NUMBER\",\"min\":0.1,\"max\":5,\"unit\":\"lần\",\"defaultValue\":\"1\"},\n {\"key\":\"reverse\",\"label\":\"Chạy ngược\",\"type\":\"BOOLEAN\",\"defaultValue\":\"false\"}]",
                             RequiresNodes = false
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8055-000000000009"),
+                            Code = "STATE",
+                            DisplayOrder = (short)9,
+                            MinClientVersion = "1.0.32",
+                            Name = "Đổi trạng thái bộ phận",
+                            ParamSchema = "[{\"key\":\"component\",\"label\":\"Bộ phận\",\"type\":\"COMPONENT\",\"required\":true},\n {\"key\":\"target\",\"label\":\"Trạng thái\",\"type\":\"NUMBER\",\"min\":0,\"max\":100,\"unit\":\"%\",\"required\":true,\"defaultValue\":\"100\"}]",
+                            RequiresNodes = false
                         });
                 });
 
@@ -6453,6 +6463,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("parent_id");
 
+                    b.Property<string>("Rig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rig");
+
                     b.Property<string>("SafetyNote")
                         .HasColumnType("text")
                         .HasColumnName("safety_note");
@@ -6523,6 +6537,13 @@ namespace AGVS.DAL.Postgres.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("nodes");
+
+                    b.Property<string>("Parts")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("parts")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<string>("Sha256")
                         .IsRequired()

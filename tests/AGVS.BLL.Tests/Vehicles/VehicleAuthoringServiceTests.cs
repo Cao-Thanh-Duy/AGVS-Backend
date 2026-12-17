@@ -13,7 +13,7 @@ using AGVS.DAL.Postgres;
 namespace AGVS.BLL.Tests.Vehicles;
 
 // Thêm phương tiện mới bằng dữ liệu (hội đồng 12/12 điểm 2, contract.54).
-public class VehicleAuthoringServiceTests
+public partial class VehicleAuthoringServiceTests
 {
     private readonly InMemoryStore _store = new InMemoryStore().WithReferenceData();
     private readonly InMemoryModelStorage _storage = new();

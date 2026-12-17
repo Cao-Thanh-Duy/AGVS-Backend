@@ -32,6 +32,8 @@ public class VehicleModel : BaseEntity
     public string Bounds { get; set; } = "{}";
     /// <summary>jsonb: cảnh báo không chặn (kích thước lạ, model gộp một khối…).</summary>
     public string Warnings { get; set; } = "[]";
+    /// <summary>jsonb: bộ phận đọc từ node P_ (GlbPart) — rỗng khi model không theo quy ước.</summary>
+    public string Parts { get; set; } = "[]";
     public string? ThumbnailPath { get; set; }
     public string? ThumbnailSha256 { get; set; }
     public Guid UploadedById { get; set; }

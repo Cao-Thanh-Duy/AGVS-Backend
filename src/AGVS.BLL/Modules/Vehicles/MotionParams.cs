@@ -28,7 +28,8 @@ public static partial class MotionParams
     /// Kiểm giá trị gửi lên theo param_schema, điền giá trị mặc định, trả jsonb để lưu. Khoá lạ báo lỗi (gõ sai tên khoá mà im lặng thì chuyển
     /// động chạy bằng giá trị mặc định, rất khó thấy).
     /// </summary>
-    public static string Normalize(IReadOnlyList<ActionParamDto> schema, JsonElement? input, IReadOnlyCollection<string> clips, string field, List<ErrorDetail> errors)
+    public static string Normalize(IReadOnlyList<ActionParamDto> schema, JsonElement? input, IReadOnlyCollection<string> clips, string field, List<ErrorDetail> errors,
+        IReadOnlyCollection<string>? stateParts = null)
     {
         var result = new JsonObject();
         var given = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -48,14 +49,14 @@ public static partial class MotionParams
                 else if (p.DefaultValue is { } d) result[p.Key] = Default(p.Type, d);
                 continue;
             }
-            var (node, error) = Check(p, value, clips);
+            var (node, error) = Check(p, value, clips, stateParts ?? []);
             if (error is not null) errors.Add(new ErrorDetail(at, error));
             else result[p.Key] = node;
         }
         return result.ToJsonString();
     }
 
-    private static (JsonNode? Node, string? Error) Check(ActionParamDto p, JsonElement v, IReadOnlyCollection<string> clips)
+    private static (JsonNode? Node, string? Error) Check(ActionParamDto p, JsonElement v, IReadOnlyCollection<string> clips, IReadOnlyCollection<string> stateParts)
     {
         switch (p.Type)
         {
@@ -78,6 +79,7 @@ public static partial class MotionParams
             "CHOICE" when p.Options?.Any(x => x.Value == text) != true => (null, $"{p.Label}: chọn một giá trị trong danh sách"),
             "COLOR" when !ColorPattern().IsMatch(text) => (null, $"{p.Label} phải có dạng #RRGGBB"),
             "CLIP" when !clips.Contains(text) => (null, $"Model không có animation \"{text}\""),
+            "COMPONENT" when !stateParts.Contains(text) => (null, $"{p.Label}: chọn bộ phận có clip trạng thái trong model"),
             "TEXT" when text.Length > (p.Max ?? 200) => (null, $"{p.Label} tối đa {Num(p.Max ?? 200)} ký tự"),
             _ => (JsonValue.Create(text), null),
         };
