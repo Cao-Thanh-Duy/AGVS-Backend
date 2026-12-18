@@ -33,6 +33,7 @@ public static class VehicleRules
     {
         if (vehicle.ModelSource == ModelSource.Uploaded && vehicle.Status != VehicleStatus.Active) return;
         if (vehicle.ModelSource == ModelSource.Uploaded && component is not null && !ShownComponents(vehicle.Components).Contains(component)) return;
+        if (component is not null && IsGroup(component, vehicle.Components)) return;
         var errors = new List<ErrorDetail>();
         if (string.IsNullOrWhiteSpace(location)) errors.Add(new ErrorDetail("location", "Nhập vị trí"));
         if (string.IsNullOrWhiteSpace(function)) errors.Add(new ErrorDetail("function", "Nhập chức năng"));
@@ -87,6 +88,13 @@ public static class VehicleRules
         ThrowIfAny(errors);
     }
 
+    /// <summary>
+    /// Bộ phận nhóm: không gán mảnh riêng, chỉ gom bộ phận con (vd. Bánh xe gồm 4 bánh). Học viên tương tác với bộ phận con nên nhóm
+    /// không bắt vị trí, chức năng; Unity không vẽ chấm cho nhóm (Hoàng 19/12).
+    /// </summary>
+    public static bool IsGroup(VehicleComponent component, IEnumerable<VehicleComponent> components) =>
+        NodesOf(component).Count == 0 && components.Any(c => c.ParentId == component.Id);
+
     /// <summary>Bộ phận học viên thấy: đang dùng và mọi cấp cha cũng đang dùng.</summary>
     public static List<VehicleComponent> ShownComponents(IEnumerable<VehicleComponent> components)
     {
@@ -118,7 +126,7 @@ public static class VehicleRules
             foreach (var parent in shown.Where(c => withShape.Contains(c.Id)).Select(c => c.ParentId).OfType<Guid>().ToList()) withShape.Add(parent);
         foreach (var c in shown)
         {
-            if (MissingTexts(c.Location, c.Function) is { Length: > 0 } missing) issues.Add(new ErrorDetail($"components.{c.Id}", $"{c.Name}: chưa có {missing}"));
+            if (!IsGroup(c, vehicle.Components) && MissingTexts(c.Location, c.Function) is { Length: > 0 } missing) issues.Add(new ErrorDetail($"components.{c.Id}", $"{c.Name}: chưa có {missing}"));
             if (!withShape.Contains(c.Id)) issues.Add(new ErrorDetail($"components.{c.Id}", $"{c.Name}: chưa gán mảnh 3D"));
             if (vehicle.CurrentModel is null) continue;
             issues.AddRange(NodesOf(c).Where(n => !known.Contains(n)).Select(n => new ErrorDetail($"components.{c.Id}", $"{c.Name}: model đang dùng không có mảnh \"{n}\"")));

@@ -1,5 +1,6 @@
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Catalog.Dtos;
+using AGVS.BLL.Modules.Vehicles;
 using AGVS.DAL.Entities;
 
 namespace AGVS.BLL.Tests.Vehicles;
@@ -62,5 +63,23 @@ public partial class VehicleAuthoringServiceTests
         var error = await Fails(() => _catalog.SetComponentStatusAsync(_manager.Id, id, wheel.Id, new SetActiveStatusRequest(CatalogStatus.Active)));
 
         Assert.Equal(ErrorCodes.VehicleIncomplete, error.Code);
+    }
+
+    [Fact]
+    public async Task Bo_phan_nhom_khong_co_manh_rieng_khong_can_vi_tri_chuc_nang()
+    {
+        var id = await Mooc();
+        await _sut.ExtractStructureAsync(_manager.Id, id);
+        // Thân moóc chỉ gom bộ phận con (như Bánh xe gồm 4 bánh — Hoàng 19/12): không có mảnh riêng
+        PartOf(id, "than").Nodes = VehicleRules.WriteNodes([]);
+        var door = PartOf(id, "cua_trai");
+        await _catalog.SetComponentStatusAsync(_manager.Id, id, door.Id, new SetActiveStatusRequest(CatalogStatus.Active));
+
+        var issues = (await _sut.CheckAsync(id)).Issues.Select(i => i.Message).ToList();
+        Assert.DoesNotContain(issues, m => m.StartsWith("Thân moóc"));
+        Assert.Contains("Cửa trượt trái: chưa có vị trí, chức năng", issues);
+
+        await _catalog.UpdateComponentAsync(_manager.Id, id, door.Id, Texts(door, "Bên trái", "Che hàng"));
+        Assert.True((await _sut.CheckAsync(id)).Ready);
     }
 }
