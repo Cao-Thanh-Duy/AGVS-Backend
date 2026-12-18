@@ -189,18 +189,21 @@ public sealed class VehicleAuthoringService(
 
     /// <summary>
     /// Chấm của bộ phận ở màn Tìm hiểu (Duy 18/12, contract.63): Web kéo chấm trên mặt mảnh của bộ phận rồi gửi điểm; máy chủ chỉ kiểm được điểm nằm
-    /// trong hộp bao của model đang dùng (nới 0,5 m), không có dữ liệu lưới để kiểm từng mặt.
+    /// trong hộp bao của model đang dùng (nới 0,5 m), không có dữ liệu lưới để kiểm từng mặt. Xe / thiết bị có sẵn (contract.64) dùng hộp bao
+    /// model Unity xuất (<see cref="BuiltInModels"/>); Unity đặt chấm đó thay điểm neo trong danh mục.
     /// </summary>
     public async Task SetAnchorAsync(Guid actorId, Guid vehicleId, Guid componentId, ComponentAnchorRequest request, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
-        var vehicle = await LoadUploaded(vehicleId, ct);
+        var vehicle = await repo.GetFullAsync(vehicleId, ct) ?? throw NotFound("Không tìm thấy xe hoặc thiết bị");
         var component = vehicle.Components.FirstOrDefault(c => c.Id == componentId) ?? throw NotFound("Không tìm thấy bộ phận");
         if (request.Anchor is { } p)
         {
             if (p.Count != 3 || p.Any(v => !double.IsFinite(v))) throw Invalid("anchor", "Chấm cần đủ 3 toạ độ x, y, z");
-            if (vehicle.CurrentModel is not { } model) throw Invalid("anchor", "Chưa có model để đặt chấm");
-            var box = BoundsOf(model);
+            var box = vehicle.ModelSource == ModelSource.Uploaded
+                ? vehicle.CurrentModel is { } model ? BoundsOf(model) : null
+                : BuiltInModels.BoundsOf(vehicle.Code);
+            if (box is null) throw Invalid("anchor", "Chưa có model để đặt chấm");
             const double margin = 0.5;
             if (Enumerable.Range(0, 3).Any(i => p[i] < box.Min[i] - margin || p[i] > box.Max[i] + margin))
                 throw Invalid("anchor", "Chấm phải nằm trên model");
