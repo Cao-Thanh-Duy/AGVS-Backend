@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.61
+  version: 1.0.0-contract.62
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -929,6 +929,29 @@ paths:
               schema: { $ref: '#/components/schemas/VehicleDetail' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/BusinessRule' }
+  /vehicles/models/inspect:
+    post:
+      tags: [Vehicles]
+      operationId: inspectVehicleModel
+      summary: Đọc thử file GLB, không lưu (contract.62)
+      description: 'Cùng giới hạn, cùng luật với tải model lên. Trả bộ phận P_, clip, số tam giác, lỗi và cảnh báo; file hỏng, rỗng, quá cỡ đều là 200 kèm errors (không 500). Hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file.'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: File .glb }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelInspection' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
   /vehicles/{vehicleId}/models:
     parameters:
       - { $ref: '#/components/parameters/VehicleId' }
@@ -3206,6 +3229,25 @@ components:
             durationSec: { type: number }
         axis: { type: string, nullable: true }
         color: { type: string, nullable: true }
+    ModelInspection:
+      type: object
+      required: [fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings]
+      properties:
+        fileName: { type: string }
+        sizeBytes: { type: integer, format: int64 }
+        triangleCount: { type: integer }
+        meshCount: { type: integer, description: Số mảnh (node có lưới) }
+        parts: { type: array, items: { $ref: '#/components/schemas/VehiclePart' } }
+        clips:
+          type: array
+          items:
+            type: object
+            required: [name, durationSec]
+            properties:
+              name: { type: string }
+              durationSec: { type: number }
+        errors: { type: array, items: { type: string }, description: Khác rỗng thì tải lên sẽ bị từ chối }
+        warnings: { type: array, items: { type: string } }
     ExtractStructureResult:
       type: object
       required: [created, updated, actionsCreated, missingParts]

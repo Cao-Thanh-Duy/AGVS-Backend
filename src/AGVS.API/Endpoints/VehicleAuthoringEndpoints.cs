@@ -110,6 +110,19 @@ public static class VehicleAuthoringEndpoints
             .Produces<IReadOnlyList<VehicleModelDto>>()
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
+        vehicles.MapPost("/models/inspect", async (HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
+            {
+                var file = await FormFile(http, "Chọn file GLB", ct);
+                await using var stream = file.OpenReadStream();
+                return await service.InspectModelAsync(file.FileName, stream, ct);
+            })
+            .WithSummary("Đọc thử file GLB (không lưu): bộ phận P_, clip, số tam giác, lỗi / cảnh báo như lúc tải lên (contract.62)")
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<ModelInspectionDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes))
+            .DisableAntiforgery();
+
         vehicles.MapPost("/{vehicleId:guid}/models", async (Guid vehicleId, HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
             {
                 var file = await FormFile(http, "Chọn file GLB", ct);
