@@ -1,5 +1,6 @@
 using AGVS.BLL.Common;
 using AGVS.BLL.Modules.Vehicles;
+using AGVS.DAL.Entities;
 
 namespace AGVS.BLL.Tests.Vehicles;
 
@@ -35,5 +36,32 @@ public partial class VehicleAuthoringServiceTests
 
         Assert.Equal(("anchor", "anchor"), (outside.Details![0].Field, shortList.Details![0].Field));
         Assert.Equal(ErrorCodes.NotFound, missing.Code);
+    }
+
+    [Fact]
+    public async Task Xe_co_san_dat_cham_theo_hop_bao_model_Unity_va_gui_kem_bo_phan()
+    {
+        var f16d = _store.Vehicles.Single(v => v.Code == "F16D");
+        var wheel = new VehicleComponent
+        {
+            VehicleId = f16d.Id,
+            Code = "BANH_XE",
+            Name = "Bánh xe",
+            Zone = "EXTERIOR",
+            Location = "Hai bên",
+            Function = "Chịu tải",
+            HighlightKey = "banh_xe",
+        };
+        _store.Components.Add(wheel);
+
+        await _sut.SetAnchorAsync(_manager.Id, f16d.Id, wheel.Id, new ComponentAnchorRequest([1.16, 0.48, 0.54]));
+
+        Assert.Equal([1.16, 0.48, 0.54], (await _catalog.GetVehicleAsync(f16d.Id)).Components.Single(c => c.Id == wheel.Id).Anchor);
+        // F16D dài ~6 m: điểm cách đầu xe 10 m nằm ngoài hộp bao model
+        var outside = await Fails(() => _sut.SetAnchorAsync(_manager.Id, f16d.Id, wheel.Id, new ComponentAnchorRequest([0, 1, 10])));
+        Assert.Equal("anchor", outside.Details![0].Field);
+
+        await _sut.SetAnchorAsync(_manager.Id, f16d.Id, wheel.Id, new ComponentAnchorRequest(null));
+        Assert.Null((await _catalog.GetVehicleAsync(f16d.Id)).Components.Single(c => c.Id == wheel.Id).Anchor);
     }
 }
