@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.63
+  version: 1.0.0-contract.64
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1130,8 +1130,8 @@ paths:
     put:
       tags: [Vehicles]
       operationId: setVehicleComponentAnchor
-      summary: Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63)
-      description: 'Chỉ xe / thiết bị tự thêm. Điểm hệ GLB, phải nằm trong hộp bao model đang dùng (nới 0,5 m) → không thì 400 anchor. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).'
+      summary: Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63, .64)
+      description: 'Mọi xe / thiết bị (contract.64: cả 5 xe / thiết bị có sẵn). Điểm hệ GLB, phải nằm trong hộp bao model (nới 0,5 m) → không thì 400 anchor; xe có sẵn dùng hộp bao model Unity xuất, Web vẽ model đó ở /media/models/explore. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).'
       x-permission: VEHICLE_MANAGE
       requestBody:
         required: true
@@ -3179,7 +3179,7 @@ components:
         displayOrder: { type: integer }
         parentId: { type: string, format: uuid, nullable: true, description: 'contract.54 — bộ phận cha (tối đa 3 cấp), chỉ phương tiện tải lên' }
         nodes: { type: array, items: { type: string }, nullable: true, description: 'contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận' }
-        anchor: { type: array, items: { type: number }, minItems: 3, maxItems: 3, nullable: true, description: 'contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính' }
+        anchor: { type: array, items: { type: number }, minItems: 3, maxItems: 3, nullable: true, description: 'contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính. contract.64: có cả ở bộ phận của xe / thiết bị có sẵn trong /client/content (vehicles, equipment)' }
     VehicleDetail:
       allOf:
         - $ref: '#/components/schemas/Vehicle'

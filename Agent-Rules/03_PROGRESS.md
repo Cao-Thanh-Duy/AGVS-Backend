@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.64 — chấm của xe / thiết bị có sẵn (Duy 18/12):** không thêm field. `PUT /vehicles/{id}/components/{componentId}/anchor` nhận cả 5 xe / thiết bị có sẵn (trước 422), kiểm theo hộp bao model Unity xuất (`BuiltInModels`); `anchor` của bộ phận trong `/client/content.vehicles[]` / `equipment[]` có giá trị. Web: model 5 xe ở `/media/models/explore` để kéo chấm. Unity: bộ phận có `anchor` thì một chấm ở đó thay điểm neo danh mục.
 - [ ] **contract.63 — chấm của bộ phận (Duy 18/12):** `VehicleComponent.anchor` ([x, y, z] hệ GLB hoặc null); `PUT /vehicles/{id}/components/{componentId}/anchor` `{ anchor }` (204; ngoài hộp bao model / thiếu toạ độ → 400 `anchor`; null = tự tính); `/client/content.customVehicles[].components[].hasAnchor`, `anchor`. Web: kéo chấm trên model. Unity: có chấm thì một chấm ở đó (bản cũ bỏ qua trường mới, vẫn tự tính).
 - [ ] **contract.62 — đọc thử model (Duy 18/12):** `POST /vehicles/models/inspect` (multipart `file`, Training Manager) → `ModelInspection` (fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings); không lưu gì; file hỏng / rỗng / quá cỡ → 200 kèm `errors`. Web: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. Unity không đổi.
 - [ ] **contract.61 — bộ phận ẩn với học viên (Duy 18/12):** không đổi field. `POST /vehicles/{id}/structure/extract` tạo bộ phận mới ở trạng thái RETIRED (ẩn với học viên) và bộ phận có clip chỉ một hoạt động nháp hai bước; `PUT …/components/{componentId}/status` ACTIVE bật luôn các cấp cha đang ẩn; bộ phận đang ẩn của xe tự thêm lưu được vị trí / chức năng trống kể cả khi xe đang dùng. `readiness` báo "Chưa bật bộ phận nào cho học viên xem". Web: công tắc Hiện cho học viên. Unity không đổi (vốn ẩn bộ phận RETIRED).
@@ -156,6 +157,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-18 · BE-CHAM-XE-CO-SAN · Chấm bộ phận của 5 xe / thiết bị có sẵn (contract.64)
+
+**Đã làm** (nhánh `feature/BE-CHAM-XE-CO-SAN`; Duy 18/12: tiếp chấm cho các bộ phận và xe khác — chọn 5 xe có sẵn): `SetAnchorAsync` nhận cả xe / thiết bị có sẵn; hộp bao model lấy từ `BuiltInModels` (số Unity xuất từ cảnh Tìm hiểu: F16D, F4D, TOWBAR_HYDRO, TOWBAR_AERO, DOLLY_5FT). Gói Unity vốn đã có `anchor` của bộ phận trong `vehicles` / `equipment`. Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 509/509 (1 mới: đặt chấm F16D, ngoài hộp → 400, xoá → null); format sạch. Postgres dev + Web nhánh WEB-CHAM-XE-CO-SAN: kéo chấm bánh xe F16D → lưu [1.131, 0.483, 0.139], Về chỗ tự động → null.
+**Thay đổi hợp đồng API**: contract.64.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-18 · BE-CHAM-BO-PHAN · Chấm của bộ phận ở màn Tìm hiểu đặt tay (contract.63)
 
