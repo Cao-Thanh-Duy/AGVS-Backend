@@ -76,6 +76,7 @@ internal sealed class VehicleComponentConfiguration : IEntityTypeConfiguration<V
         b.Property(x => x.Status).HasMaxLength(16);
         b.Property(x => x.Nodes).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb");
         b.Property(x => x.Rig).HasColumnType("jsonb");
+        b.Property(x => x.Anchor).HasColumnType("jsonb");
         b.HasIndex(x => new { x.VehicleId, x.HighlightKey }).IsUnique();
         b.HasOne(x => x.Parent).WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.Vehicle).WithMany(v => v.Components).HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);

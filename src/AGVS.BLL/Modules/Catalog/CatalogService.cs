@@ -470,6 +470,7 @@ public sealed class CatalogService(
         {
             ParentId = c.ParentId,
             Nodes = VehicleRules.NodesOf(c),
+            Anchor = VehicleJson.Read<double[]>(c.Anchor),
         };
 
     private static ApronMapDto ToDto(ApronMap m)
