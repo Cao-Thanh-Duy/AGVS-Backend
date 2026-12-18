@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.63 — chấm của bộ phận (Duy 18/12):** `VehicleComponent.anchor` ([x, y, z] hệ GLB hoặc null); `PUT /vehicles/{id}/components/{componentId}/anchor` `{ anchor }` (204; ngoài hộp bao model / thiếu toạ độ → 400 `anchor`; null = tự tính); `/client/content.customVehicles[].components[].hasAnchor`, `anchor`. Web: kéo chấm trên model. Unity: có chấm thì một chấm ở đó (bản cũ bỏ qua trường mới, vẫn tự tính).
 - [ ] **contract.62 — đọc thử model (Duy 18/12):** `POST /vehicles/models/inspect` (multipart `file`, Training Manager) → `ModelInspection` (fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings); không lưu gì; file hỏng / rỗng / quá cỡ → 200 kèm `errors`. Web: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. Unity không đổi.
 - [ ] **contract.61 — bộ phận ẩn với học viên (Duy 18/12):** không đổi field. `POST /vehicles/{id}/structure/extract` tạo bộ phận mới ở trạng thái RETIRED (ẩn với học viên) và bộ phận có clip chỉ một hoạt động nháp hai bước; `PUT …/components/{componentId}/status` ACTIVE bật luôn các cấp cha đang ẩn; bộ phận đang ẩn của xe tự thêm lưu được vị trí / chức năng trống kể cả khi xe đang dùng. `readiness` báo "Chưa bật bộ phận nào cho học viên xem". Web: công tắc Hiện cho học viên. Unity không đổi (vốn ẩn bộ phận RETIRED).
 - [ ] **contract.60 — xoá vĩnh viễn xe / thiết bị (Duy 17/12):** `DELETE /vehicles/{id}/purge` (chỉ phương tiện trong thùng rác; xoá hẳn model, bộ phận, hoạt động, file GLB; 204), chưa ở thùng rác → 422 `INVALID_STATE`; `AuditAction` thêm `VEHICLE_PURGED`. Web: nút Xoá vĩnh viễn trong thùng rác W-04.
@@ -155,6 +156,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-18 · BE-CHAM-BO-PHAN · Chấm của bộ phận ở màn Tìm hiểu đặt tay (contract.63)
+
+**Đã làm** (nhánh `feature/BE-CHAM-BO-PHAN`; Duy 18/12: bật hiện cho học viên mà chọn bộ phận cha thì học viên nhìn vào đâu — cần chấm như Unity, kéo trên Web, chỉ trong vùng cho phép): cột `vehicle_components.anchor` (migration `ChamBoPhan`, chỉ thêm cột); `SetAnchorAsync` + `PUT /vehicles/{id}/components/{componentId}/anchor` — chỉ xe / thiết bị tự thêm, 3 số hữu hạn, nằm trong hộp bao model đang dùng nới 0,5 m (không có dữ liệu lưới nên Web lo phần bám mặt mảnh), null = tự tính; audit; báo Unity đang mở tải lại. `VehicleComponent.anchor`, gói Unity `hasAnchor` / `anchor` (JsonUtility không đọc null).
+**Kiểm tra**: build 0 warning; test 508/508 (2 mới: đặt rồi xoá chấm, gói Unity mang theo; ngoài model / thiếu toạ độ → 400, bộ phận lạ → 404); format sạch; `has-pending-model-changes` sạch. Postgres dev: migration chạy; Web kéo chấm → lưu [1.051, 0.863, -2.949], Về chỗ tự động → null.
+**Thay đổi hợp đồng API**: contract.63.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-18 · BE-XEM-TRUOC-MODEL · Đọc thử model trước khi tạo xe / thiết bị (contract.62)
 

@@ -97,7 +97,13 @@ public sealed record ClientVehicleComponentDto(
 {
     /// <summary>Cách bộ phận chuyển động theo model; Kind rỗng = bộ phận không lấy từ node P_.</summary>
     public ClientComponentRigDto Rig { get; init; } = new("", "", "", "");
+    /// <summary>contract.63: chấm ở màn Tìm hiểu đặt tay (hệ GLB). JsonUtility không đọc được null nên kèm cờ.</summary>
+    public bool HasAnchor { get; init; }
+    public IReadOnlyList<double> Anchor { get; init; } = [0, 0, 0];
 }
+
+/// <summary>Chỗ đặt chấm của bộ phận (hệ GLB, mét); null = để bản mô phỏng tự tính.</summary>
+public sealed record ComponentAnchorRequest(IReadOnlyList<double>? Anchor);
 
 public sealed record ClientComponentRigDto(string Kind, string Clip, string Axis, string Color);
 

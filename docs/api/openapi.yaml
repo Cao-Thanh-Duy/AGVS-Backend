@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.62
+  version: 1.0.0-contract.63
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -1123,6 +1123,29 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+  /vehicles/{vehicleId}/components/{componentId}/anchor:
+    parameters:
+      - { $ref: '#/components/parameters/VehicleId' }
+      - { name: componentId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Vehicles]
+      operationId: setVehicleComponentAnchor
+      summary: Đặt chấm của bộ phận ở màn Tìm hiểu (contract.63)
+      description: 'Chỉ xe / thiết bị tự thêm. Điểm hệ GLB, phải nằm trong hộp bao model đang dùng (nới 0,5 m) → không thì 400 anchor. anchor null = bản mô phỏng tự tính như trước. Web chỉ cho kéo chấm trên mặt mảnh của bộ phận (và bộ phận con).'
+      x-permission: VEHICLE_MANAGE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                anchor: { type: array, items: { type: number }, minItems: 3, maxItems: 3, nullable: true }
+      responses:
+        '204': { description: Đã lưu }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
   /vehicles/{vehicleId}/actions:
     parameters:
       - { $ref: '#/components/parameters/VehicleId' }
@@ -3156,6 +3179,7 @@ components:
         displayOrder: { type: integer }
         parentId: { type: string, format: uuid, nullable: true, description: 'contract.54 — bộ phận cha (tối đa 3 cấp), chỉ phương tiện tải lên' }
         nodes: { type: array, items: { type: string }, nullable: true, description: 'contract.54 — tên các mảnh trong GLB thuộc bộ phận; một mảnh chỉ thuộc một bộ phận' }
+        anchor: { type: array, items: { type: number }, minItems: 3, maxItems: 3, nullable: true, description: 'contract.63 — chỗ đặt chấm ở màn Tìm hiểu, hệ GLB (mét, Y lên, +Z đầu xe); null = bản mô phỏng tự tính' }
     VehicleDetail:
       allOf:
         - $ref: '#/components/schemas/Vehicle'
@@ -4398,6 +4422,8 @@ components:
                   clip: { type: string, description: Clip trạng thái (tên = mã bộ phận) }
                   axis: { type: string, description: 'Trục quay bánh xe: x, y, z' }
                   color: { type: string, description: 'Màu đèn #RRGGBB' }
+              hasAnchor: { type: boolean, description: 'contract.63 — có chấm đặt tay; false = tự tính như trước' }
+              anchor: { type: array, items: { type: number }, description: 'contract.63 — [x, y, z] hệ GLB, Unity đảo X; [0, 0, 0] khi hasAnchor = false' }
     ClientComponentAction:
       type: object
       required: [id, title, steps]

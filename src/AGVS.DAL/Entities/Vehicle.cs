@@ -66,5 +66,9 @@ public class VehicleComponent : Entity
     public string Nodes { get; set; } = "[]";
     /// <summary>jsonb: { kind, clip, axis, color } — lấy từ node P_ của model (quy ước clip trạng thái). Null = bộ phận soạn tay.</summary>
     public string? Rig { get; set; }
+    /// <summary>
+    /// jsonb: [x, y, z] chỗ đặt chấm của bộ phận ở màn Tìm hiểu, hệ toạ độ GLB (Duy 18/12). Null = Unity tự tính như trước. Lệch ERD có chủ ý.
+    /// </summary>
+    public string? Anchor { get; set; }
     public ICollection<ComponentAction> Actions { get; set; } = [];
 }

@@ -35,6 +35,7 @@ public interface IVehicleAuthoringService
     Task PublishAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
 
     Task<IReadOnlyList<VehicleModelDto>> ListModelsAsync(Guid vehicleId, CancellationToken ct = default);
+    Task SetAnchorAsync(Guid actorId, Guid vehicleId, Guid componentId, ComponentAnchorRequest request, CancellationToken ct = default);
     Task<ModelInspectionDto> InspectModelAsync(string fileName, Stream content, CancellationToken ct = default);
     Task<VehicleModelDto> UploadModelAsync(Guid actorId, Guid vehicleId, string fileName, Stream content, CancellationToken ct = default);
     Task<VehicleModelDto> ActivateModelAsync(Guid actorId, Guid vehicleId, Guid modelId, ActivateModelRequest request, CancellationToken ct = default);
@@ -184,6 +185,29 @@ public sealed class VehicleAuthoringService(
     {
         var vehicle = await LoadUploaded(vehicleId, ct);
         return [.. (await repo.ListModelsAsync(vehicleId, ct)).Select(m => ToDto(m, vehicle))];
+    }
+
+    /// <summary>
+    /// Chấm của bộ phận ở màn Tìm hiểu (Duy 18/12, contract.63): Web kéo chấm trên mặt mảnh của bộ phận rồi gửi điểm; máy chủ chỉ kiểm được điểm nằm
+    /// trong hộp bao của model đang dùng (nới 0,5 m), không có dữ liệu lưới để kiểm từng mặt.
+    /// </summary>
+    public async Task SetAnchorAsync(Guid actorId, Guid vehicleId, Guid componentId, ComponentAnchorRequest request, CancellationToken ct = default)
+    {
+        var actor = await LoadActor(actorId, ct);
+        var vehicle = await LoadUploaded(vehicleId, ct);
+        var component = vehicle.Components.FirstOrDefault(c => c.Id == componentId) ?? throw NotFound("Không tìm thấy bộ phận");
+        if (request.Anchor is { } p)
+        {
+            if (p.Count != 3 || p.Any(v => !double.IsFinite(v))) throw Invalid("anchor", "Chấm cần đủ 3 toạ độ x, y, z");
+            if (vehicle.CurrentModel is not { } model) throw Invalid("anchor", "Chưa có model để đặt chấm");
+            var box = BoundsOf(model);
+            const double margin = 0.5;
+            if (Enumerable.Range(0, 3).Any(i => p[i] < box.Min[i] - margin || p[i] > box.Max[i] + margin))
+                throw Invalid("anchor", "Chấm phải nằm trên model");
+        }
+        component.Anchor = request.Anchor is { } a ? VehicleJson.Write(a.Select(v => Math.Round(v, 4))) : null;
+        audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, ComponentAnchor = component.Name, Auto = request.Anchor is null });
+        await Save(vehicle, ct);
     }
 
     /// <summary>Đọc thử như lúc tải lên (cùng giới hạn, cùng luật) nhưng không lưu: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file.</summary>
@@ -697,7 +721,7 @@ public sealed class VehicleAuthoringService(
                 c.Operation, c.Inspection, c.SafetyNote, VehicleRules.NodesOf(c),
                 [.. Ordered(c).Where(Playable).Select(a => new ClientComponentActionDto(a.Id, a.Title, a.Source, a.DataNote,
                     [.. a.Steps.OrderBy(s => s.StepOrder).Select(ToClient)]))])
-                { Rig = ClientRig(c) })]);
+                { Rig = ClientRig(c), HasAnchor = VehicleJson.Read<double[]>(c.Anchor) is { Length: 3 }, Anchor = VehicleJson.Read<double[]>(c.Anchor) is { Length: 3 } a ? a : [0, 0, 0] })]);
     }
 
     private static ClientComponentRigDto ClientRig(VehicleComponent c) =>

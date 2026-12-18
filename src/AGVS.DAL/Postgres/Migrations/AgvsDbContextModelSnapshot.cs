@@ -6416,6 +6416,10 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("component_id");
 
+                    b.Property<string>("Anchor")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("anchor");
+
                     b.Property<string>("Code")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")

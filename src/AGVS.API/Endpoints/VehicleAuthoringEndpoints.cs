@@ -191,6 +191,17 @@ public static class VehicleAuthoringEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
             .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
 
+        vehicles.MapPut("/{vehicleId:guid}/components/{componentId:guid}/anchor", async (Guid vehicleId, Guid componentId, ComponentAnchorRequest body, HttpContext http, IVehicleAuthoringService service, CancellationToken ct) =>
+            {
+                await service.SetAnchorAsync(http.User.GetUserId(), vehicleId, componentId, body, ct);
+                return TypedResults.NoContent();
+            })
+            .WithSummary("Đặt chấm của bộ phận ở màn Tìm hiểu (hệ GLB); anchor null = bản mô phỏng tự tính (contract.63)")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+            .Produces<ErrorResponse>(StatusCodes.Status422UnprocessableEntity);
+
         vehicles.MapGet("/{vehicleId:guid}/actions", (Guid vehicleId, IVehicleAuthoringService service, CancellationToken ct) => service.ListActionsAsync(vehicleId, ct))
             .WithSummary("Mọi hoạt động của phương tiện kèm bước và chuyển động")
             .Produces<IReadOnlyList<ComponentActionDto>>()
