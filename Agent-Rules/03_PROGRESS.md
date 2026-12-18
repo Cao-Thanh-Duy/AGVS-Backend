@@ -158,6 +158,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · BE-CACH-SU-DUNG-XE · "Cách sử dụng" ở bảng Tổng quan là cách dùng xe thật
+
+**Đã làm** (nhánh `feature/BE-CACH-SU-DUNG-XE`; Duy 18/12: mục Cách sử dụng đang ghi cách bấm phím trong bản mô phỏng, phải là cách dùng xe; đồng bộ với Unity): Unity sửa mục Usage của tong_quan ở 5 danh mục Tìm hiểu xe (`/main/develop/FIX-cach-su-dung-xe`); `ReferenceData.VehicleComponents.cs` sinh lại bằng `tools/vehicle-components` (chỉ đổi 5 dòng Tổng quan). Migration `CachSuDungXe`: đổi `vehicles.overview.usage` của 5 xe / thiết bị có sẵn chỉ khi chữ còn đúng bản seed cũ (Training Manager đã sửa thì giữ); Down trả lại.
+**Kiểm tra**: build 0 warning; test 509/509; format sạch; `has-pending-model-changes` sạch. Postgres dev: migration chạy, 5 xe có chữ mới.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-18 · BE-CHAM-XE-CO-SAN · Chấm bộ phận của 5 xe / thiết bị có sẵn (contract.64)
 
 **Đã làm** (nhánh `feature/BE-CHAM-XE-CO-SAN`; Duy 18/12: tiếp chấm cho các bộ phận và xe khác — chọn 5 xe có sẵn): `SetAnchorAsync` nhận cả xe / thiết bị có sẵn; hộp bao model lấy từ `BuiltInModels` (số Unity xuất từ cảnh Tìm hiểu: F16D, F4D, TOWBAR_HYDRO, TOWBAR_AERO, DOLLY_5FT). Gói Unity vốn đã có `anchor` của bộ phận trong `vehicles` / `equipment`. Không đổi CSDL.
