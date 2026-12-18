@@ -154,6 +154,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-18 · BE-MOT-HOAT-DONG-CLIP · Một clip một hoạt động nháp
+
+**Đã làm** (nhánh `feature/BE-MOT-HOAT-DONG-CLIP`; Duy 18/12: nâng hạ là một anim thì để một hoạt động): "Lấy cấu trúc" sinh cho bộ phận có clip **một** hoạt động "Mở và đóng …" / "Nâng và hạ …" gồm hai bước STATE (100 rồi 0, nghỉ 0,8 giây giữa hai bước) thay cho hai hoạt động "Mở …" / "Đóng …". Lấy lại cấu trúc: bộ phận còn đúng cặp nháp cũ (tên chưa sửa, ghi chú nháp, mỗi cái một bước) thì xoá cặp đó, thêm hoạt động mới; bộ phận đã sửa thì giữ. Unity vốn nhớ mức trạng thái qua các bước (`CustomVehicleAssembler`) nên không phải sửa. Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 498/498 (1 mới: thay cặp cũ); format sạch.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-12-17 · BE-XOA-VINH-VIEN-XE · Xoá vĩnh viễn xe / thiết bị trong thùng rác (contract.60)
 
 **Đã làm** (nhánh `feature/BE-XOA-VINH-VIEN-XE`; Duy 17/12: thêm nút xoá vĩnh viễn trong thùng rác xe): `VehicleAuthoringService.PurgeAsync` + `DELETE /vehicles/{id}/purge`: chỉ phương tiện tự thêm đã ở thùng rác; dùng chung đường xoá bản nháp (`RemoveAsync`: gỡ model đang dùng, xoá phương tiện — bộ phận, hoạt động, bản model theo cascade —, xoá thư mục GLB sau khi ghi CSDL). Audit `VEHICLE_PURGED`. Không đổi CSDL.
