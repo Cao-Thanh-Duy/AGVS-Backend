@@ -34,6 +34,8 @@ public sealed record VehicleComponentDto(
     /// <summary>contract.54: bộ phận cha (tối đa 3 cấp) và các mảnh trong GLB; chỉ phương tiện tải lên.</summary>
     public Guid? ParentId { get; init; }
     public IReadOnlyList<string> Nodes { get; init; } = [];
+    /// <summary>contract.63: chỗ đặt chấm ở màn Tìm hiểu (hệ GLB); null = tự tính.</summary>
+    public IReadOnlyList<double>? Anchor { get; init; }
 }
 
 public sealed record VehicleDetailDto(
