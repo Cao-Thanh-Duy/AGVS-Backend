@@ -59,8 +59,9 @@ public static partial class GlbReader
             ReadClips(root, errors, clips);
             parts = ReadParts(root, errors, warnings);
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or OverflowException or ArgumentException or IndexOutOfRangeException)
+        catch (Exception)
         {
+            // File do người dùng tải lên: hỏng kiểu nào cũng là "file hỏng", không để lọt thành lỗi 500 (Duy 18/12)
             return new GlbInfo(["File GLB bị hỏng, xuất lại từ phần mềm 3D rồi tải lên"], [], [], [], new GlbBounds([0, 0, 0], [0, 0, 0]), 0);
         }
 

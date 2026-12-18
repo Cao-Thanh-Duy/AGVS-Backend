@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.62 — đọc thử model (Duy 18/12):** `POST /vehicles/models/inspect` (multipart `file`, Training Manager) → `ModelInspection` (fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings); không lưu gì; file hỏng / rỗng / quá cỡ → 200 kèm `errors`. Web: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. Unity không đổi.
 - [ ] **contract.61 — bộ phận ẩn với học viên (Duy 18/12):** không đổi field. `POST /vehicles/{id}/structure/extract` tạo bộ phận mới ở trạng thái RETIRED (ẩn với học viên) và bộ phận có clip chỉ một hoạt động nháp hai bước; `PUT …/components/{componentId}/status` ACTIVE bật luôn các cấp cha đang ẩn; bộ phận đang ẩn của xe tự thêm lưu được vị trí / chức năng trống kể cả khi xe đang dùng. `readiness` báo "Chưa bật bộ phận nào cho học viên xem". Web: công tắc Hiện cho học viên. Unity không đổi (vốn ẩn bộ phận RETIRED).
 - [ ] **contract.60 — xoá vĩnh viễn xe / thiết bị (Duy 17/12):** `DELETE /vehicles/{id}/purge` (chỉ phương tiện trong thùng rác; xoá hẳn model, bộ phận, hoạt động, file GLB; 204), chưa ở thùng rác → 422 `INVALID_STATE`; `AuditAction` thêm `VEHICLE_PURGED`. Web: nút Xoá vĩnh viễn trong thùng rác W-04.
 - [ ] **contract.59 — thùng rác xe / thiết bị (Duy 17/12):** `POST /vehicles/{id}/trash` (chỉ phương tiện tự thêm đang RETIRED; có sẵn, đang dùng, bản nháp, đã ở thùng rác → 422 `INVALID_STATE`), `POST /vehicles/{id}/restore` (vẫn RETIRED); `GET /vehicles?trash=true` (Training Manager; vai trò khác nhận rỗng); `Vehicle.deletedAt`. `GET /vehicles` mặc định không gồm phương tiện trong thùng rác; vai trò khác Training Manager xem phương tiện trong thùng rác → 404. Dùng lại / đưa vào sử dụng khi còn trong thùng rác → 422. `AuditAction` thêm `VEHICLE_TRASHED`, `VEHICLE_RESTORED`. Web: W-04 nút Xoá ở phương tiện ngừng dùng, nút Thùng rác. Unity không đổi (phương tiện ngừng dùng vốn không vào gói).
@@ -154,6 +155,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-18 · BE-XEM-TRUOC-MODEL · Đọc thử model trước khi tạo xe / thiết bị (contract.62)
+
+**Đã làm** (nhánh `feature/BE-XEM-TRUOC-MODEL`; Duy 18/12: thêm thiết bị thì load cấu trúc model hiện ngay ở hộp thoại, catch tất cả exception): `InspectModelAsync` + `POST /vehicles/models/inspect` — đọc file như lúc tải lên (cùng giới hạn 50 MB, 400.000 tam giác, ảnh, luật P_) nhưng không lưu; trả bộ phận, clip, số tam giác, số mảnh, lỗi, cảnh báo. File rỗng / quá cỡ / hỏng trả 200 kèm `errors`. `GlbReader.Read` trước chỉ bắt vài loại exception khi đọc JSON / BIN, giờ bắt mọi exception thành "File GLB bị hỏng" (cả lúc tải lên thật). Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 506/506 (5 mới: đọc moóc mẫu ra 4 bộ phận + clip và không lưu gì; file rỗng, rác, cắt đôi → lỗi; 300 lần sửa byte ngẫu nhiên trong file tốt không ném lỗi); format sạch.
+**Thay đổi hợp đồng API**: contract.62.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-18 · BE-AN-BO-PHAN-MOI · Bộ phận lấy từ model ẩn sẵn với học viên (contract.61)
 
