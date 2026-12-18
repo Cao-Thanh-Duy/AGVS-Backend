@@ -158,6 +158,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-19 · BE-BO-PHAN-NHOM · Bộ phận nhóm không cần vị trí, chức năng
+
+**Đã làm** (nhánh `feature/BE-BO-PHAN-NHOM`; Hoàng 19/12: Bánh xe gồm 4 bánh con thì học viên tương tác với bánh con, nhóm cha không cần chấm / thông tin): `VehicleRules.IsGroup` = bộ phận không gán mảnh và có bộ phận con. `ComponentIssues` (readiness, đưa vào sử dụng) và `EnsureTexts` bỏ qua vị trí / chức năng của nhóm. Bộ phận cha có mảnh riêng vẫn phải đủ chữ. Unity (`/main/develop/FIX-bo-phan-nhom`) bỏ chấm và tiến độ của nhóm; Web (`feature/WEB-BO-PHAN-NHOM`) bỏ nhắc ô thiếu, chấm của nhóm.
+**Kiểm tra**: test 510/510 (1 mới: nhóm không mảnh không bị báo thiếu chữ, bộ phận con vẫn bị); format sạch. Không đổi CSDL.
+**Thay đổi hợp đồng API**: không (đổi luật readiness).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
+
 ### 2026-12-18 · BE-CACH-SU-DUNG-XE · "Cách sử dụng" ở bảng Tổng quan là cách dùng xe thật
 
 **Đã làm** (nhánh `feature/BE-CACH-SU-DUNG-XE`; Duy 18/12: mục Cách sử dụng đang ghi cách bấm phím trong bản mô phỏng, phải là cách dùng xe; đồng bộ với Unity): Unity sửa mục Usage của tong_quan ở 5 danh mục Tìm hiểu xe (`/main/develop/FIX-cach-su-dung-xe`); `ReferenceData.VehicleComponents.cs` sinh lại bằng `tools/vehicle-components` (chỉ đổi 5 dòng Tổng quan). Migration `CachSuDungXe`: đổi `vehicles.overview.usage` của 5 xe / thiết bị có sẵn chỉ khi chữ còn đúng bản seed cũ (Training Manager đã sửa thì giữ); Down trả lại.
