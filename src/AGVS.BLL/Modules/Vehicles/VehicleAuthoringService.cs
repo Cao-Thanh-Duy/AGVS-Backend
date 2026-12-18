@@ -553,6 +553,8 @@ public sealed class VehicleAuthoringService(
                 DisplayOrder = (short)++order,
                 Rig = rig,
                 Nodes = VehicleRules.WriteNodes(p.Meshes),
+                // Duy 18/12: bộ phận mới lấy từ model ẩn sẵn, người soạn bật bộ phận muốn cho học viên xem rồi mới phải điền chữ
+                Status = CatalogStatus.Retired,
             };
             repo.Add(component);
             if (!vehicle.Components.Contains(component)) vehicle.Components.Add(component);
