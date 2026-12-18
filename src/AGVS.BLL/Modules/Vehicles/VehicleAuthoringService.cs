@@ -567,6 +567,13 @@ public sealed class VehicleAuthoringService(
         foreach (var p in parts)
         {
             var component = byCode[p.Code];
+            // Cặp "Mở / Đóng" nháp của bản trước (Duy 18/12: một clip một hoạt động) thì thay bằng hoạt động mới
+            if (IsLegacyDraftPair(p, component))
+                foreach (var old in component.Actions.ToList())
+                {
+                    component.Actions.Remove(old);
+                    repo.Remove(old);
+                }
             if (component.Actions.Count > 0) continue;
             foreach (var input in DraftActions(p, component.HighlightKey))
             {
@@ -589,23 +596,42 @@ public sealed class VehicleAuthoringService(
     /// Hoạt động nháp theo loại: có clip thì "Mở / Đóng …" (STATE 100 / 0); bánh xe, đèn không clip thì quay / bật bằng kiểu có sẵn. Thời lượng STATE
     /// lấy từ clip nên không cần nhập.
     /// </summary>
+    private const string DraftNote = "Hoạt động nháp lấy từ model, xem lại trước khi đưa vào sử dụng";
+
+    private static ActionStepInput Step(string caption, string type, IReadOnlyList<string>? nodes, object args) =>
+        new(caption, null, null, null, null, null, [new StepMotionInput(type, nodes, JsonSerializer.SerializeToElement(args), 0, 0)]);
+
+    /// <summary>Hai hoạt động "Mở …" / "Đóng …" một bước mà bản trước sinh cho bộ phận có clip, chưa ai sửa tên.</summary>
+    private static bool IsLegacyDraftPair(GlbPart part, VehicleComponent component)
+    {
+        if (part.Clip is null || component.Actions.Count != 2) return false;
+        var (_, on, off) = GlbReader.PartKinds[part.Kind];
+        var name = part.Name.ToLowerInvariant();
+        string[] titles = [$"{on ?? "Chuyển"} {name}", $"{off ?? "Trả lại"} {name}"];
+        return component.Actions.All(a => a.DataNote == DraftNote && a.Steps.Count == 1)
+            && component.Actions.Select(a => a.Title).Order().SequenceEqual(titles.Order());
+    }
+
     private static IEnumerable<ComponentActionInput> DraftActions(GlbPart part, string key)
     {
         var (_, on, off) = GlbReader.PartKinds[part.Kind];
         var name = part.Name.ToLowerInvariant();
-        static ComponentActionInput One(string title, int order, string type, IReadOnlyList<string>? nodes, object args) =>
-            new(title, null, "Hoạt động nháp lấy từ model, xem lại trước khi đưa vào sử dụng", order,
-                [new ActionStepInput(title, null, null, null, null, null, [new StepMotionInput(type, nodes, JsonSerializer.SerializeToElement(args), 0, 0)])]);
+        static ComponentActionInput One(string title, string type, IReadOnlyList<string>? nodes, object args) =>
+            new(title, null, DraftNote, 1, [Step(title, type, nodes, args)]);
 
         if (part.Clip is not null)
         {
-            yield return One($"{on ?? "Chuyển"} {name}", 1, VehicleRules.StateType, null, new { component = key, target = 100 });
-            yield return One($"{off ?? "Trả lại"} {name}", 2, VehicleRules.StateType, null, new { component = key, target = 0 });
+            // Một clip một hoạt động: chạy hết clip rồi về như cũ (Duy 18/12), không tách hai hoạt động bật / tắt
+            var to = $"{on ?? "Chuyển"} {name}";
+            var back = $"{off ?? "Trả lại"} {name}";
+            yield return new ComponentActionInput($"{on ?? "Chuyển"} và {(off ?? "trả lại").ToLowerInvariant()} {name}", null, DraftNote, 1,
+                [Step(to, VehicleRules.StateType, null, new { component = key, target = 100 }),
+                 Step(back, VehicleRules.StateType, null, new { component = key, target = 0 })]);
         }
         else if (part is { Kind: "wheel", Meshes.Count: > 0 } && part.Axis is { } axis)
-            yield return One($"{on} {name}", 1, "SPIN", part.Meshes, new { axis = new[] { axis == "x" ? 1 : 0, axis == "y" ? 1 : 0, axis == "z" ? 1 : 0 }, degPerSec = 180 });
+            yield return One($"{on} {name}", "SPIN", part.Meshes, new { axis = new[] { axis == "x" ? 1 : 0, axis == "y" ? 1 : 0, axis == "z" ? 1 : 0 }, degPerSec = 180 });
         else if (part is { Kind: "light", Meshes.Count: > 0 })
-            yield return One($"{on} {name}", 1, "LIGHT", part.Meshes,
+            yield return One($"{on} {name}", "LIGHT", part.Meshes,
                 part.Color is { } color && System.Text.RegularExpressions.Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$") ? new { mode = "ON", color } : (object)new { mode = "ON" });
     }
 
