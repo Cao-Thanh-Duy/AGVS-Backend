@@ -214,9 +214,10 @@ public sealed class CatalogService(
     {
         await componentValidator.EnsureValidAsync(input, ct);
         var actor = await LoadActor(actorId, ct);
-        var component = await LoadComponent(vehicleId, componentId, ct);
+        await LoadComponent(vehicleId, componentId, ct);
         var vehicle = await LoadVehicle(vehicleId, true, ct);
-        VehicleRules.EnsureTexts(vehicle, input.Location, input.Function);
+        var component = vehicle.Components.Single(c => c.Id == componentId);
+        VehicleRules.EnsureTexts(vehicle, input.Location, input.Function, component);
         // Duy 28/11: mã, khu vực, highlight key, thứ tự gắn với mô hình 3D / danh mục của Unity (Unity khớp bộ phận theo highlight key)
         // nên không đổi khi sửa; chỉ nhận phần chữ hiện cho học viên. Giá trị gửi lên ở các trường đó bị bỏ qua.
         ApplyText(component, input);
@@ -250,12 +251,20 @@ public sealed class CatalogService(
     public async Task<VehicleComponentDto> SetComponentStatusAsync(Guid actorId, Guid vehicleId, Guid componentId, SetActiveStatusRequest request, CancellationToken ct = default)
     {
         var actor = await LoadActor(actorId, ct);
-        var component = await LoadComponent(vehicleId, componentId, ct);
-        if (component.Status == request.Status) return ToDto(component);
-        component.Status = request.Status;
-        VehicleRules.EnsureStillUsable(await LoadVehicle(vehicleId, true, ct));
+        await LoadComponent(vehicleId, componentId, ct);
+        var vehicle = await LoadVehicle(vehicleId, true, ct);
+        var component = vehicle.Components.Single(c => c.Id == componentId);
+        // Bật bộ phận con mà cha đang ẩn thì học viên vẫn không thấy: bật luôn các cấp cha (Duy 18/12)
+        var turnOn = new List<VehicleComponent> { component };
+        if (request.Status == CatalogStatus.Active)
+            for (var at = component.ParentId; at is { } id && vehicle.Components.FirstOrDefault(c => c.Id == id) is { } parent; at = parent.ParentId)
+                turnOn.Add(parent);
+        var changed = turnOn.Where(c => c.Status != request.Status).ToList();
+        if (changed.Count == 0) return ToDto(component);
+        foreach (var c in changed) c.Status = request.Status;
+        VehicleRules.EnsureStillUsable(vehicle);
         audit.Record(actor, AuditActions.VehicleSaved, "VEHICLE", vehicleId.ToString(),
-            new { ComponentStatus = component.Name, component.HighlightKey, Status = request.Status.ToString() });
+            new { ComponentStatus = component.Name, component.HighlightKey, Status = request.Status.ToString(), Also = changed.Where(c => c != component).Select(c => c.Name).ToList() });
         await Save("Bộ phận", ct);
         return ToDto(component);
     }

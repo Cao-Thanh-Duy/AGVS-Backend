@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.61 — bộ phận ẩn với học viên (Duy 18/12):** không đổi field. `POST /vehicles/{id}/structure/extract` tạo bộ phận mới ở trạng thái RETIRED (ẩn với học viên) và bộ phận có clip chỉ một hoạt động nháp hai bước; `PUT …/components/{componentId}/status` ACTIVE bật luôn các cấp cha đang ẩn; bộ phận đang ẩn của xe tự thêm lưu được vị trí / chức năng trống kể cả khi xe đang dùng. `readiness` báo "Chưa bật bộ phận nào cho học viên xem". Web: công tắc Hiện cho học viên. Unity không đổi (vốn ẩn bộ phận RETIRED).
 - [ ] **contract.60 — xoá vĩnh viễn xe / thiết bị (Duy 17/12):** `DELETE /vehicles/{id}/purge` (chỉ phương tiện trong thùng rác; xoá hẳn model, bộ phận, hoạt động, file GLB; 204), chưa ở thùng rác → 422 `INVALID_STATE`; `AuditAction` thêm `VEHICLE_PURGED`. Web: nút Xoá vĩnh viễn trong thùng rác W-04.
 - [ ] **contract.59 — thùng rác xe / thiết bị (Duy 17/12):** `POST /vehicles/{id}/trash` (chỉ phương tiện tự thêm đang RETIRED; có sẵn, đang dùng, bản nháp, đã ở thùng rác → 422 `INVALID_STATE`), `POST /vehicles/{id}/restore` (vẫn RETIRED); `GET /vehicles?trash=true` (Training Manager; vai trò khác nhận rỗng); `Vehicle.deletedAt`. `GET /vehicles` mặc định không gồm phương tiện trong thùng rác; vai trò khác Training Manager xem phương tiện trong thùng rác → 404. Dùng lại / đưa vào sử dụng khi còn trong thùng rác → 422. `AuditAction` thêm `VEHICLE_TRASHED`, `VEHICLE_RESTORED`. Web: W-04 nút Xoá ở phương tiện ngừng dùng, nút Thùng rác. Unity không đổi (phương tiện ngừng dùng vốn không vào gói).
 - [ ] **contract.58 — clip trạng thái cho xe / thiết bị mới (Duy 16/12):** `POST /vehicles/{id}/structure/extract` → `ExtractStructureResult` (created, updated, actionsCreated, missingParts). `VehicleModel.parts` (`VehiclePart`: bộ phận đọc từ node `P_<mã>` + `extras.agvs`), `VehicleModel.missingParts`. `ActionType.selectable` (HIGHLIGHT, LABEL = false: không cho chọn, dữ liệu cũ vẫn đọc / phát); kiểu mới `STATE` (tham số `component` kiểu `COMPONENT` + `target` 0 – 100 %, máy chủ ghi kèm `params.clip`, `minClientVersion` 1.0.32). `/client/content.customVehicles[].components[].rig` (kind, clip, axis, color — chuỗi rỗng khi không có). File GLB có node P_ sai quy ước → 400 khi tải lên. Web (GĐ2): nút Lấy cấu trúc, bỏ Tô sáng / Nhãn chữ khỏi ô chọn, ô STATE. Unity (GĐ3): phát STATE.
@@ -153,6 +154,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-18 · BE-AN-BO-PHAN-MOI · Bộ phận lấy từ model ẩn sẵn với học viên (contract.61)
+
+**Đã làm** (nhánh `feature/BE-AN-BO-PHAN-MOI` tách từ `feature/BE-MOT-HOAT-DONG-CLIP` — merge sau #279; Duy 18/12 chọn cách B: không muốn học viên xem bộ phận nào thì không phải điền chữ cho bộ phận đó, bộ phận mới ẩn sẵn): "Lấy cấu trúc" tạo bộ phận mới ở trạng thái RETIRED (ẩn với học viên); bộ phận đã có giữ trạng thái. `VehicleRules.EnsureTexts` bỏ qua bộ phận đang ẩn (kể cả do cha ẩn) của xe tự thêm, kể cả khi xe đang dùng. `SetComponentStatusAsync` ACTIVE bật luôn các cấp cha đang ẩn (không thì học viên vẫn không thấy), audit ghi tên các cha bật kèm; xe đang dùng mà bộ phận bật lên thiếu chữ → 422 `VEHICLE_INCOMPLETE`. Câu thiếu bộ phận: "Chưa bật bộ phận nào cho học viên xem". Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 501/501 (3 mới: ẩn sẵn + chỉ thiếu "bật bộ phận"; bật con bật cha, chỉ bộ phận hiện mới đòi chữ, điền đủ thì sẵn sàng; xe đang dùng lưu chữ trống cho bộ phận ẩn được, bật lên thiếu chữ → 422); format sạch.
+**Thay đổi hợp đồng API**: contract.61 (chỉ đổi hành vi).
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-18 · BE-MOT-HOAT-DONG-CLIP · Một clip một hoạt động nháp
 

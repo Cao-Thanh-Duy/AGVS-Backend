@@ -27,11 +27,12 @@ public static class VehicleRules
 
     /// <summary>
     /// Vị trí, chức năng của bộ phận là chữ học viên đọc nên bắt buộc khi đang dùng. Bản nháp và lúc ngừng dùng để trống được cho soạn nhanh
-    /// (contract.55, Duy 15/12); lúc đưa vào sử dụng kiểm lại ở <see cref="ComponentIssues"/>.
+    /// (contract.55, Duy 15/12); bộ phận đang ẩn với học viên cũng vậy (Duy 18/12). Lúc đưa vào sử dụng / bật bộ phận kiểm lại ở <see cref="ComponentIssues"/>.
     /// </summary>
-    public static void EnsureTexts(Vehicle vehicle, string? location, string? function)
+    public static void EnsureTexts(Vehicle vehicle, string? location, string? function, VehicleComponent? component = null)
     {
         if (vehicle.ModelSource == ModelSource.Uploaded && vehicle.Status != VehicleStatus.Active) return;
+        if (vehicle.ModelSource == ModelSource.Uploaded && component is not null && !ShownComponents(vehicle.Components).Contains(component)) return;
         var errors = new List<ErrorDetail>();
         if (string.IsNullOrWhiteSpace(location)) errors.Add(new ErrorDetail("location", "Nhập vị trí"));
         if (string.IsNullOrWhiteSpace(function)) errors.Add(new ErrorDetail("function", "Nhập chức năng"));
@@ -109,7 +110,7 @@ public static class VehicleRules
         var issues = new List<ErrorDetail>();
         if (vehicle.CurrentModel is null) issues.Add(new ErrorDetail("model", "Chưa có model 3D"));
         var shown = ShownComponents(vehicle.Components);
-        if (shown.Count == 0) issues.Add(new ErrorDetail("components", "Chưa có bộ phận nào đang dùng"));
+        if (shown.Count == 0) issues.Add(new ErrorDetail("components", "Chưa bật bộ phận nào cho học viên xem"));
         var known = NodeNames(vehicle.CurrentModel);
         // Con có hình thì cha (chỉ để gom nhóm) cũng coi là có hình; mỗi lượt đẩy lên một cấp
         var withShape = shown.Where(c => NodesOf(c).Count > 0).Select(c => c.Id).ToHashSet();
