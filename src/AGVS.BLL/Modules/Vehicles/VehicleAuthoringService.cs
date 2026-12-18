@@ -35,6 +35,7 @@ public interface IVehicleAuthoringService
     Task PublishAsync(Guid actorId, Guid vehicleId, CancellationToken ct = default);
 
     Task<IReadOnlyList<VehicleModelDto>> ListModelsAsync(Guid vehicleId, CancellationToken ct = default);
+    Task<ModelInspectionDto> InspectModelAsync(string fileName, Stream content, CancellationToken ct = default);
     Task<VehicleModelDto> UploadModelAsync(Guid actorId, Guid vehicleId, string fileName, Stream content, CancellationToken ct = default);
     Task<VehicleModelDto> ActivateModelAsync(Guid actorId, Guid vehicleId, Guid modelId, ActivateModelRequest request, CancellationToken ct = default);
     Task DeleteModelAsync(Guid actorId, Guid vehicleId, Guid modelId, CancellationToken ct = default);
@@ -183,6 +184,25 @@ public sealed class VehicleAuthoringService(
     {
         var vehicle = await LoadUploaded(vehicleId, ct);
         return [.. (await repo.ListModelsAsync(vehicleId, ct)).Select(m => ToDto(m, vehicle))];
+    }
+
+    /// <summary>Đọc thử như lúc tải lên (cùng giới hạn, cùng luật) nhưng không lưu: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file.</summary>
+    public async Task<ModelInspectionDto> InspectModelAsync(string fileName, Stream content, CancellationToken ct = default)
+    {
+        var limits = options.Value;
+        var name = Path.GetFileName(fileName);
+        byte[] bytes;
+        try
+        {
+            bytes = await ReadLimited(content, limits.MaxUploadBytes, "Model", ct);
+        }
+        catch (AppException e)
+        {
+            return new ModelInspectionDto(name, 0, 0, 0, [], [], [e.Details?.FirstOrDefault()?.Message ?? e.Message], []);
+        }
+        var info = GlbReader.Read(bytes, limits.MaxTriangles, limits.MaxTextureSize);
+        return new ModelInspectionDto(name, bytes.Length, info.TriangleCount, info.Nodes.Count(n => n.HasMesh), info.Parts, info.Clips,
+            info.Errors, info.Warnings);
     }
 
     public async Task<VehicleModelDto> UploadModelAsync(Guid actorId, Guid vehicleId, string fileName, Stream content, CancellationToken ct = default)

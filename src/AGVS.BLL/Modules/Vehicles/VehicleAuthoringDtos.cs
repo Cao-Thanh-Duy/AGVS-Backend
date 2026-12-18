@@ -109,4 +109,9 @@ public sealed record ClientCustomVehicleDto(
 public sealed record ComponentRig(string Kind, string? Clip, string? Axis, string? Color);
 
 /// <summary>Kết quả "Lấy cấu trúc từ model".</summary>
+/// <summary>Đọc thử file GLB trước khi tạo xe / thiết bị (contract.62): không lưu gì, <c>Errors</c> rỗng thì tải lên được.</summary>
+public sealed record ModelInspectionDto(
+    string FileName, long SizeBytes, int TriangleCount, int MeshCount, IReadOnlyList<GlbPart> Parts, IReadOnlyList<GlbClip> Clips,
+    IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings);
+
 public sealed record ExtractStructureResult(int Created, int Updated, int ActionsCreated, IReadOnlyList<string> MissingParts);
