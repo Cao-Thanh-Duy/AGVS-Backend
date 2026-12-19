@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.65 — xuất báo cáo khoá (Hoàng 19/12):** `GET /courses/{id}/report/file?format=PDF|CSV` (chỉ thêm endpoint; cùng phạm vi với `/courses/{id}/report`, giảng viên chỉ lớp của mình). PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp; CSV: mỗi dòng một học viên × một lớp. Web: nút Xuất PDF / CSV ở trang khoá học.
 - [ ] **contract.64 — chấm của xe / thiết bị có sẵn (Duy 18/12):** không thêm field. `PUT /vehicles/{id}/components/{componentId}/anchor` nhận cả 5 xe / thiết bị có sẵn (trước 422), kiểm theo hộp bao model Unity xuất (`BuiltInModels`); `anchor` của bộ phận trong `/client/content.vehicles[]` / `equipment[]` có giá trị. Web: model 5 xe ở `/media/models/explore` để kéo chấm. Unity: bộ phận có `anchor` thì một chấm ở đó thay điểm neo danh mục.
 - [ ] **contract.63 — chấm của bộ phận (Duy 18/12):** `VehicleComponent.anchor` ([x, y, z] hệ GLB hoặc null); `PUT /vehicles/{id}/components/{componentId}/anchor` `{ anchor }` (204; ngoài hộp bao model / thiếu toạ độ → 400 `anchor`; null = tự tính); `/client/content.customVehicles[].components[].hasAnchor`, `anchor`. Web: kéo chấm trên model. Unity: có chấm thì một chấm ở đó (bản cũ bỏ qua trường mới, vẫn tự tính).
 - [ ] **contract.62 — đọc thử model (Duy 18/12):** `POST /vehicles/models/inspect` (multipart `file`, Training Manager) → `ModelInspection` (fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings); không lưu gì; file hỏng / rỗng / quá cỡ → 200 kèm `errors`. Web: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. Unity không đổi.
@@ -157,6 +158,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-19 · BE-XUAT-BAO-CAO-KHOA · Xuất bản tổng kết khoá học PDF / CSV (contract.65)
+
+**Đã làm** (nhánh `feature/BE-XUAT-BAO-CAO-KHOA`; Hoàng 19/12: làm thêm xuất báo cáo cấp độ khoá học): `CourseService.ExportReportAsync` + `GET /courses/{id}/report/file` — dùng chung số liệu với `ReportAsync` (`BuildReportAsync` giữ thêm ma trận tiến độ từng lớp). `CourseReportWriter`: PDF ô tổng cả khoá, bảng các lớp, xếp loại theo lớp, học viên từng lớp (bản của giảng viên ghi chỉ gồm lớp mình); CSV mỗi dòng một học viên × một lớp. Phần vẽ bảng PDF tách khỏi `ClassReportWriter` thành `Results/ReportSheet` dùng chung. Audit `RESULTS_EXPORTED` đối tượng COURSE. Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 511/511 (1 mới: PDF, CSV TM 3 dòng / giảng viên 2 dòng, học viên 403); format sạch. Postgres dev: Khoá chung TM PDF 200, CSV 6093 dòng; giảng viên CSV 6057 dòng; format lạ 400, khoá lạ 404, không token 401; xem PDF giảng viên bằng pdftoppm.
+**Thay đổi hợp đồng API**: contract.65.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-19 · BE-BO-PHAN-NHOM · Bộ phận nhóm không cần vị trí, chức năng
 

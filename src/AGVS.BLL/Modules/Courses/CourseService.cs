@@ -23,6 +23,7 @@ public interface ICourseService
     Task<CourseDto> EndAsync(Guid actorId, Guid courseId, CancellationToken ct = default);
     Task<CourseDto> ReopenAsync(Guid actorId, Guid courseId, CancellationToken ct = default);
     Task<CourseReportDto> ReportAsync(Guid actorId, Guid courseId, CancellationToken ct = default);
+    Task<ResultExport> ExportReportAsync(Guid actorId, Guid courseId, ResultExportFormat format, CancellationToken ct = default);
 }
 
 public sealed class CourseService(
@@ -95,7 +96,26 @@ public sealed class CourseService(
     public Task<CourseDto> ReopenAsync(Guid actorId, Guid courseId, CancellationToken ct = default) =>
         SetStatus(actorId, courseId, CourseStatus.Active, ct);
 
-    public async Task<CourseReportDto> ReportAsync(Guid actorId, Guid courseId, CancellationToken ct = default)
+    public async Task<CourseReportDto> ReportAsync(Guid actorId, Guid courseId, CancellationToken ct = default) =>
+        (await BuildReportAsync(actorId, courseId, ct)).Report;
+
+    /// <summary>File PDF / CSV của báo cáo khoá: cùng số liệu và phạm vi với ReportAsync (giảng viên chỉ lớp của mình).</summary>
+    public async Task<ResultExport> ExportReportAsync(Guid actorId, Guid courseId, ResultExportFormat format, CancellationToken ct = default)
+    {
+        var (actor, report, parts) = await BuildReportAsync(actorId, courseId, ct);
+        var now = clock.GetUtcNow();
+        var stamp = now.UtcDateTime.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
+        var name = $"tong-ket-khoa-{report.Code.ToLowerInvariant()}-{stamp}";
+        var file = format == ResultExportFormat.Pdf
+            ? new ResultExport($"{name}.pdf", "application/pdf", CourseReportWriter.Pdf(report, parts, actor.Role == UserRole.Instructor, now))
+            : new ResultExport($"{name}.csv", "text/csv", CourseReportWriter.Csv(report, parts));
+        audit.Record(actor, AuditActions.ResultsExported, "COURSE", courseId.ToString(),
+            new { format = format.ToString().ToUpperInvariant(), rowCount = parts.Sum(p => p.Progress.Trainees.Count), Course = report.Code });
+        await uow.SaveChangesAsync(ct);
+        return file;
+    }
+
+    private async Task<(User Actor, CourseReportDto Report, List<CourseReportWriter.ClassPart> Parts)> BuildReportAsync(Guid actorId, Guid courseId, CancellationToken ct)
     {
         var actor = await users.GetByIdAsync(actorId, ct) ?? throw Unauthorized();
         if (actor.Role is not (UserRole.TrainingManager or UserRole.Instructor))
@@ -105,6 +125,7 @@ public sealed class CourseService(
         var list = await classes.ListCourseClassesAsync(course.Id, actor.Role == UserRole.Instructor ? actor.Id : null, ct);
 
         var rows = new List<CourseReportClassDto>();
+        var parts = new List<CourseReportWriter.ClassPart>();
         var trainees = new Dictionary<Guid, (int Assigned, int Passed)>();
         var scores = new List<(decimal?, short)>();
         foreach (var cls in list)
@@ -123,12 +144,13 @@ public sealed class CourseService(
             rows.Add(new CourseReportClassDto(cls.Id, cls.Name, cls.Instructor.FullName, cls.Status, progress.Trainees.Count, progress.Exercises.Count,
                 cells.Count, cells.Count(c => c.AttemptCount > 0), cells.Count(c => IsPassed(c.Status)), progress.Summary.AverageScore, allPassed,
                 progress.Summary.Levels));
+            parts.Add(new CourseReportWriter.ClassPart(rows[^1], progress));
         }
 
-        return new CourseReportDto(course.Id, course.Code, course.Name, course.Status, course.StartsOn, course.EndsOn,
+        return (actor, new CourseReportDto(course.Id, course.Code, course.Name, course.Status, course.StartsOn, course.EndsOn,
             rows.Count, trainees.Count, rows.Sum(r => r.AssignmentCount), rows.Sum(r => r.CellCount), rows.Sum(r => r.AttemptedCount),
             rows.Sum(r => r.PassedCount), ResultService.Weighted(scores), trainees.Values.Count(t => t.Assigned > 0 && t.Passed == t.Assigned), rows,
-            LevelCountsDto.Sum(rows.Select(r => r.Levels)));
+            LevelCountsDto.Sum(rows.Select(r => r.Levels))), parts);
     }
 
     // bài giao không có bài học (LEARN) nhưng giữ cùng luật với tiến độ lớp: hoàn thành tính là đạt
