@@ -47,6 +47,8 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.66 — xếp loại tách thời gian (Hoàng 19/12):** `LevelSettings` đổi field: `excellentScore`, `goodScore` (từng bài), `summaryExcellentScore`, `summaryGoodScore`, `summaryAverageScore` (tổng kết học viên theo điểm TB), `fastTimePct`, `onTimePct` (bỏ `excellentTimePct`, `goodTimePct`, `averageTimePct`); enum `TimeRating` (FAST / ON_TIME / SLOW) + `timeRating` ở `SessionDetail`, `TraineeResult`, `ProgressTrainee`, `ProgressCell`. `ProgressTrainee.level` = mốc tổng kết của `averageScore` (bài quá hạn chưa làm tính 0). Web: W-06 nhóm Xếp loại, cột thời gian ghi mức.
+- [ ] **contract.65 — xuất báo cáo khoá (Hoàng 19/12):** `GET /courses/{id}/report/file?format=PDF|CSV` (chỉ thêm endpoint; cùng phạm vi với `/courses/{id}/report`, giảng viên chỉ lớp của mình). PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp; CSV: mỗi dòng một học viên × một lớp. Web: nút Xuất PDF / CSV ở trang khoá học.
 - [ ] **contract.64 — chấm của xe / thiết bị có sẵn (Duy 18/12):** không thêm field. `PUT /vehicles/{id}/components/{componentId}/anchor` nhận cả 5 xe / thiết bị có sẵn (trước 422), kiểm theo hộp bao model Unity xuất (`BuiltInModels`); `anchor` của bộ phận trong `/client/content.vehicles[]` / `equipment[]` có giá trị. Web: model 5 xe ở `/media/models/explore` để kéo chấm. Unity: bộ phận có `anchor` thì một chấm ở đó thay điểm neo danh mục.
 - [ ] **contract.63 — chấm của bộ phận (Duy 18/12):** `VehicleComponent.anchor` ([x, y, z] hệ GLB hoặc null); `PUT /vehicles/{id}/components/{componentId}/anchor` `{ anchor }` (204; ngoài hộp bao model / thiếu toạ độ → 400 `anchor`; null = tự tính); `/client/content.customVehicles[].components[].hasAnchor`, `anchor`. Web: kéo chấm trên model. Unity: có chấm thì một chấm ở đó (bản cũ bỏ qua trường mới, vẫn tự tính).
 - [ ] **contract.62 — đọc thử model (Duy 18/12):** `POST /vehicles/models/inspect` (multipart `file`, Training Manager) → `ModelInspection` (fileName, sizeBytes, triangleCount, meshCount, parts, clips, errors, warnings); không lưu gì; file hỏng / rỗng / quá cỡ → 200 kèm `errors`. Web: hộp Thêm xe / thiết bị hiện cấu trúc ngay khi chọn file. Unity không đổi.
@@ -157,6 +159,25 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-19 · BE-XEP-LOAI-TACH-THOI-GIAN · Xếp loại theo điểm, thời gian xếp riêng (contract.66)
+
+**Đã làm** (nhánh `feature/BE-XEP-LOAI-TACH-THOI-GIAN` tách từ #292 — merge sau #292; Hoàng 19/12: điểm TB ≥ 80 thì phải Giỏi, điều kiện thời gian là xếp khác, tổng kết thì xếp khác — chốt mốc 80 / 65 / 50 và Nhanh / Đúng giờ / Chậm):
+- Từng bài / lượt: không đạt = Cần luyện thêm; đạt thì ≥ 90 Giỏi, ≥ 80 Khá, còn lại Trung bình — không còn xét thời gian.
+- Tổng kết học viên (lớp, khoá): theo điểm TB theo trọng số bài giao, bài quá hạn không cho làm trễ / đã đóng mà chưa làm tính 0 (thay luật trung bình xếp loại từng bài của Duy 15/12): ≥ 80 Giỏi, ≥ 65 Khá, ≥ 50 Trung bình.
+- Thời gian xếp riêng `TimeRating`: ≤ 80 % Nhanh, ≤ 100 % Đúng giờ, còn lại Chậm.
+- Mốc chỉnh ở W-06 (`LevelSettings` 7 mốc). Migration `XepLoaiTachThoiGian`: đổi tên `LEVEL_EXCELLENT_TIME` → `LEVEL_FAST_TIME`, `LEVEL_GOOD_TIME` → `LEVEL_ON_TIME` (giữ giá trị đã chỉnh), thay `LEVEL_AVERAGE_TIME` bằng `LEVEL_SUMMARY_EXCELLENT`, thêm `LEVEL_SUMMARY_GOOD`, `LEVEL_SUMMARY_AVERAGE`.
+- PDF / CSV tổng kết lớp, khoá: cột thời gian ghi "49,2% · Nhanh", CSV thêm `timeRating`.
+**Kiểm tra**: build 0 warning; test 520/520 (mới: mốc từng bài, mốc tổng kết 80 / 65 / 50, mốc thời gian, bài quá hạn tính 0, lưu / từ chối mốc ở W-06); format sạch. Postgres dev: migration chạy; K19-A (ảnh Hoàng gửi) học viên TB 82,7 / 84,8 / 82,2 / 84,7 → Giỏi, 44,2 → Cần luyện thêm; mốc sai thứ tự → 400; xem PDF lớp.
+**Thay đổi hợp đồng API**: contract.66.
+**Ảnh hưởng Agent-Rules**: 03.
+
+### 2026-12-19 · BE-XUAT-BAO-CAO-KHOA · Xuất bản tổng kết khoá học PDF / CSV (contract.65)
+
+**Đã làm** (nhánh `feature/BE-XUAT-BAO-CAO-KHOA`; Hoàng 19/12: làm thêm xuất báo cáo cấp độ khoá học): `CourseService.ExportReportAsync` + `GET /courses/{id}/report/file` — dùng chung số liệu với `ReportAsync` (`BuildReportAsync` giữ thêm ma trận tiến độ từng lớp). `CourseReportWriter`: PDF ô tổng cả khoá, bảng các lớp, xếp loại theo lớp, học viên từng lớp (bản của giảng viên ghi chỉ gồm lớp mình); CSV mỗi dòng một học viên × một lớp. Phần vẽ bảng PDF tách khỏi `ClassReportWriter` thành `Results/ReportSheet` dùng chung. Audit `RESULTS_EXPORTED` đối tượng COURSE. Không đổi CSDL.
+**Kiểm tra**: build 0 warning; test 511/511 (1 mới: PDF, CSV TM 3 dòng / giảng viên 2 dòng, học viên 403); format sạch. Postgres dev: Khoá chung TM PDF 200, CSV 6093 dòng; giảng viên CSV 6057 dòng; format lạ 400, khoá lạ 404, không token 401; xem PDF giảng viên bằng pdftoppm.
+**Thay đổi hợp đồng API**: contract.65.
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-19 · BE-BO-PHAN-NHOM · Bộ phận nhóm không cần vị trí, chức năng
 
