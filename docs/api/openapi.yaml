@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.64
+  version: 1.0.0-contract.65
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -2040,6 +2040,28 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CourseReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /courses/{courseId}/report/file:
+    parameters: [{ $ref: '#/components/parameters/CourseId' }]
+    get:
+      tags: [Courses]
+      operationId: exportCourseReport
+      summary: Bản tổng kết khoá học PDF / CSV (contract.65)
+      description: |
+        Cùng số liệu và phạm vi với GET /courses/{courseId}/report: giảng viên chỉ các lớp của mình trong khoá, Training Manager mọi lớp.
+        PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp. CSV: mỗi dòng một học viên × một lớp
+        (courseCode, className, instructor, classStatus, username, fullName, attempted, passed, assigned, averageScore, timePct, level).
+      x-permission: CLASS_MANAGE_OWN
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [PDF, CSV], default: PDF } }
+      responses:
+        '200':
+          description: File
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string, format: binary } }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /classes/{classId}:

@@ -243,6 +243,32 @@ public class ResultServiceTests
     }
 
     [Fact]
+    public async Task Xuat_bao_cao_khoa_hoc_pdf_csv_giang_vien_chi_lop_minh()
+    {
+        Seed();
+        var course = await Courses().CreateAsync(_mgr.Id, new CourseInput("K18", "Khoá K18", null, new DateOnly(2026, 9, 1), null, null));
+        _classA.CourseId = course.Id;
+        _classB.CourseId = course.Id;
+
+        var pdf = await Courses().ExportReportAsync(_mgr.Id, course.Id, ResultExportFormat.Pdf);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
+        Assert.StartsWith("tong-ket-khoa-k18-", pdf.FileName);
+
+        // CSV: mỗi dòng một học viên × một lớp — lớp A 2 học viên, lớp B 1
+        var all = System.Text.Encoding.UTF8.GetString((await Courses().ExportReportAsync(_mgr.Id, course.Id, ResultExportFormat.Csv)).Content)
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(1 + 3, all.Length);
+        Assert.Contains(all, l => l.Contains(_classB.Name, StringComparison.Ordinal));
+
+        var mine = System.Text.Encoding.UTF8.GetString((await Courses().ExportReportAsync(_ins.Id, course.Id, ResultExportFormat.Csv)).Content)
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(1 + 2, mine.Length);
+        Assert.DoesNotContain(mine, l => l.Contains(_classB.Name, StringComparison.Ordinal));
+
+        Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => Courses().ExportReportAsync(_t1.Id, course.Id, ResultExportFormat.Pdf))).Kind);
+    }
+
+    [Fact]
     public async Task Chi_Training_Manager_quan_ly_khoa_hoc_trung_ma_ket_thuc_mo_lai()
     {
         var svc = Courses();

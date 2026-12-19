@@ -1,6 +1,7 @@
 using AGVS.API.Auth;
 using AGVS.API.Middleware;
 using AGVS.BLL.Modules.Courses;
+using AGVS.BLL.Modules.Results.Dtos;
 using AGVS.DAL.Entities;
 
 using Microsoft.AspNetCore.Mvc;
@@ -73,6 +74,18 @@ public static class CourseEndpoints
                 service.ReportAsync(http.User.GetUserId(), courseId, ct))
             .WithSummary("Báo cáo tổng kết khoá học: từng lớp và cả khoá — giảng viên chỉ thấy lớp của mình")
             .Produces<CourseReportDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+
+        g.MapGet("/{courseId:guid}/report/file", async ([FromQuery] string? format, Guid courseId, HttpContext http, ICourseService service, CancellationToken ct) =>
+            {
+                var kind = QueryEnum.Parse<ResultExportFormat>(format, "format") ?? ResultExportFormat.Pdf;
+                var file = await service.ExportReportAsync(http.User.GetUserId(), courseId, kind, ct);
+                return Results.File(file.Content, kind == ResultExportFormat.Csv ? "text/csv; charset=utf-8" : file.ContentType, file.FileName);
+            })
+            .WithSummary("Bản tổng kết khoá học PDF / CSV: từng lớp, xếp loại, học viên từng lớp — giảng viên chỉ lớp của mình (contract.65)")
+            .Produces(StatusCodes.Status200OK, null, "application/pdf", "text/csv")
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status403Forbidden)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
         return api;
     }
