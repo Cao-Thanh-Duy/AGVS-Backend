@@ -37,9 +37,10 @@ public sealed record SessionDetailDto(
     /// <summary>Hệ số nhóm lỗi của phiên bản bài khi chấm lượt này (contract.52); thiếu nhóm = 1.</summary>
     public IReadOnlyDictionary<string, decimal>? GroupWeights { get; init; }
 
-    /// <summary>Xếp loại của lượt này và % thời gian làm so với ước tính (contract.56).</summary>
+    /// <summary>Xếp loại điểm của lượt này và % thời gian làm so với ước tính (contract.56); xếp loại thời gian riêng (contract.66).</summary>
     public ProficiencyLevel? Level { get; init; }
     public decimal? TimePct { get; init; }
+    public TimeRating? TimeRating { get; init; }
 }
 
 /// <summary>
@@ -82,7 +83,7 @@ public sealed record TraineeResultDto(
     EnrollmentStatus Status, int AttemptCount, int? BestScore, bool Late, DateTimeOffset? LastAttemptAt, IReadOnlyList<string> FrequentMistakes,
     EnrollmentType Kind = EnrollmentType.Assigned, Guid? LastSessionId = null, Guid? BestSessionId = null,
     string? LatestComment = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, Guid? CommentedSessionId = null,
-    ProficiencyLevel? Level = null, decimal? TimePct = null);
+    ProficiencyLevel? Level = null, decimal? TimePct = null, TimeRating? TimeRating = null);
 
 public sealed record TraineeResultPageDto(IReadOnlyList<TraineeResultDto> Items, int Total, int Page, int PageSize);
 
@@ -147,12 +148,12 @@ public sealed record ProgressExerciseDto(
 public sealed record ProgressTraineeDto(
     Guid TraineeId, string Username, string FullName, int AssignedCount, int AttemptedCount, int PassedCount, decimal? AverageScore,
     DateTimeOffset? LastAttemptAt, int SelfLearnCount, int SelfPracticeCount, IReadOnlyList<ProgressCellDto> Cells,
-    ProficiencyLevel? Level = null, decimal? TimePct = null);
+    ProficiencyLevel? Level = null, decimal? TimePct = null, TimeRating? TimeRating = null);
 
 /// <summary>Ô học viên × bài giao; <see cref="Score"/> theo cách lấy điểm của bài giao, null khi chưa có lượt có điểm.</summary>
 public sealed record ProgressCellDto(
     Guid AssignmentId, EnrollmentStatus Status, int AttemptCount, int? Score, bool Late, DateTimeOffset? LastAttemptAt,
-    Guid? BestSessionId, Guid? LastSessionId, ProficiencyLevel? Level = null, decimal? TimePct = null);
+    Guid? BestSessionId, Guid? LastSessionId, ProficiencyLevel? Level = null, decimal? TimePct = null, TimeRating? TimeRating = null);
 
 public sealed record ListResultsRequest(ResultFilter Filter, int Page = 1, int PageSize = 20, string? Sort = null);
 

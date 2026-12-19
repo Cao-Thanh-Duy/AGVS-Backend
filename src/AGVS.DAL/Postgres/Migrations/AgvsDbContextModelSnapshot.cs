@@ -5525,7 +5525,7 @@ namespace AGVS.DAL.Postgres.Migrations
                             DefaultValue = (short)80,
                             MaxValue = (short)300,
                             MinValue = (short)10,
-                            RuleKey = "LEVEL_EXCELLENT_TIME",
+                            RuleKey = "LEVEL_FAST_TIME",
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
@@ -5545,17 +5545,37 @@ namespace AGVS.DAL.Postgres.Migrations
                             DefaultValue = (short)100,
                             MaxValue = (short)300,
                             MinValue = (short)10,
-                            RuleKey = "LEVEL_GOOD_TIME",
+                            RuleKey = "LEVEL_ON_TIME",
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = new Guid("0199e5a0-0000-7000-8004-000000000032"),
                             Critical = false,
-                            DefaultValue = (short)120,
-                            MaxValue = (short)300,
-                            MinValue = (short)10,
-                            RuleKey = "LEVEL_AVERAGE_TIME",
+                            DefaultValue = (short)80,
+                            MaxValue = (short)100,
+                            MinValue = (short)0,
+                            RuleKey = "LEVEL_SUMMARY_EXCELLENT",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000033"),
+                            Critical = false,
+                            DefaultValue = (short)65,
+                            MaxValue = (short)100,
+                            MinValue = (short)0,
+                            RuleKey = "LEVEL_SUMMARY_GOOD",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0199e5a0-0000-7000-8004-000000000034"),
+                            Critical = false,
+                            DefaultValue = (short)50,
+                            MaxValue = (short)100,
+                            MinValue = (short)0,
+                            RuleKey = "LEVEL_SUMMARY_AVERAGE",
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });

@@ -337,9 +337,9 @@ public class ResultServiceTests
         Assert.Null(p.Exercises[otherAt].AverageScore);
     }
 
-    // Hội đồng 12/12 (contract.56): xếp loại theo điểm + % thời gian ước tính, điểm trung bình theo trọng số bài giao, bản tổng kết lớp
+    // Hội đồng 12/12 (contract.56) + Hoàng 19/12 (contract.66): tổng kết xếp loại theo điểm TB, thời gian xếp riêng, bản tổng kết lớp
     [Fact]
-    public async Task Tong_ket_lop_xep_loai_trong_so_va_xuat_file()
+    public async Task Tong_ket_lop_xep_loai_theo_diem_tb_thoi_gian_rieng_va_xuat_file()
     {
         Seed();
         _pushback.EstimatedMinutes = 10; // phiên mẫu làm 10 phút → 100 % thời gian ước tính
@@ -348,49 +348,67 @@ public class ResultServiceTests
         var b = await _sut.GetClassProgressAsync(_mgr.Id, _classB.Id);
         var t3 = Assert.Single(b.Trainees);
         Assert.Equal(100m, t3.TimePct);
-        Assert.Equal(ProficiencyLevel.Good, t3.Level); // 100 điểm nhưng quá 80 % thời gian: Khá, chưa Giỏi
+        // 100 điểm: Giỏi dù làm hết 100 % thời gian — thời gian chỉ ra mức Đúng giờ, không kéo xếp loại xuống
+        Assert.Equal(ProficiencyLevel.Excellent, t3.Level);
+        Assert.Equal(TimeRating.OnTime, t3.TimeRating);
         Assert.Equal(3, Assert.Single(b.Exercises).Weight);
-        Assert.Equal((1, 1, 1, 1), (b.Summary.TraineeCount, b.Summary.FinishedTrainees, b.Summary.PassedTrainees, b.Summary.Levels.Good));
+        Assert.Equal((1, 1, 1, 1), (b.Summary.TraineeCount, b.Summary.FinishedTrainees, b.Summary.PassedTrainees, b.Summary.Levels.Excellent));
 
-        // lớp A: chưa ai làm hết hai bài giao nhưng bài đã làm vẫn được xếp loại (Duy 15/12 nới); bài chưa hạn không kéo mức xuống
+        // lớp A: bài chưa tới hạn không tính 0; xếp loại học viên = mốc tổng kết của điểm TB
         var a = await _sut.GetClassProgressAsync(_ins.Id, _classA.Id);
-        Assert.Equal(2, a.Summary.Levels.Excellent + a.Summary.Levels.Good + a.Summary.Levels.Average + a.Summary.Levels.NeedsPractice + a.Summary.Levels.Unrated);
-        Assert.All(a.Trainees, t => Assert.Equal(ProficiencyRules.Overall(t.Cells.Select(c => (c.Level, (short)1))), t.Level));
+        Assert.All(a.Trainees, t => Assert.Equal(ProficiencyRules.Default.Summary(t.AverageScore), t.Level));
+        Assert.Equal(90m, a.Trainees.Single(t => t.TraineeId == _t1.Id).AverageScore);
 
         var pdf = await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Pdf);
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
         var csv = System.Text.Encoding.UTF8.GetString((await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Csv)).Content);
-        Assert.Contains("Khá", csv);
+        Assert.Contains("Giỏi", csv);
+        Assert.Contains("Đúng giờ", csv);
         Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => _sut.ExportClassReportAsync(_ins.Id, _classB.Id, ResultExportFormat.Pdf))).Kind);
     }
 
-    [Theory]
-    [InlineData(true, 95, 70, ProficiencyLevel.Excellent)]
-    [InlineData(true, 95, 90, ProficiencyLevel.Good)]
-    [InlineData(true, 85, 110, ProficiencyLevel.Average)]
-    [InlineData(true, 85, 130, ProficiencyLevel.NeedsPractice)]
-    [InlineData(false, 95, 50, ProficiencyLevel.NeedsPractice)]
-    public void Xep_loai_theo_moc_mac_dinh(bool passed, int score, int timePct, ProficiencyLevel expected) =>
-        Assert.Equal(expected, ProficiencyRules.Default.Of(passed, score, timePct));
-
     [Fact]
-    public void Xep_loai_hoc_vien_la_trung_binh_co_trong_so_cac_bai()
+    public async Task Bai_qua_han_chua_lam_tinh_0_vao_diem_tb_tong_ket()
     {
-        const ProficiencyLevel G = ProficiencyLevel.Excellent, K = ProficiencyLevel.Good, C = ProficiencyLevel.NeedsPractice;
-        // 3 bài Giỏi, trượt 1 bài: Khá, không đánh thẳng xuống Cần luyện thêm
-        Assert.Equal(K, ProficiencyRules.Overall([(G, 1), (G, 1), (G, 1), (C, 1)]));
-        Assert.Equal(G, ProficiencyRules.Overall([(G, 1), (C, 0), (G, 3), (K, 1)]));
-        // bài trượt có trọng số cao kéo xuống nhiều hơn
-        Assert.Equal(ProficiencyLevel.Average, ProficiencyRules.Overall([(G, 1), (C, 3)]));
-        Assert.Equal(C, ProficiencyRules.Overall([(C, 1), (null, 5)]));
-        Assert.Null(ProficiencyRules.Overall([(null, 1)]));
+        Seed();
+        // bài giao còn lại của lớp A quá hạn, không cho làm trễ: t1 có 90 + 0 → 45, Cần luyện thêm
+        foreach (var x in _store.ClassExercises.Where(x => x.ClassId == _classA.Id)) (x.DueAt, x.AllowLate) = (Now.AddDays(-1), false);
+        var t1 = (await _sut.GetClassProgressAsync(_ins.Id, _classA.Id)).Trainees.Single(t => t.TraineeId == _t1.Id);
+        Assert.Equal(45m, t1.AverageScore);
+        Assert.Equal(ProficiencyLevel.NeedsPractice, t1.Level);
     }
 
+    [Theory]
+    [InlineData(true, 95, ProficiencyLevel.Excellent)]
+    [InlineData(true, 85, ProficiencyLevel.Good)]
+    [InlineData(true, 75, ProficiencyLevel.Average)]
+    [InlineData(false, 95, ProficiencyLevel.NeedsPractice)]
+    public void Xep_loai_tung_bai_theo_diem(bool passed, int score, ProficiencyLevel expected) =>
+        Assert.Equal(expected, ProficiencyRules.Default.Of(passed, score));
+
+    [Theory]
+    [InlineData(80, ProficiencyLevel.Excellent)]
+    [InlineData(79.9, ProficiencyLevel.Good)]
+    [InlineData(65, ProficiencyLevel.Good)]
+    [InlineData(50, ProficiencyLevel.Average)]
+    [InlineData(49.9, ProficiencyLevel.NeedsPractice)]
+    public void Xep_loai_tong_ket_theo_diem_tb_80_65_50(double average, ProficiencyLevel expected) =>
+        Assert.Equal(expected, ProficiencyRules.Default.Summary((decimal)average));
+
+    [Theory]
+    [InlineData(80, TimeRating.Fast)]
+    [InlineData(80.1, TimeRating.OnTime)]
+    [InlineData(100, TimeRating.OnTime)]
+    [InlineData(100.1, TimeRating.Slow)]
+    public void Xep_loai_thoi_gian_rieng(double pct, TimeRating expected) =>
+        Assert.Equal(expected, ProficiencyRules.Default.Time((decimal)pct));
+
     [Fact]
-    public void Chua_co_diem_hoac_dat_ma_khong_co_thoi_gian_thi_chua_xep_loai()
+    public void Chua_co_diem_hoac_thoi_gian_thi_chua_xep_loai()
     {
-        Assert.Null(ProficiencyRules.Default.Of(true, null, 50));
-        Assert.Null(ProficiencyRules.Default.Of(true, 95, null));
+        Assert.Null(ProficiencyRules.Default.Of(true, null));
+        Assert.Null(ProficiencyRules.Default.Summary(null));
+        Assert.Null(ProficiencyRules.Default.Time(null));
     }
 
     [Fact]

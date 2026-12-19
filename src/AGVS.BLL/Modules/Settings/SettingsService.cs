@@ -143,9 +143,11 @@ public sealed class SettingsService(
         if (request.Levels is { } lv)
         {
             if (lv.GoodScore is < 0 or > 100 || lv.ExcellentScore is < 0 or > 100 || lv.ExcellentScore < lv.GoodScore)
-                errors.Add(new ErrorDetail("levels.excellentScore", "Điểm xếp loại từ 0 đến 100, mức Giỏi không thấp hơn mức Khá"));
-            if (lv.ExcellentTimePct < 10 || lv.AverageTimePct > 300 || lv.ExcellentTimePct > lv.GoodTimePct || lv.GoodTimePct > lv.AverageTimePct)
-                errors.Add(new ErrorDetail("levels.excellentTimePct", "Thời gian xếp loại: 10% ≤ Giỏi ≤ Khá ≤ Trung bình ≤ 300%"));
+                errors.Add(new ErrorDetail("levels.excellentScore", "Điểm xếp loại từng bài từ 0 đến 100, mức Giỏi không thấp hơn mức Khá"));
+            if (lv.SummaryAverageScore < 0 || lv.SummaryExcellentScore > 100 || lv.SummaryGoodScore > lv.SummaryExcellentScore || lv.SummaryAverageScore > lv.SummaryGoodScore)
+                errors.Add(new ErrorDetail("levels.summaryExcellentScore", "Điểm xếp loại tổng kết: 0 ≤ Trung bình ≤ Khá ≤ Giỏi ≤ 100"));
+            if (lv.FastTimePct < 10 || lv.OnTimePct > 300 || lv.FastTimePct > lv.OnTimePct)
+                errors.Add(new ErrorDetail("levels.fastTimePct", "Thời gian xếp loại: 10% ≤ Nhanh ≤ Đúng giờ ≤ 300%"));
         }
         if (errors.Count > 0)
             throw new AppException(ErrorCodes.ValidationFailed, "Dữ liệu không hợp lệ") { Details = errors };
@@ -169,8 +171,10 @@ public sealed class SettingsService(
         if (request.Levels is { } levels)
             foreach (var (key, value) in new[]
             {
-                (ProficiencyRules.ExcellentScoreKey, levels.ExcellentScore), (ProficiencyRules.ExcellentTimeKey, levels.ExcellentTimePct),
-                (ProficiencyRules.GoodScoreKey, levels.GoodScore), (ProficiencyRules.GoodTimeKey, levels.GoodTimePct), (ProficiencyRules.AverageTimeKey, levels.AverageTimePct),
+                (ProficiencyRules.ExcellentScoreKey, levels.ExcellentScore), (ProficiencyRules.GoodScoreKey, levels.GoodScore),
+                (ProficiencyRules.SummaryExcellentKey, levels.SummaryExcellentScore), (ProficiencyRules.SummaryGoodKey, levels.SummaryGoodScore),
+                (ProficiencyRules.SummaryAverageKey, levels.SummaryAverageScore),
+                (ProficiencyRules.FastTimeKey, levels.FastTimePct), (ProficiencyRules.OnTimeKey, levels.OnTimePct),
             })
                 Set(rules[key], value, rules[key].MinValue, rules[key].MaxValue, false);
         foreach (var g in request.Groups ?? [])
@@ -320,7 +324,7 @@ public sealed class SettingsService(
             stageRow is null ? null : new RangeDto((int)stageRow.Value, (int)stageRow.MinValue, (int)stageRow.MaxValue),
             ToLevels(ProficiencyRules.From(rules)));
 
-        static LevelSettingsDto ToLevels(ProficiencyRules l) => new(l.ExcellentScore, l.ExcellentTimePct, l.GoodScore, l.GoodTimePct, l.AverageTimePct);
+        static LevelSettingsDto ToLevels(ProficiencyRules l) => new(l.ExcellentScore, l.GoodScore, l.SummaryExcellentScore, l.SummaryGoodScore, l.SummaryAverageScore, l.FastTimePct, l.OnTimePct);
     }
 
     private static List<SpeedLimitDto> ReadLimits(string json) =>

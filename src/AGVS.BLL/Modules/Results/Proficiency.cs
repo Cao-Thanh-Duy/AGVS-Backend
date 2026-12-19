@@ -11,55 +11,64 @@ public enum ProficiencyLevel
     NeedsPractice,
 }
 
-/// <summary>
-/// Mốc xếp loại, Training Manager chỉnh ở W-06 (các dòng LEVEL_* của score_rules): vừa đủ điểm, vừa làm trong % thời gian ước tính.
-/// Xếp loại tính lúc đọc theo mốc đang đặt, không lưu vào phiên: đổi mốc thì mọi kết quả cũ xếp lại theo cùng một thước.
-/// </summary>
-public sealed record ProficiencyRules(int ExcellentScore, int ExcellentTimePct, int GoodScore, int GoodTimePct, int AverageTimePct)
+/// <summary>Xếp loại thời gian làm so với thời gian ước tính (Hoàng 19/12: tách khỏi xếp loại điểm).</summary>
+public enum TimeRating
 {
-    public const string ExcellentScoreKey = "LEVEL_EXCELLENT_SCORE", ExcellentTimeKey = "LEVEL_EXCELLENT_TIME",
-        GoodScoreKey = "LEVEL_GOOD_SCORE", GoodTimeKey = "LEVEL_GOOD_TIME", AverageTimeKey = "LEVEL_AVERAGE_TIME";
+    Fast,
+    OnTime,
+    Slow,
+}
 
-    public static readonly string[] Keys = [ExcellentScoreKey, ExcellentTimeKey, GoodScoreKey, GoodTimeKey, AverageTimeKey];
-    public static readonly ProficiencyRules Default = new(90, 80, 80, 100, 120);
+/// <summary>
+/// Mốc xếp loại, Training Manager chỉnh ở W-06 (các dòng LEVEL_* của score_rules). Hoàng 19/12: xếp loại điểm và xếp loại thời gian
+/// tách riêng; xếp loại từng bài và xếp loại tổng kết (học viên trong lớp / khoá) dùng mốc khác nhau.
+/// Tính lúc đọc theo mốc đang đặt, không lưu vào phiên: đổi mốc thì mọi kết quả cũ xếp lại theo cùng một thước.
+/// </summary>
+public sealed record ProficiencyRules(
+    int ExcellentScore, int GoodScore, int SummaryExcellentScore, int SummaryGoodScore, int SummaryAverageScore, int FastTimePct, int OnTimePct)
+{
+    public const string ExcellentScoreKey = "LEVEL_EXCELLENT_SCORE", GoodScoreKey = "LEVEL_GOOD_SCORE",
+        SummaryExcellentKey = "LEVEL_SUMMARY_EXCELLENT", SummaryGoodKey = "LEVEL_SUMMARY_GOOD", SummaryAverageKey = "LEVEL_SUMMARY_AVERAGE",
+        FastTimeKey = "LEVEL_FAST_TIME", OnTimeKey = "LEVEL_ON_TIME";
+
+    public static readonly string[] Keys =
+        [ExcellentScoreKey, GoodScoreKey, SummaryExcellentKey, SummaryGoodKey, SummaryAverageKey, FastTimeKey, OnTimeKey];
+
+    public static readonly ProficiencyRules Default = new(90, 80, 80, 65, 50, 80, 100);
 
     public static ProficiencyRules From(IEnumerable<ScoreRule> rows)
     {
         var values = rows.Where(r => Keys.Contains(r.RuleKey)).ToDictionary(r => r.RuleKey, r => (int)r.DefaultValue, StringComparer.Ordinal);
         int Of(string key, int fallback) => values.GetValueOrDefault(key, fallback);
-        return new ProficiencyRules(Of(ExcellentScoreKey, Default.ExcellentScore), Of(ExcellentTimeKey, Default.ExcellentTimePct),
-            Of(GoodScoreKey, Default.GoodScore), Of(GoodTimeKey, Default.GoodTimePct), Of(AverageTimeKey, Default.AverageTimePct));
+        return new ProficiencyRules(Of(ExcellentScoreKey, Default.ExcellentScore), Of(GoodScoreKey, Default.GoodScore),
+            Of(SummaryExcellentKey, Default.SummaryExcellentScore), Of(SummaryGoodKey, Default.SummaryGoodScore),
+            Of(SummaryAverageKey, Default.SummaryAverageScore), Of(FastTimeKey, Default.FastTimePct), Of(OnTimeKey, Default.OnTimePct));
     }
 
-    /// <summary>Null = chưa xếp được: chưa có điểm, hoặc đã đạt nhưng phiên không có thời gian để so.</summary>
-    public ProficiencyLevel? Of(bool passed, decimal? score, decimal? timePct)
+    /// <summary>Xếp loại một bài / một lượt theo điểm: không đạt thì Cần luyện thêm; null = chưa có điểm.</summary>
+    public ProficiencyLevel? Of(bool passed, decimal? score)
     {
         if (score is not { } s) return null;
         if (!passed) return ProficiencyLevel.NeedsPractice;
-        if (timePct is not { } t) return null;
-        if (s >= ExcellentScore && t <= ExcellentTimePct) return ProficiencyLevel.Excellent;
-        if (s >= GoodScore && t <= GoodTimePct) return ProficiencyLevel.Good;
-        return t <= AverageTimePct ? ProficiencyLevel.Average : ProficiencyLevel.NeedsPractice;
+        return s >= ExcellentScore ? ProficiencyLevel.Excellent : s >= GoodScore ? ProficiencyLevel.Good : ProficiencyLevel.Average;
     }
 
-    /// <summary>
-    /// Xếp loại học viên trong lớp (Duy 15/12 nới): trung bình có trọng số của xếp loại từng bài — Giỏi 3, Khá 2, Trung bình 1,
-    /// Cần luyện thêm 0 — làm tròn về mức gần nhất (≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình). Trượt một bài kéo mức xuống chứ
-    /// không đánh thẳng xuống Cần luyện thêm. Null = chưa bài nào xếp loại được.
-    /// </summary>
-    public static ProficiencyLevel? Overall(IEnumerable<(ProficiencyLevel? Level, short Weight)> items)
+    /// <summary>Xếp loại tổng kết của học viên theo điểm trung bình (theo trọng số bài giao); null = chưa có điểm.</summary>
+    public ProficiencyLevel? Summary(decimal? averageScore) => averageScore switch
     {
-        var rated = items.Where(i => i.Level is not null).ToList();
-        if (rated.Count == 0) return null;
-        var mean = rated.Sum(i => Points(i.Level!.Value) * i.Weight) / (decimal)rated.Sum(i => i.Weight);
-        return mean >= 2.5m ? ProficiencyLevel.Excellent : mean >= 1.5m ? ProficiencyLevel.Good : mean >= 0.5m ? ProficiencyLevel.Average : ProficiencyLevel.NeedsPractice;
+        null => null,
+        var a when a >= SummaryExcellentScore => ProficiencyLevel.Excellent,
+        var a when a >= SummaryGoodScore => ProficiencyLevel.Good,
+        var a when a >= SummaryAverageScore => ProficiencyLevel.Average,
+        _ => ProficiencyLevel.NeedsPractice,
+    };
 
-        static int Points(ProficiencyLevel l) => l switch
-        {
-            ProficiencyLevel.Excellent => 3,
-            ProficiencyLevel.Good => 2,
-            ProficiencyLevel.Average => 1,
-            _ => 0,
-        };
-    }
+    /// <summary>Xếp loại thời gian theo % thời gian ước tính; null = phiên không có thời gian để so.</summary>
+    public TimeRating? Time(decimal? timePct) => timePct switch
+    {
+        null => null,
+        var t when t <= FastTimePct => TimeRating.Fast,
+        var t when t <= OnTimePct => TimeRating.OnTime,
+        _ => TimeRating.Slow,
+    };
 }

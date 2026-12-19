@@ -92,6 +92,23 @@ public class SettingsServiceTests
         Assert.Equal(new RangeDto(15, 1, 120), s.TimeLimitMin);
     }
 
+    // Hoàng 19/12 (contract.66): mốc điểm từng bài, điểm TB tổng kết, thời gian xếp riêng
+    [Fact]
+    public async Task Moc_xep_loai_tong_ket_va_thoi_gian_luu_duoc_sai_thu_tu_bi_tu_choi()
+    {
+        var s = await _sut.GetScoringAsync();
+        Assert.Equal(new LevelSettingsDto(90, 80, 80, 65, 50, 80, 100), s.Levels);
+        Assert.DoesNotContain(s.Rules, r => r.MistakeType!.StartsWith("LEVEL_", StringComparison.Ordinal));
+
+        var saved = await _sut.UpdateScoringAsync(_manager.Id, s with { Levels = new LevelSettingsDto(90, 80, 85, 70, 55, 75, 110) });
+        Assert.Equal(new LevelSettingsDto(90, 80, 85, 70, 55, 75, 110), saved.Levels);
+
+        var summary = await Fails(() => _sut.UpdateScoringAsync(_manager.Id, s with { Levels = new LevelSettingsDto(90, 80, 60, 70, 50, 80, 100) }));
+        Assert.Contains(summary.Details, d => d.Field == "levels.summaryExcellentScore");
+        var time = await Fails(() => _sut.UpdateScoringAsync(_manager.Id, s with { Levels = new LevelSettingsDto(90, 80, 80, 65, 50, 120, 100) }));
+        Assert.Contains(time.Details, d => d.Field == "levels.fastTimePct");
+    }
+
     [Fact]
     public async Task RS07_Toi_thieu_lon_hon_toi_da_400()
     {

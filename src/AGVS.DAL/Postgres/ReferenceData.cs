@@ -201,12 +201,14 @@ public static partial class ReferenceData
         Rule(25, "STOP_POSITION_FAIL", 100, 100, 100, critical: true),
         Rule(26, "LEAVE_SEAT_RUNNING", 100, 100, 100, critical: true),
         Rule(27, "UNSAFE_OPERATION", 100, 100, 100, critical: true),
-        // Hội đồng 12/12 (contract.56): mốc xếp loại trình độ — điểm tối thiểu và % thời gian ước tính tối đa
+        // Hội đồng 12/12 (contract.56): mốc xếp loại. Hoàng 19/12 (contract.66): điểm từng bài, điểm TB tổng kết, thời gian xếp riêng
         Rule(28, "LEVEL_EXCELLENT_SCORE", 90, 0, 100),
-        Rule(29, "LEVEL_EXCELLENT_TIME", 80, 10, 300),
+        Rule(29, "LEVEL_FAST_TIME", 80, 10, 300),
         Rule(30, "LEVEL_GOOD_SCORE", 80, 0, 100),
-        Rule(31, "LEVEL_GOOD_TIME", 100, 10, 300),
-        Rule(32, "LEVEL_AVERAGE_TIME", 120, 10, 300),
+        Rule(31, "LEVEL_ON_TIME", 100, 10, 300),
+        Rule(32, "LEVEL_SUMMARY_EXCELLENT", 80, 0, 100),
+        Rule(33, "LEVEL_SUMMARY_GOOD", 65, 0, 100),
+        Rule(34, "LEVEL_SUMMARY_AVERAGE", 50, 0, 100),
     ];
 
     /// <summary>Loại lỗi luôn Nguy hiểm (không bỏ cờ critical được ở W-06): va chạm tàu bay / người, ra ngoài khu vực, 7 loại Nguy hiểm riêng.</summary>
