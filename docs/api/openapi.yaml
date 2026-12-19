@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AGVS API
-  version: 1.0.0-contract.65
+  version: 1.0.0-contract.66
   description: |
     Hợp đồng REST API chính thức của **AGVS (Airport Ground Vehicle Simulation System)** — task **0.3**.
     Dùng chung cho 3 client: Web Portal (React), Launcher (Tauri) và Simulation Client (Unity).
@@ -3964,14 +3964,16 @@ components:
         levels:
           type: object
           nullable: true
-          description: 'contract.56 — mốc xếp loại: Giỏi = điểm ≥ excellentScore và thời gian ≤ excellentTimePct %; Khá tương tự; Trung bình = đạt và thời gian ≤ averageTimePct %; còn lại Cần luyện thêm. Bỏ trống khi lưu = giữ nguyên'
-          required: [excellentScore, excellentTimePct, goodScore, goodTimePct, averageTimePct]
+          description: 'contract.66 (Hoàng 19/12) — mốc xếp loại, thời gian xếp riêng không ảnh hưởng điểm. Từng bài / lượt: không đạt = Cần luyện thêm, đạt thì điểm ≥ excellentScore Giỏi, ≥ goodScore Khá, còn lại Trung bình. Tổng kết học viên (lớp, khoá): điểm TB theo trọng số bài giao (bài quá hạn / đã đóng chưa làm tính 0) ≥ summaryExcellentScore Giỏi, ≥ summaryGoodScore Khá, ≥ summaryAverageScore Trung bình, còn lại Cần luyện thêm (0 ≤ TB ≤ Khá ≤ Giỏi ≤ 100). Thời gian: % thời gian ước tính ≤ fastTimePct Nhanh, ≤ onTimePct Đúng giờ, còn lại Chậm (10 ≤ fast ≤ onTime ≤ 300). Bỏ trống khi lưu = giữ nguyên'
+          required: [excellentScore, goodScore, summaryExcellentScore, summaryGoodScore, summaryAverageScore, fastTimePct, onTimePct]
           properties:
             excellentScore: { type: integer, example: 90 }
-            excellentTimePct: { type: integer, example: 80 }
             goodScore: { type: integer, example: 80 }
-            goodTimePct: { type: integer, example: 100 }
-            averageTimePct: { type: integer, example: 120 }
+            summaryExcellentScore: { type: integer, example: 80 }
+            summaryGoodScore: { type: integer, example: 65 }
+            summaryAverageScore: { type: integer, example: 50 }
+            fastTimePct: { type: integer, example: 80 }
+            onTimePct: { type: integer, example: 100 }
         stageWeight:
           type: object
           nullable: true
@@ -4183,7 +4185,8 @@ components:
 
     # ------------------------------------------------------------------ classes & assignments
     ClassStatus: { type: string, enum: [ACTIVE, ARCHIVED, PLANNED], description: 'contract.56 — PLANNED = sắp mở (nhận học viên, chưa giao bài) → ACTIVE (POST /start) → ARCHIVED = đã kết thúc (POST /archive), mở lại được (POST /reopen)' }
-    ProficiencyLevel: { type: string, nullable: true, enum: [EXCELLENT, GOOD, AVERAGE, NEEDS_PRACTICE], description: 'contract.56 — xếp loại theo điểm và % thời gian ước tính (mốc ở ScoringSettings.levels); null = chưa xếp loại' }
+    ProficiencyLevel: { type: string, nullable: true, enum: [EXCELLENT, GOOD, AVERAGE, NEEDS_PRACTICE], description: 'contract.56 / .66 — xếp loại theo điểm (mốc ở ScoringSettings.levels); null = chưa xếp loại' }
+    TimeRating: { type: string, nullable: true, enum: [FAST, ON_TIME, SLOW], description: 'contract.66 — xếp loại thời gian so với thời gian ước tính (Nhanh / Đúng giờ / Chậm), riêng với xếp loại điểm; null = không có thời gian' }
     LevelCounts:
       type: object
       description: contract.56 — số học viên theo xếp loại; unrated = chưa có bài nào xếp loại được
@@ -4703,6 +4706,7 @@ components:
             exerciseVersionId: { type: string, format: uuid, nullable: true }
             level: { $ref: '#/components/schemas/ProficiencyLevel' }
             timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với ước tính (%)' }
+            timeRating: { $ref: '#/components/schemas/TimeRating' }
             canComment:
               type: boolean
               description: 'contract.26 — người xem được nhận xét phiên này: phiên bài giao (ASSIGNED) và chính người đó đã giao bài cho lớp của học viên'
@@ -4824,6 +4828,7 @@ components:
         frequentMistakes: { type: array, items: { $ref: '#/components/schemas/MistakeType' } }
         level: { $ref: '#/components/schemas/ProficiencyLevel' }
         timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với thời gian ước tính của bài (%)' }
+        timeRating: { $ref: '#/components/schemas/TimeRating' }
     TraineeResultPage:
       allOf:
         - $ref: '#/components/schemas/PageMeta'
@@ -4872,15 +4877,16 @@ components:
         assignedCount: { type: integer, description: Số bài giao của lớp }
         attemptedCount: { type: integer, description: Số bài giao đã làm ít nhất một lượt }
         passedCount: { type: integer }
-        averageScore: { type: number, nullable: true }
+        averageScore: { type: number, nullable: true, description: 'contract.66 — điểm trung bình theo trọng số bài giao; bài quá hạn không cho làm trễ hoặc đã đóng mà chưa làm tính 0' }
         lastAttemptAt: { type: string, format: date-time, nullable: true }
         selfLearnCount: { type: integer, description: Số bài học (Học quy trình) đã tự làm ngoài lớp }
         selfPracticeCount: { type: integer, description: Số bài luyện tập đã tự làm ngoài lớp }
         cells:
           type: array
           items: { $ref: '#/components/schemas/ProgressCell' }
-        level: { $ref: '#/components/schemas/ProficiencyLevel', description: 'contract.56 — trung bình có trọng số xếp loại các bài (Giỏi 3, Khá 2, Trung bình 1, Cần luyện thêm 0; ≥ 2,5 Giỏi, ≥ 1,5 Khá, ≥ 0,5 Trung bình); bài đã đóng hoặc quá hạn không cho làm trễ mà chưa làm tính Cần luyện thêm; null = chưa bài nào xếp loại được' }
-        timePct: { type: number, nullable: true }
+        level: { $ref: '#/components/schemas/ProficiencyLevel', description: 'contract.66 — xếp loại tổng kết theo averageScore (mốc summary* ở ScoringSettings.levels); null = chưa có điểm' }
+        timePct: { type: number, nullable: true, description: 'trung bình theo trọng số bài giao của % thời gian ước tính' }
+        timeRating: { $ref: '#/components/schemas/TimeRating' }
     ProgressCell:
       type: object
       required: [assignmentId, status, attemptCount, score, late, lastAttemptAt, bestSessionId, lastSessionId]
@@ -4895,6 +4901,7 @@ components:
         lastSessionId: { type: string, format: uuid, nullable: true }
         level: { $ref: '#/components/schemas/ProficiencyLevel' }
         timePct: { type: number, nullable: true, description: 'contract.56 — thời gian làm so với thời gian ước tính của bài (%)' }
+        timeRating: { $ref: '#/components/schemas/TimeRating' }
     ResultSummary:
       type: object
       required: [traineeCount, averageScore, passRateByExercise, frequentMistakes]

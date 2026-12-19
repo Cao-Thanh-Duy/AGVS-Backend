@@ -108,6 +108,7 @@ public sealed class ResultService(
             if (assignment is not null) attempts = [.. AttemptStats.For(attempts, assignment)];
         }
         var own = attempts.FirstOrDefault(a => a.SessionId == sessionId);
+        var rules = await Rules(ct);
         return ToDetail(session, await CanCommentAsync(actor, session, ct)) with
         {
             Attempts = ToAttempts([.. attempts]),
@@ -116,7 +117,8 @@ public sealed class ResultService(
             CommentedBy = session.CommentedBy?.FullName,
             CommentedAt = session.CommentedAt,
             TimePct = own?.TimePct,
-            Level = own is null ? null : (await Rules(ct)).Of(session.Outcome is SessionOutcome.Passed or SessionOutcome.Completed, session.Score, own.TimePct),
+            Level = own is null ? null : rules.Of(session.Outcome is SessionOutcome.Passed or SessionOutcome.Completed, session.Score),
+            TimeRating = rules.Time(own?.TimePct),
         };
     }
 
@@ -262,17 +264,17 @@ public sealed class ResultService(
         {
             var cells = assignments.Select(a => byCell.TryGetValue((m.UserId, a.Id), out var d)
                 ? new ProgressCellDto(a.Id, d.Status, d.AttemptCount, d.BestScore, d.Late, d.LastAttemptAt, d.BestSessionId, d.LastSessionId,
-                    rules.Of(IsPassed(d.Status), d.BestScore, d.TimePct), d.TimePct)
+                    rules.Of(IsPassed(d.Status), d.BestScore), d.TimePct, rules.Time(d.TimePct))
                 : new ProgressCellDto(a.Id, EnrollmentStatus.NotStarted, 0, null, false, null, null, null)).ToList();
-            var average = Weighted(cells.Select((c, i) => ((decimal?)c.Score, assignments[i].Weight)));
+            // Hoàng 19/12: xếp loại tổng kết theo điểm trung bình (trọng số bài giao); bài quá hạn hoặc đã đóng mà chưa làm tính 0 điểm.
+            // Thời gian xếp riêng (Nhanh / Đúng giờ / Chậm), không ảnh hưởng xếp loại điểm.
+            var average = Weighted(cells.Select((c, i) => (c.AttemptCount == 0 && Missed(assignments[i], now) ? 0m : (decimal?)c.Score, assignments[i].Weight)));
             var time = Weighted(cells.Select((c, i) => (c.TimePct, assignments[i].Weight)));
-            // Duy 15/12: xếp loại theo các bài đã xếp loại (trung bình có trọng số); bài quá hạn hoặc đã đóng mà chưa làm tính Cần luyện thêm
-            var level = ProficiencyRules.Overall(cells.Select((c, i) => (c.AttemptCount == 0 && Missed(assignments[i], now)
-                ? ProficiencyLevel.NeedsPractice : c.Level, assignments[i].Weight)));
+            var level = rules.Summary(average);
             var counts = selfCount.GetValueOrDefault(m.UserId);
             return new ProgressTraineeDto(m.UserId, m.User.Username, m.User.FullName, cells.Count, cells.Count(c => c.AttemptCount > 0),
                 cells.Count(c => IsPassed(c.Status)), average, cells.Max(c => c.LastAttemptAt), counts.Learn, counts.Practice, cells,
-                level, time);
+                level, time, rules.Time(time));
         }).ToList();
 
         var exercises = assignments.Select((a, i) =>
@@ -341,7 +343,7 @@ public sealed class ResultService(
             ? r with { Dto = r.Dto with { LastSessionId = list[^1].SessionId, BestSessionId = AttemptStats.Best(list)?.SessionId, TimePct = AttemptStats.Best(list)?.TimePct } } : r));
 
         List<ResultRow> Rated(IEnumerable<ResultRow> all) =>
-            [.. all.Select(r => r with { Dto = r.Dto with { Level = rules.Of(IsPassed(r.Dto.Status), r.Dto.BestScore, r.Dto.TimePct) } })];
+            [.. all.Select(r => r with { Dto = r.Dto with { Level = rules.Of(IsPassed(r.Dto.Status), r.Dto.BestScore), TimeRating = rules.Time(r.Dto.TimePct) } })];
     }
 
     private static List<SessionAttemptDto> ToAttempts(IReadOnlyList<SessionAttempt> list)

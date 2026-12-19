@@ -22,8 +22,12 @@ public sealed record MistakeGroupWeightDto(string Group, string Label, decimal W
 
 public sealed record RangeDto(int Default, int Min, int Max);
 
-/// <summary>Mốc xếp loại trình độ (contract.56): điểm tối thiểu và % thời gian ước tính tối đa của từng mức.</summary>
-public sealed record LevelSettingsDto(int ExcellentScore, int ExcellentTimePct, int GoodScore, int GoodTimePct, int AverageTimePct);
+/// <summary>
+/// Mốc xếp loại (contract.66, Hoàng 19/12): điểm tối thiểu của Giỏi / Khá cho từng bài; điểm trung bình tối thiểu của Giỏi / Khá /
+/// Trung bình khi tổng kết học viên; % thời gian ước tính tối đa của Nhanh / Đúng giờ (quá thì Chậm) — thời gian xếp riêng.
+/// </summary>
+public sealed record LevelSettingsDto(
+    int ExcellentScore, int GoodScore, int SummaryExcellentScore, int SummaryGoodScore, int SummaryAverageScore, int FastTimePct, int OnTimePct);
 
 /// <summary>Groups / StageWeight (contract.52), Levels (contract.56): bỏ trống khi lưu = giữ nguyên.</summary>
 public sealed record ScoringSettingsDto(IReadOnlyList<ScoreRuleDto> Rules, RangeDto PassThreshold, RangeDto TimeLimitMin,
