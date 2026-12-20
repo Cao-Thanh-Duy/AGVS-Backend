@@ -339,6 +339,12 @@ public interface IManualRepository
     void Remove(ManualEdition edition);
     /// <summary>Số kịch bản đang dùng (ACTIVE) theo từng bản giáo trình.</summary>
     Task<Dictionary<Guid, int>> CountActiveScenariosAsync(CancellationToken ct = default);
+    /// <summary>Xe / thiết bị gán cho các bản giáo trình (chỉ đọc, kèm xe).</summary>
+    Task<List<VehicleSyllabus>> ListVehicleLinksAsync(CancellationToken ct = default);
+    /// <summary>Đặt lại xe / thiết bị của một bản giáo trình (thêm / bỏ liên kết, chưa lưu).</summary>
+    Task SetVehiclesAsync(Guid syllabusId, IReadOnlyCollection<Guid> vehicleIds, CancellationToken ct = default);
+    /// <summary>Xe / thiết bị theo id, không gồm cái trong thùng rác (chỉ đọc).</summary>
+    Task<List<Vehicle>> ListVehiclesAsync(IReadOnlyCollection<Guid> vehicleIds, CancellationToken ct = default);
     /// <summary>Kịch bản kèm giáo trình, mục tiêu, bước (chỉ đọc).</summary>
     Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default);
 }

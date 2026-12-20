@@ -48,6 +48,15 @@ public static class ManualEndpoints
             .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
             .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
+        api.MapPut("/syllabi/{syllabusId:guid}/vehicles", (Guid syllabusId, SetManualVehiclesRequest body, HttpContext http, IManualService service, CancellationToken ct) =>
+                service.SetVehiclesAsync(http.User.GetUserId(), syllabusId, body, ct))
+            .WithTags("Manuals")
+            .RequireAuthorization(Policies.Manager)
+            .WithSummary("Đặt lại xe / thiết bị dùng một bản giáo trình (ít nhất một)")
+            .Produces<ManualSummaryDto>()
+            .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
+
         var manual = api.MapGroup("/syllabi/{syllabusId:guid}/manual").WithTags("Manuals");
 
         manual.MapGet("", (Guid syllabusId, IManualService service, CancellationToken ct) => service.GetManualAsync(syllabusId, ct))

@@ -22,6 +22,8 @@ public interface IManualService
     /// <summary>Lưu PDF thành một bản giáo trình (cùng mã + lần ban hành + sửa đổi thì thay file cũ, khác thì thêm bản mới).</summary>
     Task<ManualDto> ConfirmAsync(Guid actorId, Guid uploadId, ConfirmManualUploadRequest request, CancellationToken ct = default);
     Task<ManualFile?> GetFileAsync(Guid syllabusId, CancellationToken ct = default);
+    /// <summary>Đặt lại xe / thiết bị dùng một bản giáo trình (ít nhất một).</summary>
+    Task<ManualSummaryDto> SetVehiclesAsync(Guid actorId, Guid syllabusId, SetManualVehiclesRequest request, CancellationToken ct = default);
     Task<ExerciseReferencesDto> GetVersionReferencesAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
 }
 
@@ -47,12 +49,14 @@ public sealed class ManualService(
         var editions = (await manuals.ListCurrentAsync(withDetails: true, ct)).ToDictionary(e => e.SyllabusId);
         var counts = await manuals.CountActiveScenariosAsync(ct);
         var latest = syllabi.GroupBy(s => s.Code).ToDictionary(g => g.Key, g => g.MaxBy(EditionKey)!.Id);
+        var vehicles = (await manuals.ListVehicleLinksAsync(ct)).ToLookup(x => x.SyllabusId);
         return [.. syllabi.OrderBy(s => s.Code, StringComparer.Ordinal).ThenByDescending(EditionKey).Select(s =>
         {
             var e = editions.GetValueOrDefault(s.Id);
             return new ManualSummaryDto(s.Id, s.Code, s.Title, s.Issue, s.Revision, s.IssueDate, latest[s.Code] == s.Id,
                 counts.GetValueOrDefault(s.Id), e is not null && e.PdfPath.Length > 0, e?.PageCount ?? 0, e?.Sections.Count ?? 0,
-                e?.CreatedAt, e?.UploadedBy.Username);
+                e?.CreatedAt, e?.UploadedBy.Username,
+                [.. vehicles[s.Id].Select(x => new ManualVehicleDto(x.VehicleId, x.Vehicle.Code, x.Vehicle.Name)).OrderBy(v => v.Code, StringComparer.Ordinal)]);
         })];
     }
 
@@ -146,10 +150,15 @@ public sealed class ManualService(
         var missing = quotes.Count(q => q.Boxes.Count == 0);
         if (missing > 0) warnings.Add($"{missing} câu trích không tìm thấy trong PDF (vẫn hiện câu, không tô).");
 
+        // Gợi ý xe: bản này đã gán thì giữ, bản mới thì lấy theo bản mới nhất cùng mã
+        var links = (await manuals.ListVehicleLinksAsync(ct)).ToLookup(x => x.SyllabusId, x => x.VehicleId);
+        IReadOnlyList<Guid> suggested = existing is not null && links[existing.Id].Any() ? [.. links[existing.Id]]
+            : latest is not null ? [.. links[latest.Id]] : [];
+
         return new ManualUploadPreviewDto(uploadId, entry.FileName, manual.Code, existing?.Title ?? latest?.Title, manual.Issue, manual.Revision,
             manual.IssueDate, manual.PageCount, manual.Sections.Count, manual.Labels.Count, quotes.Count, quotes.Count - missing,
             existing?.Id, hasImages, existing is null ? 0 : counts.GetValueOrDefault(existing.Id),
-            latest is null ? null : $"{latest.Issue}/{latest.Revision} · {latest.IssueDate:dd/MM/yyyy}", warnings);
+            latest is null ? null : $"{latest.Issue}/{latest.Revision} · {latest.IssueDate:dd/MM/yyyy}", warnings, suggested);
     }
 
     public async Task<ManualDto> ConfirmAsync(Guid actorId, Guid uploadId, ConfirmManualUploadRequest request, CancellationToken ct = default)
@@ -162,6 +171,7 @@ public sealed class ManualService(
         var issueDate = request.IssueDate ?? m.IssueDate
             ?? throw new AppException(ErrorCodes.ValidationFailed, "Nhập ngày ban hành") { Details = [new ErrorDetail("issueDate", "Nhập ngày ban hành")] };
         var actor = await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+        var vehicleIds = await CheckVehiclesAsync(request.VehicleIds, ct);
 
         var syllabus = await manuals.FindSyllabusAsync(m.Code, m.Issue, m.Revision, ct);
         var created = syllabus is null;
@@ -229,6 +239,7 @@ public sealed class ManualService(
             var oldFolders = old.Select(o => o.PdfPath).Where(p => p.Contains('/')).Select(p => p[..p.LastIndexOf('/')]).ToList();
             foreach (var o in old) manuals.Remove(o);
             manuals.Add(edition);
+            await manuals.SetVehiclesAsync(syllabus.Id, vehicleIds, ct);
             audit.Record(actor, AuditActions.ManualUploaded, "SYLLABUS", syllabus.Id.ToString(), new
             {
                 syllabus.Code,
@@ -240,6 +251,7 @@ public sealed class ManualService(
                 Quotes = edition.Quotes.Count,
                 NewEdition = created,
                 Replaced = old.Count > 0,
+                Vehicles = vehicleIds.Count,
             });
             await uow.SaveChangesAsync(ct);
             foreach (var f in oldFolders) storage.DeleteFolder(f);
@@ -251,6 +263,37 @@ public sealed class ManualService(
         }
         cache.Remove(CacheKey(uploadId));
         return await GetManualAsync(syllabus.Id, ct);
+    }
+
+    public async Task<ManualSummaryDto> SetVehiclesAsync(Guid actorId, Guid syllabusId, SetManualVehiclesRequest request, CancellationToken ct = default)
+    {
+        var syllabus = await manuals.GetSyllabusAsync(syllabusId, ct) ?? throw NotFound("Không có bản giáo trình này");
+        var actor = await users.GetByIdAsync(actorId, ct) ?? throw new AppException(ErrorCodes.AuthRequired, "Cần đăng nhập", AppErrorKind.Unauthorized);
+        var vehicleIds = await CheckVehiclesAsync(request.VehicleIds, ct);
+        await manuals.SetVehiclesAsync(syllabusId, vehicleIds, ct);
+        audit.Record(actor, AuditActions.ManualVehiclesSaved, "SYLLABUS", syllabusId.ToString(), new
+        {
+            syllabus.Code,
+            syllabus.Issue,
+            syllabus.Revision,
+            Vehicles = vehicleIds.Count,
+        });
+        await uow.SaveChangesAsync(ct);
+        return (await ListAsync(ct)).First(m => m.SyllabusId == syllabusId);
+    }
+
+    /// <summary>Xe / thiết bị chọn cho giáo trình: ít nhất một, đều có thật và không nằm trong thùng rác.</summary>
+    private async Task<IReadOnlyList<Guid>> CheckVehiclesAsync(IReadOnlyList<Guid>? requested, CancellationToken ct)
+    {
+        var ids = (requested ?? []).Distinct().ToList();
+        if (ids.Count == 0)
+            throw new AppException(ErrorCodes.ValidationFailed, "Chọn ít nhất một xe / thiết bị dùng giáo trình này")
+            { Details = [new ErrorDetail("vehicleIds", "Chọn ít nhất một xe / thiết bị dùng giáo trình này")] };
+        var found = (await manuals.ListVehiclesAsync(ids, ct)).Select(v => v.Id).ToHashSet();
+        if (ids.Any(id => !found.Contains(id)))
+            throw new AppException(ErrorCodes.ValidationFailed, "Có xe / thiết bị không còn trong danh mục — tải lại trang rồi chọn lại")
+            { Details = [new ErrorDetail("vehicleIds", "Có xe / thiết bị không còn trong danh mục — tải lại trang rồi chọn lại")] };
+        return ids;
     }
 
     /// <summary>Câu trích (<see cref="ManualQuotes"/>) của giáo trình này kèm khung tìm được trong các trang của mục.</summary>

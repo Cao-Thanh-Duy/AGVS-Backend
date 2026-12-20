@@ -72,6 +72,7 @@ public static class AuditActions
     public const string ReleaseRestored = "RELEASE_RESTORED";
     public const string ReleasePurged = "RELEASE_PURGED";
     public const string ManualUploaded = "MANUAL_UPLOADED";
+    public const string ManualVehiclesSaved = "MANUAL_VEHICLES_SAVED";
     public const string VehicleSaved = "VEHICLE_SAVED";
     public const string VehicleTrashed = "VEHICLE_TRASHED";
     public const string VehicleRestored = "VEHICLE_RESTORED";

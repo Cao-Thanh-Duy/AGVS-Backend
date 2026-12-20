@@ -24,6 +24,18 @@ internal sealed class SyllabusConfiguration : IEntityTypeConfiguration<Syllabus>
     }
 }
 
+internal sealed class VehicleSyllabusConfiguration : IEntityTypeConfiguration<VehicleSyllabus>
+{
+    public void Configure(EntityTypeBuilder<VehicleSyllabus> b)
+    {
+        b.ToTable("vehicle_syllabi");
+        b.HasKey(x => new { x.VehicleId, x.SyllabusId });
+        b.HasIndex(x => x.SyllabusId);
+        b.HasOne(x => x.Vehicle).WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne(x => x.Syllabus).WithMany().HasForeignKey(x => x.SyllabusId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class ApronMapConfiguration : IEntityTypeConfiguration<ApronMap>
 {
     public void Configure(EntityTypeBuilder<ApronMap> b)

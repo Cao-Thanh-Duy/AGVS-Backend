@@ -10,6 +10,18 @@ public class Syllabus : Entity
     public DateOnly IssueDate { get; set; }
 }
 
+/// <summary>
+/// Xe / thiết bị dùng một bản giáo trình (Duy 20/12, lệch ERD v7.0 có chủ ý): chọn khi nạp PDF, sửa ở trang Giáo trình. Một bản giáo trình
+/// dùng cho nhiều xe, một xe có thể theo nhiều giáo trình.
+/// </summary>
+public class VehicleSyllabus
+{
+    public Guid VehicleId { get; set; }
+    public Vehicle Vehicle { get; set; } = null!;
+    public Guid SyllabusId { get; set; }
+    public Syllabus Syllabus { get; set; } = null!;
+}
+
 /// <summary>Bản đồ sân đỗ (maps): tuyến, vị trí đỗ, điểm xuất phát, vùng tốc độ — mỗi cột là jsonb (SRS 3.11.8, 3.5.4).</summary>
 public class ApronMap : Entity
 {
