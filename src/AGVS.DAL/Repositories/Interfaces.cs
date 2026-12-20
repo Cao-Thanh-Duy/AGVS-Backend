@@ -160,10 +160,11 @@ public sealed record SessionAttempt(
 {
     /// <summary>
     /// Thời gian làm so với thời gian ước tính của bài (%), để xếp loại. Lấy tổng các giai đoạn (không tính tạm dừng); phiên cũ chưa
-    /// gửi thời gian giai đoạn thì lấy từ lúc bắt đầu tới lúc kết thúc.
+    /// gửi thời gian giai đoạn thì lấy từ lúc bắt đầu tới lúc kết thúc. Lượt bị ngắt (ABORTED) không có — không làm xong bài thì
+    /// không xếp Nhanh / Chậm (UI issue #02, 20/12).
     /// </summary>
     public decimal? TimePct =>
-        EstimatedMinutes > 0 && (StagesSec ?? (EndedAt is { } end ? (decimal)(end - StartedAt).TotalSeconds : null)) is { } sec
+        Outcome != SessionOutcome.Aborted && EstimatedMinutes > 0 && (StagesSec ?? (EndedAt is { } end ? (decimal)(end - StartedAt).TotalSeconds : null)) is { } sec
             ? Math.Round(sec / (EstimatedMinutes * 60m) * 100m, 1)
             : null;
 }

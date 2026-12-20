@@ -161,6 +161,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-20 · BE-UI-ISSUE-2012 · Lượt bị ngắt không xếp thời gian, tên lớp demo dạng "G… - …"
+
+**Đã làm** (nhánh `fix/BE-UI-ISSUE-2012`; Duy 20/12: tài liệu UI issue #02 — lượt bị ngắt 0:17 vẫn ghi "Nhanh · 4%"; tên các lớp nên đồng nhất "G… - …"): `SessionAttempt.TimePct` trả null với lượt ABORTED, nên W-12 / W-13 / tiến độ lớp không còn xếp Nhanh / Chậm cho lượt không làm xong (trung bình % thời gian cũng bỏ lượt này). Dữ liệu demo: lớp đổi tên G10 – G14 ("G11 - Kéo đẩy tàu bay F16D", "G12 - Vận hành xe đầu kéo F4D", "G13 - Xe đầu kéo F4D cơ bản", "G14 - Đẩy lùi tàu bay F16D", "G10 - Lớp thử nghiệm (đã kết thúc)"); khoá học lấy từ trường riêng `ClassPlan.Course` thay vì cắt từ tên lớp; tên bài demo nhắc lớp đổi theo. Chỉ áp khi CSDL trống (seed demo) — lớp đã có trên VPS không đổi.
+**Kiểm tra**: build Release 0 warning; test 521/521 (1 mới: lượt bị ngắt không có % thời gian, lượt xong vẫn có); format sạch.
+**Thay đổi hợp đồng API**: không (`timePct` / `timeRating` null với lượt bị ngắt).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · BE-BO-XEP-LOAI · Báo cáo tổng kết lớp / khoá bỏ xếp loại Giỏi / Khá / Trung bình
 
 **Đã làm** (nhánh `feature/BE-BO-XEP-LOAI`; Duy 20/12: bỏ xếp loại Giỏi - Khá - Trung bình, xuất báo cáo cũng bỏ): PDF / CSV tổng kết lớp (`ClassReportWriter`) và khoá (`CourseReportWriter`) bỏ cột / dòng xếp loại, bảng "Xếp loại học viên theo lớp", dòng "Xếp loại cả khoá"; CSV bỏ cột `level`. Giữ % thời gian kèm Nhanh / Đúng giờ / Chậm. API vẫn trả `level` như cũ (không đổi hợp đồng), Web thôi hiện.
