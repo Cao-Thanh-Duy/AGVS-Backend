@@ -6631,6 +6631,25 @@ namespace AGVS.DAL.Postgres.Migrations
                     b.ToTable("vehicle_models", (string)null);
                 });
 
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleSyllabus", b =>
+                {
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.Property<Guid>("SyllabusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("syllabus_id");
+
+                    b.HasKey("VehicleId", "SyllabusId")
+                        .HasName("pk_vehicle_syllabi");
+
+                    b.HasIndex("SyllabusId")
+                        .HasDatabaseName("ix_vehicle_syllabi_syllabus_id");
+
+                    b.ToTable("vehicle_syllabi", (string)null);
+                });
+
             modelBuilder.Entity("AGVS.DAL.Entities.VehicleType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7463,6 +7482,27 @@ namespace AGVS.DAL.Postgres.Migrations
                         .HasConstraintName("fk_vehicle_models_vehicles_vehicle_id");
 
                     b.Navigation("UploadedBy");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("AGVS.DAL.Entities.VehicleSyllabus", b =>
+                {
+                    b.HasOne("AGVS.DAL.Entities.Syllabus", "Syllabus")
+                        .WithMany()
+                        .HasForeignKey("SyllabusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_syllabi_syllabi_syllabus_id");
+
+                    b.HasOne("AGVS.DAL.Entities.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicle_syllabi_vehicles_vehicle_id");
+
+                    b.Navigation("Syllabus");
 
                     b.Navigation("Vehicle");
                 });
