@@ -133,9 +133,16 @@ internal sealed class CatalogRepository(AgvsDbContext db) : ICatalogRepository
         db.Vehicles.CountAsync(v => v.Status == VehicleStatus.Active
             && (v.Category == VehicleKind.TowbarTug || v.Category == VehicleKind.BaggageTractor), ct);
 
-    public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default) =>
-        (await db.Scenarios.AsNoTracking().Select(s => new { s.VehicleId, s.Syllabus.Code }).Distinct().ToListAsync(ct))
-            .GroupBy(x => x.VehicleId).ToDictionary(g => g.Key, g => g.Min(x => x.Code)!);
+    // Giáo trình của xe = bản giáo trình được gán (vehicle_syllabi, Duy 20/12); xe chưa gán thì suy từ kịch bản như trước
+    public async Task<Dictionary<Guid, string>> VehicleSyllabusCodesAsync(CancellationToken ct = default)
+    {
+        var linked = await db.VehicleSyllabi.AsNoTracking().Select(x => new { x.VehicleId, x.Syllabus.Code }).Distinct().ToListAsync(ct);
+        var fromScenarios = await db.Scenarios.AsNoTracking().Select(s => new { s.VehicleId, s.Syllabus.Code }).Distinct().ToListAsync(ct);
+        var withLinks = linked.Select(x => x.VehicleId).ToHashSet();
+        return linked.Concat(fromScenarios.Where(x => !withLinks.Contains(x.VehicleId)))
+            .GroupBy(x => x.VehicleId)
+            .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.Code).Distinct().Order(StringComparer.Ordinal)));
+    }
 
     public Task<VehicleComponent?> GetComponentAsync(Guid vehicleId, Guid componentId, CancellationToken ct = default) =>
         db.VehicleComponents.FirstOrDefaultAsync(c => c.Id == componentId && c.VehicleId == vehicleId, ct);
@@ -742,6 +749,20 @@ internal sealed class ManualRepository(AgvsDbContext db) : IManualRepository
     public Task<Dictionary<Guid, int>> CountActiveScenariosAsync(CancellationToken ct = default) =>
         db.Scenarios.AsNoTracking().Where(s => s.Status == CatalogStatus.Active)
             .GroupBy(s => s.SyllabusId).ToDictionaryAsync(g => g.Key, g => g.Count(), ct);
+
+    public Task<List<VehicleSyllabus>> ListVehicleLinksAsync(CancellationToken ct = default) =>
+        db.VehicleSyllabi.AsNoTracking().Include(x => x.Vehicle).Where(x => x.Vehicle.DeletedAt == null).ToListAsync(ct);
+
+    public async Task SetVehiclesAsync(Guid syllabusId, IReadOnlyCollection<Guid> vehicleIds, CancellationToken ct = default)
+    {
+        var links = await db.VehicleSyllabi.Where(x => x.SyllabusId == syllabusId).ToListAsync(ct);
+        db.VehicleSyllabi.RemoveRange(links.Where(x => !vehicleIds.Contains(x.VehicleId)));
+        foreach (var id in vehicleIds.Where(id => links.All(x => x.VehicleId != id)))
+            db.VehicleSyllabi.Add(new VehicleSyllabus { VehicleId = id, SyllabusId = syllabusId });
+    }
+
+    public Task<List<Vehicle>> ListVehiclesAsync(IReadOnlyCollection<Guid> vehicleIds, CancellationToken ct = default) =>
+        db.Vehicles.AsNoTracking().Where(v => vehicleIds.Contains(v.Id) && v.DeletedAt == null).ToListAsync(ct);
 
     public Task<List<Scenario>> ListScenariosWithStepsAsync(IReadOnlyCollection<Guid> scenarioIds, CancellationToken ct = default) =>
         db.Scenarios.AsNoTracking().Include(s => s.Syllabus).Include(s => s.Objectives).ThenInclude(o => o.Steps)

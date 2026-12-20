@@ -19,10 +19,14 @@ public sealed record ManualDto(
     Guid SyllabusId, string SyllabusCode, string Title, string Issue, string Revision, DateOnly IssueDate,
     ManualEditionDto? Edition, bool EditionMismatch);
 
-/// <summary>Một bản giáo trình trên trang Giáo trình: lần ban hành, số kịch bản đang theo bản này, ảnh trang đã nạp chưa.</summary>
+/// <summary>Xe / thiết bị dùng một bản giáo trình.</summary>
+public sealed record ManualVehicleDto(Guid Id, string Code, string Name);
+
+/// <summary>Một bản giáo trình trên trang Giáo trình: lần ban hành, số kịch bản đang theo bản này, ảnh trang đã nạp chưa, xe dùng bản này.</summary>
 public sealed record ManualSummaryDto(
     Guid SyllabusId, string SyllabusCode, string Title, string Issue, string Revision, DateOnly IssueDate, bool IsLatest,
-    int ScenarioCount, bool HasImages, int PageCount, int SectionCount, DateTimeOffset? UploadedAt, string? UploadedBy);
+    int ScenarioCount, bool HasImages, int PageCount, int SectionCount, DateTimeOffset? UploadedAt, string? UploadedBy,
+    IReadOnlyList<ManualVehicleDto> Vehicles);
 
 /// <summary>
 /// Kết quả đọc PDF trước khi nạp (trang Giáo trình). ExistingSyllabusId: đã có bản cùng mã + lần ban hành + sửa đổi (nạp sẽ thay ảnh).
@@ -31,9 +35,12 @@ public sealed record ManualSummaryDto(
 public sealed record ManualUploadPreviewDto(
     Guid UploadId, string FileName, string SyllabusCode, string? Title, string Issue, string Revision, DateOnly? IssueDate,
     int PageCount, int SectionCount, int LabelCount, int QuoteCount, int QuoteFound, Guid? ExistingSyllabusId, bool ExistingHasImages,
-    int ScenarioCount, string? LatestEdition, IReadOnlyList<string> Warnings);
+    int ScenarioCount, string? LatestEdition, IReadOnlyList<string> Warnings, IReadOnlyList<Guid> SuggestedVehicleIds);
 
-public sealed record ConfirmManualUploadRequest(string Title, DateOnly? IssueDate);
+/// <summary>VehicleIds: xe / thiết bị dùng bản giáo trình này, ít nhất một (Duy 20/12).</summary>
+public sealed record ConfirmManualUploadRequest(string Title, DateOnly? IssueDate, IReadOnlyList<Guid>? VehicleIds);
+
+public sealed record SetManualVehiclesRequest(IReadOnlyList<Guid>? VehicleIds);
 
 
 public enum ReferenceUseKind { Exercise, Stage, Step, Rule }

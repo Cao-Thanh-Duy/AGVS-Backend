@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.67 — gán giáo trình cho xe (Duy 20/12):** `ConfirmManualUploadRequest.vehicleIds` (bắt buộc, ít nhất một); `ManualSummary.vehicles` (`ManualVehicle`: id, code, name); `ManualUploadPreview.suggestedVehicleIds`; `PUT /syllabi/{syllabusId}/vehicles` `{ vehicleIds }` → `ManualSummary` (rỗng / xe lạ / trong thùng rác → 400 `vehicleIds`); `AuditAction` thêm `MANUAL_UPLOADED`, `MANUAL_VEHICLES_SAVED`. `syllabusCode` của xe nay lấy từ giáo trình đã gán (nhiều thì nối ", "), chưa gán thì suy từ kịch bản như cũ. Web: chọn xe khi tải giáo trình, sửa ở trang Giáo trình. Unity không đổi.
 - [ ] **contract.66 — xếp loại tách thời gian (Hoàng 19/12):** `LevelSettings` đổi field: `excellentScore`, `goodScore` (từng bài), `summaryExcellentScore`, `summaryGoodScore`, `summaryAverageScore` (tổng kết học viên theo điểm TB), `fastTimePct`, `onTimePct` (bỏ `excellentTimePct`, `goodTimePct`, `averageTimePct`); enum `TimeRating` (FAST / ON_TIME / SLOW) + `timeRating` ở `SessionDetail`, `TraineeResult`, `ProgressTrainee`, `ProgressCell`. `ProgressTrainee.level` = mốc tổng kết của `averageScore` (bài quá hạn chưa làm tính 0). Web: W-06 nhóm Xếp loại, cột thời gian ghi mức.
 - [ ] **contract.65 — xuất báo cáo khoá (Hoàng 19/12):** `GET /courses/{id}/report/file?format=PDF|CSV` (chỉ thêm endpoint; cùng phạm vi với `/courses/{id}/report`, giảng viên chỉ lớp của mình). PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp; CSV: mỗi dòng một học viên × một lớp. Web: nút Xuất PDF / CSV ở trang khoá học.
 - [ ] **contract.64 — chấm của xe / thiết bị có sẵn (Duy 18/12):** không thêm field. `PUT /vehicles/{id}/components/{componentId}/anchor` nhận cả 5 xe / thiết bị có sẵn (trước 422), kiểm theo hộp bao model Unity xuất (`BuiltInModels`); `anchor` của bộ phận trong `/client/content.vehicles[]` / `equipment[]` có giá trị. Web: model 5 xe ở `/media/models/explore` để kéo chấm. Unity: bộ phận có `anchor` thì một chấm ở đó thay điểm neo danh mục.
@@ -159,6 +160,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-20 · BE-GIAO-TRINH-GAN-XE · Gán bản giáo trình cho một hoặc nhiều xe / thiết bị (contract.67)
+
+**Đã làm** (nhánh `feature/BE-GIAO-TRINH-GAN-XE`; Duy 20/12: tải giáo trình lên thì gán cho 1 hoặc nhiều loại xe): bảng `vehicle_syllabi` (xe × bản giáo trình, lệch ERD có chủ ý; migration `GiaoTrinhGanXe` gán sẵn: xe có kịch bản theo bản nào thì bản đó, cần kéo → M-096, dolly → M-095 bản mới nhất). `ConfirmAsync` bắt chọn ít nhất một xe (`vehicleIds`), lưu cùng giao dịch với PDF; `SetVehiclesAsync` + `PUT /syllabi/{id}/vehicles` sửa sau (audit `MANUAL_VEHICLES_SAVED`). Danh sách giáo trình có `vehicles`; xem trước PDF gợi ý xe (bản đã gán, bản mới thì theo bản mới nhất cùng mã). `VehicleSyllabusCodesAsync` lấy từ giáo trình đã gán, chưa gán thì suy từ kịch bản — xe tự thêm (F16E) nay hiện được giáo trình.
+**Kiểm tra**: build Release 0 warning; test 520/520; format sạch. Postgres dev: migration chạy — M-095 → DOLLY_5FT, F4D; M-096 → F16D, TOWBAR_AERO, TOWBAR_HYDRO; PUT rỗng / xe lạ → 400 `vehicleIds`, giảng viên 403, không token 401; thêm F16E → 200, `GET /vehicles/{F16E}` có `syllabusCode` VJC-VJAA-M-096; đã trả lại như cũ; `/openapi/v1.json` có đường dẫn mới.
+**Thay đổi hợp đồng API**: contract.67.
+**Ảnh hưởng Agent-Rules**: 01 §8; 03.
 
 ### 2026-12-19 · BE-XEP-LOAI-TACH-THOI-GIAN · Xếp loại theo điểm, thời gian xếp riêng (contract.66)
 

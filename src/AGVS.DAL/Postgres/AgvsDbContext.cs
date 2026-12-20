@@ -21,6 +21,7 @@ public class AgvsDbContext(DbContextOptions<AgvsDbContext> options) : DbContext(
 
     // Danh mục
     public DbSet<Syllabus> Syllabi => Set<Syllabus>();
+    public DbSet<VehicleSyllabus> VehicleSyllabi => Set<VehicleSyllabus>();
     public DbSet<ApronMap> Maps => Set<ApronMap>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleComponent> VehicleComponents => Set<VehicleComponent>();
