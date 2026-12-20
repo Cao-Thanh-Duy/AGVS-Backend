@@ -52,7 +52,8 @@ public sealed class DemoDataService(
 
     private sealed record Trainee(Guid Id, string Username, double Skill);
 
-    private sealed record ClassPlan(string Name, string Description, string InstructorUsername, string Vehicle, int Size, int DayCreated, bool Archive = false);
+    // Tên lớp dạng "G<số> - <tên>" (Duy 20/12: tên lớp đồng nhất); Course = mã khoá của lớp.
+    private sealed record ClassPlan(string Name, string Course, string Description, string InstructorUsername, string Vehicle, int Size, int DayCreated, bool Archive = false);
 
     private sealed record Assigned(Guid AssignmentId, Guid VersionId, DateTimeOffset At, DateTimeOffset? Due);
 
@@ -127,7 +128,7 @@ public sealed class DemoDataService(
                 if (assignments.Count == 0) continue;
                 var first = await exercises.GetVersionAsync(assignments[0].VersionId, ct);
                 var vehicle = first?.Stages.FirstOrDefault()?.Scenario?.VehicleId == AGVS.DAL.Postgres.ReferenceData.F16dId ? "F16D" : "F4D";
-                var plan = new ClassPlan(c.Name, c.Description ?? "", "", vehicle, members.Count, 0, c.Status == ClassStatus.Archived);
+                var plan = new ClassPlan(c.Name, "", c.Description ?? "", "", vehicle, members.Count, 0, c.Status == ClassStatus.Archived);
                 plans.Add((plan, c.Id, c.InstructorId, members,
                     [.. assignments.Select(a => new Assigned(a.Id, a.VersionId, a.CreatedAt, a.DueAt))]));
             }
@@ -269,11 +270,11 @@ public sealed class DemoDataService(
         // (khoá, tác giả, bài gốc, tên, ngày nộp hoặc null = nháp, quyết định duyệt)
         (string Key, string Author, Exercise Source, string Name, int Day, string? Review, string? Reason)[] plan =
         [
-            ("k18a", DemoTeam.Instructor, f16[2], "Đẩy lùi A320 có sự cố — lớp K18-A", 14, "approve", null),
+            ("k18a", DemoTeam.Instructor, f16[2], "Đẩy lùi A320 có sự cố — lớp G11", 14, "approve", null),
             ("tm", DemoTeam.Manager, f16[^1], "Bài tổng hợp F16D ca đêm", 22, "publish", null),
-            ("returned", DemoTeam.Instructor, f4[^1], "Kéo dolly đường công vụ — K18-B", 20, "return",
+            ("returned", DemoTeam.Instructor, f4[^1], "Kéo dolly đường công vụ — G12", 20, "return",
                 "Giai đoạn 3 (nối rơ-moóc) thiếu quy tắc \"Dây xích / cần kéo không ổn định\" — đoàn dolly vừa nối dễ lắc; thêm quy tắc này ở tab Quy tắc của giai đoạn 3 rồi nộp lại."),
-            ("pending", binh, f4[2], "Lùi dolly vào ô — bài ôn tập K19-A", 38, null, null),
+            ("pending", binh, f4[2], "Lùi dolly vào ô — bài ôn tập G13", 38, null, null),
             ("draft", phuc, f16[1], "Kéo tiến A320 vào vị trí 30 — nháp", 0, null, null),
         ];
 
@@ -326,11 +327,11 @@ public sealed class DemoDataService(
         string Staff(string suffix) => staff.Keys.First(k => k.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
         ClassPlan[] plans =
         [
-            new("K18-A · Kéo đẩy tàu bay F16D", "Khoá K18, nhóm A — đẩy lùi / kéo tiến A320 bằng BLISS-FOX F16D.", DemoTeam.Instructor, "F16D", 18, 1),
-            new("K18-B · Vận hành xe đầu kéo F4D", "Khoá K18, nhóm B — xe đầu kéo F4D: dolly, ULD, đường công vụ.", DemoTeam.Instructor, "F4D", 18, 2),
-            new("K19-A · Xe đầu kéo F4D cơ bản", "Khoá K19 — làm quen F4D, tiến lùi, đỗ xe, lùi dolly vào ô.", Staff("TT-Binh"), "F4D", 15, 8),
-            new("K19-B · Đẩy lùi tàu bay F16D", "Khoá K19 — kiểm tra xe và cần kéo, nối cần, đẩy lùi theo PB-01.", Staff("LH-Phuc"), "F16D", 15, 9),
-            new("K17 · Khoá thử nghiệm (đã kết thúc)", "Lớp thử nghiệm trước khi mở khoá K18.", Staff("TT-Binh"), "F4D", 6, -8, Archive: true),
+            new("G11 - Kéo đẩy tàu bay F16D", "K18", "Khoá K18, nhóm A — đẩy lùi / kéo tiến A320 bằng BLISS-FOX F16D.", DemoTeam.Instructor, "F16D", 18, 1),
+            new("G12 - Vận hành xe đầu kéo F4D", "K18", "Khoá K18, nhóm B — xe đầu kéo F4D: dolly, ULD, đường công vụ.", DemoTeam.Instructor, "F4D", 18, 2),
+            new("G13 - Xe đầu kéo F4D cơ bản", "K19", "Khoá K19 — làm quen F4D, tiến lùi, đỗ xe, lùi dolly vào ô.", Staff("TT-Binh"), "F4D", 15, 8),
+            new("G14 - Đẩy lùi tàu bay F16D", "K19", "Khoá K19 — kiểm tra xe và cần kéo, nối cần, đẩy lùi theo PB-01.", Staff("LH-Phuc"), "F16D", 15, 9),
+            new("G10 - Lớp thử nghiệm (đã kết thúc)", "K17", "Lớp thử nghiệm trước khi mở khoá K18.", Staff("TT-Binh"), "F4D", 6, -8, Archive: true),
         ];
 
         var courses = await CreateCoursesAsync(ct);
@@ -347,7 +348,7 @@ public sealed class DemoDataService(
             var assignments = Create<AssignmentService>(sp, clock, true);
             var instructorId = staff[plan.InstructorUsername];
 
-            var cls = await classes.CreateAsync(instructorId, new ClassInput(plan.Name, plan.Description, !plan.Archive, null, courses[plan.Name[..3]]), ct);
+            var cls = await classes.CreateAsync(instructorId, new ClassInput(plan.Name, plan.Description, !plan.Archive, null, courses[plan.Course]), ct);
             List<Trainee> members;
             if (plan.Archive)
                 members = [.. others.Skip(others.Count - plan.Size)];
@@ -355,7 +356,7 @@ public sealed class DemoDataService(
             {
                 members = [.. others.Skip(cursor).Take(plan.Size - (plan.InstructorUsername == DemoTeam.Instructor ? team.Count : 0))];
                 cursor += members.Count;
-                if (plan.InstructorUsername == DemoTeam.Instructor) members.InsertRange(0, team); // Lanh, An ở cả K18-A và K18-B
+                if (plan.InstructorUsername == DemoTeam.Instructor) members.InsertRange(0, team); // Lanh, An ở cả G11 và G12
             }
             clock.Now = clock.Now.AddHours(1.5);
             await classes.AddMembersAsync(instructorId, cls.Id, new AddMembersRequest([.. members.Select(m => m.Username)]), ct);
@@ -396,7 +397,7 @@ public sealed class DemoDataService(
             (P(1), start + 11, 10),
             (P(2), start + 19, 10),
         };
-        if (plan.Name.StartsWith("K18-A", StringComparison.Ordinal) && custom.TryGetValue("k18a", out var k18a))
+        if (plan.Name.StartsWith("G11", StringComparison.Ordinal) && custom.TryGetValue("k18a", out var k18a))
             picks.Add((k18a, 17, 12));
         // bài cuối còn đang mở: hạn nộp sau hôm nay
         picks.Add((P(3), Math.Min(SpanDays - 5, start + 28), 12));
