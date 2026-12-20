@@ -362,7 +362,7 @@ public class ResultServiceTests
         var pdf = await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Pdf);
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf.Content, 0, 4));
         var csv = System.Text.Encoding.UTF8.GetString((await _sut.ExportClassReportAsync(_mgr.Id, _classB.Id, ResultExportFormat.Csv)).Content);
-        Assert.Contains("Giỏi", csv);
+        Assert.DoesNotContain("Giỏi", csv); // báo cáo không còn xếp loại (Duy 20/12)
         Assert.Contains("Đúng giờ", csv);
         Assert.Equal(AppErrorKind.Forbidden, (await Fails(() => _sut.ExportClassReportAsync(_ins.Id, _classB.Id, ResultExportFormat.Pdf))).Kind);
     }
