@@ -161,6 +161,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-20 · BE-BO-XEP-LOAI · Báo cáo tổng kết lớp / khoá bỏ xếp loại Giỏi / Khá / Trung bình
+
+**Đã làm** (nhánh `feature/BE-BO-XEP-LOAI`; Duy 20/12: bỏ xếp loại Giỏi - Khá - Trung bình, xuất báo cáo cũng bỏ): PDF / CSV tổng kết lớp (`ClassReportWriter`) và khoá (`CourseReportWriter`) bỏ cột / dòng xếp loại, bảng "Xếp loại học viên theo lớp", dòng "Xếp loại cả khoá"; CSV bỏ cột `level`. Giữ % thời gian kèm Nhanh / Đúng giờ / Chậm. API vẫn trả `level` như cũ (không đổi hợp đồng), Web thôi hiện.
+**Kiểm tra**: build Release 0 warning; test 520/520 (CSV tổng kết lớp không còn "Giỏi"); format sạch.
+**Thay đổi hợp đồng API**: không (CSV báo cáo bớt cột `level`).
+**Ảnh hưởng Agent-Rules**: 03.
+
 ### 2026-12-20 · BE-GIAO-TRINH-GAN-XE · Gán bản giáo trình cho một hoặc nhiều xe / thiết bị (contract.67)
 
 **Đã làm** (nhánh `feature/BE-GIAO-TRINH-GAN-XE`; Duy 20/12: tải giáo trình lên thì gán cho 1 hoặc nhiều loại xe): bảng `vehicle_syllabi` (xe × bản giáo trình, lệch ERD có chủ ý; migration `GiaoTrinhGanXe` gán sẵn: xe có kịch bản theo bản nào thì bản đó, cần kéo → M-096, dolly → M-095 bản mới nhất). `ConfirmAsync` bắt chọn ít nhất một xe (`vehicleIds`), lưu cùng giao dịch với PDF; `SetVehiclesAsync` + `PUT /syllabi/{id}/vehicles` sửa sau (audit `MANUAL_VEHICLES_SAVED`). Danh sách giáo trình có `vehicles`; xem trước PDF gợi ý xe (bản đã gán, bản mới thì theo bản mới nhất cùng mã). `VehicleSyllabusCodesAsync` lấy từ giáo trình đã gán, chưa gán thì suy từ kịch bản — xe tự thêm (F16E) nay hiện được giáo trình.

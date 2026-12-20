@@ -38,18 +38,15 @@ internal static class CourseReportWriter
         ({ } s, { } e) => $"{s:dd/MM/yyyy} – {e:dd/MM/yyyy}",
     };
 
-    private static string Levels(LevelCountsDto l) =>
-        $"Giỏi {l.Excellent} · Khá {l.Good} · Trung bình {l.Average} · Cần luyện thêm {l.NeedsPractice} · Chưa xếp loại {l.Unrated}";
-
     public static byte[] Csv(CourseReportDto r, IReadOnlyList<ClassPart> parts)
     {
         var csv = new StringBuilder().AppendRow(["courseCode", "className", "instructor", "classStatus", "username", "fullName",
-            "attempted", "passed", "assigned", "averageScore", "timePct", "timeRating", "level"]);
+            "attempted", "passed", "assigned", "averageScore", "timePct", "timeRating"]);
         foreach (var (row, p) in parts)
             foreach (var t in p.Trainees)
                 csv.AppendRow([r.Code, row.Name, row.InstructorName, Status(row.Status), t.Username, t.FullName,
                     N(t.AttemptedCount), N(t.PassedCount), N(t.AssignedCount), ClassReportWriter.Number(t.AverageScore),
-                    ClassReportWriter.Number(t.TimePct), ClassReportWriter.TimeLabel(t.TimeRating), ClassReportWriter.Label(t.Level)]);
+                    ClassReportWriter.Number(t.TimePct), ClassReportWriter.TimeLabel(t.TimeRating)]);
         return CsvText.ToBytes(csv);
     }
 
@@ -63,8 +60,7 @@ internal static class CourseReportWriter
         sheet.Line($"{Status(r.Status)} · {Period(r)} · tạo lúc {generatedAt.ToOffset(TimeSpan.FromHours(7)):dd/MM/yyyy HH:mm}", 8, false, 14);
         if (onlyOwnClasses) sheet.Line("Bản của giảng viên: chỉ gồm các lớp do bạn phụ trách trong khoá.", 8, false, 14);
         sheet.Line($"{r.ClassCount} lớp · {r.TraineeCount} học viên · {r.AssignmentCount} bài giao · đã làm {r.AttemptedCount}/{r.CellCount} lượt giao · "
-            + $"đạt {r.PassedCount} · điểm trung bình {ClassReportWriter.Text(r.AverageScore)} · {r.TraineesAllPassed} học viên đạt hết bài", 9, false, 15);
-        sheet.Line($"Xếp loại cả khoá: {Levels(r.Levels)}", 9, false, 22);
+            + $"đạt {r.PassedCount} · điểm trung bình {ClassReportWriter.Text(r.AverageScore)} · {r.TraineesAllPassed} học viên đạt hết bài", 9, false, 22);
 
         sheet.Table("Các lớp",
             [("Lớp", 100), ("Giảng viên", 88), ("Trạng thái", 54), ("Học viên", 42), ("Bài giao", 40), ("Đã làm", 48), ("Đạt", 40), ("Điểm TB", 42), ("Đạt hết bài", 0)],
@@ -74,23 +70,16 @@ internal static class CourseReportWriter
                 $"{x.Row.AttemptedCount}/{x.Row.CellCount}", N(x.Row.PassedCount), ClassReportWriter.Text(x.Row.AverageScore), N(x.Row.TraineesAllPassed),
             })], "Khoá chưa có lớp nào.");
 
-        sheet.Table("Xếp loại học viên theo lớp",
-            [("Lớp", 160), ("Giỏi", 55), ("Khá", 55), ("Trung bình", 70), ("Cần luyện thêm", 90), ("Chưa xếp loại", 0)],
-            [.. parts.Select(x => new[]
-            {
-                x.Row.Name, N(x.Row.Levels.Excellent), N(x.Row.Levels.Good), N(x.Row.Levels.Average), N(x.Row.Levels.NeedsPractice), N(x.Row.Levels.Unrated),
-            })], "Khoá chưa có lớp nào.");
-
         foreach (var (row, p) in parts)
             sheet.Table($"Lớp {row.Name} · {row.InstructorName}",
-                [("STT", 30), ("Tài khoản", 92), ("Họ tên", 110), ("Đã làm", 42), ("Đạt", 34), ("Điểm TB", 50), ("Thời gian", 80), ("Xếp loại", 0)],
+                [("STT", 30), ("Tài khoản", 92), ("Họ tên", 110), ("Đã làm", 42), ("Đạt", 34), ("Điểm TB", 50), ("Thời gian", 0)],
                 [.. p.Trainees.Select((t, i) => new[]
                 {
                     N(i + 1), t.Username, t.FullName, $"{t.AttemptedCount}/{t.AssignedCount}", N(t.PassedCount),
-                    ClassReportWriter.Text(t.AverageScore), ClassReportWriter.Time(t.TimePct, t.TimeRating), ClassReportWriter.Label(t.Level),
+                    ClassReportWriter.Text(t.AverageScore), ClassReportWriter.Time(t.TimePct, t.TimeRating),
                 })], "Lớp chưa có học viên.");
 
-        sheet.Line("Điểm TB theo trọng số bài giao, bài quá hạn chưa làm tính 0. Xếp loại theo điểm TB.", 8, false, 12);
+        sheet.Line("Điểm TB theo trọng số bài giao, bài quá hạn chưa làm tính 0.", 8, false, 12);
         sheet.Line("Thời gian = % so với thời gian ước tính, xếp riêng: Nhanh, Đúng giờ, Chậm.", 8, false, 12);
         sheet.Line("Học viên học nhiều lớp được đếm ở từng lớp.", 8, false, 14);
         return sheet.Finish();
