@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.68 — thứ tự hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?sort=-submittedAt` = bài mới nộp lên đầu; mặc định cũ nhất trước. Web W-09 nút Cũ nhất / Mới nhất trước. Unity không đổi.
 - [ ] **contract.67 — gán giáo trình cho xe (Duy 20/12):** `ConfirmManualUploadRequest.vehicleIds` (bắt buộc, ít nhất một); `ManualSummary.vehicles` (`ManualVehicle`: id, code, name); `ManualUploadPreview.suggestedVehicleIds`; `PUT /syllabi/{syllabusId}/vehicles` `{ vehicleIds }` → `ManualSummary` (rỗng / xe lạ / trong thùng rác → 400 `vehicleIds`); `AuditAction` thêm `MANUAL_UPLOADED`, `MANUAL_VEHICLES_SAVED`. `syllabusCode` của xe nay lấy từ giáo trình đã gán (nhiều thì nối ", "), chưa gán thì suy từ kịch bản như cũ. Web: chọn xe khi tải giáo trình, sửa ở trang Giáo trình. Unity không đổi.
 - [ ] **contract.66 — xếp loại tách thời gian (Hoàng 19/12):** `LevelSettings` đổi field: `excellentScore`, `goodScore` (từng bài), `summaryExcellentScore`, `summaryGoodScore`, `summaryAverageScore` (tổng kết học viên theo điểm TB), `fastTimePct`, `onTimePct` (bỏ `excellentTimePct`, `goodTimePct`, `averageTimePct`); enum `TimeRating` (FAST / ON_TIME / SLOW) + `timeRating` ở `SessionDetail`, `TraineeResult`, `ProgressTrainee`, `ProgressCell`. `ProgressTrainee.level` = mốc tổng kết của `averageScore` (bài quá hạn chưa làm tính 0). Web: W-06 nhóm Xếp loại, cột thời gian ghi mức.
 - [ ] **contract.65 — xuất báo cáo khoá (Hoàng 19/12):** `GET /courses/{id}/report/file?format=PDF|CSV` (chỉ thêm endpoint; cùng phạm vi với `/courses/{id}/report`, giảng viên chỉ lớp của mình). PDF: ô tổng cả khoá, bảng từng lớp, xếp loại theo lớp, học viên từng lớp; CSV: mỗi dòng một học viên × một lớp. Web: nút Xuất PDF / CSV ở trang khoá học.
@@ -160,6 +161,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-21 · BE-DUYET-SAP-XEP · Hàng chờ duyệt xếp được mới nhất trước (contract.68)
+
+**Đã làm** (nhánh `feature/BE-DUYET-SAP-XEP`; Duy 21/12: W-09 thêm bộ lọc mới nhất / cũ nhất để bài mới nộp lên đầu): `GET /exercise-reviews` nhận `sort=-submittedAt` (mới nhất trước); bỏ trống hoặc `submittedAt` giữ cũ nhất trước như cũ. Repository / service thêm cờ `newestFirst`. Không đổi CSDL.
+**Kiểm tra**: build Release 0 warning; test 522/522 (1 mới: xếp mới nhất trước); format sạch. Postgres dev + Web: `AGVS.CT-Duy` W-09 mặc định bài 23/11 ở đầu, chọn Mới nhất trước gửi `sort=-submittedAt`, bài 03/12 lên đầu.
+**Thay đổi hợp đồng API**: contract.68 (chỉ thêm tham số).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-20 · BE-UI-ISSUE-2012 · Lượt bị ngắt không xếp thời gian, tên lớp demo dạng "G… - …"
 

@@ -269,12 +269,13 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
         version.Stages.Clear();
     }
 
-    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, bool newestFirst = false, CancellationToken ct = default)
     {
         var q = db.ExerciseVersions.AsNoTracking().Include(v => v.Exercise).ThenInclude(e => e.Owner)
             .Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || v.Exercise.OwnerId != excludeOwnerId));
         var total = await q.CountAsync(ct);
-        var items = await q.OrderBy(v => v.SubmittedAt).ThenBy(v => v.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        var ordered = newestFirst ? q.OrderByDescending(v => v.SubmittedAt).ThenByDescending(v => v.Id) : q.OrderBy(v => v.SubmittedAt).ThenBy(v => v.Id);
+        var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
         return (items, total);
     }
 
