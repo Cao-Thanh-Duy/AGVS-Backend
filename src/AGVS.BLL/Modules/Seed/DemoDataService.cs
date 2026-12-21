@@ -19,8 +19,9 @@ using Microsoft.Extensions.Options;
 namespace AGVS.BLL.Modules.Seed;
 
 /// <summary>
-/// Dữ liệu demo giống hệ thống đang dùng thật (Duy 27/11): ~60 học viên, 3 giảng viên, 2 quản lý đào tạo, 5 lớp (1 lớp đã lưu trữ),
-/// bài giao có hạn nộp, bài tự soạn ở đủ trạng thái, ~800 phiên tập trong 6 tuần (điểm, lỗi, đường chạy, nhận xét) và nhật ký.
+/// Dữ liệu demo giống hệ thống đang dùng thật (Duy 21/12): 5 khoá học (2 đã kết thúc, 2 đang học, 1 sắp mở), 20 lớp, ~150 học viên,
+/// 5 giảng viên, 2 quản lý đào tạo, bài giao có hạn nộp, bài tự soạn ở đủ trạng thái, phiên tập trong 12 tuần (điểm, lỗi, đường chạy,
+/// nhận xét) và nhật ký.
 /// <para>
 /// Mọi thao tác đi qua chính các service nghiệp vụ (lớp, giao bài, soạn / duyệt bài, nộp phiên, nhận xét) với đồng hồ lùi về quá khứ
 /// (<see cref="DemoClock"/>), nên điểm do <see cref="SessionScorer"/> chấm, enrollment, trễ hạn, audit đều nhất quán như dữ liệu thật.
@@ -35,7 +36,7 @@ public sealed class DemoDataService(
     ILogger<DemoDataService> logger)
 {
     /// <summary>Số ngày dữ liệu demo trải ra tính tới hôm nay.</summary>
-    public const int SpanDays = 42;
+    public const int SpanDays = 84;
     private const int Seed = 2711;
     private const string ClientVersion = "1.0.0";
     private const string EmailDomain = "hv.agvs.vn";
@@ -53,7 +54,9 @@ public sealed class DemoDataService(
     private sealed record Trainee(Guid Id, string Username, double Skill);
 
     // Tên lớp dạng "G<số> - <tên>" (Duy 20/12: tên lớp đồng nhất); Course = mã khoá của lớp.
-    private sealed record ClassPlan(string Name, string Course, string Description, string InstructorUsername, string Vehicle, int Size, int DayCreated, bool Archive = false);
+    // Archive: lớp của khoá đã kết thúc, lưu trữ ở ngày ArchiveDay; Planned: lớp sắp mở (có học viên, chưa giao bài); Team: có 2 học viên của nhóm
+    private sealed record ClassPlan(string Name, string Course, string Description, string InstructorUsername, string Vehicle, int Size, int DayCreated,
+        bool Archive = false, int ArchiveDay = 0, bool Planned = false, bool Team = false);
 
     private sealed record Assigned(Guid AssignmentId, Guid VersionId, DateTimeOffset At, DateTimeOffset? Due);
 
@@ -168,6 +171,8 @@ public sealed class DemoDataService(
         [
             ("Trần Thị Bình", UserRole.Instructor),
             ("Lê Hoàng Phúc", UserRole.Instructor),
+            ("Nguyễn Hoàng Long", UserRole.Instructor),
+            ("Võ Thị Hạnh", UserRole.Instructor),
             ("Phạm Minh Tuấn", UserRole.TrainingManager),
         ];
         var taken = new List<string>(await users.UsernamesStartingWithAsync(UsernameGenerator.Prefix, ct));
@@ -199,8 +204,9 @@ public sealed class DemoDataService(
         foreach (var a in DemoTeam.Accounts.Where(a => a.Role == UserRole.Trainee))
             pool.Add(new Trainee((await users.GetByUsernameAsync(a.Username, ct))!.Id, a.Username, 0.78));
 
+        var lastBatch = 0;
         var names = new List<string> { "Nguyễn Văn An", "Nguyễn Văn An", "Trần Minh Đức", "Lê Thị Mai" }; // trùng tên có chủ ý → AGVS.NV-An2
-        while (names.Count < 62)
+        while (names.Count < TraineeCount)
         {
             var female = rng.NextDouble() < 0.18;
             var dem = female ? DemNu[rng.Next(DemNu.Length)] : DemNam[rng.Next(DemNam.Length)];
@@ -211,20 +217,29 @@ public sealed class DemoDataService(
             names.Add(full);
         }
 
-        // Admin import theo đợt: 2 đợt đầu khoá
+        // Admin import theo đợt trước mỗi đợt khoá: K15 + K16, K17 + K18, K19
         foreach (var (name, i) in names.Select((n, i) => (n, i)))
         {
-            if (i == 32) clock.Now = day0.AddDays(-2).Add(TimeSpan.FromHours(2.5));
+            if (ImportBatches.Contains(i))
+            {
+                audit.Record(admin, AuditActions.UsersImported, "USER", null, new { Created = i - lastBatch, Skipped = 0 });
+                lastBatch = i;
+                clock.Now = At(i == ImportBatches[0] ? 30 : 77, 9.2);
+            }
             var user = NewUser(UsernameGenerator.NextAvailable(UsernameGenerator.Base(name)!, taken), name, UserRole.Trainee, hash, clock.Now);
             taken.Add(user.Username);
             users.Add(user);
             pool.Add(new Trainee(user.Id, user.Username, Math.Clamp(Normal(0.6, 0.16), 0.25, 0.96)));
             clock.Now = clock.Now.AddSeconds(20);
         }
-        audit.Record(admin, AuditActions.UsersImported, "USER", null, new { Created = 32, Skipped = 0 });
+        audit.Record(admin, AuditActions.UsersImported, "USER", null, new { Created = names.Count - lastBatch, Skipped = 0 });
         await sp.GetRequiredService<IUnitOfWork>().SaveChangesAsync(ct);
         return pool;
     }
+
+    /// <summary>Học viên ngoài 2 tài khoản nhóm (Duy 21/12: khoảng 150 học viên): K15 + K16 56, K17 + K18 68, K19 24.</summary>
+    private const int TraineeCount = 148;
+    private static readonly int[] ImportBatches = [56, 124];
 
     private static User NewUser(string username, string fullName, UserRole role, string hash, DateTimeOffset createdAt) => new()
     {
@@ -270,11 +285,11 @@ public sealed class DemoDataService(
         // (khoá, tác giả, bài gốc, tên, ngày nộp hoặc null = nháp, quyết định duyệt)
         (string Key, string Author, Exercise Source, string Name, int Day, string? Review, string? Reason)[] plan =
         [
-            ("k18a", DemoTeam.Instructor, f16[2], "Đẩy lùi A320 có sự cố — lớp G11", 14, "approve", null),
-            ("tm", DemoTeam.Manager, f16[^1], "Bài tổng hợp F16D ca đêm", 22, "publish", null),
-            ("returned", DemoTeam.Instructor, f4[^1], "Kéo dolly đường công vụ — G12", 20, "return",
+            ("k18a", DemoTeam.Instructor, f16[2], "Đẩy lùi A320 có sự cố — lớp G10", 56, "approve", null),
+            ("tm", DemoTeam.Manager, f16[^1], "Bài tổng hợp F16D ca đêm", 64, "publish", null),
+            ("returned", DemoTeam.Instructor, f4[^1], "Kéo dolly đường công vụ — G09", 62, "return",
                 "Giai đoạn 3 (nối rơ-moóc) thiếu quy tắc \"Dây xích / cần kéo không ổn định\" — đoàn dolly vừa nối dễ lắc; thêm quy tắc này ở tab Quy tắc của giai đoạn 3 rồi nộp lại."),
-            ("pending", binh, f4[2], "Lùi dolly vào ô — bài ôn tập G13", 38, null, null),
+            ("pending", binh, f4[2], "Lùi dolly vào ô — bài ôn tập G14", 80, null, null),
             ("draft", phuc, f16[1], "Kéo tiến A320 vào vị trí 30 — nháp", 0, null, null),
         ];
 
@@ -282,7 +297,7 @@ public sealed class DemoDataService(
         {
             await using var scope = scopes.CreateAsyncScope();
             var sp = scope.ServiceProvider;
-            var clock = new DemoClock(At(Math.Max(1, p.Day == 0 ? 39 : p.Day - 2), 9.5));
+            var clock = new DemoClock(At(Math.Max(1, p.Day == 0 ? SpanDays - 3 : p.Day - 2), 9.5));
             var exercises = Create<ExerciseService>(sp, clock, true);
             var author = staff[p.Author];
             var detail = await exercises.DuplicateAsync(author, p.Source.Id, new DuplicateExerciseRequest(p.Name), ct);
@@ -325,13 +340,30 @@ public sealed class DemoDataService(
         Dictionary<string, Guid> staff, List<Trainee> pool, Catalog catalog, Dictionary<string, Guid> custom, CancellationToken ct)
     {
         string Staff(string suffix) => staff.Keys.First(k => k.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+        string Binh = Staff("TT-Binh"), Phuc = Staff("LH-Phuc"), Long = Staff("NH-Long"), Hanh = Staff("VT-Hanh"), Hoang = DemoTeam.Instructor;
+        // Duy 21/12: 5 khoá, 20 lớp — K15, K16 đã kết thúc (lớp lưu trữ), K17, K18 đang học, K19 sắp mở (lớp PLANNED, chưa giao bài)
         ClassPlan[] plans =
         [
-            new("G11 - Kéo đẩy tàu bay F16D", "K18", "Khoá K18, nhóm A — đẩy lùi / kéo tiến A320 bằng BLISS-FOX F16D.", DemoTeam.Instructor, "F16D", 18, 1),
-            new("G12 - Vận hành xe đầu kéo F4D", "K18", "Khoá K18, nhóm B — xe đầu kéo F4D: dolly, ULD, đường công vụ.", DemoTeam.Instructor, "F4D", 18, 2),
-            new("G13 - Xe đầu kéo F4D cơ bản", "K19", "Khoá K19 — làm quen F4D, tiến lùi, đỗ xe, lùi dolly vào ô.", Staff("TT-Binh"), "F4D", 15, 8),
-            new("G14 - Đẩy lùi tàu bay F16D", "K19", "Khoá K19 — kiểm tra xe và cần kéo, nối cần, đẩy lùi theo PB-01.", Staff("LH-Phuc"), "F16D", 15, 9),
-            new("G10 - Lớp thử nghiệm (đã kết thúc)", "K17", "Lớp thử nghiệm trước khi mở khoá K18.", Staff("TT-Binh"), "F4D", 6, -8, Archive: true),
+            new("G01 - Xe đầu kéo F4D cơ bản", "K15", "Khoá K15 — làm quen F4D, khởi động, tiến lùi, đỗ xe.", Binh, "F4D", 7, 1, Archive: true, ArchiveDay: 41),
+            new("G02 - Kéo dolly F4D", "K15", "Khoá K15 — nối dolly, kéo đoàn dolly trên đường công vụ.", Long, "F4D", 7, 1, Archive: true, ArchiveDay: 41),
+            new("G03 - Vận hành F4D ca đêm", "K15", "Khoá K15 — vận hành F4D ban đêm, đèn và cảnh báo.", Binh, "F4D", 7, 2, Archive: true, ArchiveDay: 41),
+            new("G04 - F4D và xe nâng ULD", "K15", "Khoá K15 — đưa dolly ULD tới xe nâng, rời về điểm chờ.", Hanh, "F4D", 7, 2, Archive: true, ArchiveDay: 41),
+            new("G05 - Đẩy lùi tàu bay F16D", "K16", "Khoá K16 — kiểm tra xe và cần kéo, nối cần, đẩy lùi theo PB-01.", Phuc, "F16D", 7, 8, Archive: true, ArchiveDay: 48),
+            new("G06 - Kéo tiến tàu bay F16D", "K16", "Khoá K16 — kéo tiến A320 vào vị trí đỗ.", Hoang, "F16D", 7, 8, Archive: true, ArchiveDay: 48),
+            new("G07 - Lắp và tháo cần kéo", "K16", "Khoá K16 — lắp cần tại bãi, chuyển cần, tháo cần sau kéo.", Phuc, "F16D", 7, 9, Archive: true, ArchiveDay: 48),
+            new("G08 - F16D xử lý sự cố", "K16", "Khoá K16 — xử lý sự cố khi đẩy lùi: vật cản, mất liên lạc.", Long, "F16D", 7, 9, Archive: true, ArchiveDay: 48),
+            new("G09 - Vận hành xe đầu kéo F4D", "K17", "Khoá K17, nhóm A — xe đầu kéo F4D: dolly, ULD, đường công vụ.", Hoang, "F4D", 8, 36, Team: true),
+            new("G10 - Kéo đẩy tàu bay F16D", "K17", "Khoá K17, nhóm B — đẩy lùi / kéo tiến A320 bằng BLISS-FOX F16D.", Hoang, "F16D", 8, 36, Team: true),
+            new("G11 - F4D đường công vụ", "K17", "Khoá K17, nhóm C — kéo đoàn dolly trên đường công vụ, nhường tàu bay.", Binh, "F4D", 8, 37),
+            new("G12 - F16D đẩy lùi theo PB-01", "K17", "Khoá K17, nhóm D — đẩy lùi theo tuyến PB-01, giao tiếp với tổ lái.", Phuc, "F16D", 8, 37),
+            new("G13 - F4D và băng chuyền", "K17", "Khoá K17, nhóm E — đưa dolly tới băng chuyền hành lý, tháo dolly.", Hanh, "F4D", 8, 38),
+            new("G14 - Xe đầu kéo F4D cơ bản", "K18", "Khoá K18 — làm quen F4D, tiến lùi, đỗ xe, lùi dolly vào ô.", Binh, "F4D", 7, 57),
+            new("G15 - Đẩy lùi tàu bay F16D", "K18", "Khoá K18 — kiểm tra xe và cần kéo, nối cần, đẩy lùi theo PB-01.", Long, "F16D", 7, 57),
+            new("G16 - F4D ca đêm và thời tiết xấu", "K18", "Khoá K18 — F4D ban đêm, mưa và sương.", Hanh, "F4D", 7, 58),
+            new("G17 - F16D kéo tiến và tháo cần", "K18", "Khoá K18 — kéo tiến A320, tháo cần sau kéo.", Phuc, "F16D", 7, 58),
+            new("G18 - Xe đầu kéo F4D (sắp mở)", "K19", "Khoá K19 — lớp F4D, bắt đầu tuần tới.", Long, "F4D", 8, 80, Planned: true),
+            new("G19 - Kéo đẩy tàu bay F16D (sắp mở)", "K19", "Khoá K19 — lớp F16D, bắt đầu tuần tới.", Hoang, "F16D", 8, 80, Planned: true),
+            new("G20 - Vận hành tổng hợp (sắp mở)", "K19", "Khoá K19 — lớp tổng hợp F4D, bắt đầu tuần tới.", Hanh, "F4D", 8, 81, Planned: true),
         ];
 
         var courses = await CreateCoursesAsync(ct);
@@ -348,24 +380,19 @@ public sealed class DemoDataService(
             var assignments = Create<AssignmentService>(sp, clock, true);
             var instructorId = staff[plan.InstructorUsername];
 
-            var cls = await classes.CreateAsync(instructorId, new ClassInput(plan.Name, plan.Description, !plan.Archive, null, courses[plan.Course]), ct);
-            List<Trainee> members;
-            if (plan.Archive)
-                members = [.. others.Skip(others.Count - plan.Size)];
-            else
-            {
-                members = [.. others.Skip(cursor).Take(plan.Size - (plan.InstructorUsername == DemoTeam.Instructor ? team.Count : 0))];
-                cursor += members.Count;
-                if (plan.InstructorUsername == DemoTeam.Instructor) members.InsertRange(0, team); // Lanh, An ở cả G11 và G12
-            }
+            var cls = await classes.CreateAsync(instructorId,
+                new ClassInput(plan.Name, plan.Description, !plan.Archive, null, courses[plan.Course], plan.Planned), ct);
+            // học viên lần lượt theo thứ tự đợt nhập (K15 + K16, K17 + K18, K19) nên lớp không có người tạo tài khoản sau ngày mở lớp
+            List<Trainee> members = [.. others.Skip(cursor).Take(plan.Size - (plan.Team ? team.Count : 0))];
+            cursor += members.Count;
+            if (plan.Team) members.InsertRange(0, team); // Lanh, An ở cả G09 và G10
             clock.Now = clock.Now.AddHours(1.5);
             await classes.AddMembersAsync(instructorId, cls.Id, new AddMembersRequest([.. members.Select(m => m.Username)]), ct);
 
             var list = new List<Assigned>();
             var practice = catalog.Practice.GetValueOrDefault(plan.Vehicle) ?? [];
-            var picks = plan.Archive
-                ? new List<(Guid ExerciseId, int Day, int DueDays)> { (practice[0].Id, plan.DayCreated + 1, 7), (practice[1].Id, plan.DayCreated + 3, 6) }
-                : PickAssignments(plan, practice, custom);
+            // lớp sắp mở chưa giao bài được (contract.56)
+            var picks = plan.Planned ? [] : PickAssignments(plan, practice, custom);
             foreach (var (exerciseId, day, dueDays) in picks)
             {
                 if (day >= SpanDays) continue;
@@ -376,12 +403,13 @@ public sealed class DemoDataService(
             }
             if (plan.Archive)
             {
-                clock.Now = At(plan.DayCreated + 16, 15.2);
+                clock.Now = At(plan.ArchiveDay, 15.2);
                 await classes.ArchiveAsync(instructorId, cls.Id, ct);
             }
             result.Add((plan, cls.Id, instructorId, members, list));
         }
-        await EndOldCourseAsync(courses["K17"], ct);
+        await EndOldCourseAsync(courses["K15"], 42, ct);
+        await EndOldCourseAsync(courses["K16"], 49, ct);
         return result;
     }
 
@@ -397,10 +425,12 @@ public sealed class DemoDataService(
             (P(1), start + 11, 10),
             (P(2), start + 19, 10),
         };
-        if (plan.Name.StartsWith("G11", StringComparison.Ordinal) && custom.TryGetValue("k18a", out var k18a))
-            picks.Add((k18a, 17, 12));
-        // bài cuối còn đang mở: hạn nộp sau hôm nay
-        picks.Add((P(3), Math.Min(SpanDays - 5, start + 28), 12));
+        if (plan.Name.StartsWith("G10", StringComparison.Ordinal) && custom.TryGetValue("k18a", out var k18a))
+            picks.Add((k18a, Math.Max(start + 22, 58), 12)); // sau khi bài tự soạn được duyệt (ngày 57)
+        // lớp đã lưu trữ: bài cuối phải hết hạn trước ngày lưu trữ; lớp đang học: bài cuối còn mở, hạn nộp sau hôm nay
+        picks.Add(plan.Archive
+            ? (P(3), start + 27, Math.Max(3, plan.ArchiveDay - start - 28))
+            : (P(3), Math.Min(SpanDays - 5, start + 28), 12));
         return picks;
     }
 
@@ -430,6 +460,7 @@ public sealed class DemoDataService(
             var vehicles = new HashSet<string>();
             foreach (var (_, c) in group)
             {
+                if (c.Plan.Planned) continue; // lớp sắp mở: học viên chưa học
                 vehicles.Add(c.Plan.Vehicle);
                 foreach (var a in c.Assignments)
                 {
@@ -452,16 +483,17 @@ public sealed class DemoDataService(
                     }
                 }
             }
-            // Tự luyện ngoài lớp: bài học (LEARN) tuần đầu, luyện tập (PRACTICE) về sau
+            // Tự luyện ngoài lớp: bài học (LEARN) mấy tuần đầu khoá, luyện tập (PRACTICE) về sau — tính từ lớp đầu tiên của học viên
+            var first = group.Where(x => !x.Class.Plan.Planned).Select(x => x.Class.Plan.DayCreated).DefaultIfEmpty(SpanDays).Min();
             foreach (var vehicle in vehicles)
             {
                 var learn = catalog.Learn.GetValueOrDefault(vehicle) ?? [];
                 for (var i = rng.Next(1, 5); i > 0 && learn.Count > 0; i--)
-                    plays.Add((WorkHours(day0.AddDays(rng.Next(1, 20)).AddHours(rng.NextDouble() * 9)), EnrollmentType.Learn,
+                    plays.Add((WorkHours(day0.AddDays(Math.Min(SpanDays - 1, first + rng.Next(1, 20))).AddHours(rng.NextDouble() * 9)), EnrollmentType.Learn,
                         learn[rng.Next(Math.Min(learn.Count, 6))].CurrentVersionId!.Value, null, trainee.Skill, Guid.Empty));
                 var practice = catalog.Practice.GetValueOrDefault(vehicle) ?? [];
                 for (var i = rng.Next(0, 3); i > 0 && practice.Count > 0; i--)
-                    plays.Add((WorkHours(day0.AddDays(rng.Next(12, SpanDays - 1)).AddHours(rng.NextDouble() * 9)), EnrollmentType.Practice,
+                    plays.Add((WorkHours(day0.AddDays(Math.Min(SpanDays - 1, first + rng.Next(12, 40))).AddHours(rng.NextDouble() * 9)), EnrollmentType.Practice,
                         practice[rng.Next(practice.Count)].CurrentVersionId!.Value, null, trainee.Skill + 0.05, Guid.Empty));
             }
 
@@ -731,23 +763,27 @@ public sealed class DemoDataService(
         await sp.GetRequiredService<IUnitOfWork>().SaveChangesAsync(ct);
     }
 
-    /// <summary>Hội đồng 12/12: khoá K17 (đã kết thúc sau khi tạo lớp), K18, K19 — lớp demo vào khoá theo 3 ký tự đầu tên lớp.</summary>
+    /// <summary>Duy 21/12: 5 khoá — K15, K16 đã kết thúc, K17, K18 đang học, K19 sắp mở (bắt đầu tuần tới).</summary>
     private async Task<Dictionary<string, Guid>> CreateCoursesAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var sp = scope.ServiceProvider;
         var manager = await sp.GetRequiredService<IUserRepository>().GetByUsernameAsync(DemoTeam.Manager, ct)
             ?? throw new InvalidOperationException("Thiếu tài khoản Training Manager của nhóm");
-        var service = Create<CourseService>(sp, new DemoClock(At(-30, 9)), true);
+        var clock = new DemoClock(At(-5, 9));
+        var service = Create<CourseService>(sp, clock, true);
         var result = new Dictionary<string, Guid>();
-        (string Code, string Name, string Note, int StartDay, int Weeks)[] plans =
+        (string Code, string Name, string Note, int CreatedDay, int StartDay, int Weeks)[] plans =
         [
-            ("K17", "Khoá K17 — thử nghiệm", "Khoá thử nghiệm trước khi mở K18.", -40, 6),
-            ("K18", "Khoá K18 — Vận hành xe kéo đẩy", "Khoá chính thức đầu tiên: F4D kéo dolly và F16D kéo đẩy tàu bay.", 0, 10),
-            ("K19", "Khoá K19 — Xe kéo đẩy cơ bản", "Khoá tiếp theo, học F4D cơ bản và đẩy lùi F16D.", 6, 10),
+            ("K15", "Khoá K15 — Xe đầu kéo F4D", "Khoá F4D: khởi động, tiến lùi, kéo dolly, đưa ULD tới xe nâng.", -5, 0, 6),
+            ("K16", "Khoá K16 — Kéo đẩy tàu bay F16D", "Khoá F16D: kiểm tra xe và cần kéo, nối cần, đẩy lùi / kéo tiến A320.", -3, 7, 6),
+            ("K17", "Khoá K17 — Vận hành xe kéo đẩy", "Khoá tổng hợp F4D và F16D, năm lớp.", 30, 35, 10),
+            ("K18", "Khoá K18 — Xe kéo đẩy cơ bản", "Khoá cơ bản F4D và F16D, bốn lớp.", 52, 56, 8),
+            ("K19", "Khoá K19 — Xe kéo đẩy nâng cao", "Khoá sắp mở: đã xếp lớp, chưa giao bài.", 78, SpanDays + 7, 10),
         ];
         foreach (var c in plans)
         {
+            clock.Now = At(c.CreatedDay, 9);
             var start = DateOnly.FromDateTime(At(c.StartDay, 8).UtcDateTime);
             var dto = await service.CreateAsync(manager.Id, new CourseInput(c.Code, c.Name, c.Note, start, start.AddDays(c.Weeks * 7), null), ct);
             result[c.Code] = dto.Id;
@@ -755,14 +791,14 @@ public sealed class DemoDataService(
         return result;
     }
 
-    /// <summary>Kết thúc khoá K17 sau khi đã tạo lớp thử nghiệm của nó.</summary>
-    private async Task EndOldCourseAsync(Guid courseId, CancellationToken ct)
+    /// <summary>Kết thúc khoá đã học xong sau khi lưu trữ các lớp của nó.</summary>
+    private async Task EndOldCourseAsync(Guid courseId, int day, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var sp = scope.ServiceProvider;
         var manager = await sp.GetRequiredService<IUserRepository>().GetByUsernameAsync(DemoTeam.Manager, ct);
         if (manager is null) return;
-        await Create<CourseService>(sp, new DemoClock(At(-2, 9)), true).EndAsync(manager.Id, courseId, ct);
+        await Create<CourseService>(sp, new DemoClock(At(day, 9)), true).EndAsync(manager.Id, courseId, ct);
     }
 
     // ───────────────────────────── tiện ích

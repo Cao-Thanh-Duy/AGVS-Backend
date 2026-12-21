@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.69 — tìm / lọc hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?q=&vehicleId=` — `q` tìm tên, mã bài, người soạn; `vehicleId` chỉ bài dùng xe này. Web W-09 ô tìm + lọc xe, luôn gửi `sort=-submittedAt`. Unity không đổi.
 - [ ] **contract.68 — thứ tự hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?sort=-submittedAt` = bài mới nộp lên đầu; mặc định cũ nhất trước. Web W-09 nút Cũ nhất / Mới nhất trước. Unity không đổi.
 - [ ] **contract.67 — gán giáo trình cho xe (Duy 20/12):** `ConfirmManualUploadRequest.vehicleIds` (bắt buộc, ít nhất một); `ManualSummary.vehicles` (`ManualVehicle`: id, code, name); `ManualUploadPreview.suggestedVehicleIds`; `PUT /syllabi/{syllabusId}/vehicles` `{ vehicleIds }` → `ManualSummary` (rỗng / xe lạ / trong thùng rác → 400 `vehicleIds`); `AuditAction` thêm `MANUAL_UPLOADED`, `MANUAL_VEHICLES_SAVED`. `syllabusCode` của xe nay lấy từ giáo trình đã gán (nhiều thì nối ", "), chưa gán thì suy từ kịch bản như cũ. Web: chọn xe khi tải giáo trình, sửa ở trang Giáo trình. Unity không đổi.
 - [ ] **contract.66 — xếp loại tách thời gian (Hoàng 19/12):** `LevelSettings` đổi field: `excellentScore`, `goodScore` (từng bài), `summaryExcellentScore`, `summaryGoodScore`, `summaryAverageScore` (tổng kết học viên theo điểm TB), `fastTimePct`, `onTimePct` (bỏ `excellentTimePct`, `goodTimePct`, `averageTimePct`); enum `TimeRating` (FAST / ON_TIME / SLOW) + `timeRating` ở `SessionDetail`, `TraineeResult`, `ProgressTrainee`, `ProgressCell`. `ProgressTrainee.level` = mốc tổng kết của `averageScore` (bài quá hạn chưa làm tính 0). Web: W-06 nhóm Xếp loại, cột thời gian ghi mức.
@@ -161,6 +162,20 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-21 · BE-DEMO-5-KHOA · Dữ liệu demo 5 khoá, 20 lớp, ~150 học viên
+
+**Đã làm** (nhánh `feature/BE-DEMO-5-KHOA`; Duy 21/12: dữ liệu demo chuẩn chỉnh để sinh lại trên VPS — xoá CSDL rồi sinh lại, khoảng 150 học viên, 2 khoá xong · 2 đang học · 1 sắp mở): `DemoDataService` trải 84 ngày (12 tuần). Khoá K15 (F4D) và K16 (F16D) đã kết thúc — 8 lớp G01 – G08 đã lưu trữ, bài giao hết hạn trước ngày lưu trữ; K17 (5 lớp G09 – G13) và K18 (4 lớp G14 – G17) đang học, bài cuối còn hạn; K19 bắt đầu tuần sau — 3 lớp G18 – G20 PLANNED có học viên, chưa giao bài. 148 học viên + 2 tài khoản nhóm, nhập theo 3 đợt trước mỗi đợt khoá, xếp lớp theo thứ tự nhập (không vào lớp trước ngày có tài khoản), 4 người chưa vào lớp; thêm 2 giảng viên (`AGVS.NH-Long`, `AGVS.VT-Hanh`). Tự luyện ngoài lớp tính từ lớp đầu tiên của học viên; học viên chỉ ở lớp sắp mở chưa có lượt nào. Bài tự soạn dời vào 4 tuần gần đây, tên theo lớp mới (G09, G10, G14).
+**Kiểm tra**: build Release 0 warning; test 522/522; CSDL trống riêng: seed 60 giây — 150 học viên, 20 lớp, 996 phiên; K15 / K16 ENDED, lớp Archived; K17 / K18 lớp Active 26 – 47 phiên mỗi lớp; K19 3 lớp Planned 0 bài; `/dashboard`, `/courses/{id}/report` (K15, K17, K19), `/exercise-reviews` 200.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §3, §8; 03.
+
+### 2026-12-21 · BE-DUYET-TIM-LOC-XE · Hàng chờ duyệt tìm và lọc theo xe (contract.69), "thùng rác" thành "Lưu trữ"
+
+**Đã làm** (nhánh `feature/BE-DUYET-TIM-LOC-XE`; Duy 21/12: W-09 bỏ nút cũ nhất / mới nhất, mặc định mới nhất, thêm tìm kiếm và lọc theo xe; đổi chữ thùng rác thành Lưu trữ): `GET /exercise-reviews` nhận `q` (tên, mã bài, tên đăng nhập / họ tên người soạn, ILIKE) và `vehicleId` (bài có giai đoạn dùng kịch bản của xe này). Câu báo lỗi INVALID_STATE của xe / thiết bị và bản phát hành nói "Lưu trữ" thay "thùng rác" (mã lỗi, endpoint giữ nguyên). Không đổi CSDL.
+**Kiểm tra**: build Release 0 warning; test 523/523 (1 mới: tìm theo tên, lọc xe, kết hợp); format sạch. Postgres dev + Web: lọc F4D còn bài "Lùi dolly vào ô", tìm "dolly" cùng kết quả.
+**Thay đổi hợp đồng API**: contract.69 (chỉ thêm tham số).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-21 · BE-DUYET-SAP-XEP · Hàng chờ duyệt xếp được mới nhất trước (contract.68)
 
