@@ -613,6 +613,18 @@ public class ExerciseServiceTests
         Assert.Equal(["Bài A", "Bài B"], queue.Items.Select(i => i.ExerciseName));
     }
 
+    [Fact]
+    public async Task Hang_cho_duyet_xep_moi_nhat_truoc_khi_yeu_cau()
+    {
+        var a = await Draft(_instructor, Input("Bài A"));
+        var b = await Draft(_other, Input("Bài B"));
+        await _sut.SubmitAsync(_instructor.Id, a.LatestVersion.Id, new SubmitRequest(null));
+        await _sut.SubmitAsync(_other.Id, b.LatestVersion.Id, new SubmitRequest(null));
+
+        var queue = await _sut.ListPendingAsync(_manager.Id, 1, 20, newestFirst: true);
+        Assert.Equal(["Bài B", "Bài A"], queue.Items.Select(i => i.ExerciseName));
+    }
+
     // ───────────────────────────── publish, withdraw, retire — EXV-03, TC-ST-04 … 06, UC-49
 
     [Fact]
