@@ -207,7 +207,7 @@ public sealed partial class ReleaseService(
     {
         var (actor, release) = await LoadAsync(actorId, releaseId, ct);
         if (release.DeletedAt is not null)
-            throw new AppException(ErrorCodes.InvalidState, "Bản này đã ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, "Bản này đã ở Lưu trữ", AppErrorKind.BusinessRule);
         // bản đang phát hành là bản Launcher / Unity đang tải về: thu hồi trước rồi mới xoá được
         if (release.Status == ReleaseStatus.Published)
             throw new AppException(ErrorCodes.InvalidState, "Không xoá được bản đang phát hành", AppErrorKind.BusinessRule);
@@ -222,7 +222,7 @@ public sealed partial class ReleaseService(
     {
         var (actor, release) = await LoadAsync(actorId, releaseId, ct);
         if (release.DeletedAt is null)
-            throw new AppException(ErrorCodes.InvalidState, "Bản này không ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, "Bản này không ở Lưu trữ", AppErrorKind.BusinessRule);
         release.DeletedAt = null;
         audit.Record(actor, AuditActions.ReleaseRestored, "CLIENT_RELEASE", release.Id.ToString(),
             new { App = release.App.ToString(), release.Version });
@@ -234,7 +234,7 @@ public sealed partial class ReleaseService(
     {
         var (actor, release) = await LoadAsync(actorId, releaseId, ct);
         if (release.DeletedAt is null)
-            throw new AppException(ErrorCodes.InvalidState, "Chỉ xoá vĩnh viễn được bản đã ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, "Chỉ xoá vĩnh viễn được bản đã ở Lưu trữ", AppErrorKind.BusinessRule);
         release.PurgedAt = clock.GetUtcNow();
         audit.Record(actor, AuditActions.ReleasePurged, "CLIENT_RELEASE", release.Id.ToString(),
             new { App = release.App.ToString(), release.Version, release.FileName, release.SizeBytes });

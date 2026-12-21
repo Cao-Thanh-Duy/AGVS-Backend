@@ -614,6 +614,19 @@ public class ExerciseServiceTests
     }
 
     [Fact]
+    public async Task Hang_cho_duyet_tim_theo_ten_va_loc_theo_xe()
+    {
+        var a = await Draft(_instructor, Input("Đẩy lùi đêm"));
+        var b = await Draft(_other, Input("Kéo dolly", Stage(_f4d)));
+        await _sut.SubmitAsync(_instructor.Id, a.LatestVersion.Id, new SubmitRequest(null));
+        await _sut.SubmitAsync(_other.Id, b.LatestVersion.Id, new SubmitRequest(null));
+
+        Assert.Equal(["Kéo dolly"], (await _sut.ListPendingAsync(_manager.Id, 1, 20, search: "dolly")).Items.Select(i => i.ExerciseName));
+        Assert.Equal(["Đẩy lùi đêm"], (await _sut.ListPendingAsync(_manager.Id, 1, 20, vehicleId: ReferenceData.F16dId)).Items.Select(i => i.ExerciseName));
+        Assert.Empty((await _sut.ListPendingAsync(_manager.Id, 1, 20, search: "dolly", vehicleId: ReferenceData.F16dId)).Items);
+    }
+
+    [Fact]
     public async Task Hang_cho_duyet_xep_moi_nhat_truoc_khi_yeu_cau()
     {
         var a = await Draft(_instructor, Input("Bài A"));

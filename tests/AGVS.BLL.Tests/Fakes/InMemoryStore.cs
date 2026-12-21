@@ -290,9 +290,17 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
         Task.FromResult(ClassExercises.Any(c => versionIds.Contains(c.VersionId))
             || Enrollments.Any(e => versionIds.Contains(e.VersionId) && e.EnrollmentType is not (EnrollmentType.TestRun or EnrollmentType.Demo)));
 
-    public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, bool newestFirst = false, CancellationToken ct = default)
+    public Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, bool newestFirst = false, string? search = null, Guid? vehicleId = null, CancellationToken ct = default)
     {
         var list = Versions.Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || Exercises.First(e => e.Id == v.ExerciseId).OwnerId != excludeOwnerId)).OrderBy(v => v.SubmittedAt).ToList();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            list = [.. list.Where(v => Exercises.First(e => e.Id == v.ExerciseId) is var e
+                && (e.Name.Contains(s, StringComparison.OrdinalIgnoreCase) || e.Code.Contains(s, StringComparison.OrdinalIgnoreCase)))];
+        }
+        if (vehicleId is not null)
+            list = [.. list.Where(v => v.Stages.Any(st => Scenarios.First(sc => sc.Id == st.ScenarioId).VehicleId == vehicleId))];
         if (newestFirst) list.Reverse();
         foreach (var v in list) LinkExercise(Exercises.First(e => e.Id == v.ExerciseId));
         IReadOnlyList<ExerciseVersion> items = [.. list.Skip((page - 1) * pageSize).Take(pageSize)];

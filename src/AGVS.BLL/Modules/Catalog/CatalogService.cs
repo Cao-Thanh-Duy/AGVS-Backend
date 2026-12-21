@@ -130,7 +130,7 @@ public sealed class CatalogService(
         var vehicle = await LoadVehicle(vehicleId, false, ct);
         var noun = VehicleRules.NounOf(vehicle);
         if (vehicle.DeletedAt is not null)
-            throw new AppException(ErrorCodes.InvalidState, $"{noun} đã ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"{noun} đã ở Lưu trữ", AppErrorKind.BusinessRule);
         // 5 phương tiện có sẵn gắn với kịch bản, bài tập trong bản Unity: chỉ ngừng dùng, không xoá
         if (vehicle.ModelSource != ModelSource.Uploaded)
             throw new AppException(ErrorCodes.InvalidState, $"{noun} có sẵn trong bản mô phỏng không xoá được, chỉ ngừng dùng", AppErrorKind.BusinessRule);
@@ -148,7 +148,7 @@ public sealed class CatalogService(
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadVehicle(vehicleId, false, ct);
         if (vehicle.DeletedAt is null)
-            throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} không ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"{VehicleRules.NounOf(vehicle)} không ở Lưu trữ", AppErrorKind.BusinessRule);
         vehicle.DeletedAt = null;
         vehicle.Status = VehicleStatus.Retired; // khôi phục vẫn ngừng dùng, người soạn tự chọn Dùng lại
         audit.Record(actor, AuditActions.VehicleRestored, "VEHICLE", vehicle.Id.ToString(), new { vehicle.Code, vehicle.Name });
