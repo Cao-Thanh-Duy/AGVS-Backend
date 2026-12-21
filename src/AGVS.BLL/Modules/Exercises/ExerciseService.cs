@@ -38,7 +38,7 @@ public interface IExerciseService
     Task<ExerciseVersionSummaryDto> PublishAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
     Task<ExerciseVersionSummaryDto> WithdrawAsync(Guid actorId, Guid versionId, CancellationToken ct = default);
     Task<ExerciseVersionSummaryDto> RetireAsync(Guid actorId, Guid versionId, RetireRequest request, CancellationToken ct = default);
-    Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, bool newestFirst = false, CancellationToken ct = default);
+    Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, bool newestFirst = false, string? search = null, Guid? vehicleId = null, CancellationToken ct = default);
 
     /// <summary>
     /// Chỉ seed nội dung định sẵn gọi (không có endpoint): duyệt phiên bản PENDING của bài định sẵn do tài khoản hệ thống soạn,
@@ -149,12 +149,12 @@ public sealed class ExerciseService(
         return ToVersionDto(version);
     }
 
-    public async Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, bool newestFirst = false, CancellationToken ct = default)
+    public async Task<ExerciseVersionPageDto> ListPendingAsync(Guid actorId, int page, int pageSize, bool newestFirst = false, string? search = null, Guid? vehicleId = null, CancellationToken ct = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
         // Duy 06/12: không tự duyệt bài mình — hàng chờ chỉ có bài của tác giả khác
-        var (items, total) = await exercises.ListPendingAsync(page, pageSize, actorId, newestFirst, ct);
+        var (items, total) = await exercises.ListPendingAsync(page, pageSize, actorId, newestFirst, search, vehicleId, ct);
         return new ExerciseVersionPageDto([.. items.Select(v => ToSummary(v.Exercise, v))], total, page, pageSize);
     }
 

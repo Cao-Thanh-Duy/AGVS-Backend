@@ -141,7 +141,7 @@ public sealed class VehicleAuthoringService(
         var actor = await LoadActor(actorId, ct);
         var vehicle = await LoadUploaded(vehicleId, ct);
         if (vehicle.DeletedAt is null)
-            throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá vĩnh viễn được {VehicleRules.NounOf(vehicle).ToLowerInvariant()} đã ở thùng rác", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"Chỉ xoá vĩnh viễn được {VehicleRules.NounOf(vehicle).ToLowerInvariant()} đã ở Lưu trữ", AppErrorKind.BusinessRule);
         await RemoveAsync(actor, vehicle, AuditActions.VehiclePurged, ct);
     }
 
