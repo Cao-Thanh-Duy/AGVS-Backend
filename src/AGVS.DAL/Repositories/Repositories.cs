@@ -269,10 +269,18 @@ internal sealed class ExerciseRepository(AgvsDbContext db) : IExerciseRepository
         version.Stages.Clear();
     }
 
-    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, bool newestFirst = false, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<ExerciseVersion> Items, int Total)> ListPendingAsync(int page, int pageSize, Guid? excludeOwnerId = null, bool newestFirst = false, string? search = null, Guid? vehicleId = null, CancellationToken ct = default)
     {
         var q = db.ExerciseVersions.AsNoTracking().Include(v => v.Exercise).ThenInclude(e => e.Owner)
             .Where(v => v.Status == VersionStatus.Pending && (excludeOwnerId == null || v.Exercise.OwnerId != excludeOwnerId));
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = $"%{search.Trim()}%";
+            q = q.Where(v => EF.Functions.ILike(v.Exercise.Name, term) || EF.Functions.ILike(v.Exercise.Code, term)
+                || EF.Functions.ILike(v.Exercise.Owner.Username, term) || EF.Functions.ILike(v.Exercise.Owner.FullName, term));
+        }
+        // xe của bài = xe của kịch bản các giai đoạn (mọi giai đoạn cùng xe — BR-37)
+        if (vehicleId is not null) q = q.Where(v => v.Stages.Any(s => s.Scenario.VehicleId == vehicleId));
         var total = await q.CountAsync(ct);
         var ordered = newestFirst ? q.OrderByDescending(v => v.SubmittedAt).ThenByDescending(v => v.Id) : q.OrderBy(v => v.SubmittedAt).ThenBy(v => v.Id);
         var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);

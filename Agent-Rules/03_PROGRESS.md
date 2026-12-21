@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.69 — tìm / lọc hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?q=&vehicleId=` — `q` tìm tên, mã bài, người soạn; `vehicleId` chỉ bài dùng xe này. Web W-09 ô tìm + lọc xe, luôn gửi `sort=-submittedAt`. Unity không đổi.
 - [ ] **contract.68 — thứ tự hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?sort=-submittedAt` = bài mới nộp lên đầu; mặc định cũ nhất trước. Web W-09 nút Cũ nhất / Mới nhất trước. Unity không đổi.
 - [ ] **contract.67 — gán giáo trình cho xe (Duy 20/12):** `ConfirmManualUploadRequest.vehicleIds` (bắt buộc, ít nhất một); `ManualSummary.vehicles` (`ManualVehicle`: id, code, name); `ManualUploadPreview.suggestedVehicleIds`; `PUT /syllabi/{syllabusId}/vehicles` `{ vehicleIds }` → `ManualSummary` (rỗng / xe lạ / trong thùng rác → 400 `vehicleIds`); `AuditAction` thêm `MANUAL_UPLOADED`, `MANUAL_VEHICLES_SAVED`. `syllabusCode` của xe nay lấy từ giáo trình đã gán (nhiều thì nối ", "), chưa gán thì suy từ kịch bản như cũ. Web: chọn xe khi tải giáo trình, sửa ở trang Giáo trình. Unity không đổi.
 - [ ] **contract.66 — xếp loại tách thời gian (Hoàng 19/12):** `LevelSettings` đổi field: `excellentScore`, `goodScore` (từng bài), `summaryExcellentScore`, `summaryGoodScore`, `summaryAverageScore` (tổng kết học viên theo điểm TB), `fastTimePct`, `onTimePct` (bỏ `excellentTimePct`, `goodTimePct`, `averageTimePct`); enum `TimeRating` (FAST / ON_TIME / SLOW) + `timeRating` ở `SessionDetail`, `TraineeResult`, `ProgressTrainee`, `ProgressCell`. `ProgressTrainee.level` = mốc tổng kết của `averageScore` (bài quá hạn chưa làm tính 0). Web: W-06 nhóm Xếp loại, cột thời gian ghi mức.
@@ -161,6 +162,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-21 · BE-DUYET-TIM-LOC-XE · Hàng chờ duyệt tìm và lọc theo xe (contract.69), "thùng rác" thành "Lưu trữ"
+
+**Đã làm** (nhánh `feature/BE-DUYET-TIM-LOC-XE`; Duy 21/12: W-09 bỏ nút cũ nhất / mới nhất, mặc định mới nhất, thêm tìm kiếm và lọc theo xe; đổi chữ thùng rác thành Lưu trữ): `GET /exercise-reviews` nhận `q` (tên, mã bài, tên đăng nhập / họ tên người soạn, ILIKE) và `vehicleId` (bài có giai đoạn dùng kịch bản của xe này). Câu báo lỗi INVALID_STATE của xe / thiết bị và bản phát hành nói "Lưu trữ" thay "thùng rác" (mã lỗi, endpoint giữ nguyên). Không đổi CSDL.
+**Kiểm tra**: build Release 0 warning; test 523/523 (1 mới: tìm theo tên, lọc xe, kết hợp); format sạch. Postgres dev + Web: lọc F4D còn bài "Lùi dolly vào ô", tìm "dolly" cùng kết quả.
+**Thay đổi hợp đồng API**: contract.69 (chỉ thêm tham số).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-21 · BE-DUYET-SAP-XEP · Hàng chờ duyệt xếp được mới nhất trước (contract.68)
 

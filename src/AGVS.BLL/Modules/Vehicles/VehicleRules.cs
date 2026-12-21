@@ -19,7 +19,7 @@ public static class VehicleRules
     public static void EnsureNotTrashed(Vehicle vehicle)
     {
         if (vehicle.DeletedAt is not null)
-            throw new AppException(ErrorCodes.InvalidState, $"{NounOf(vehicle)} đang ở thùng rác, khôi phục trước", AppErrorKind.BusinessRule);
+            throw new AppException(ErrorCodes.InvalidState, $"{NounOf(vehicle)} đang ở Lưu trữ, khôi phục trước", AppErrorKind.BusinessRule);
     }
 
     private static string MissingTexts(string? location, string? function) =>
