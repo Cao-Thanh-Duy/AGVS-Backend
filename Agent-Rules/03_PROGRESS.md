@@ -163,6 +163,13 @@
 
 ## Nhật ký (mới nhất ở trên)
 
+### 2026-12-21 · BE-DEMO-5-KHOA · Dữ liệu demo 5 khoá, 20 lớp, ~150 học viên
+
+**Đã làm** (nhánh `feature/BE-DEMO-5-KHOA`; Duy 21/12: dữ liệu demo chuẩn chỉnh để sinh lại trên VPS — xoá CSDL rồi sinh lại, khoảng 150 học viên, 2 khoá xong · 2 đang học · 1 sắp mở): `DemoDataService` trải 84 ngày (12 tuần). Khoá K15 (F4D) và K16 (F16D) đã kết thúc — 8 lớp G01 – G08 đã lưu trữ, bài giao hết hạn trước ngày lưu trữ; K17 (5 lớp G09 – G13) và K18 (4 lớp G14 – G17) đang học, bài cuối còn hạn; K19 bắt đầu tuần sau — 3 lớp G18 – G20 PLANNED có học viên, chưa giao bài. 148 học viên + 2 tài khoản nhóm, nhập theo 3 đợt trước mỗi đợt khoá, xếp lớp theo thứ tự nhập (không vào lớp trước ngày có tài khoản), 4 người chưa vào lớp; thêm 2 giảng viên (`AGVS.NH-Long`, `AGVS.VT-Hanh`). Tự luyện ngoài lớp tính từ lớp đầu tiên của học viên; học viên chỉ ở lớp sắp mở chưa có lượt nào. Bài tự soạn dời vào 4 tuần gần đây, tên theo lớp mới (G09, G10, G14).
+**Kiểm tra**: build Release 0 warning; test 522/522; CSDL trống riêng: seed 60 giây — 150 học viên, 20 lớp, 996 phiên; K15 / K16 ENDED, lớp Archived; K17 / K18 lớp Active 26 – 47 phiên mỗi lớp; K19 3 lớp Planned 0 bài; `/dashboard`, `/courses/{id}/report` (K15, K17, K19), `/exercise-reviews` 200.
+**Thay đổi hợp đồng API**: không.
+**Ảnh hưởng Agent-Rules**: 01 §3, §8; 03.
+
 ### 2026-12-21 · BE-DUYET-TIM-LOC-XE · Hàng chờ duyệt tìm và lọc theo xe (contract.69), "thùng rác" thành "Lưu trữ"
 
 **Đã làm** (nhánh `feature/BE-DUYET-TIM-LOC-XE`; Duy 21/12: W-09 bỏ nút cũ nhất / mới nhất, mặc định mới nhất, thêm tìm kiếm và lọc theo xe; đổi chữ thùng rác thành Lưu trữ): `GET /exercise-reviews` nhận `q` (tên, mã bài, tên đăng nhập / họ tên người soạn, ILIKE) và `vehicleId` (bài có giai đoạn dùng kịch bản của xe này). Câu báo lỗi INVALID_STATE của xe / thiết bị và bản phát hành nói "Lưu trữ" thay "thùng rác" (mã lỗi, endpoint giữ nguyên). Không đổi CSDL.
