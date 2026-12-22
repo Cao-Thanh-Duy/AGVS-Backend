@@ -878,6 +878,26 @@ public class ResultServiceTests
         Assert.Null(_store.Sessions.Single(s => s.Id == s3.Id).InstructorComment);
     }
 
+    // Duy 22/12: làm xong bài giao rồi bị xoá khỏi lớp thì học viên vẫn xem được lượt làm, điểm, lỗi, nhận xét của mình
+    [Fact]
+    public async Task Bi_xoa_khoi_lop_van_xem_duoc_lich_su_va_chi_tiet_bai_giao_da_lam()
+    {
+        var (s1, _) = Seed();
+        await _sut.CommentAsync(_ins.Id, s1.Id, new CommentSessionRequest("Giảm tốc trước khi vào cua."));
+        var before = (await _sut.GetHistoryAsync(_t1.Id)).Sessions;
+        Assert.NotEmpty((await _sut.GetHistoryAsync(_t1.Id)).Assigned);
+
+        _store.Members.RemoveAll(m => m.UserId == _t1.Id);
+
+        var after = await _sut.GetHistoryAsync(_t1.Id);
+        Assert.Equal(before, after.Sessions);
+        Assert.Contains(after.Sessions, s => s.Mode == EnrollmentType.Assigned && s.Score == 90);
+        Assert.Empty(after.Assigned); // bài giao của lớp thì không còn
+        var detail = await _sut.GetSessionAsync(_t1.Id, s1.Id);
+        Assert.Equal((70, "Giảm tốc trước khi vào cua."), (detail.Score!.Value, detail.InstructorComment));
+        Assert.Equal(3, detail.Stages.Single().Violations.Count);
+    }
+
     [Fact]
     public async Task Hoc_vien_chi_xem_phien_cua_minh()
     {
