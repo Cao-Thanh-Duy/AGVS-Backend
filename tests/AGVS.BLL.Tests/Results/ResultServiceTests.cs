@@ -878,6 +878,69 @@ public class ResultServiceTests
         Assert.Null(_store.Sessions.Single(s => s.Id == s3.Id).InstructorComment);
     }
 
+    // Duy 22/12: làm xong bài giao rồi bị xoá khỏi lớp thì học viên vẫn xem được lượt làm, điểm, lỗi, nhận xét của mình
+    [Fact]
+    public async Task Bi_xoa_khoi_lop_van_xem_duoc_lich_su_va_chi_tiet_bai_giao_da_lam()
+    {
+        var (s1, _) = Seed();
+        _store.Courses.Add(new Course { Code = "K17", Name = "Khoá K17" });
+        _classA.CourseId = _store.Courses[^1].Id;
+        s1.ClassExerciseId = _store.ClassExercises.First(a => a.ClassId == _classA.Id && a.VersionId == _pushVersion.Id).Id;
+        await _sut.CommentAsync(_ins.Id, s1.Id, new CommentSessionRequest("Giảm tốc trước khi vào cua."));
+        var before = (await _sut.GetHistoryAsync(_t1.Id)).Sessions;
+        Assert.NotEmpty((await _sut.GetHistoryAsync(_t1.Id)).Assigned);
+
+        _store.Members.RemoveAll(m => m.UserId == _t1.Id);
+
+        var after = await _sut.GetHistoryAsync(_t1.Id);
+        Assert.Equal(before.Select(s => s.SessionId), after.Sessions.Select(s => s.SessionId));
+        // lượt gắn bài giao: vẫn ghi lớp, khoá đã giao (contract.70)
+        var row = after.Sessions.Single(s => s.SessionId == s1.Id);
+        Assert.Equal(("Lớp A", "Khoá K17"), (row.ClassName, row.CourseName));
+        Assert.Contains(after.Sessions, s => s.Mode == EnrollmentType.Assigned && s.Score == 90);
+        Assert.Empty(after.Assigned); // bài giao của lớp thì không còn
+        var detail = await _sut.GetSessionAsync(_t1.Id, s1.Id);
+        Assert.Equal((70, "Giảm tốc trước khi vào cua."), (detail.Score!.Value, detail.InstructorComment));
+        Assert.Equal(3, detail.Stages.Single().Violations.Count);
+        Assert.Equal(("Lớp A", "Khoá K17", _ins.FullName), (detail.ClassName, detail.CourseName, detail.AssignedBy));
+    }
+
+    // Duy 22/12: bị xoá khỏi lớp rồi vào lại thì bài giao tính lại từ đầu; lượt cũ chỉ còn trong lịch sử
+    [Fact]
+    public async Task Vao_lai_lop_thi_ket_qua_bai_giao_tinh_lai_tu_dau_lich_su_van_con()
+    {
+        var (s1, _) = Seed();
+        var assignment = _store.ClassExercises.First(a => a.ClassId == _classA.Id && a.VersionId == _pushVersion.Id);
+        s1.ClassExerciseId = assignment.Id;
+        var before = (await _sut.GetHistoryAsync(_t1.Id)).Sessions.Select(s => s.SessionId).ToList();
+        var old = _store.Sessions.Where(s => s.EnrollmentId == s1.EnrollmentId).ToList();
+        Assert.Contains((await _sut.GetHistoryAsync(_t1.Id)).Assigned, a => a.Enrollment.AttemptCount > 0);
+
+        _store.Members.Single(m => m.ClassId == _classA.Id && m.UserId == _t1.Id).JoinedAt = old.Max(s => s.EndedAt ?? s.StartedAt).AddMinutes(1);
+
+        var history = await _sut.GetHistoryAsync(_t1.Id);
+        Assert.Equal(before, history.Sessions.Select(s => s.SessionId));
+        Assert.NotEmpty(history.Assigned);
+        Assert.All(history.Assigned, a => Assert.Equal((0, EnrollmentStatus.NotStarted, (int?)null), (a.Enrollment.AttemptCount, a.Enrollment.Status, (int?)a.Enrollment.BestScore)));
+        Assert.Contains((await _sut.GetSessionAsync(_t1.Id, s1.Id)).Attempts!, a => a.SessionId == s1.Id); // xem lại lượt cũ vẫn đủ
+        Assert.Equal(0, await ((AGVS.DAL.Repositories.IClassRepository)_store).CountPassedAsync(assignment, [_t1.Id]));
+    }
+
+    // Duy 22/12: lịch sử phải biết lượt đó làm ở lớp nào, khoá nào; phiên cũ chưa gắn bài giao thì theo bài giao của lớp đang học
+    [Fact]
+    public async Task Lich_su_ghi_lop_va_khoa_cua_bai_giao_luot_luyen_tap_thi_khong()
+    {
+        Seed();
+        _store.Courses.Add(new Course { Code = "K17", Name = "Khoá K17" });
+        _classA.CourseId = _store.Courses[^1].Id;
+
+        var sessions = (await _sut.GetHistoryAsync(_t1.Id)).Sessions;
+
+        Assert.All(sessions.Where(s => s.Mode == EnrollmentType.Assigned), s => Assert.Equal(("Lớp A", "Khoá K17"), (s.ClassName, s.CourseName)));
+        Assert.Contains(sessions, s => s.Mode != EnrollmentType.Assigned);
+        Assert.All(sessions.Where(s => s.Mode != EnrollmentType.Assigned), s => Assert.Equal((null, null), (s.ClassName, s.CourseName)));
+    }
+
     [Fact]
     public async Task Hoc_vien_chi_xem_phien_cua_minh()
     {

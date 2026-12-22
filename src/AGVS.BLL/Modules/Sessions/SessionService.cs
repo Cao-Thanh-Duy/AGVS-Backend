@@ -272,7 +272,7 @@ public sealed class SessionService(
             case EnrollmentType.Assigned:
                 if (user.Role != UserRole.Trainee || assignmentId is null) throw Forbidden();
                 assignment = await classes.GetAssignmentAsync(assignmentId.Value, ct);
-                if (assignment is null || assignment.VersionId != versionId || await classes.GetMemberAsync(assignment.ClassId, user.Id, ct) is null)
+                if (assignment is null || assignment.VersionId != versionId || await classes.GetMemberAsync(assignment.ClassId, user.Id, ct) is not { } member)
                     throw Forbidden();
                 if (assignment.Status != ClassExerciseStatus.Open) throw Rejected("Bài giao đã huỷ hoặc đã đóng");
                 // Duy 28/11: tuỳ chọn của bài giao — quá hạn không cho làm trễ, hết số lượt
@@ -280,7 +280,7 @@ public sealed class SessionService(
                     throw new AppException(ErrorCodes.AssignmentOverdue, "Bài giao đã quá hạn nộp, giảng viên không cho làm trễ", AppErrorKind.BusinessRule);
                 if (assignment.MaxAttempts is { } max
                     && await sessions.GetEnrollmentAsync(user.Id, versionId, EnrollmentType.Assigned, ct) is { } assigned
-                    && AttemptStats.For(await classes.ListAttemptsAsync([assigned.Id], ct), assignment).Count() >= max)
+                    && AttemptStats.For(await classes.ListAttemptsAsync([assigned.Id], ct), assignment, member.JoinedAt).Count() >= max)
                     throw new AppException(ErrorCodes.AttemptsExhausted, $"Bạn đã làm đủ {max} lượt cho phép của bài giao này", AppErrorKind.BusinessRule);
                 break;
             case EnrollmentType.Demo:
