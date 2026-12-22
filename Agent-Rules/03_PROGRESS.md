@@ -47,6 +47,7 @@
 
 ### Thay đổi hợp đồng API (báo nhóm Web / Launcher / Unity)
 
+- [ ] **contract.70 — lịch sử ghi lớp, khoá (Duy 22/12):** `SessionSummary` thêm `className`, `courseName` (null khi không phải bài giao); `SessionDetail` thêm `courseName`. Unity đã dùng; Web chưa hiện khoá ở chi tiết phiên.
 - [ ] **contract.69 — tìm / lọc hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?q=&vehicleId=` — `q` tìm tên, mã bài, người soạn; `vehicleId` chỉ bài dùng xe này. Web W-09 ô tìm + lọc xe, luôn gửi `sort=-submittedAt`. Unity không đổi.
 - [ ] **contract.68 — thứ tự hàng chờ duyệt (Duy 21/12):** `GET /exercise-reviews?sort=-submittedAt` = bài mới nộp lên đầu; mặc định cũ nhất trước. Web W-09 nút Cũ nhất / Mới nhất trước. Unity không đổi.
 - [ ] **contract.67 — gán giáo trình cho xe (Duy 20/12):** `ConfirmManualUploadRequest.vehicleIds` (bắt buộc, ít nhất một); `ManualSummary.vehicles` (`ManualVehicle`: id, code, name); `ManualUploadPreview.suggestedVehicleIds`; `PUT /syllabi/{syllabusId}/vehicles` `{ vehicleIds }` → `ManualSummary` (rỗng / xe lạ / trong thùng rác → 400 `vehicleIds`); `AuditAction` thêm `MANUAL_UPLOADED`, `MANUAL_VEHICLES_SAVED`. `syllabusCode` của xe nay lấy từ giáo trình đã gán (nhiều thì nối ", "), chưa gán thì suy từ kịch bản như cũ. Web: chọn xe khi tải giáo trình, sửa ở trang Giáo trình. Unity không đổi.
@@ -162,6 +163,13 @@
 - [ ] Máy dev có Postgres khác chiếm 5432 → AGVS dùng **5433** (đã ghi trong docker-compose + appsettings).
 
 ## Nhật ký (mới nhất ở trên)
+
+### 2026-12-22 · BE-LICH-SU-LOP-KHOA · Lịch sử ghi lớp, khoá; vào lại lớp thì bài giao tính từ đầu (contract.70)
+
+**Đã làm** (nhánh `feature/BE-TEST-LICH-SU-ROI-LOP`; Duy 22/12): `SessionSummary` thêm `className`, `courseName`, chi tiết phiên thêm `courseName`; rời lớp vẫn còn. Bị xoá khỏi lớp rồi vào lại: kết quả, số lượt, lỗi, số người đạt của bài giao chỉ tính lượt kết thúc sau `class_members.joined_at` (`AttemptStats.For`, `CountPassedAsync`); lượt cũ vẫn ở lịch sử.
+**Kiểm tra**: build 0 lỗi; test 526/526; truy vấn thật trên dữ liệu demo (594 lượt bài giao, không lượt nào trước ngày vào lớp).
+**Thay đổi hợp đồng API**: contract.70 (chỉ thêm trường).
+**Ảnh hưởng Agent-Rules**: 03.
 
 ### 2026-12-21 · BE-DEMO-5-KHOA · Dữ liệu demo 5 khoá, 20 lớp, ~150 học viên
 

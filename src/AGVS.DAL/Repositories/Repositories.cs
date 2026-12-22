@@ -493,7 +493,9 @@ internal sealed class ClassRepository(AgvsDbContext db) : IClassRepository
     public Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         db.TrainingSessions.Where(s => s.Enrollment.VersionId == assignment.VersionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
                 && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed
-                && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt)))
+                && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt))
+                // vào lại lớp thì chỉ tính lượt từ lần vào lớp gần nhất (AttemptStats.For)
+                && !db.ClassMembers.Any(m => m.ClassId == assignment.ClassId && m.UserId == s.Enrollment.UserId && (s.EndedAt ?? s.StartedAt) < m.JoinedAt))
             .Select(s => s.Enrollment.UserId).Distinct().CountAsync(ct);
 
     public Task<List<SessionAttempt>> ListAttemptsAsync(IReadOnlyCollection<Guid> enrollmentIds, CancellationToken ct = default) =>
@@ -647,6 +649,8 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         db.TrainingSessions.AsNoTracking()
             .Include(s => s.WeatherPreset)
             .Include(s => s.CommentedBy)
+            .Include(s => s.ClassExercise).ThenInclude(a => a!.Class).ThenInclude(c => c.Course)
+            .Include(s => s.ClassExercise).ThenInclude(a => a!.AssignedBy)
             .Include(s => s.Enrollment).ThenInclude(e => e.User)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)
@@ -667,7 +671,7 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
         db.ClassMembers.AnyAsync(m => m.UserId == userId && m.Class.InstructorId == instructorId, ct);
 
     public Task<List<ClassExercise>> ListTraineeAssignmentsAsync(Guid traineeId, Guid versionId, CancellationToken ct = default) =>
-        db.ClassExercises.AsNoTracking().Include(a => a.Class).Include(a => a.AssignedBy)
+        db.ClassExercises.AsNoTracking().Include(a => a.Class).ThenInclude(c => c.Course).Include(a => a.AssignedBy)
             .Where(a => a.VersionId == versionId && a.Status != ClassExerciseStatus.Cancelled
                 && db.ClassMembers.Any(m => m.ClassId == a.ClassId && m.UserId == traineeId))
             .OrderBy(a => a.CreatedAt).ToListAsync(ct);
@@ -688,6 +692,7 @@ internal sealed class ResultRepository(AgvsDbContext db) : IResultRepository
     public Task<List<TrainingSession>> ListSessionsAsync(
         IReadOnlyCollection<Guid>? userIds, SessionOutcome? outcome, bool endedOnly, bool traineesOnly, int limit, EnrollmentType? mode = null, CancellationToken ct = default) =>
         Sessions(userIds)
+            .Include(s => s.ClassExercise).ThenInclude(a => a!.Class).ThenInclude(c => c.Course)
             .Include(s => s.Enrollment).ThenInclude(e => e.User)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Exercise)
             .Include(s => s.Enrollment).ThenInclude(e => e.Version).ThenInclude(v => v.Stages).ThenInclude(st => st.Scenario)

@@ -138,7 +138,7 @@ public class SessionServiceTests
         var assignment = new ClassExercise { ClassId = cls.Id, VersionId = v.Id, AssignedById = _ins.Id };
         _store.Classes.Add(cls);
         _store.ClassExercises.Add(assignment);
-        foreach (var m in members) _store.Members.Add(new ClassMember { ClassId = cls.Id, UserId = m.Id, AddedById = _ins.Id });
+        foreach (var m in members) _store.Members.Add(new ClassMember { ClassId = cls.Id, UserId = m.Id, AddedById = _ins.Id, JoinedAt = Now.AddDays(-30) });
         return (cls, assignment);
     }
 

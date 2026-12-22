@@ -165,11 +165,12 @@ public sealed class AssignmentService(
         var enrollments = (await classes.GetAssignedEnrollmentsForUserAsync(userId, [.. open.Select(a => a.VersionId).Distinct()], ct))
             .ToDictionary(e => e.VersionId);
         var attempts = (await classes.ListAttemptsAsync([.. enrollments.Values.Select(e => e.Id)], ct)).ToLookup(x => x.EnrollmentId);
+        var joined = (await classes.ListMembershipsAsync(userId, ct)).ToDictionary(m => m.ClassId, m => m.JoinedAt);
         // Duy 28/11: mỗi bài giao một dòng (học viên ở 3 lớp cùng được giao một bài thấy 3 thẻ, làm ở lớp nào tính cho lớp đó). Thay
         // cách gộp theo phiên bản của QA-M4 — enrollment vẫn dùng chung, lượt tách theo bài giao gắn ở phiên.
         return [.. open.OrderBy(a => a.DueAt ?? DateTimeOffset.MaxValue).ThenBy(a => a.CreatedAt).Select(a =>
         {
-            var stats = enrollments.TryGetValue(a.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], a) : AttemptStats.None;
+            var stats = enrollments.TryGetValue(a.VersionId, out var e) ? AttemptStats.Of(attempts[e.Id], a, Joined(joined, a.ClassId)) : AttemptStats.None;
             return new TraineeAssignmentDto(a.Id, a.ClassId, a.Class.Name, a.Version.ExerciseId, a.Version.Exercise.Name, a.VersionId,
                 a.Version.VersionNumber, a.DueAt, stats.Status, a.CreatedAt, stats, a.MaxAttempts, a.ScoringMethod, a.AllowLate, a.Class.Course?.Name);
         })];
@@ -187,8 +188,11 @@ public sealed class AssignmentService(
         if (a.ScoringMethod == ScoringMethod.Best) return await classes.CountPassedAsync(a, memberIds, ct);
         var enrollments = await classes.GetAssignedEnrollmentsAsync(a.VersionId, memberIds, ct);
         var attempts = (await classes.ListAttemptsAsync([.. enrollments.Select(e => e.Id)], ct)).ToLookup(x => x.EnrollmentId);
-        return enrollments.Count(e => AttemptStats.Of(attempts[e.Id], a).Status == EnrollmentStatus.Passed);
+        var joined = (await classes.ListMembersAsync(a.ClassId, ct)).ToDictionary(m => m.UserId, m => m.JoinedAt);
+        return enrollments.Count(e => AttemptStats.Of(attempts[e.Id], a, Joined(joined, e.UserId)).Status == EnrollmentStatus.Passed);
     }
+
+    private static DateTimeOffset? Joined(Dictionary<Guid, DateTimeOffset> joined, Guid key) => joined.TryGetValue(key, out var at) ? at : null;
 
     /// <summary>Số lượt tối đa 1 – 20 (bỏ trống = không giới hạn).</summary>
     private static void EnsureMaxAttempts(int? maxAttempts)

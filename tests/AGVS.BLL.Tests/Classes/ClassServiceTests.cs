@@ -831,6 +831,7 @@ public class ClassServiceTests
         // Duy 27/11: làm rồi ở lớp A, lớp B giao lại cùng bài → /client/exercises không còn mang lượt / điểm cũ
         var a = await NewClass(_instructor, "Lớp A");
         await _classes.AddMembersAsync(_instructor.Id, a.Id, new AddMembersRequest([_t1.Username]));
+        _store.Members.Single(m => m.ClassId == a.Id).JoinedAt = Now.AddDays(-4); // vào lớp trước khi làm bài
         var (exercise, _) = Exercise("Bài chung");
         var first = await _assign.AssignAsync(_instructor.Id, a.Id, new AssignExerciseRequest(exercise.Id, null));
         var assignedA = _store.ClassExercises.Single(c => c.Id == first.Id);

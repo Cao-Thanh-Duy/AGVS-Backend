@@ -9,7 +9,12 @@ namespace AGVS.BLL.Modules.Results.Dtos;
 
 public sealed record SessionSummaryDto(
     Guid SessionId, EnrollmentType Mode, string? TraineeUsername, string? ExerciseName, string? ScenarioCode, DateTimeOffset StartedAt,
-    DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment);
+    DateTimeOffset? EndedAt, SessionOutcome Outcome, int? Score, bool Late, string? InstructorComment)
+{
+    /// <summary>Phiên bài giao (contract.70): lớp và khoá học của bài giao, còn cả khi học viên đã rời lớp; null với phiên khác.</summary>
+    public string? ClassName { get; init; }
+    public string? CourseName { get; init; }
+}
 
 /// <summary>
 /// Vi phạm trong chi tiết phiên: các field của ViolationRecord kèm điểm trừ chính thức Backend đã tính và lời nhận xét của quy tắc
@@ -34,6 +39,9 @@ public sealed record SessionDetailDto(
     string? ClassName = null, string? AssignedBy = null, string? CommentedBy = null, DateTimeOffset? CommentedAt = null, int? TimeLimitMin = null,
     IReadOnlyList<PlannedStageDto>? PlannedStages = null)
 {
+    /// <summary>Khoá học của lớp đã giao bài (contract.70).</summary>
+    public string? CourseName { get; init; }
+
     /// <summary>Hệ số nhóm lỗi của phiên bản bài khi chấm lượt này (contract.52); thiếu nhóm = 1.</summary>
     public IReadOnlyDictionary<string, decimal>? GroupWeights { get; init; }
 
