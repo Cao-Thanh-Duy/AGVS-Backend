@@ -86,8 +86,38 @@ public sealed class ResultService(
         var delivery = await client.GetExercisesAsync(userId, ct);
         var sessions = await results.ListSessionsAsync([userId], null, endedOnly: false, traineesOnly: false, HistorySessionLimit, ct: ct);
         return new PracticeHistoryDto(learned, [.. delivery.Predefined.Where(e => e.Enrollment.AttemptCount > 0)], delivery.Assigned,
-            [.. sessions.Select(ToSummary)]);
+            await WithClassAsync(userId, sessions, ct));
     }
+
+    /// <summary>
+    /// Lịch sử ghi rõ lượt bài giao thuộc lớp, khoá nào (Duy 22/12): theo bài giao gắn ở phiên nên rời lớp vẫn còn; phiên cũ chưa gắn thì
+    /// theo cùng quy tắc với chi tiết phiên (<see cref="AssignmentOf"/>).
+    /// </summary>
+    private async Task<IReadOnlyList<SessionSummaryDto>> WithClassAsync(Guid userId, List<TrainingSession> sessions, CancellationToken ct)
+    {
+        var assigned = new Dictionary<Guid, List<ClassExercise>>();
+        var list = new List<SessionSummaryDto>(sessions.Count);
+        foreach (var s in sessions)
+        {
+            ClassExercise? assignment = null;
+            if (s.Mode == EnrollmentType.Assigned)
+            {
+                var versionId = s.Enrollment.VersionId;
+                if (s.ClassExercise is null && !assigned.ContainsKey(versionId))
+                    assigned[versionId] = await results.ListTraineeAssignmentsAsync(userId, versionId, ct);
+                assignment = AssignmentOf(s, assigned.GetValueOrDefault(versionId) ?? []);
+            }
+            list.Add(ToSummary(s) with { ClassName = assignment?.Class.Name, CourseName = assignment?.Class.Course?.Name });
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Bài giao của một phiên ASSIGNED: bài giao gắn ở phiên (còn cả khi học viên đã rời lớp); phiên cũ chưa gắn thì bài giao gần nhất trước
+    /// lúc bắt đầu phiên (enrollment dùng chung giữa các lớp — Duy 28/11).
+    /// </summary>
+    private static ClassExercise? AssignmentOf(TrainingSession session, List<ClassExercise> assigned) =>
+        session.ClassExercise ?? assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
 
     // ───────────────────────────── chi tiết, đường đi, nhận xét (W-13, S-06, SRS 3.13.3)
 
@@ -97,15 +127,23 @@ public sealed class ResultService(
         var session = await results.GetSessionDetailAsync(sessionId, ct) ?? throw SessionNotFound();
         await EnsureCanViewAsync(actor, session, ct);
         IReadOnlyCollection<SessionAttempt> attempts = await results.ListAttemptsAsync([session.EnrollmentId], ct);
-        // Phiên bài giao thuộc lớp nào: bài giao gắn ở phiên; phiên cũ chưa gắn thì bài giao gần nhất trước lúc bắt đầu phiên
-        // (enrollment dùng chung giữa các lớp — Duy 28/11). Các lượt chỉ gồm lượt của cùng bài giao.
+        // Phiên bài giao thuộc lớp nào: xem AssignmentOf. Các lượt chỉ gồm lượt của cùng bài giao.
         ClassExercise? assignment = null;
         if (session.Mode == EnrollmentType.Assigned)
         {
-            var assigned = await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct);
-            assignment = assigned.FirstOrDefault(a => a.Id == session.ClassExerciseId)
-                ?? assigned.LastOrDefault(a => a.CreatedAt <= session.StartedAt) ?? assigned.FirstOrDefault();
-            if (assignment is not null) attempts = [.. AttemptStats.For(attempts, assignment)];
+            assignment = AssignmentOf(session, session.ClassExercise is not null ? []
+                : await results.ListTraineeAssignmentsAsync(session.Enrollment.UserId, session.Enrollment.VersionId, ct));
+            if (assignment is not null)
+            {
+                attempts = [.. AttemptStats.For(attempts, assignment)];
+                // Bị xoá rồi vào lại lớp: lượt của lần vào lớp này và lượt trước đó là hai danh sách riêng (Duy 22/12)
+                if ((await results.ListMembersAsync([assignment.ClassId], ct)).FirstOrDefault(m => m.UserId == session.Enrollment.UserId) is { } member
+                    && attempts.FirstOrDefault(a => a.SessionId == sessionId) is { } current)
+                {
+                    var since = AttemptStats.IsSince(current, member.JoinedAt);
+                    attempts = [.. attempts.Where(a => AttemptStats.IsSince(a, member.JoinedAt) == since)];
+                }
+            }
         }
         var own = attempts.FirstOrDefault(a => a.SessionId == sessionId);
         var rules = await Rules(ct);
@@ -113,6 +151,7 @@ public sealed class ResultService(
         {
             Attempts = ToAttempts([.. attempts]),
             ClassName = assignment?.Class.Name,
+            CourseName = assignment?.Class.Course?.Name,
             AssignedBy = assignment?.AssignedBy.FullName,
             CommentedBy = session.CommentedBy?.FullName,
             CommentedAt = session.CommentedAt,
@@ -377,9 +416,9 @@ public sealed class ResultService(
             foreach (var m in members[a.ClassId])
             {
                 var e = enrollments.GetValueOrDefault((m.UserId, a.VersionId));
-                var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a);
+                var s = e is null ? AttemptStats.None : AttemptStats.Of(attempts[e.Id], a, m.JoinedAt);
                 // Nhận xét mới nhất trong các lượt của lớp này (W-11 bài đã giao — Duy 28/11)
-                var commented = e is null ? null : AttemptStats.For(attempts[e.Id], a).Where(x => x.HasComment)
+                var commented = e is null ? null : AttemptStats.For(attempts[e.Id], a, m.JoinedAt).Where(x => x.HasComment)
                     .OrderBy(x => x.CommentedAt ?? x.StartedAt).LastOrDefault();
                 if (filter.Outcome is not null && s.Status != filter.Outcome) continue;
                 // Khoảng thời gian lọc theo lần làm gần nhất; học viên chưa làm lần nào bị bỏ khi có khoảng thời gian
@@ -393,6 +432,13 @@ public sealed class ResultService(
                     if (!mistakesByAssignment.TryGetValue(a.Id, out var lookup))
                         mistakesByAssignment[a.Id] = lookup = (await results.CountMistakesAsync(enrollmentIds, from, filter.To, a.Id, ct)).ToLookup(x => x.EnrollmentId);
                     own = [.. lookup[e.Id]];
+                    // Có lượt từ lần vào lớp trước: đếm lại lỗi chỉ của các lượt lần này
+                    var current = AttemptStats.For(attempts[e.Id], a, m.JoinedAt).ToList();
+                    if (current.Count < AttemptStats.For(attempts[e.Id], a).Count())
+                    {
+                        var first = current.Min(x => x.StartedAt);
+                        own = await results.CountMistakesAsync([e.Id], first > from ? first : from, filter.To, a.Id, ct);
+                    }
                 }
                 var frequent = own.OrderByDescending(x => x.Count).ThenBy(x => x.MistakeType, StringComparer.Ordinal)
                     .Take(RowMistakeCount).Select(x => x.MistakeType).ToList();

@@ -453,7 +453,8 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
     public Task<int> CountPassedAsync(ClassExercise assignment, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default) =>
         Task.FromResult(Sessions.Select(LinkSession).Where(s => s.Enrollment.VersionId == assignment.VersionId && s.Enrollment.EnrollmentType == EnrollmentType.Assigned
             && userIds.Contains(s.Enrollment.UserId) && s.Outcome == SessionOutcome.Passed
-            && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt)))
+            && (s.ClassExerciseId == assignment.Id || (s.ClassExerciseId == null && s.StartedAt >= assignment.CreatedAt))
+            && !Members.Any(m => m.ClassId == assignment.ClassId && m.UserId == s.Enrollment.UserId && (s.EndedAt ?? s.StartedAt) < m.JoinedAt))
             .Select(s => s.Enrollment.UserId).Distinct().Count());
 
     // ───────────────────────────── ISessionRepository
@@ -517,6 +518,7 @@ public sealed partial class InMemoryStore : IUserRepository, IRefreshTokenReposi
         var steps = Scenarios.SelectMany(sc => sc.Objectives).SelectMany(o => o.Steps).ToDictionary(st => st.Id);
         foreach (var p in s.Stages.SelectMany(st => st.Steps)) p.Step = steps[p.StepId];
         foreach (var st in s.Stages) st.Session = s;
+        s.ClassExercise = s.ClassExerciseId is { } aid ? ClassExercises.Where(a => a.Id == aid).Select(LinkAssignment).FirstOrDefault() : null;
         return s;
     }
 

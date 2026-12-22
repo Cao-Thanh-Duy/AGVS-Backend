@@ -28,10 +28,10 @@ public sealed record AttemptStats(
 
     /// <summary>
     /// Số liệu của một bài giao (Duy 28/11: học viên ở 3 lớp cùng được giao một bài làm ở lớp nào chỉ tính cho lớp đó). Phiên cũ chưa
-    /// gắn bài giao thì tính theo mốc giao.
+    /// gắn bài giao thì tính theo mốc giao. <paramref name="joinedAt"/>: xem <see cref="For"/>.
     /// </summary>
-    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) =>
-        Of(For(attempts, assignment), assignment.ScoringMethod, assignment.Version?.PassThreshold);
+    public static AttemptStats Of(IEnumerable<SessionAttempt> attempts, ClassExercise assignment, DateTimeOffset? joinedAt = null) =>
+        Of(For(attempts, assignment, joinedAt), assignment.ScoringMethod, assignment.Version?.PassThreshold);
 
     /// <summary>
     /// Số liệu theo cách lấy điểm của bài giao (Duy 28/11): điểm cao nhất (BR-27), lượt gần nhất, lượt đầu, hoặc trung bình các lượt có
@@ -67,9 +67,16 @@ public sealed record AttemptStats(
         return new AttemptStats(list.Count, pick.Score, st, pick.Late, lastAt, pick.SessionId, last.SessionId, pick.TimePct);
     }
 
-    /// <summary>Các lượt thuộc bài giao: gắn đúng bài giao, hoặc chưa gắn bài giao (phiên cũ) và bắt đầu từ lúc giao.</summary>
-    public static IEnumerable<SessionAttempt> For(IEnumerable<SessionAttempt> attempts, ClassExercise assignment) =>
-        attempts.Where(a => a.ClassExerciseId == assignment.Id || (a.ClassExerciseId is null && a.StartedAt >= assignment.CreatedAt));
+    /// <summary>
+    /// Các lượt thuộc bài giao: gắn đúng bài giao, hoặc chưa gắn bài giao (phiên cũ) và bắt đầu từ lúc giao. <paramref name="joinedAt"/> =
+    /// lúc học viên vào lớp lần gần nhất: bị xoá khỏi lớp rồi vào lại thì làm bài từ đầu, lượt trước đó chỉ còn trong lịch sử (Duy 22/12).
+    /// </summary>
+    public static IEnumerable<SessionAttempt> For(IEnumerable<SessionAttempt> attempts, ClassExercise assignment, DateTimeOffset? joinedAt = null) =>
+        attempts.Where(a => (a.ClassExerciseId == assignment.Id || (a.ClassExerciseId is null && a.StartedAt >= assignment.CreatedAt))
+            && (joinedAt is null || IsSince(a, joinedAt.Value)));
+
+    /// <summary>Lượt thuộc lần vào lớp này: kết thúc sau lúc vào lớp (so lúc kết thúc để đồng hồ máy học viên lệch ít phút không mất lượt).</summary>
+    public static bool IsSince(SessionAttempt attempt, DateTimeOffset joinedAt) => (attempt.EndedAt ?? attempt.StartedAt) >= joinedAt;
 
     /// <summary>Lượt tính điểm: điểm cao nhất (BR-27), bằng điểm thì lượt sau; không lượt nào có điểm thì lượt cuối.</summary>
     public static SessionAttempt? Best(IReadOnlyList<SessionAttempt> attempts) =>
